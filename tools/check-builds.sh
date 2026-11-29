@@ -2,6 +2,7 @@
 # check-builds.sh — build every variant and run the host tests.
 #
 #   Pico firmware : WITH_CAMERA=OFF and ON   (PICO_BOARD=pico2_w)
+#   ESP32 firmware: Stamp-S3Bat, if IDF_PATH points at ESP-IDF >= 5.4
 #   NumWorks app  : CAMERA=0 and CAMERA=1
 #   Host tests    : SSE parser, base64, image body builder, preview converter
 #
@@ -39,5 +40,13 @@ for cam in 0 1; do
   cp "$ROOT/numworks-app/output/app.nwa" "$OUT/app-camera$cam.nwa"
   ls -l "$OUT/app-camera$cam.nwa" | awk '{print $5 " bytes"}'
 done
+
+if [ -n "${IDF_PATH:-}" ]; then
+  step "esp32 firmware (Stamp-S3Bat)"
+  idf.py -C "$ROOT/esp32" -B "$OUT/esp32" build >/dev/null
+  ls -l "$OUT/esp32/claude_esp32.bin" | awk '{print $5 " bytes"}'
+else
+  step "esp32 firmware: skipped (IDF_PATH not set; CI builds it)"
+fi
 
 printf '\nall variants built, host tests passed\n'

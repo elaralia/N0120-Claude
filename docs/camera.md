@@ -14,6 +14,10 @@ behave exactly as before.
 
 ## Hardware
 
+> Using the **M5Stack Stamp-S3Bat** instead of a Pico? Its Cam3660 add-on is
+> covered in [esp32-stamp.md](esp32-stamp.md#using-the-camera). This page is
+> the Pico + ArduCAM Mega path.
+
 **Module:** ArduCAM **Mega** (SPI), 3MP (fixed focus) or 5MP (autofocus). The
 driver reads the sensor ID at boot and adapts. It runs autofocus only on 5MP
 modules whose firmware supports it.

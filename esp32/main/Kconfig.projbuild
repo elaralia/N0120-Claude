@@ -1,0 +1,55 @@
+menu "Claude bridge (Stamp-S3Bat)"
+
+    config BRIDGE_PERSIST_SECRETS
+        bool "Keep the API key and Wi-Fi password in flash (NVS)"
+        default y
+        help
+            The M5PM1 sleep cuts power to the ESP32 completely, so anything kept
+            only in RAM is lost every time the calculator turns off. With this
+            on, the API key and Wi-Fi credentials survive in NVS (unencrypted:
+            anyone with the board and a USB cable can read them back). Turn it
+            off to keep them RAM-only, like the Pico build.
+
+    config BRIDGE_CALC_SENSE
+        bool "Sleep/wake with the calculator via the WAKE pad"
+        default y
+        help
+            Wire a calculator signal that is on while the calculator is on to
+            the Stamp's WAKE pad (M5PM1 G4). The bridge then powers itself down
+            (~13 uA) when the signal goes off and wakes on the next edge. Auto
+            sleep only arms after the signal has been seen "on" once since boot,
+            so an unwired pad never puts the board to sleep.
+
+    config BRIDGE_CALC_SENSE_ACTIVE_HIGH
+        bool "WAKE signal is high while the calculator is on"
+        default y
+        depends on BRIDGE_CALC_SENSE
+
+    config BRIDGE_SLEEP_DELAY_S
+        int "Seconds the calculator must stay off before sleeping"
+        default 10
+        range 1 600
+        depends on BRIDGE_CALC_SENSE
+
+    config BRIDGE_CAM_HMIRROR
+        bool "Mirror the camera image horizontally"
+        default y
+        help
+            M5Stack's own examples enable this for the Cam3660. VERIFY: if
+            text in photos reads backwards, turn it off.
+
+    config BRIDGE_CAM_VFLIP
+        bool "Flip the camera image vertically"
+        default n
+        help
+            M5Stack's Arduino and ESPHome examples disagree. VERIFY: turn on if
+            photos come out upside down for your mounting.
+
+    config BRIDGE_PREVIEW_RGB565_BE
+        bool "Decoded preview RGB565 is big-endian"
+        default n
+        help
+            Byte order of esp32-camera's jpg2rgb565 output. VERIFY: if the
+            greyscale preview looks like noise, flip this.
+
+endmenu

@@ -1,0 +1,21 @@
+/* store.h — Persist the API key and Wi-Fi credentials in NVS.
+ *
+ * Needed because the M5PM1 sleep powers the ESP32 off entirely (see
+ * CONFIG_BRIDGE_PERSIST_SECRETS). With that option off, every call is a no-op
+ * and the getters return false, so secrets stay RAM-only. */
+#ifndef ESP32_STORE_H
+#define ESP32_STORE_H
+
+#include <stdbool.h>
+#include <stddef.h>
+
+void store_init(void);
+
+bool store_get_api_key(char *out, size_t cap);
+void store_set_api_key(const char *key);
+
+bool store_get_wifi(char *ssid, size_t ssid_cap, char *psk, size_t psk_cap);
+void store_set_wifi(const char *ssid, const char *psk);
+void store_clear_wifi(void);
+
+#endif
