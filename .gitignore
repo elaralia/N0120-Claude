@@ -1,0 +1,14 @@
+# Build outputs
+numworks-app/output/
+pico/build/
+
+# Toolchain / deps fetched locally
+node_modules/
+pico/pico-sdk/
+
+# Editor / OS cruft
+*.o
+*.elf
+*.bin
+*.uf2
+.DS_Store
