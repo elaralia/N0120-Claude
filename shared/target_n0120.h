@@ -32,17 +32,44 @@
  * Edit this block. Everything below it is derived or fixed silicon.      */
 
 /* --- Which USART, and on which pins ---------------------------------- *
- * Default: USART3, TX=PD8, RX=PD9, alternate function AF7.
- * PD8/PD9 are deliberately chosen: they avoid the N0120 keyboard matrix
- * (columns PC1/PC4/PC5/PC6/PC9/PC11, rows on port A) that would otherwise
- * clash. USART3 on AF7 is the canonical mapping for PD8/PD9.             */
-#define TGT_USART                 TGT_USART3_ID
+ * Default: UART7, TX=PB4, RX=PB3, alternate function AF11.
+ *
+ * Why PB3/PB4 are the best pins on the N0120:
+ *   Because the Pico brings the USART up over SWD, we are NOT limited to a
+ *   factory UART pad -- any GPIO with a USART AF works, as long as it is
+ *   physically reachable AND not already driven by the kernel. On the N0120
+ *   the only pin pair that is *guaranteed* free at runtime is the JTAG group:
+ *     - PB3 = JTDO/SWO, PB4 = NJTRST, PA15 = JTDI.
+ *   The calculator debugs over SWD (PA13/PA14), so the JTAG pins sit idle.
+ *   PA15 is out (it is a keyboard row), leaving PB3 + PB4. Neither is in the
+ *   keyboard matrix (cols PC1/4/5/6/9/11, rows PA0/1/2/3/6/7/8/10/15), neither
+ *   is a QUADSPI/OCTOSPI pin (external flash), and -- because PB3 is physically
+ *   broken out as the JTDO pad in the SWD debug block (ayabusa.dev teardown) --
+ *   the LCD's 16-bit FMC data bus must be routed on the other FMC-capable pins
+ *   (PD8/PD9/PD10...), not PB3/PB4. UART7 maps to PB3(RX)/PB4(TX) at AF11 on
+ *   every classic STM32H7 (H72x/H73x included; verified against the ST AF
+ *   table). Best of all, PB3 is right in the pad cluster you already solder for
+ *   SWD, so TX/RX can share that connector.
+ *
+ * ACTION REQUIRED: confirm PB4 (NJTRST) is physically reachable on your unit.
+ *   The teardown clearly shows SWDIO/SWCLK/JTDO/NRST on the debug block; NJTRST
+ *   may or may not be broken out. If PB4 is NOT reachable, see the candidate
+ *   table in docs/pinout.md and pick another TX pin on the SAME USART, or fall
+ *   back to a different instance. Avoid PD8/PD9 unless you have ruled out that
+ *   the N0120 uses them as LCD FMC_D13/D14.
+ *
+ * Candidate pin pairs (see docs/pinout.md for the full matrix):
+ *   UART7  RX=PB3  TX=PB4   AF11   <-- default: JTAG pins, free in SWD mode
+ *   UART7  RX=PB3  TX=PE8   AF7/11 if PB4 unreachable but PE8 is
+ *   USART2 RX=PD6  TX=PD5   AF7    if port D is reachable and free
+ *   USART3 RX=PD9  TX=PD8   AF7    WARNING: likely LCD FMC data on N0120       */
+#define TGT_USART                 TGT_UART7_ID
 
-#define TGT_TX_PORT               TGT_GPIOD
-#define TGT_TX_PIN                8
-#define TGT_RX_PORT               TGT_GPIOD
-#define TGT_RX_PIN                9
-#define TGT_GPIO_AF               7         /* AF7 => USART1..3 on most pins */
+#define TGT_TX_PORT               TGT_GPIOB
+#define TGT_TX_PIN                4          /* PB4 = NJTRST, UART7_TX AF11 */
+#define TGT_RX_PORT               TGT_GPIOB
+#define TGT_RX_PIN                3          /* PB3 = JTDO,   UART7_RX AF11 */
+#define TGT_GPIO_AF               11         /* AF11 => UART7/UART8 on H7   */
 
 /* --- Baud rate ------------------------------------------------------- *
  * BRR = USART_kernel_clock / baud  (oversampling by 16, the reset value).

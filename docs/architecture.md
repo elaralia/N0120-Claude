@@ -48,7 +48,7 @@ We call this **SWD-assisted UART**.
  │   │     (SOF,type,len,CRC)      │
  │ uart.c  polled TDR/RDR + ISR    │
  │   │                            │
- │ USART3 (e.g. PD8/PD9)  ◄────────┼── UART ──►  UART peer
+ │ UART7 (PB3/PB4, AF11)  ◄────────┼── UART ──►  UART peer
  └───────────────────────────────┘             │
             ▲                                   │ Wi-Fi (CYW43439)
             │ SWD bring-up at startup           │ TLS 1.2/1.3
@@ -89,7 +89,7 @@ the Pico's own pin assignments).
 2. **Enable the peripheral clocks.**
    - GPIO port clock: set the port's bit in `TGT_RCC_AHB4ENR`.
    - USART clock: set `TGT_USART_EN_BIT` in `TGT_USART_EN_REG` (for USART3 that
-     is bit 18 of `TGT_RCC_APB1LENR`).
+     is bit 30 of `TGT_RCC_APB1LENR` for UART7).
    *Why:* an STM32 peripheral is dead — reads return 0, writes are dropped —
    until its bus clock is enabled in RCC. This is the single most common cause of
    "nothing happens."

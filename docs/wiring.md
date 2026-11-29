@@ -16,8 +16,8 @@ MPU window; the UART carries all data afterwards.
 | **SWCLK** | GP2 | → | SWD **CLK** pad | debug clock, Pico drives |
 | **SWDIO** | GP3 | ⇄ | SWD **IO** pad | bidirectional debug data |
 | **GND** (SWD) | GND | — | SWD **GND** pad | shared ground |
-| **UART TX** | GP4 (Pico TX) | → | USART **RX** pin (e.g. **PD9**) | Pico talks, calc listens |
-| **UART RX** | GP5 (Pico RX) | ← | USART **TX** pin (e.g. **PD8**) | calc talks, Pico listens |
+| **UART TX** | GP4 (Pico TX) | → | USART **RX** pin (default **PB3**, the JTDO pad) | Pico talks, calc listens |
+| **UART RX** | GP5 (Pico RX) | ← | USART **TX** pin (default **PB4**, NJTRST) | calc talks, Pico listens |
 | **GND** (common) | GND | — | calc GND | one common ground is enough |
 
 Key points:
@@ -26,18 +26,20 @@ Key points:
   TX→TX is the classic "no bytes ever arrive" mistake.
 - **One ground is enough**, but every signal must share it. SWD and UART can use
   the same ground pin.
-- The USART pins shown (PD8/PD9) are the **default** in
-  [`shared/target_n0120.h`](../shared/target_n0120.h) (USART3, AF7). If you wired
-  different GPIOs, change the six config macros and rebuild **both** sides — see
-  [`pinout.md`](pinout.md).
+- The USART pins shown (PB3/PB4) are the **default** in
+  [`shared/target_n0120.h`](../shared/target_n0120.h) (UART7, AF11). They are the
+  JTAG pins, which are idle while the calculator debugs over SWD, and **PB3 is
+  the JTDO pad already in the debug block** — so UART and SWD share one connector.
+  If you wired different GPIOs, change the six config macros and rebuild **both**
+  sides — see [`pinout.md`](pinout.md).
 
 ```
    Pico W                          NumWorks N0120
   +--------+                      +------------------+
   |   GP2  |----- SWCLK --------> | SWD CLK          |
   |   GP3  |<---- SWDIO --------> | SWD IO           |
-  |   GP4  |----- (Pico TX) ----> | USART RX  (PD9)  |
-  |   GP5  |<---- (Pico RX) ----- | USART TX  (PD8)  |
+  |   GP4  |----- (Pico TX) ----> | USART RX  (PB3)  |
+  |   GP5  |<---- (Pico RX) ----- | USART TX  (PB4)  |
   |   GND  |----- GND ----------- | GND              |
   +--------+                      +------------------+
 ```
@@ -74,12 +76,17 @@ This is the fiddly part of the build. Take care not to bridge adjacent pads.
 There is **no public schematic** naming the N0120's exposed UART pads, so you
 **choose** which STM32 GPIOs to use and wire the Pico to match. Guidance:
 
-1. **Prefer the default (USART3 on PD8/PD9, AF7).** It is deliberately chosen to
-   avoid the reverse-engineered N0120 **keyboard matrix** (columns
-   PC1/PC4/PC5/PC6/PC9/PC11; rows on port A: PA0, PA1, PA2, PA3, PA6, PA7, PA8,
-   PA10, PA15). Reusing a matrix pin for UART would both break keys and corrupt
-   serial. Note in particular that the old-model USART6 console on **PC6/PC7**
-   would clash — **PC6 is a keyboard column** on the N0120.
+1. **Prefer the default (UART7 on PB3/PB4, AF11).** These are the JTAG pins
+   (PB3=JTDO, PB4=NJTRST), which are idle while the calculator debugs over SWD,
+   so the kernel is not using them; PB3 is already exposed as the JTDO pad in the
+   debug block. They avoid the reverse-engineered N0120 **keyboard matrix**
+   (columns PC1/PC4/PC5/PC6/PC9/PC11; rows on port A: PA0, PA1, PA2, PA3, PA6,
+   PA7, PA8, PA10, PA15) and the external-flash QSPI bus. Reusing a matrix pin
+   for UART would both break keys and corrupt serial — note the old-model USART6
+   console on **PC6/PC7** clashes, as **PC6 is a keyboard column** on the N0120.
+   Avoid **USART3 on PD8/PD9**: those are FMC_D13/D14, most likely the LCD data
+   bus. **Confirm PB4 (NJTRST) is physically reachable** on your unit; if not,
+   see [`pinout.md`](pinout.md) for alternatives.
 2. **Find the pads physically.** Use the ayabusa.dev teardown photos to identify
    accessible test points / pads, and a multimeter in continuity mode to trace a
    pad back to a specific STM32 pin where you can.
