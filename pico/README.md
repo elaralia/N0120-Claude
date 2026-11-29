@@ -43,7 +43,8 @@ The wire protocol and the STM32H7 register map are the shared source of truth in
 | `src/wifi.{h,c}`           | CYW43 scan / connect / status. |
 | `src/claude_api.{h,c}`     | HTTPS client (lwIP altcp + mbedTLS) for `POST /v1/messages`, SSE streaming. |
 | `src/sse_parse.{h,c}`      | Pure (host-testable) chunked-body de-framer, SSE line assembler, JSON text-delta decoder. |
-| `src/main.c`               | Boot sequence + cooperative main loop + frame dispatcher. |
+| `src/main.c`               | Boot sequence + cooperative main loop. |
+| `src/bridge.{h,c}`         | The calculator message dispatcher. Board-independent: the ESP32 firmware (`../esp32`) compiles it unchanged. |
 | `src/lwipopts.h`           | lwIP config (NO_SYS background, altcp_tls). |
 | `src/mbedtls_config.h`     | mbedTLS 3.x config (TLS 1.2 client, SNI). |
 | `src/pico_mbedtls_compat.c`| Bare-metal `mbedtls_ms_time()`/`mbedtls_time()` (RP2040 timer). |

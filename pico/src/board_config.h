@@ -40,15 +40,23 @@
 
 #include "target_n0120.h"   /* for TGT_BAUD, shared target params */
 
-/* ---- SWD (bit-banged master) ---- */
+/* ---- SWD (bit-banged master) ----
+ * Guarded so the ESP32-S3 build (../../esp32), which compiles swd.c and
+ * swd_bringup.c unchanged, can supply its own pins. */
+#ifndef BOARD_SWCLK_PIN
 #define BOARD_SWCLK_PIN       2u
+#endif
+#ifndef BOARD_SWDIO_PIN
 #define BOARD_SWDIO_PIN       3u
+#endif
 
 /* SWD clock half-period. The bit-banged master toggles SWCLK with this delay on
  * each phase, so the effective SWD clock is ~1/(2*half_period). 1 us -> ~500 kHz,
  * conservative and reliable over dupont wiring. Lower it for speed once the link
  * is proven. A value of 0 still works (clock limited by GPIO toggling cost). */
+#ifndef BOARD_SWD_HALF_PERIOD_US
 #define BOARD_SWD_HALF_PERIOD_US   1u
+#endif
 
 /* ---- Target UART (data link the calculator uses) ---- */
 #define BOARD_TARGET_UART         uart1

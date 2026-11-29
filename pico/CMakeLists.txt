@@ -36,6 +36,7 @@ pico_sdk_init()
 
 add_executable(claude_pico
     src/main.c
+    src/bridge.c                # calculator message dispatcher (shared with ../esp32)
     src/link.c
     src/swd.c
     src/swd_bringup.c

@@ -135,6 +135,21 @@ int main(void) {
     else printf("ok exact tiny body\n");
   }
 
+  /* 1b. text-only form (no image): exact bytes */
+  {
+    claude_body_params p = { "claude-opus-4-8", 256, 1, "2+2?", 4, NULL, 0, NULL };
+    sink_reset();
+    claude_body_stream(&p, sink, NULL);
+    g_sink[g_sink_len] = 0;
+    const char *want =
+      "{\"model\":\"claude-opus-4-8\",\"max_tokens\":256,\"stream\":true,"
+      "\"messages\":[{\"role\":\"user\",\"content\":\"2+2?\"}]}";
+    if (strcmp(g_sink, want) != 0) FAIL("text-only body:\n got  %s\n want %s", g_sink, want);
+    else if (claude_body_length(&p) != strlen(want)) FAIL("text-only length");
+    else if (!json_valid(g_sink)) FAIL("text-only JSON");
+    else printf("ok text-only body\n");
+  }
+
   /* 2. lengths across base64 tails, chunk boundaries and escaping */
   run_case("1-byte image", "m", 1, 0, "p", 1);
   run_case("2-byte image", "m", 9, 1, "p", 2);

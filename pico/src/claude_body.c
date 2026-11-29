@@ -86,6 +86,9 @@ static const char *media_of(const claude_body_params *p) {
 #define F_DATA    "\",\"data\":\""
 #define F_MID     "\"}},{\"type\":\"text\",\"text\":\""
 #define F_SUFFIX  "\"}]}]}"
+/* text-only form */
+#define F_TMSGS   ",\"messages\":[{\"role\":\"user\",\"content\":\""
+#define F_TSUFFIX "\"}]}"
 
 static int fmt_tokens(const claude_body_params *p, char *out, size_t cap) {
   return snprintf(out, cap, "%u", (unsigned)p->max_tokens);
@@ -94,6 +97,13 @@ static int fmt_tokens(const claude_body_params *p, char *out, size_t cap) {
 size_t claude_body_length(const claude_body_params *p) {
   char tok[8];
   const char *m = model_of(p), *mt = media_of(p);
+  if (p->image_len == 0) {
+    return strlen(F_MODEL) + json_escaped_len(m, strlen(m)) +
+           strlen(F_TOKENS) + (size_t)fmt_tokens(p, tok, sizeof(tok)) +
+           strlen(F_STREAM) + (p->stream ? 4u : 5u) +
+           strlen(F_TMSGS) + json_escaped_len(p->prompt, p->prompt_len) +
+           strlen(F_TSUFFIX);
+  }
   return strlen(F_MODEL) + json_escaped_len(m, strlen(m)) +
          strlen(F_TOKENS) + (size_t)fmt_tokens(p, tok, sizeof(tok)) +
          strlen(F_STREAM) + (p->stream ? 4u : 5u) +
@@ -115,6 +125,14 @@ int claude_body_stream(const claude_body_params *p, claude_body_write_fn w, void
   em_str(&e, F_MODEL);  em_escaped(&e, m, strlen(m));
   em_str(&e, F_TOKENS); em_str(&e, tok);
   em_str(&e, F_STREAM); em_str(&e, p->stream ? "true" : "false");
+
+  if (p->image_len == 0) {
+    em_str(&e, F_TMSGS); em_escaped(&e, p->prompt, p->prompt_len);
+    em_str(&e, F_TSUFFIX);
+    em_flush(&e);
+    return e.err;
+  }
+
   em_str(&e, F_MSGS);   em_escaped(&e, mt, strlen(mt));
   em_str(&e, F_DATA);
 

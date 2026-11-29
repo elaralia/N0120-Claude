@@ -14,6 +14,10 @@
  *    "content":[{"type":"image","source":{"type":"base64",
  *    "media_type":"image/jpeg","data":"<B64>"}},{"type":"text","text":"<P>"}]}]}
  *
+ * With image_len == 0 it emits the plain text form instead:
+ *   {"model":"M","max_tokens":N,"stream":true,"messages":[{"role":"user",
+ *    "content":"<P>"}]}
+ *
  * Pure C, no SDK dependency: host-tested in test/test_body.c.
  */
 #ifndef PICO_CLAUDE_BODY_H
