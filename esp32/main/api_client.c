@@ -9,9 +9,9 @@
  * The reply is parsed by the shared sse_parse.c and handed to r->on_text in this
  * task, which is the one that owns the calculator UART.
  */
-#include "claude_api.h"
-#include "claude_body.h"
-#include "sse_parse.h"
+#include "../../pico/src/claude_api.h"
+#include "../../pico/src/claude_body.h"
+#include "../../pico/src/sse_parse.h"
 #include "claude_link.h"   /* CLE_* */
 #include "store.h"
 #include "api_client.h"

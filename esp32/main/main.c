@@ -23,11 +23,11 @@
 #include "esp_timer.h"
 #include "bridge_config.h"
 
-#include "bridge.h"
-#include "link.h"
-#include "swd_bringup.h"
-#include "wifi.h"
-#include "camera.h"
+#include "../../pico/src/bridge.h"
+#include "../../pico/src/link.h"
+#include "../../pico/src/swd_bringup.h"
+#include "../../pico/src/wifi.h"
+#include "../../pico/src/camera.h"
 
 #include "api_client.h"
 #include "pm1.h"

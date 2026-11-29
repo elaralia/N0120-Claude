@@ -22,7 +22,10 @@ idf_component_register(
         ${CORE}/claude_body.c
         ${CORE}/base64.c
         ${CORE}/cam_preview.c
-    INCLUDE_DIRS "." "compat" "free_dap" "../../shared" "../../pico/src"
+    # ../../pico/src is deliberately NOT an include dir: it holds the Pico's
+    # lwipopts.h / mbedtls_config.h, which would shadow ESP-IDF's own. Files
+    # here include the shared headers by relative path instead.
+    INCLUDE_DIRS "." "compat" "free_dap" "../../shared"
     REQUIRES esp_wifi esp_netif esp_event nvs_flash esp_http_client mbedtls
              esp_driver_uart esp_driver_gpio esp_driver_i2c esp_timer esp_psram
 )

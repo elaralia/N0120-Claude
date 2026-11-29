@@ -11,8 +11,8 @@
  * a little further away than with an autofocus module. want_autofocus is
  * accepted and ignored.
  */
-#include "camera.h"
-#include "cam_preview.h"
+#include "../../pico/src/camera.h"
+#include "../../pico/src/cam_preview.h"
 #include "claude_link.h"
 
 #include <stdarg.h>

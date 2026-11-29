@@ -3,7 +3,7 @@
  * Same contract as the Pico's link.c: link_send() returns once the frame has
  * left the wire (the shared preview pacing in bridge.c relies on that), and
  * link_poll() is non-blocking and may be re-entered from the cancel poll. */
-#include "link.h"
+#include "../../pico/src/link.h"
 #include "claude_link_frame.h"
 #include "link_uart.h"
 #include "target_n0120.h"   /* TGT_BAUD */

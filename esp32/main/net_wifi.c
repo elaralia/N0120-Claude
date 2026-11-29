@@ -5,7 +5,7 @@
  * driver keeps nothing in its own flash storage (WIFI_STORAGE_RAM); instead a
  * successful network is remembered through store.c, and wifi_init() rejoins
  * it automatically after the board wakes from an M5PM1 power-down. */
-#include "wifi.h"
+#include "../../pico/src/wifi.h"
 #include "store.h"
 
 #include <string.h>
