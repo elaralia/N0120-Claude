@@ -3,7 +3,7 @@
  * This works ONLY after the Pi Pico W has, over SWD, enabled the USART and
  * opened an MPU window for it (see pico/src/swd_bringup.c and
  * shared/target_n0120.h). Until then, reads/writes here would fault. The app
- * calls uart_probe() first to decide whether the bring-up has happened.
+ * calls uart_present() first to decide whether the bring-up has happened.
  */
 
 #ifndef NWAPP_UART_H
