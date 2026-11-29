@@ -38,7 +38,9 @@ Requirements:
 make build
 ```
 
-Produces `output/app.nwa`. Install it either by uploading `output/app.nwa` at
+Produces `output/app.nwa`. `make CAMERA=1 build` adds the **Take photo**
+screen (needs Pico firmware built with `-DWITH_CAMERA=ON`; see
+[`../docs/camera.md`](../docs/camera.md)). Install it either by uploading `output/app.nwa` at
 [my.numworks.com/apps](https://my.numworks.com/apps), or over USB:
 
 ```bash

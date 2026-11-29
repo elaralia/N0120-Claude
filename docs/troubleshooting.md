@@ -105,6 +105,7 @@ human-readable `msg`; the `detail` field often holds an HTTP status. Mapping:
 | `CLE_OOM` (9) | Pico ran out of memory | shorten the prompt / `max_tokens` |
 | `CLE_CANCELLED` (10) | you cancelled (`CLT_API_CANCEL`) | expected |
 | `CLE_INTERNAL` (11) | unexpected Pico-side error | check the Pico logs |
+| `CLE_CAMERA` (12) | camera missing / capture failed / no photo held / firmware without camera | see [camera.md](camera.md#errors) |
 
 Notes:
 
@@ -113,6 +114,14 @@ Notes:
 - The app trims a prompt that would exceed one 512-byte frame
   (`CLAUDE_LINK_MAX_PAYLOAD`); very long prompts are truncated rather than
   chunked.
+
+---
+
+## "Warning: version mismatch" when the app connects
+
+The app and the Pico firmware speak different `CLAUDE_LINK_VERSION`s (v2 added
+the camera messages). Text questions still work, because the structs are
+layout-compatible, but rebuild and reflash both sides from the same checkout.
 
 ---
 

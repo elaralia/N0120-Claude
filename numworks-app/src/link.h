@@ -27,8 +27,12 @@ bool link_send(uint8_t type, const void *payload, uint16_t len);
  * long reply does not spuriously time out. */
 int link_pump(link_frame_cb cb, void *ctx, uint32_t timeout_ms);
 
-/* Convenience: exchange HELLO and confirm the Pico answers with a compatible
- * version. Returns true on success. */
+/* Convenience: exchange HELLO and confirm the Pico answers. Returns true if it
+ * does, whatever its protocol version (the structs stay layout-compatible);
+ * compare link_peer_version() with CLAUDE_LINK_VERSION to warn on mismatch. */
 bool link_handshake(uint32_t timeout_ms);
+
+/* Protocol version from the Pico's last HELLO, or 0 if none was seen. */
+uint8_t link_peer_version(void);
 
 #endif /* NWAPP_LINK_H */

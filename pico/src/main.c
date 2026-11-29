@@ -28,6 +28,9 @@
 #include "swd_bringup.h"
 #include "wifi.h"
 #include "claude_api.h"
+#if WITH_CAMERA
+#include "camera.h"
+#endif
 
 /* ---- shared state for in-flight request / cancellation ---- */
 static volatile bool g_cancel     = false;
@@ -82,6 +85,7 @@ static const char *err_text(int cle) {
     case CLE_OOM:       return "out of memory";
     case CLE_CANCELLED: return "cancelled";
     case CLE_BAD_REQUEST:return "bad request";
+    case CLE_CAMERA:    return "camera error";
     default:            return "internal error";
   }
 }
@@ -117,6 +121,63 @@ static int cancel_cb(void *user) {
   return g_cancel ? 1 : 0;
 }
 
+#if WITH_CAMERA
+/* ---- image upload progress -> CLT_LOG (also keeps the calc's idle timer fed) ---- */
+static void upload_cb(size_t sent, size_t total, void *user) {
+  (void)user;
+  char msg[48];
+  snprintf(msg, sizeof(msg), "uploading image %u%%",
+           (unsigned)(total ? (sent * 100u) / total : 100u));
+  log_line(msg);
+}
+
+/* Gap after each preview frame. The calculator's USART runs without its RX
+ * FIFO and draws each chunk as it arrives, so it needs a quiet line while it
+ * draws; ~3 ms of this is still the Pico's 32-byte TX FIFO draining. Raise it
+ * if the preview shows torn stripes. */
+#ifndef CAM_PREVIEW_PACE_MS
+#define CAM_PREVIEW_PACE_MS 12u
+#endif
+
+/* ---- CLT_CAM_CAPTURE: capture, hold the JPEG, stream the preview ---- */
+static void handle_cam_capture(const uint8_t *payload, uint16_t len) {
+  ClaudeLinkCamReq req = { .want_autofocus = 1 };
+  if (len >= sizeof(req)) memcpy(&req, payload, sizeof(req));
+
+  camera_photo ph;
+  if (camera_take_photo(req.want_autofocus != 0, &ph) != 0) {
+    send_err(CLE_CAMERA, 0, camera_error());
+    return;
+  }
+
+  ClaudeLinkCamPreview info = {
+    .width = CAM_PREVIEW_W,
+    .height = CAM_PREVIEW_H,
+    .format = ph.preview_format,
+    .reserved = 0,
+    .total_bytes = ph.preview_bytes,
+    .jpeg_bytes = (uint32_t)ph.jpeg_len,
+    .jpeg_width = ph.jpeg_w,
+    .jpeg_height = ph.jpeg_h,
+  };
+  link_send(CLT_CAM_PREVIEW_INFO, &info, sizeof(info));
+  sleep_ms(CAM_PREVIEW_PACE_MS);
+
+  static uint8_t frame[CLAUDE_LINK_MAX_PAYLOAD];
+  for (uint32_t off = 0; off < ph.preview_bytes; off += CLAUDE_CAM_PREVIEW_CHUNK) {
+    uint32_t k = ph.preview_bytes - off;
+    if (k > CLAUDE_CAM_PREVIEW_CHUNK) k = CLAUDE_CAM_PREVIEW_CHUNK;
+    ClaudeLinkCamPreviewData hdr = { .offset = off };
+    memcpy(frame, &hdr, sizeof(hdr));
+    memcpy(frame + sizeof(hdr), ph.preview + off, k);
+    link_send(CLT_CAM_PREVIEW_DATA, frame, (uint16_t)(sizeof(hdr) + k));
+    sleep_ms(CAM_PREVIEW_PACE_MS);
+  }
+
+  send_result((uint32_t)ph.jpeg_len, 0);   /* total_text_bytes = JPEG bytes held */
+}
+#endif /* WITH_CAMERA */
+
 /* ---- CLT_API_REQUEST handler ---- */
 static void handle_api_request(const uint8_t *payload, uint16_t len) {
   if (len < sizeof(ClaudeLinkApiRequest)) {
@@ -138,6 +199,19 @@ static void handle_api_request(const uint8_t *payload, uint16_t len) {
   if (plen > sizeof(promptbuf)) plen = sizeof(promptbuf);
   memcpy(promptbuf, payload + sizeof(hdr), plen);
 
+  /* Photo attach: refuse rather than silently answer without the image. */
+  const uint8_t *jpeg = NULL;
+  size_t jpeg_len = 0;
+  if (hdr.attach_image) {
+#if WITH_CAMERA
+    jpeg = camera_held_jpeg(&jpeg_len);
+    if (!jpeg) { send_err(CLE_CAMERA, 0, "no photo held - take one first"); return; }
+#else
+    send_err(CLE_CAMERA, 0, "firmware built without camera");
+    return;
+#endif
+  }
+
   if (!wifi_is_up()) {
     send_err(CLE_WIFI_DOWN, 0, err_text(CLE_WIFI_DOWN));
     return;
@@ -156,12 +230,25 @@ static void handle_api_request(const uint8_t *payload, uint16_t len) {
   r.on_text = stream_cb;
   r.should_cancel = cancel_cb;
   r.user = NULL;
+  r.image_jpeg = jpeg;
+  r.image_len = jpeg_len;
+#if WITH_CAMERA
+  if (jpeg) {
+    char msg[48];
+    snprintf(msg, sizeof(msg), "attaching photo (%u bytes)", (unsigned)jpeg_len);
+    log_line(msg);
+    r.on_upload = upload_cb;
+  }
+#endif
 
   claude_api_request(&r);
 
   g_in_request = false;
 
   if (r.error == CLE_NONE) {
+#if WITH_CAMERA
+    if (jpeg) camera_discard();   /* one photo, one request; kept on failure for a retry */
+#endif
     send_result(r.total_text_bytes, r.http_status);
   } else {
     uint16_t detail = (r.error == CLE_HTTP) ? r.http_status : 0;
@@ -242,6 +329,23 @@ static void dispatch(uint8_t type, const uint8_t *payload, uint16_t len, void *u
       /* No request running; nothing to cancel. */
       break;
 
+    case CLT_CAM_CAPTURE:
+#if WITH_CAMERA
+      handle_cam_capture(payload, len);
+#else
+      send_err(CLE_CAMERA, 0, "firmware built without camera");
+#endif
+      break;
+
+    case CLT_CAM_DISCARD:
+#if WITH_CAMERA
+      camera_discard();
+      send_result(0, 0);
+#else
+      send_err(CLE_CAMERA, 0, "firmware built without camera");
+#endif
+      break;
+
     default:
       /* CLT_PONG and unknown types: ignore. */
       break;
@@ -287,6 +391,12 @@ int main(void) {
   } else {
     log_line("Wi-Fi radio ready");
   }
+
+#if WITH_CAMERA
+  /* Probe the camera (non-fatal: capture retries the probe). */
+  camera_set_log(log_line);
+  camera_selftest();
+#endif
 
   log_line("ready; waiting for calculator");
 

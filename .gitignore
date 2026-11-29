@@ -1,5 +1,6 @@
 # Build outputs
 numworks-app/output/
+build-check/
 pico/build/
 
 # Toolchain / deps fetched locally

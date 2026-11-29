@@ -27,6 +27,15 @@ typedef struct {
   uint16_t    max_tokens;     /* clamped to CLAUDE_API_MAX_TOKENS_CEIL */
   uint8_t     stream;         /* 1 => request SSE and stream chunks */
 
+  /* --- optional image (WITH_CAMERA builds only; ignored otherwise) ---
+   * When set, the JPEG is sent as a base64 image block ahead of the prompt and
+   * the body is streamed (see claude_body.h). The buffer must stay valid and
+   * unchanged for the whole call. */
+  const uint8_t *image_jpeg;
+  size_t         image_len;
+  /* optional: upload progress for the image body (bytes of body sent/total) */
+  void (*on_upload)(size_t sent, size_t total, void *user);
+
   /* --- callbacks (user context in `user`) --- */
   void (*on_text)(const char *text, size_t len, void *user);
   int  (*should_cancel)(void *user);   /* polled during the request; !=0 aborts */

@@ -56,6 +56,10 @@ that, all calculator <-> Pico traffic is ordinary polled UART.
 - Pick a model (`claude-opus-4-8`, `claude-sonnet-4-5`, `claude-haiku-4-5`, or a
   custom id).
 - Ask a prompt and watch the reply **stream** back into a scrolling console.
+- **Optional camera (vision):** photograph a page with an ArduCAM Mega on the
+  Pico, preview it on the calculator, and attach it to your next question.
+  Compile-time option on both sides (`make CAMERA=1`, `-DWITH_CAMERA=ON`); see
+  [`docs/camera.md`](docs/camera.md).
 - A compact, CRC-checked framed link (`shared/claude_link.h`) that resynchronises
   after noise or a reset.
 
@@ -79,6 +83,7 @@ N0120-Claude/
     ├── architecture.md  <- the MPU problem and the SWD-assisted-UART solution
     ├── wiring.md        <- pin-to-pin wiring, SWD pads, voltage notes
     ├── pinout.md        <- candidate USART pin maps; which macros to edit
+    ├── camera.md        <- optional camera: wiring, build switch, focus, bring-up
     └── troubleshooting.md
 ```
 

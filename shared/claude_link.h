@@ -50,7 +50,7 @@
 
 /* Protocol version. Bumped on any breaking change to the message set. Exchanged
  * in HELLO so the two sides can refuse to talk if mismatched. */
-#define CLAUDE_LINK_VERSION        1u
+#define CLAUDE_LINK_VERSION        2u   /* v2: camera messages + attach_image */
 
 typedef enum {
   /* --- Session / liveness (either direction) --- */
@@ -69,6 +69,14 @@ typedef enum {
   CLT_API_REQUEST  = 0x21, /* payload: ClaudeLinkApiRequest header + prompt */
   CLT_API_CANCEL   = 0x22, /* payload: none */
 
+  /* --- Camera (calculator -> Pico). Only acted on by WITH_CAMERA firmware;
+   *     other firmware answers CLT_ERR/CLE_CAMERA. --- */
+  CLT_CAM_CAPTURE  = 0x23, /* payload: optional ClaudeLinkCamReq. Answered by
+                            * CLT_LOG*, CLT_CAM_PREVIEW_INFO, CLT_CAM_PREVIEW_DATA*,
+                            * then terminal CLT_RESULT (total_text_bytes = JPEG
+                            * bytes held) or CLT_ERR. */
+  CLT_CAM_DISCARD  = 0x24, /* payload: none; drop any held image. -> CLT_RESULT */
+
   /* --- Responses (Pico -> calculator) --- */
   CLT_WIFI_AP      = 0x30, /* streamed: ClaudeLinkWifiAp, one per network */
   CLT_WIFI_STATE   = 0x31, /* payload: ClaudeLinkWifiState */
@@ -76,6 +84,9 @@ typedef enum {
   CLT_RESULT       = 0x41, /* payload: ClaudeLinkResult, terminal success */
   CLT_ERR          = 0x42, /* payload: ClaudeLinkErr, terminal failure */
   CLT_LOG          = 0x43, /* payload: UTF-8 debug text, advisory only */
+  CLT_CAM_PREVIEW_INFO = 0x44, /* payload: ClaudeLinkCamPreview */
+  CLT_CAM_PREVIEW_DATA = 0x45, /* payload: ClaudeLinkCamPreviewData header +
+                                * up to CLAUDE_CAM_PREVIEW_CHUNK preview bytes */
 } ClaudeLinkType;
 
 /* Error codes carried in ClaudeLinkErr.code. */
@@ -92,6 +103,7 @@ typedef enum {
   CLE_OOM           = 9,
   CLE_CANCELLED     = 10,
   CLE_INTERNAL      = 11,
+  CLE_CAMERA        = 12, /* no camera / capture or SPI failure / no held image */
 } ClaudeLinkError;
 
 /* Wi-Fi association state for CLT_WIFI_STATE. */
@@ -145,8 +157,14 @@ typedef struct CLT_PACKED {
   uint16_t max_tokens;    /* clamped by the Pico to a sane ceiling */
   char     model[48];     /* NUL-terminated model id, e.g. claude-opus-4-8 */
   uint8_t  stream;        /* 1 => reply delivered as CLT_STREAM chunks */
-  uint8_t  reserved[3];
+  uint8_t  attach_image;  /* 1 => attach the JPEG held by the last CLT_CAM_CAPTURE
+                           * (was reserved[0]; old senders zero it) */
+  uint8_t  reserved[2];
 } ClaudeLinkApiRequest;
+
+/* attach_image reused a reserved byte: the header must stay 56 bytes so v1 and
+ * v2 builds agree on where the prompt starts. */
+_Static_assert(sizeof(ClaudeLinkApiRequest) == 56, "ClaudeLinkApiRequest layout changed");
 
 typedef struct CLT_PACKED {
   uint32_t total_text_bytes; /* total CLT_STREAM bytes sent before this */
@@ -160,6 +178,64 @@ typedef struct CLT_PACKED {
   uint16_t detail;        /* e.g. HTTP status for CLE_HTTP */
   char     msg[96];       /* NUL-terminated human-readable, best effort */
 } ClaudeLinkErr;
+
+/* ---- Camera ----
+ * The protocol structs are always compiled (both sides, camera build or not);
+ * only the code paths that act on them are gated by CAMERA / WITH_CAMERA. */
+
+/* Preview pixel formats (ClaudeLinkCamPreview.format). Multi-byte pixels are
+ * little-endian on the wire. */
+typedef enum {
+  CLAUDE_CAM_FMT_RGB565 = 0,  /* 2 bytes/pixel */
+  CLAUDE_CAM_FMT_RGB332 = 1,  /* 1 byte/pixel: RRRGGGBB */
+  CLAUDE_CAM_FMT_GRAY8  = 2,  /* 1 byte/pixel: luma */
+} ClaudeCamFormat;
+
+static inline uint8_t claude_cam_fmt_bpp(uint8_t fmt) {
+  return fmt == CLAUDE_CAM_FMT_RGB565 ? 2u : 1u;
+}
+
+/* Decode one wire preview pixel (at p) to native RGB565 for the display. */
+static inline uint16_t claude_cam_px_to_rgb565(uint8_t fmt, const uint8_t *p) {
+  if (fmt == CLAUDE_CAM_FMT_RGB565) return (uint16_t)(p[0] | (p[1] << 8));
+  uint8_t v = p[0];
+  if (fmt == CLAUDE_CAM_FMT_GRAY8) {
+    return (uint16_t)(((v >> 3) << 11) | ((v >> 2) << 5) | (v >> 3));
+  }
+  /* RGB332: widen each field by repeating its top bits */
+  uint8_t r3 = (uint8_t)(v >> 5), g3 = (uint8_t)((v >> 2) & 7u), b2 = (uint8_t)(v & 3u);
+  uint16_t r5 = (uint16_t)((r3 << 2) | (r3 >> 1));
+  uint16_t g6 = (uint16_t)((g3 << 3) | g3);
+  uint16_t b5 = (uint16_t)((b2 << 3) | (b2 << 1) | (b2 >> 1));
+  return (uint16_t)((r5 << 11) | (g6 << 5) | b5);
+}
+
+typedef struct CLT_PACKED {
+  uint8_t  want_autofocus;   /* 1 => single-shot AF before capture (no-op on fixed focus) */
+  uint8_t  reserved[3];
+} ClaudeLinkCamReq;
+
+typedef struct CLT_PACKED {
+  uint16_t width;            /* preview width  (e.g. 160) */
+  uint16_t height;           /* preview height (e.g. 120) */
+  uint8_t  format;           /* ClaudeCamFormat */
+  uint8_t  reserved;
+  uint32_t total_bytes;      /* width * height * bpp */
+  /* informational: the JPEG held for the next request */
+  uint32_t jpeg_bytes;
+  uint16_t jpeg_width;
+  uint16_t jpeg_height;
+} ClaudeLinkCamPreview;
+
+/* Each CLT_CAM_PREVIEW_DATA carries its byte offset into the preview, so a
+ * frame dropped on a CRC error leaves a gap instead of shifting every later
+ * row. Chunks are a multiple of 4 bytes, so no pixel straddles two frames. */
+typedef struct CLT_PACKED {
+  uint32_t offset;
+} ClaudeLinkCamPreviewData;
+
+#define CLAUDE_CAM_PREVIEW_CHUNK \
+  ((CLAUDE_LINK_MAX_PAYLOAD - (unsigned)sizeof(ClaudeLinkCamPreviewData)) & ~3u)
 
 /* ---- CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF, no reflection) ---- */
 static inline uint16_t claude_link_crc16(const uint8_t *data, size_t len) {
