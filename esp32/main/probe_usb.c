@@ -138,8 +138,13 @@ void tud_vendor_rx_cb(uint8_t idx, const uint8_t *buffer, uint32_t bufsize)
   memcpy(req, buffer, n);
   int rn = dap_process_request(req, (int)n, resp, sizeof(resp));
   if (rn > 0) {
+    /* Unbuffered (sdkconfig: vendor RX/TX bufsize 0): this copies into the
+     * endpoint buffer and starts the IN transfer itself. The host only sends
+     * the next request after reading this response, so the endpoint is free. */
     tud_vendor_n_write(idx, resp, (uint32_t)rn);
+#if CFG_TUD_VENDOR_TXRX_BUFFERED
     tud_vendor_n_write_flush(idx);
+#endif
   }
 }
 
@@ -169,8 +174,10 @@ static void cdc_rx(int itf, cdcacm_event_t *event) {
   if (!s_probe_mode) return;            /* bridge still owns the UART */
   uint8_t buf[64];
   size_t n = 0;
-  if (tinyusb_cdcacm_read((tinyusb_cdcacm_itf_t)itf, buf, sizeof(buf), &n) == ESP_OK && n)
+  while (tinyusb_cdcacm_read((tinyusb_cdcacm_itf_t)itf, buf, sizeof(buf), &n) == ESP_OK && n) {
     uart_write_bytes(CALC_UART, buf, n);
+    n = 0;
+  }
 }
 
 void probe_usb_start(void) {
