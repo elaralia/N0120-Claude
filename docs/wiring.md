@@ -103,3 +103,27 @@ There is **no public schematic** naming the N0120's exposed UART pads, so you
 
 When in doubt, **lower the baud** (e.g. 9600) while you confirm the wiring and
 clock — see [`troubleshooting.md`](troubleshooting.md).
+
+## Powering the Pico from the calculator's battery
+
+You do not need a separate USB supply for the Pico — the calculator's ~3.7 V
+LiPo can drive it:
+
+| Signal | Calculator pad | → | Pico pin | Notes |
+| --- | --- | --- | --- | --- |
+| Battery + | **`VBAT`** pad | → | **`VSYS`** (pin 39) | VSYS takes 1.8–5.5 V via the onboard buck-boost |
+| Ground | calc `GND` | — | Pico `GND` | same ground as SWD/UART |
+
+**Do not** connect the calculator's `3.3V` pad to the Pico's `3V3(OUT)` — that
+ties two regulators together. Power enters at `VSYS` only; the Pico makes its own
+3.3 V.
+
+Headroom: Wi-Fi/TLS transmit bursts spike to ~200–300 mA but are short (a single
+request), not sustained. To give the battery room:
+
+- the calculator app **auto-dims its backlight during a request** (the backlight
+  is the biggest single draw) and restores it afterward;
+- turning the calculator's screen brightness down generally also helps.
+
+Expect faster battery drain and the occasional brown-out blip under load — fine
+for experimental use, but don't rely on it for long unattended sessions.

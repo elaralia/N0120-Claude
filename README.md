@@ -4,7 +4,7 @@ Chat with the Claude API from a **NumWorks N0120** graphing calculator.
 
 The calculator has no radio and runs third-party apps unprivileged behind an
 MPU, so it cannot do networking (or even turn on a UART) by itself. A
-**Raspberry Pi Pico W**, wired to the calculator in a Raspberry Pi *debugprobe*
+**Raspberry Pi Pico 2 W** (or the original Pico W), wired to the calculator in a Raspberry Pi *debugprobe*
 arrangement, does two jobs:
 
 1. At startup it uses the calculator's **SWD** debug port to bring a USART to
@@ -22,7 +22,7 @@ entry, model choice, and a prompt/response console.
 ```
       NumWorks N0120 calculator                 Raspberry Pi Pico W
   +---------------------------------+        +-------------------------+
-  |  STM32H725  (Cortex-M7, MPU)    |        |  RP2040 + CYW43439 Wi-Fi |
+  |  STM32H725  (Cortex-M7, MPU)    |        |  RP2350 + CYW43439 WiFi  |
   |                                 |        |                         |
   |  "Claude" EADK app (unpriv.)    |        |  claude-link firmware    |
   |    UI  -> link -> polled UART   |        |    UART peer + bridge    |

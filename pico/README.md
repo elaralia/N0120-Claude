@@ -62,21 +62,42 @@ git submodule update --init --depth 1 \
 cd ..
 export PICO_SDK_PATH=$PWD/pico-sdk
 
-# 2. Configure + build
+# 2. Configure + build  (default board: Pico 2 W / RP2350)
 cd pico              # this directory
 mkdir build && cd build
-cmake -DPICO_BOARD=pico_w ..
+cmake ..                       # defaults to -DPICO_BOARD=pico2_w
 make -j4
 
-# 3. Flash: hold BOOTSEL, plug in the Pico W, copy the uf2 onto RPI-RP2
+# 3. Flash: hold BOOTSEL, plug the board in, copy the uf2 onto the RP drive
 #    -> build/claude_pico.uf2
 ```
 
 Output: `build/claude_pico.uf2` (plus `.elf`, `.bin`, `.hex`, map/dis).
 
-> **Verified**: this firmware was compiled clean (zero warnings from `src/`)
-> against Pico SDK + mbedTLS **3.6.6** with `arm-none-eabi-gcc 13.2.1`, producing
-> a ~980 KB `claude_pico.uf2`. The exact commands above are the ones used.
+### Which board?
+
+The default is the **Pico 2 W (RP2350)** — its 520 KB SRAM and faster M33+FPU make
+the mbedTLS handshake to `api.anthropic.com` noticeably smoother. To build for the
+original **Pico W (RP2040)** instead:
+
+```sh
+cmake -DPICO_BOARD=pico_w ..
+```
+
+`pico2_w` needs **Pico SDK ≥ 2.0.0**. Both builds are verified here with
+`arm-none-eabi-gcc 13.2.1` + mbedTLS **3.6.6**: `pico_w` → ~980 KB uf2, `pico2_w`
+→ ~930 KB uf2 (text 470 KB, BSS 73 KB — comfortably inside the RP2350's 520 KB).
+
+### Powering the board from the calculator's battery
+
+The Pico cannot be powered from the calculator's logic rail, but it **can** run
+off the calculator's ~3.7 V LiPo: wire the calc **`VBAT` pad → Pico `VSYS`**
+(pin 39; VSYS accepts 1.8–5.5 V via the onboard buck-boost) and share **GND**.
+Leave the two 3.3 V rails **disconnected** — never tie the calc 3V3 to the Pico
+`3V3(OUT)`. Wi-Fi/TLS bursts spike to ~200–300 mA, so expect extra drain and the
+odd brown-out; the calculator app dims its backlight during a request to free up
+headroom (the backlight is the calculator's largest draw). Turning screen
+brightness down on the calculator helps further.
 
 ### Host test for the parser
 

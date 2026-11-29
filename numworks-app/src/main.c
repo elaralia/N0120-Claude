@@ -276,8 +276,17 @@ static void ask_claude(void) {
     ui_console_render(&g_con, "Claude");
   } else {
     ask_ctx a; memset(&a, 0, sizeof(a)); a.con = &g_con;
+    /* Dim the backlight for the duration of the request. The backlight is the
+     * calculator's biggest current draw; when the Pico is powered from the
+     * calculator's own battery, cutting it gives the Wi-Fi/TLS transmit bursts
+     * (~200-300mA, short-lived) more headroom. Cut all the way to 0 during the
+     * request: the reply is not read until it is restored, when the full
+     * response is rendered. Restored right after the reply completes. */
+    uint8_t saved_brightness = eadk_backlight_brightness();
+    eadk_backlight_set_brightness(0);
     /* 60s idle budget; each stream chunk resets it inside link_pump. */
     link_pump(ask_cb, &a, 60000);
+    eadk_backlight_set_brightness(saved_brightness);
     if (a.error) {
       ui_console_append(&g_con, "\n[error] ", 9);
       ui_console_append(&g_con, a.errmsg, strlen(a.errmsg));

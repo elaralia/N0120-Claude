@@ -8,8 +8,12 @@
 
 cmake_minimum_required(VERSION 3.13)
 
-# Pico W: needed for CYW43 (Wi-Fi) support.
-set(PICO_BOARD pico_w CACHE STRING "Board type")
+# Board: pick a CYW43 (Wi-Fi) board. Default is the Pico 2 W (RP2350): more SRAM
+# and a faster M33 with an FPU, which makes the mbedTLS handshake to
+# api.anthropic.com noticeably smoother than on the original Pico W (RP2040).
+# Override for the older board with:  cmake -DPICO_BOARD=pico_w ..
+# (pico2_w needs Pico SDK >= 2.0.0 and an RP2350-capable arm-none-eabi-gcc.)
+set(PICO_BOARD pico2_w CACHE STRING "Board type (pico2_w or pico_w)")
 
 # Pull in the Pico SDK (PICO_SDK_PATH must be set in the environment).
 include(pico_sdk_import.cmake)
