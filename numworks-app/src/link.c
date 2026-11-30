@@ -51,6 +51,9 @@ int link_pump(link_frame_cb cb, void *ctx, uint32_t timeout_ms) {
 
 /* --- handshake --- */
 typedef struct { bool ok; } hs_ctx;
+static uint8_t g_peer_version = 0;
+
+uint8_t link_peer_version(void) { return g_peer_version; }
 
 static bool hs_cb(uint8_t type, const uint8_t *payload, uint16_t len,
                   void *ctxp) {
@@ -58,7 +61,10 @@ static bool hs_cb(uint8_t type, const uint8_t *payload, uint16_t len,
   if (type == CLT_HELLO && len >= sizeof(ClaudeLinkHello)) {
     ClaudeLinkHello h;
     memcpy(&h, payload, sizeof(h));
-    c->ok = (h.version == CLAUDE_LINK_VERSION);
+    /* Accept any version: v1 and v2 share every struct layout, and the caller
+     * warns on a mismatch. Refusing here made an old Pico look unreachable. */
+    g_peer_version = h.version;
+    c->ok = true;
     return false;   /* done */
   }
   if (type == CLT_PONG) { c->ok = true; return false; }
@@ -67,6 +73,7 @@ static bool hs_cb(uint8_t type, const uint8_t *payload, uint16_t len,
 
 bool link_handshake(uint32_t timeout_ms) {
   uart_flush_rx();
+  g_peer_version = 0;
   ClaudeLinkHello hello = {
     .version = CLAUDE_LINK_VERSION,
     .role = 0,                       /* calculator */

@@ -203,12 +203,19 @@ pushed one at a time out of the USART data register.
 | calc → Pico | `CLT_API_KEY_SET` (0x20) | store the Anthropic key on the Pico |
 | calc → Pico | `CLT_API_REQUEST` (0x21) | `ClaudeLinkApiRequest` header + prompt |
 | calc → Pico | `CLT_API_CANCEL` (0x22) | cancel the in-flight request |
+| calc → Pico | `CLT_CAM_CAPTURE` (0x23) | take a photo (`ClaudeLinkCamReq`); camera builds, see [camera.md](camera.md) |
+| calc → Pico | `CLT_CAM_DISCARD` (0x24) | drop the held photo |
 | Pico → calc | `CLT_WIFI_AP` (0x30) | one scan result (`ClaudeLinkWifiAp`), streamed |
 | Pico → calc | `CLT_WIFI_STATE` (0x31) | Wi-Fi state (`ClaudeLinkWifiState`) |
 | Pico → calc | `CLT_STREAM` (0x40) | a UTF-8 chunk of the reply |
 | Pico → calc | `CLT_RESULT` (0x41) | terminal success (`ClaudeLinkResult`) |
 | Pico → calc | `CLT_ERR` (0x42) | terminal failure (`ClaudeLinkErr`, `CLE_*` code) |
 | Pico → calc | `CLT_LOG` (0x43) | advisory debug text |
+| Pico → calc | `CLT_CAM_PREVIEW_INFO` (0x44) | preview size/format + held JPEG info (`ClaudeLinkCamPreview`) |
+| Pico → calc | `CLT_CAM_PREVIEW_DATA` (0x45) | preview pixels: `u32` offset + ≤508 bytes |
+
+`ClaudeLinkApiRequest.attach_image` (protocol v2, a former reserved byte)
+attaches the held photo to that request.
 
 Every calculator request is answered by zero or more streamed frames and exactly
 one terminal frame (`CLT_RESULT`/`CLT_WIFI_STATE` on success, `CLT_ERR` on

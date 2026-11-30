@@ -1,0 +1,41 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  all-variants:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib cmake
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Pico SDK 2.2.0
+        run: |
+          git clone --depth 1 --branch 2.2.0 https://github.com/raspberrypi/pico-sdk "$RUNNER_TEMP/pico-sdk"
+          git -C "$RUNNER_TEMP/pico-sdk" submodule update --init --depth 1 \
+            lib/cyw43-driver lib/lwip lib/mbedtls lib/tinyusb
+
+      - name: Build camera/non-camera variants + host tests
+        run: PICO_SDK_PATH="$RUNNER_TEMP/pico-sdk" tools/check-builds.sh "$RUNNER_TEMP/out"
+
+  esp32-stamp:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ESP32-S3 firmware (Stamp-S3Bat)
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v5.5
+          target: esp32s3
+          path: esp32

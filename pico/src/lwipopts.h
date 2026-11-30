@@ -18,7 +18,13 @@
 /* Memory. mbedTLS needs a fair bit of lwIP pbuf/heap headroom. */
 #define MEM_LIBC_MALLOC             0
 #define MEM_ALIGNMENT               4
+#if WITH_CAMERA
+/* Image uploads keep the send window full of copied (PBUF_RAM) TLS records;
+ * size the heap to hold a whole TCP_SND_BUF so writes are not starved. */
+#define MEM_SIZE                    16000
+#else
 #define MEM_SIZE                    8000
+#endif
 #define MEMP_NUM_TCP_SEG            32
 #define MEMP_NUM_ARP_QUEUE          10
 #define PBUF_POOL_SIZE              24

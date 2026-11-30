@@ -20,6 +20,10 @@ MPU window; the UART carries all data afterwards.
 | **UART RX** | GP5 (Pico RX) | ← | USART **TX** pin (default **PB4**, NJTRST) | calc talks, Pico listens |
 | **GND** (common) | GND | — | calc GND | one common ground is enough |
 
+Optional camera (camera builds only): an ArduCAM Mega on the Pico's SPI0,
+GP16–GP19 plus 3V3/GND. It does not touch the calculator. See
+[`camera.md`](camera.md#wiring-spi0).
+
 Key points:
 
 - **Cross TX and RX.** Pico **TX → STM32 RX**, Pico **RX ← STM32 TX**. Wiring

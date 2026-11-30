@@ -2,6 +2,8 @@
 # Structure mirrors numworks/epsilon-sample-app-c (BSD-3-Clause).
 #
 #   make build   -> output/app.nwa   (install via my.numworks.com or `make run`)
+#   make CAMERA=1 build -> same, with the "Take photo" (vision) feature; needs
+#                  Pico firmware built with -DWITH_CAMERA=ON (docs/camera.md)
 #   make run     -> build + install over USB with nwlink
 #   make clean
 #
@@ -38,6 +40,9 @@ CFLAGS += $(shell $(NWLINK) eadk-cflags)
 CFLAGS += -I$(SHARED)
 CFLAGS += -Os -Wall -Wextra
 CFLAGS += -ggdb
+ifeq ($(CAMERA),1)
+CFLAGS += -DCAMERA=1
+endif
 LDFLAGS = -Wl,--relocatable
 LDFLAGS += -nostartfiles
 LDFLAGS += --specs=nano.specs

@@ -5,6 +5,9 @@
 #   mkdir build && cd build
 #   cmake .. && make -j4
 #   -> claude_pico.uf2  (drag onto the RPI-RP2 drive in BOOTSEL mode)
+#
+# Camera / vision variant (ArduCAM Mega on SPI0, Pico 2 W only; docs/camera.md):
+#   cmake -DPICO_BOARD=pico2_w -DWITH_CAMERA=ON .. && make -j4
 
 cmake_minimum_required(VERSION 3.13)
 
@@ -14,6 +17,13 @@ cmake_minimum_required(VERSION 3.13)
 # Override for the older board with:  cmake -DPICO_BOARD=pico_w ..
 # (pico2_w needs Pico SDK >= 2.0.0 and an RP2350-capable arm-none-eabi-gcc.)
 set(PICO_BOARD pico2_w CACHE STRING "Board type (pico2_w or pico_w)")
+
+option(WITH_CAMERA "Build the ArduCAM Mega camera/vision path" OFF)
+if (WITH_CAMERA AND NOT PICO_BOARD STREQUAL "pico2_w")
+  # The held JPEG (224 KB) + preview + mbedTLS/lwIP need the RP2350's 520 KB
+  # SRAM; they do not fit an RP2040 (Pico W, 264 KB).
+  message(FATAL_ERROR "WITH_CAMERA requires PICO_BOARD=pico2_w (got ${PICO_BOARD})")
+endif()
 
 # Pull in the Pico SDK (PICO_SDK_PATH must be set in the environment).
 include(pico_sdk_import.cmake)
@@ -26,6 +36,7 @@ pico_sdk_init()
 
 add_executable(claude_pico
     src/main.c
+    src/bridge.c                # calculator message dispatcher (shared with ../esp32)
     src/link.c
     src/swd.c
     src/swd_bringup.c
@@ -51,6 +62,18 @@ target_link_libraries(claude_pico
     hardware_gpio
     hardware_flash                              # reserved for optional key persistence
 )
+
+if (WITH_CAMERA)
+  target_compile_definitions(claude_pico PRIVATE WITH_CAMERA=1)
+  target_sources(claude_pico PRIVATE
+      src/camera.c
+      src/camera_arducam_mega.c
+      src/cam_preview.c
+      src/base64.c
+      src/claude_body.c
+  )
+  target_link_libraries(claude_pico hardware_spi)
+endif()
 
 # Console on USB-CDC; uart0 left free (board_config.h uses it as a raw log pin).
 pico_enable_stdio_usb(claude_pico 1)

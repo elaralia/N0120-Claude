@@ -1,0 +1,207 @@
+/* cam_esp.c — camera.h (high-level API) on esp32-camera, Stamp-AddOn Cam3660.
+ *
+ * Differences from the Pico/ArduCAM build, same contract to bridge.c:
+ *   - The sensor is initialised per capture and shut down afterwards, so the
+ *     OV3660 draws nothing between photos.
+ *   - The preview is decoded from the JPEG itself (1/8 scale), so it is
+ *     exactly the photo Claude receives, not a second exposure.
+ *   - The JPEG is held in PSRAM, so the hold buffer is far larger than the
+ *     Pico's 224 KB.
+ * The Cam3660 is fixed focus: sharp from ~20 cm (M5Stack spec), so hold a page
+ * a little further away than with an autofocus module. want_autofocus is
+ * accepted and ignored.
+ */
+#include "../../pico/src/camera.h"
+#include "../../pico/src/cam_preview.h"
+#include "claude_link.h"
+
+#include <stdarg.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "esp_camera.h"
+#include "img_converters.h"
+#include "esp_heap_caps.h"
+#include "driver/gpio.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "bridge_config.h"
+
+#define ESP_JPEG_CAP     (1024u * 1024u)   /* PSRAM hold buffer for the JPEG */
+#define JPEG_W           1280u             /* FRAMESIZE_SXGA: ~1.3 MP, see docs */
+#define JPEG_H           1024u
+#define DEC_W            (JPEG_W / 8u)     /* 160 */
+#define DEC_H            (JPEG_H / 8u)     /* 128 -> cropped to 120 */
+#define SETTLE_FRAMES    4                 /* let auto-exposure/white-balance settle */
+
+_Static_assert(DEC_W == CAM_PREVIEW_W && DEC_H >= CAM_PREVIEW_H, "preview geometry");
+
+static camera_log_fn g_log;
+static char          g_err[96] = "camera not initialised";
+static bool          g_ready;
+static camera_info   g_info;
+static uint16_t      g_pid;
+
+static uint8_t *g_jpeg;                   /* PSRAM */
+static size_t   g_jpeg_len;
+static uint8_t *g_dec;                    /* PSRAM: DEC_W*DEC_H RGB565 */
+static uint8_t  g_preview[CAM_PREVIEW_W * CAM_PREVIEW_H * 2u];
+
+void camera_set_log(camera_log_fn fn) { g_log = fn; }
+
+static void logf_(const char *fmt, ...) {
+  if (!g_log) return;
+  char line[96];
+  va_list ap;
+  va_start(ap, fmt);
+  vsnprintf(line, sizeof(line), fmt, ap);
+  va_end(ap);
+  g_log(line);
+}
+
+int camera_fail(const char *fmt, ...) {
+  va_list ap;
+  va_start(ap, fmt);
+  vsnprintf(g_err, sizeof(g_err), fmt, ap);
+  va_end(ap);
+  return -1;
+}
+
+const char *camera_error(void) { return g_err; }
+bool camera_ready(void) { return g_ready; }
+const camera_info *camera_get_info(void) { return g_ready ? &g_info : NULL; }
+const uint8_t *camera_held_jpeg(size_t *len) {
+  if (len) *len = g_jpeg_len;
+  return g_jpeg_len ? g_jpeg : NULL;
+}
+void camera_discard(void) { g_jpeg_len = 0; }
+
+static camera_config_t make_config(void) {
+  camera_config_t c = {
+    .pin_pwdn = BOARD_CAM_PIN_PWDN,
+    .pin_reset = BOARD_CAM_PIN_RESET,
+    .pin_xclk = BOARD_CAM_PIN_XCLK,
+    .pin_sccb_sda = -1,                   /* use the bus main.c already created */
+    .pin_sccb_scl = -1,
+    .pin_d7 = BOARD_CAM_PIN_D7, .pin_d6 = BOARD_CAM_PIN_D6,
+    .pin_d5 = BOARD_CAM_PIN_D5, .pin_d4 = BOARD_CAM_PIN_D4,
+    .pin_d3 = BOARD_CAM_PIN_D3, .pin_d2 = BOARD_CAM_PIN_D2,
+    .pin_d1 = BOARD_CAM_PIN_D1, .pin_d0 = BOARD_CAM_PIN_D0,
+    .pin_vsync = BOARD_CAM_PIN_VSYNC,
+    .pin_href = BOARD_CAM_PIN_HREF,
+    .pin_pclk = BOARD_CAM_PIN_PCLK,
+    .xclk_freq_hz = BOARD_CAM_XCLK_HZ,
+    .ledc_timer = LEDC_TIMER_0,
+    .ledc_channel = LEDC_CHANNEL_0,
+    .pixel_format = PIXFORMAT_JPEG,
+    .frame_size = FRAMESIZE_SXGA,
+    .jpeg_quality = 10,                   /* 0-63, lower = better */
+    .fb_count = 1,
+    .fb_location = CAMERA_FB_IN_PSRAM,
+    .grab_mode = CAMERA_GRAB_LATEST,
+    .sccb_i2c_port = BOARD_I2C_PORT,
+  };
+  return c;
+}
+
+static int power_up(void) {
+  camera_config_t c = make_config();
+  esp_err_t e = esp_camera_init(&c);
+  if (e != ESP_OK) return camera_fail("camera init failed (%s) - check the BTB connector", esp_err_to_name(e));
+  sensor_t *s = esp_camera_sensor_get();
+  if (!s) { esp_camera_deinit(); return camera_fail("no sensor"); }
+  s->set_hmirror(s, BRIDGE_CAM_HMIRROR);
+  s->set_vflip(s, BRIDGE_CAM_VFLIP);
+  g_pid = s->id.PID;
+  g_info.sensor_id = (uint8_t)(s->id.PID & 0xFFu);
+  g_info.name = s->id.PID == OV3660_PID ? "OV3660 (Cam3660)" : "camera";
+  g_info.has_autofocus = false;
+  g_info.rgb565_big_endian = BRIDGE_PREVIEW_RGB565_BE;
+  return 0;
+}
+
+static void power_down(void) {
+  esp_camera_deinit();
+  /* Hold PWDN high so the sensor stays in power-down between photos. */
+  gpio_set_direction(BOARD_CAM_PIN_PWDN, GPIO_MODE_OUTPUT);
+  gpio_set_level(BOARD_CAM_PIN_PWDN, 1);
+}
+
+int camera_init(void) {
+  if (!g_jpeg) g_jpeg = heap_caps_malloc(ESP_JPEG_CAP, MALLOC_CAP_SPIRAM);
+  if (!g_dec)  g_dec  = heap_caps_malloc(DEC_W * DEC_H * 2u, MALLOC_CAP_SPIRAM);
+  if (!g_jpeg || !g_dec) return camera_fail("out of PSRAM");
+  if (power_up() != 0) { g_ready = false; return -1; }
+  power_down();
+  g_ready = true;
+  return 0;
+}
+
+int camera_selftest(void) {
+  int rc = camera_init();
+  if (rc == 0) logf_("camera: %s (PID 0x%04x), fixed focus", g_info.name, (unsigned)g_pid);
+  else         logf_("camera selftest FAILED: %s", g_err);
+  return rc;
+}
+
+/* JPEG -> 1/8-scale RGB565 -> centre-cropped 160x120 preview in wire format. */
+static int make_preview(camera_photo *out) {
+  if (!jpg2rgb565_bounded(g_jpeg, g_jpeg_len, g_dec, DEC_W * DEC_H * 2u, JPG_SCALE_8X))
+    return camera_fail("preview decode failed");
+  const uint8_t fmt = CAM_PREVIEW_FORMAT;
+  const size_t out_row = (size_t)CAM_PREVIEW_W * claude_cam_fmt_bpp(fmt);
+  const unsigned top = (DEC_H - CAM_PREVIEW_H) / 2u;
+  for (unsigned y = 0; y < CAM_PREVIEW_H; y++) {
+    cam_preview_convert_row(g_dec + (size_t)(y + top) * DEC_W * 2u, DEC_W, 1,
+                            g_info.rgb565_big_endian, fmt, g_preview + y * out_row);
+  }
+  out->preview = g_preview;
+  out->preview_format = fmt;
+  out->preview_bytes = (uint32_t)(out_row * CAM_PREVIEW_H);
+  return 0;
+}
+
+int camera_take_photo(bool want_autofocus, camera_photo *out) {
+  (void)want_autofocus;                  /* fixed-focus module */
+  memset(out, 0, sizeof(*out));
+  out->focus = -2;
+  g_jpeg_len = 0;                        /* a new capture always replaces the held image */
+  if (!g_jpeg && camera_init() != 0) return -1;
+
+  logf_("camera: capturing %ux%u", JPEG_W, JPEG_H);
+  if (power_up() != 0) { g_ready = false; return -1; }
+
+  for (int i = 0; i < SETTLE_FRAMES; i++) {
+    camera_fb_t *fb = esp_camera_fb_get();
+    if (fb) esp_camera_fb_return(fb);
+  }
+  camera_fb_t *fb = esp_camera_fb_get();
+  if (!fb) { power_down(); return camera_fail("capture timed out"); }
+  if (fb->format != PIXFORMAT_JPEG || fb->len < 4 || fb->buf[0] != 0xFF || fb->buf[1] != 0xD8) {
+    esp_camera_fb_return(fb);
+    power_down();
+    return camera_fail("not a JPEG");
+  }
+  if (fb->len > ESP_JPEG_CAP) {
+    esp_camera_fb_return(fb);
+    power_down();
+    return camera_fail("JPEG too large (%u KB)", (unsigned)(fb->len / 1024u));
+  }
+  if (fb->width != JPEG_W || fb->height != JPEG_H) {
+    unsigned w = (unsigned)fb->width, h = (unsigned)fb->height;
+    esp_camera_fb_return(fb);
+    power_down();
+    return camera_fail("unexpected frame size %ux%u", w, h);
+  }
+  memcpy(g_jpeg, fb->buf, fb->len);
+  g_jpeg_len = fb->len;
+  out->jpeg_w = (uint16_t)fb->width;
+  out->jpeg_h = (uint16_t)fb->height;
+  esp_camera_fb_return(fb);
+  power_down();
+
+  out->jpeg_len = g_jpeg_len;
+  logf_("camera: JPEG %u bytes", (unsigned)g_jpeg_len);
+  if (make_preview(out) != 0) { g_jpeg_len = 0; return -1; }
+  return 0;
+}

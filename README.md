@@ -56,6 +56,15 @@ that, all calculator <-> Pico traffic is ordinary polled UART.
 - Pick a model (`claude-opus-4-8`, `claude-sonnet-4-5`, `claude-haiku-4-5`, or a
   custom id).
 - Ask a prompt and watch the reply **stream** back into a scrolling console.
+- **Optional camera (vision):** photograph a page with an ArduCAM Mega on the
+  Pico, preview it on the calculator, and attach it to your next question.
+  Compile-time option on both sides (`make CAMERA=1`, `-DWITH_CAMERA=ON`); see
+  [`docs/camera.md`](docs/camera.md).
+- **Alternative bridge board:** an M5Stack **Stamp-S3Bat** (ESP32-S3) with its
+  OV3660 camera add-on. It's camera, battery charger and Wi-Fi bridge in one,
+  sleeps and wakes with the calculator, and becomes a **CMSIS-DAP debug probe**
+  for the calculator when plugged into a computer. See
+  [`docs/esp32-stamp.md`](docs/esp32-stamp.md).
 - A compact, CRC-checked framed link (`shared/claude_link.h`) that resynchronises
   after noise or a reset.
 
@@ -70,7 +79,10 @@ N0120-Claude/
 │   ├── Makefile         <- builds output/app.nwa (arm-none-eabi-gcc + nwlink)
 │   └── src/             <- main.c, ui.c, uart.c, link.c
 ├── pico/                <- Raspberry Pi Pico W firmware (pico-sdk)
-│   └── src/             <- swd_bringup.*, board_config.h, Wi-Fi/API bridge
+│   └── src/             <- swd_bringup.*, board_config.h, Wi-Fi/API bridge;
+│                           bridge.c + the pure modules are shared with esp32/
+├── esp32/               <- ESP-IDF firmware for the M5Stack Stamp-S3Bat (+ Cam3660)
+│   └── main/            <- board implementations, CMSIS-DAP probe (Free-DAP)
 ├── shared/              <- headers compiled by BOTH sides (source of truth)
 │   ├── target_n0120.h       <- register map + configurable UART/MPU bring-up
 │   ├── claude_link.h        <- wire protocol: message set + CRC
@@ -79,6 +91,8 @@ N0120-Claude/
     ├── architecture.md  <- the MPU problem and the SWD-assisted-UART solution
     ├── wiring.md        <- pin-to-pin wiring, SWD pads, voltage notes
     ├── pinout.md        <- candidate USART pin maps; which macros to edit
+    ├── camera.md        <- optional camera: wiring, build switch, focus, bring-up
+    ├── esp32-stamp.md   <- Stamp-S3Bat bridge: wiring, charging, sleep, probe mode
     └── troubleshooting.md
 ```
 

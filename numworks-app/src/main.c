@@ -53,7 +53,17 @@ static bool connect_pico(void) {
       eadk_timing_msleep(600);
       continue;
     }
-    if (link_handshake(1500)) return true;
+    if (link_handshake(1500)) {
+      uint8_t pv = link_peer_version();
+      if (pv != 0 && pv != CLAUDE_LINK_VERSION) {
+        char l2[UI_COLS + 1];
+        snprintf(l2, sizeof(l2), "Pico protocol v%u, app v%u: update both", pv,
+                 (unsigned)CLAUDE_LINK_VERSION);
+        splash("Warning: version mismatch", l2, UI_ACCENT);
+        int32_t wt = 3000; eadk_event_get(&wt);
+      }
+      return true;
+    }
     eadk_timing_msleep(400);
   }
   return false;
@@ -214,6 +224,7 @@ typedef struct {
   UiConsole *con;
   bool done;
   bool error;
+  uint8_t errcode;
   char errmsg[96];
 } ask_ctx;
 
@@ -231,7 +242,9 @@ static bool ask_cb(uint8_t ty, const uint8_t *p, uint16_t len, void *cx) {
   if (ty == CLT_ERR) {
     a->error = true; a->done = true;
     if (len >= 4) {
-      ClaudeLinkErr er; memcpy(&er, p, sizeof(er) < len ? sizeof(er) : len);
+      ClaudeLinkErr er; memset(&er, 0, sizeof(er));
+      memcpy(&er, p, sizeof(er) < len ? sizeof(er) : len);
+      a->errcode = er.code;
       strncpy(a->errmsg, er.msg, sizeof(a->errmsg) - 1);
     }
     return false;
@@ -239,9 +252,170 @@ static bool ask_cb(uint8_t ty, const uint8_t *p, uint16_t len, void *cx) {
   return true;
 }
 
+#ifdef CAMERA
+/* ---------------- Camera ---------------- */
+/* The JPEG itself lives on the Pico; the app only tracks that one is attached
+ * to the next "Ask Claude" request. */
+static bool g_photo_attached = false;
+
+/* Preview is drawn straight to the screen as chunks arrive, scaled up to fill
+ * as much of 320x240 as an integer factor allows (x2 for 160x120). No frame
+ * buffer: each chunk becomes a few row runs pushed as scale-high rects. */
+#define CAM_MAX_SCALE 4
+typedef struct {
+  bool got_info, done, error;
+  ClaudeLinkCamPreview info;
+  uint16_t scale, x0, y0;
+  char errmsg[96];
+} cam_ctx;
+
+static void cam_draw_chunk(cam_ctx *c, uint32_t off, const uint8_t *p, uint16_t n) {
+  static eadk_color_t px[EADK_SCREEN_WIDTH * CAM_MAX_SCALE];
+  const uint8_t bpp = claude_cam_fmt_bpp(c->info.format);
+  const uint16_t w = c->info.width, s = c->scale;
+  uint32_t idx = off / bpp, end = (off + n) / bpp;
+  if (end > (uint32_t)w * c->info.height) end = (uint32_t)w * c->info.height;
+  while (idx < end) {
+    uint16_t row = (uint16_t)(idx / w), col = (uint16_t)(idx % w);
+    uint16_t run = (uint16_t)(w - col);
+    if (run > end - idx) run = (uint16_t)(end - idx);
+    const uint8_t *src = p + (idx * bpp - off);
+    uint16_t rw = (uint16_t)(run * s);
+    for (uint16_t i = 0; i < run; i++) {
+      eadk_color_t v = claude_cam_px_to_rgb565(c->info.format, src + (size_t)i * bpp);
+      for (uint16_t k = 0; k < s; k++) px[i * s + k] = v;
+    }
+    for (uint16_t r = 1; r < s; r++) memcpy(px + (size_t)r * rw, px, (size_t)rw * sizeof(px[0]));
+    eadk_rect_t rect = { (uint16_t)(c->x0 + col * s), (uint16_t)(c->y0 + row * s), rw, s };
+    eadk_display_push_rect(rect, px);
+    idx += run;
+  }
+}
+
+static bool cam_cb(uint8_t ty, const uint8_t *p, uint16_t len, void *cx) {
+  cam_ctx *c = cx;
+  switch (ty) {
+    case CLT_LOG:
+      /* Progress ("autofocus...", "JPEG 1280x1024") until pixels start. */
+      if (!c->got_info) {
+        char line[UI_COLS + 1];
+        size_t k = len < UI_COLS ? len : UI_COLS;
+        memset(line, ' ', UI_COLS); line[UI_COLS] = 0;
+        memcpy(line, p, k);
+        for (size_t i = 0; i < k; i++) if ((unsigned char)line[i] < 0x20) line[i] = ' ';
+        ui_text(0, 8, line, UI_DIM, eadk_color_black);
+      }
+      return true;
+    case CLT_CAM_PREVIEW_INFO: {
+      if (len < sizeof(ClaudeLinkCamPreview)) return true;
+      memcpy(&c->info, p, sizeof(c->info));
+      const uint16_t w = c->info.width, h = c->info.height;
+      if (w == 0 || h == 0 || w > EADK_SCREEN_WIDTH || h > EADK_SCREEN_HEIGHT ||
+          c->info.total_bytes != (uint32_t)w * h * claude_cam_fmt_bpp(c->info.format)) {
+        c->error = true; c->done = true;
+        strncpy(c->errmsg, "bad preview header", sizeof(c->errmsg) - 1);
+        return false;
+      }
+      uint16_t s = EADK_SCREEN_WIDTH / w;
+      if (EADK_SCREEN_HEIGHT / h < s) s = EADK_SCREEN_HEIGHT / h;
+      if (s > CAM_MAX_SCALE) s = CAM_MAX_SCALE;
+      c->scale = s;
+      c->x0 = (uint16_t)((EADK_SCREEN_WIDTH - w * s) / 2);
+      c->y0 = (uint16_t)((EADK_SCREEN_HEIGHT - h * s) / 2);
+      c->got_info = true;
+      return true;
+    }
+    case CLT_CAM_PREVIEW_DATA: {
+      if (!c->got_info || len < sizeof(ClaudeLinkCamPreviewData)) return true;
+      ClaudeLinkCamPreviewData hd;
+      memcpy(&hd, p, sizeof(hd));
+      uint16_t n = (uint16_t)(len - sizeof(hd));
+      if (hd.offset < c->info.total_bytes && n <= c->info.total_bytes - hd.offset)
+        cam_draw_chunk(c, hd.offset, p + sizeof(hd), n);
+      return true;
+    }
+    case CLT_RESULT:
+      c->done = true;
+      return false;
+    case CLT_ERR:
+      c->error = true; c->done = true;
+      if (len >= 4) {
+        ClaudeLinkErr er; memset(&er, 0, sizeof(er));
+        memcpy(&er, p, sizeof(er) < len ? sizeof(er) : len);
+        strncpy(c->errmsg, er.msg, sizeof(c->errmsg) - 1);
+      }
+      return false;
+    default:
+      return true;
+  }
+}
+
+static void take_photo(void) {
+  for (;;) {
+    /* Black background up front: the preview then paints over it with no
+     * full-screen clear while pixels are arriving. */
+    ui_fill(eadk_color_black);
+    ui_text(1, 6, "Capturing... hold still", eadk_color_white, eadk_color_black);
+
+    ClaudeLinkCamReq req;
+    memset(&req, 0, sizeof(req));
+    req.want_autofocus = 1;          /* ignored by fixed-focus sensors */
+    g_photo_attached = false;        /* a new capture replaces the held image */
+    link_send(CLT_CAM_CAPTURE, &req, sizeof(req));
+
+    static cam_ctx c;
+    memset(&c, 0, sizeof(c));
+    link_pump(cam_cb, &c, 15000);    /* idle timeout; every frame resets it */
+
+    if (!c.done || c.error || !c.got_info) {
+      splash("Photo failed.", c.done ? c.errmsg : "No answer from Pico.", UI_ACCENT);
+      ui_text(0, UI_ROWS - 1, "EXE: retry   Back: menu", UI_DIM, UI_BG);
+      int32_t t = 60000;
+      eadk_event_t e = eadk_event_get(&t);
+      if (e == eadk_event_exe || e == eadk_event_ok) continue;
+      return;
+    }
+
+    char line[UI_COLS + 1];
+    snprintf(line, sizeof(line), " %ux%u JPEG, %lu KB ",
+             c.info.jpeg_width, c.info.jpeg_height,
+             (unsigned long)((c.info.jpeg_bytes + 1023u) / 1024u));
+    ui_text(0, 0, line, eadk_color_white, eadk_color_black);
+    ui_text(0, UI_ROWS - 1, " EXE: use photo  DEL: retake  Back: cancel ",
+            eadk_color_white, eadk_color_black);
+
+    for (;;) {
+      int32_t t = 120000;
+      eadk_event_t e = eadk_event_get(&t);
+      if (e == eadk_event_exe || e == eadk_event_ok) {
+        g_photo_attached = true;
+        return;
+      }
+      if (e == eadk_event_backspace) break;          /* retake */
+      if (e == eadk_event_back || t <= 0) {          /* cancel, or idle 2 min */
+        link_send(CLT_CAM_DISCARD, NULL, 0);
+        terminal_ctx kc = { false, false };
+        link_pump(terminal_cb, &kc, 1000);
+        return;
+      }
+    }
+  }
+}
+
+/* Used when a photo is attached and the prompt is left empty. */
+#define CAM_DEFAULT_PROMPT "Describe this image. If it shows a question or problem, solve it."
+#endif /* CAMERA */
+
 static void ask_claude(void) {
   static char prompt[512] = {0};
+#ifdef CAMERA
+  const char *title = g_photo_attached ? "Ask Claude [photo attached]" : "Ask Claude";
+  if (!ui_input_line(title, prompt, sizeof(prompt), false)) return;
+  if (prompt[0] == 0 && g_photo_attached)
+    strncpy(prompt, CAM_DEFAULT_PROMPT, sizeof(prompt) - 1);
+#else
   if (!ui_input_line("Ask Claude", prompt, sizeof(prompt), false)) return;
+#endif
   size_t plen = strlen(prompt);
   if (plen == 0) return;
 
@@ -252,6 +426,9 @@ static void ask_claude(void) {
   req.max_tokens = 1024;
   req.stream = 1;
   strncpy(req.model, g_model, sizeof(req.model) - 1);
+#ifdef CAMERA
+  req.attach_image = g_photo_attached ? 1 : 0;
+#endif
 
   uint8_t payload[sizeof(req) + 512];
   memcpy(payload, &req, sizeof(req));
@@ -266,6 +443,9 @@ static void ask_claude(void) {
   }
 
   ui_console_init(&g_con, g_console_store, sizeof(g_console_store));
+#ifdef CAMERA
+  if (req.attach_image) ui_console_append(&g_con, "[photo attached]\n", 17);
+#endif
   ui_console_append(&g_con, "> ", 2);
   ui_console_append(&g_con, prompt, plen);
   ui_console_append(&g_con, "\n\n", 2);
@@ -287,6 +467,13 @@ static void ask_claude(void) {
     /* 60s idle budget; each stream chunk resets it inside link_pump. */
     link_pump(ask_cb, &a, 60000);
     eadk_backlight_set_brightness(saved_brightness);
+#ifdef CAMERA
+    /* The photo went with this request (the Pico drops it on success), or the
+     * Pico no longer has it; either way it is no longer attached. On other
+     * errors keep it, so the question can simply be asked again. */
+    if (req.attach_image && ((a.done && !a.error) || (a.error && a.errcode == CLE_CAMERA)))
+      g_photo_attached = false;
+#endif
     if (a.error) {
       ui_console_append(&g_con, "\n[error] ", 9);
       ui_console_append(&g_con, a.errmsg, strlen(a.errmsg));
@@ -338,23 +525,35 @@ int main(int argc, char *argv[]) {
     return 0;
   }
 
+  enum {
+    M_ASK,
+#ifdef CAMERA
+    M_PHOTO,
+#endif
+    M_WIFI, M_KEY, M_MODEL, M_STATUS, M_QUIT, M_COUNT
+  };
   for (;;) {
-    static const char *const menu[] = {
-      "Ask Claude",
-      "Wi-Fi setup",
-      "Set API key",
-      "Choose model",
-      "Status",
-      "Quit",
-    };
-    int sel = ui_menu("Claude on NumWorks", menu, 6);
+    const char *menu[M_COUNT];
+    menu[M_ASK]    = "Ask Claude";
+#ifdef CAMERA
+    menu[M_PHOTO]  = g_photo_attached ? "Retake photo  [attached]" : "Take photo";
+#endif
+    menu[M_WIFI]   = "Wi-Fi setup";
+    menu[M_KEY]    = "Set API key";
+    menu[M_MODEL]  = "Choose model";
+    menu[M_STATUS] = "Status";
+    menu[M_QUIT]   = "Quit";
+    int sel = ui_menu("Claude on NumWorks", menu, M_COUNT);
     switch (sel) {
-      case 0: ask_claude();  break;
-      case 1: wifi_setup();  break;
-      case 2: set_api_key(); break;
-      case 3: pick_model();  break;
-      case 4: show_status(); break;
-      case 5: case -1:
+      case M_ASK:    ask_claude();  break;
+#ifdef CAMERA
+      case M_PHOTO:  take_photo();  break;
+#endif
+      case M_WIFI:   wifi_setup();  break;
+      case M_KEY:    set_api_key(); break;
+      case M_MODEL:  pick_model();  break;
+      case M_STATUS: show_status(); break;
+      case M_QUIT: case -1:
         ui_clear();
         return 0;
     }

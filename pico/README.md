@@ -43,11 +43,19 @@ The wire protocol and the STM32H7 register map are the shared source of truth in
 | `src/wifi.{h,c}`           | CYW43 scan / connect / status. |
 | `src/claude_api.{h,c}`     | HTTPS client (lwIP altcp + mbedTLS) for `POST /v1/messages`, SSE streaming. |
 | `src/sse_parse.{h,c}`      | Pure (host-testable) chunked-body de-framer, SSE line assembler, JSON text-delta decoder. |
-| `src/main.c`               | Boot sequence + cooperative main loop + frame dispatcher. |
+| `src/main.c`               | Boot sequence + cooperative main loop. |
+| `src/bridge.{h,c}`         | The calculator message dispatcher. Board-independent: the ESP32 firmware (`../esp32`) compiles it unchanged. |
 | `src/lwipopts.h`           | lwIP config (NO_SYS background, altcp_tls). |
 | `src/mbedtls_config.h`     | mbedTLS 3.x config (TLS 1.2 client, SNI). |
 | `src/pico_mbedtls_compat.c`| Bare-metal `mbedtls_ms_time()`/`mbedtls_time()` (RP2040 timer). |
 | `test/test_sse.c`          | Host unit test for the SSE/JSON parser. |
+| *camera build only* (`-DWITH_CAMERA=ON`, see [`../docs/camera.md`](../docs/camera.md)) | |
+| `src/camera.{h,c}`         | Camera abstraction + photo policy: hold the JPEG, capture the preview. |
+| `src/camera_arducam_mega.c`| ArduCAM Mega SPI backend (all register constants `VERIFY`-tagged). |
+| `src/cam_preview.{h,c}`    | Pure: camera RGB565 row → preview wire format (downscale, GRAY8/RGB332). |
+| `src/base64.{h,c}`         | Pure: streaming base64 encoder. |
+| `src/claude_body.{h,c}`    | Pure: exact-length, chunked JSON body with an image block. |
+| `test/test_base64.c`, `test/test_body.c`, `test/test_preview.c` | Host tests for the three pure modules. |
 
 ## Build
 
@@ -108,6 +116,19 @@ cc -std=c11 -Wall -Wextra -Isrc test/test_sse.c src/sse_parse.c -o /tmp/test_sse
 Covers JSON escapes + `\uXXXX` surrogate pairs, non-chunked and chunked (fed one
 byte at a time) SSE streams, `message_stop`/`error` detection, and ignoring
 `input_json_delta`.
+
+Camera-path host tests (no SDK needed either):
+
+```sh
+cc -std=c11 -Wall -Wextra -Isrc test/test_base64.c src/base64.c -o /tmp/test_base64 && /tmp/test_base64
+cc -std=c11 -Wall -Wextra -Isrc test/test_body.c src/claude_body.c src/base64.c -o /tmp/test_body && /tmp/test_body
+cc -std=c11 -Wall -Wextra -Isrc -I../shared test/test_preview.c src/cam_preview.c -o /tmp/test_preview && /tmp/test_preview
+```
+
+`test_body` streams image bodies into memory and checks that the byte count
+equals the precomputed `Content-Length`, that the JSON is well-formed, and that
+the base64 decodes back to the image. `../tools/check-builds.sh` runs every host
+test and builds all four camera/non-camera variants of both sides.
 
 ## Runtime behaviour / message flow
 

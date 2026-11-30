@@ -21,6 +21,9 @@
 #include "sse_parse.h"
 
 #include "claude_link.h"   /* CLE_* */
+#if WITH_CAMERA
+#include "claude_body.h"
+#endif
 
 #include "pico/stdlib.h"
 #include "pico/cyw43_arch.h"
@@ -253,6 +256,53 @@ static size_t build_body(const claude_request *r, char *body, size_t cap) {
   return o;
 }
 
+#if WITH_CAMERA
+/* ---- streamed body writer (image requests) ----
+ * Each call hands one <= CLAUDE_BODY_CHUNK piece to TLS, waiting for send
+ * buffer space first. altcp_sndbuf() on a TLS pcb already subtracts the record
+ * overhead. ERR_MEM from altcp_write means "nothing consumed" (lwIP flushes a
+ * pending record first and refuses new data until it has gone), so retrying
+ * the same piece is safe; pending records are also flushed from the ACK path. */
+#define BODY_SEND_STALL_MS 20000   /* no send progress for this long => timeout */
+#define BODY_PEER_CLOSED   (-1)    /* server closed early: go read its answer */
+
+typedef struct {
+  api_conn       *c;
+  claude_request *r;
+  size_t          sent, total;
+  unsigned        last_pct;
+} body_writer;
+
+static int tls_body_write(void *ctx, const uint8_t *data, size_t len) {
+  body_writer *bw = (body_writer *)ctx;
+  absolute_time_t stall = make_timeout_time_ms(BODY_SEND_STALL_MS);
+  for (;;) {
+    if (bw->c->closed) return BODY_PEER_CLOSED;
+    if (bw->r->should_cancel && bw->r->should_cancel(bw->r->user)) return CLE_CANCELLED;
+
+    err_t e = ERR_MEM;
+    cyw43_arch_lwip_begin();
+    if (bw->c->pcb && altcp_sndbuf(bw->c->pcb) >= len) {
+      e = altcp_write(bw->c->pcb, data, (u16_t)len, TCP_WRITE_FLAG_COPY);
+      if (e == ERR_OK) altcp_output(bw->c->pcb);
+    }
+    cyw43_arch_lwip_end();
+
+    if (e == ERR_OK) break;
+    if (e != ERR_MEM) return CLE_TLS;
+    if (absolute_time_diff_us(get_absolute_time(), stall) < 0) return CLE_TIMEOUT;
+    sleep_ms(2);   /* background worker drains the send queue meanwhile */
+  }
+  bw->sent += len;
+  unsigned pct = (unsigned)((bw->sent * 100u) / (bw->total ? bw->total : 1u));
+  if (bw->r->on_upload && (pct / 25u != bw->last_pct / 25u || bw->sent == bw->total)) {
+    bw->r->on_upload(bw->sent, bw->total, bw->r->user);
+  }
+  bw->last_pct = pct;
+  return 0;
+}
+#endif /* WITH_CAMERA */
+
 /* ---- the request ---- */
 int claude_api_request(claude_request *r) {
   r->error = CLE_NONE;
@@ -263,7 +313,27 @@ int claude_api_request(claude_request *r) {
   if (!r->prompt || r->prompt_len == 0) { r->error = CLE_BAD_REQUEST; return -1; }
 
   static char body[1024];
-  size_t body_len = build_body(r, body, sizeof(body));
+  size_t body_len;
+#if WITH_CAMERA
+  const int with_image = (r->image_jpeg != NULL && r->image_len > 0);
+  claude_body_params bp;
+  if (with_image) {
+    /* Streamed body: only its length is computed here; `req` gets headers only. */
+    uint16_t maxtok = r->max_tokens;
+    if (maxtok == 0) maxtok = 256;
+    if (maxtok > CLAUDE_API_MAX_TOKENS_CEIL) maxtok = CLAUDE_API_MAX_TOKENS_CEIL;
+    bp.model = r->model ? r->model : "claude-opus-4-8";
+    bp.max_tokens = maxtok;
+    bp.stream = r->stream;
+    bp.prompt = r->prompt;
+    bp.prompt_len = r->prompt_len;
+    bp.image = r->image_jpeg;
+    bp.image_len = r->image_len;
+    bp.media_type = "image/jpeg";
+    body_len = claude_body_length(&bp);
+  } else
+#endif
+  body_len = build_body(r, body, sizeof(body));
 
   static char req[1024 + 512];
   int hn = snprintf(req, sizeof(req),
@@ -279,9 +349,18 @@ int claude_api_request(claude_request *r) {
       g_api_key,
       r->stream ? "accept: text/event-stream\r\n" : "accept: application/json\r\n",
       (unsigned)body_len);
-  if (hn <= 0 || (size_t)hn + body_len >= sizeof(req)) { r->error = CLE_INTERNAL; return -1; }
-  memcpy(req + hn, body, body_len);
-  size_t req_len = (size_t)hn + body_len;
+  size_t req_len;
+#if WITH_CAMERA
+  if (with_image) {
+    if (hn <= 0 || (size_t)hn >= sizeof(req)) { r->error = CLE_INTERNAL; return -1; }
+    req_len = (size_t)hn;                     /* headers only; body streamed below */
+  } else
+#endif
+  {
+    if (hn <= 0 || (size_t)hn + body_len >= sizeof(req)) { r->error = CLE_INTERNAL; return -1; }
+    memcpy(req + hn, body, body_len);
+    req_len = (size_t)hn + body_len;
+  }
 
   /* DNS. */
   ip_addr_t ip;
@@ -329,6 +408,16 @@ int claude_api_request(claude_request *r) {
   if (we == ERR_OK) we = altcp_output(c.pcb);
   cyw43_arch_lwip_end();
   if (we != ERR_OK) { r->error = CLE_INTERNAL; goto cleanup; }
+
+#if WITH_CAMERA
+  if (with_image) {
+    body_writer bw = { &c, r, 0, body_len, 0 };
+    int be = claude_body_stream(&bp, tls_body_write, &bw);
+    /* On an early close, fall through: the server may have sent a status
+     * (e.g. 400/413) that the receive loop below turns into CLE_HTTP. */
+    if (be != 0 && be != BODY_PEER_CLOSED) { r->error = be; goto cleanup; }
+  }
+#endif
 
   /* Receive + forward loop. */
   deadline = make_timeout_time_ms(60000);
