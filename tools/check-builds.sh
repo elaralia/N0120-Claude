@@ -4,7 +4,8 @@
 #   Pico firmware : WITH_CAMERA=OFF and ON   (PICO_BOARD=pico2_w)
 #   ESP32 firmware: Stamp-S3Bat, if IDF_PATH points at ESP-IDF >= 5.4
 #   NumWorks app  : CAMERA=0 and CAMERA=1
-#   Host tests    : SSE parser, base64, image body builder, preview converter
+#   Host tests    : SSE parser, base64, image body builder, preview converter,
+#                   SWD USART bring-up (fake target)
 #
 # Needs: cc, cmake, arm-none-eabi-gcc (+ newlib), Node.js, and PICO_SDK_PATH
 # pointing at a Pico SDK >= 2.0 with lib/{cyw43-driver,lwip,mbedtls,tinyusb}.
@@ -23,7 +24,8 @@ cc -std=c11 -Wall -Wextra -Werror -Isrc test/test_sse.c src/sse_parse.c -o "$OUT
 cc -std=c11 -Wall -Wextra -Werror -Isrc test/test_base64.c src/base64.c -o "$OUT/test_base64"
 cc -std=c11 -Wall -Wextra -Werror -Isrc test/test_body.c src/claude_body.c src/base64.c -o "$OUT/test_body"
 cc -std=c11 -Wall -Wextra -Werror -Isrc -I../shared test/test_preview.c src/cam_preview.c -o "$OUT/test_preview"
-for t in test_sse test_base64 test_body test_preview; do "$OUT/$t" | tail -1; done
+cc -std=gnu11 -Wall -Wextra -Werror -Itest/shim -I../shared -Isrc test/test_bringup.c src/swd_bringup.c -o "$OUT/test_bringup"
+for t in test_sse test_base64 test_body test_preview test_bringup; do "$OUT/$t" | tail -1; done
 
 : "${PICO_SDK_PATH:?set PICO_SDK_PATH to build the Pico firmware}"
 for cam in OFF ON; do

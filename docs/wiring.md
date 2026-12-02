@@ -16,8 +16,8 @@ MPU window; the UART carries all data afterwards.
 | **SWCLK** | GP2 | → | SWD **CLK** pad | debug clock, Pico drives |
 | **SWDIO** | GP3 | ⇄ | SWD **IO** pad | bidirectional debug data |
 | **GND** (SWD) | GND | — | SWD **GND** pad | shared ground |
-| **UART TX** | GP4 (Pico TX) | → | USART **RX** pin (default **PB3**, the JTDO pad) | Pico talks, calc listens |
-| **UART RX** | GP5 (Pico RX) | ← | USART **TX** pin (default **PB4**, NJTRST) | calc talks, Pico listens |
+| **UART TX** | GP4 (Pico TX) | → | the **`RX`** test pad (PB7, MCU pin 93) | Pico talks, calc listens |
+| **UART RX** | GP5 (Pico RX) | ← | the **`TX`** test pad (PB6, MCU pin 92) | calc talks, Pico listens |
 | **GND** (common) | GND | — | calc GND | one common ground is enough |
 
 Optional camera (camera builds only): an ArduCAM Mega on the Pico's SPI0,
@@ -30,20 +30,23 @@ Key points:
   TX→TX is the classic "no bytes ever arrive" mistake.
 - **One ground is enough**, but every signal must share it. SWD and UART can use
   the same ground pin.
-- The USART pins shown (PB3/PB4) are the **default** in
-  [`shared/target_n0120.h`](../shared/target_n0120.h) (UART7, AF11). They are the
-  JTAG pins, which are idle while the calculator debugs over SWD, and **PB3 is
-  the JTDO pad already in the debug block** — so UART and SWD share one connector.
-  If you wired different GPIOs, change the six config macros and rebuild **both**
-  sides — see [`pinout.md`](pinout.md).
+- The UART uses the calculator's labelled **`TX`/`RX` test pads** beside the
+  MCU: USART1 on PB6/PB7, the **default** in
+  [`shared/target_n0120.h`](../shared/target_n0120.h). If you wired different
+  GPIOs, change the config macros and rebuild **both** sides; see
+  [`pinout.md`](pinout.md).
+- The SWD debug block is `3.3V JIO / GND JTCK / GND JTDO / NC NC / NC NRST`.
+  Use **JIO** (SWDIO), **JTCK** (SWCLK) and a **GND**. Leave **3.3V** and
+  **NRST** unconnected: NRST is the MCU reset, and a UART line on it would keep
+  resetting the calculator.
 
 ```
    Pico W                          NumWorks N0120
   +--------+                      +------------------+
   |   GP2  |----- SWCLK --------> | SWD CLK          |
   |   GP3  |<---- SWDIO --------> | SWD IO           |
-  |   GP4  |----- (Pico TX) ----> | USART RX  (PB3)  |
-  |   GP5  |<---- (Pico RX) ----- | USART TX  (PB4)  |
+  |   GP4  |----- (Pico TX) ----> | RX pad    (PB7)  |
+  |   GP5  |<---- (Pico RX) ----- | TX pad    (PB6)  |
   |   GND  |----- GND ----------- | GND              |
   +--------+                      +------------------+
 ```
@@ -80,17 +83,11 @@ This is the fiddly part of the build. Take care not to bridge adjacent pads.
 There is **no public schematic** naming the N0120's exposed UART pads, so you
 **choose** which STM32 GPIOs to use and wire the Pico to match. Guidance:
 
-1. **Prefer the default (UART7 on PB3/PB4, AF11).** These are the JTAG pins
-   (PB3=JTDO, PB4=NJTRST), which are idle while the calculator debugs over SWD,
-   so the kernel is not using them; PB3 is already exposed as the JTDO pad in the
-   debug block. They avoid the reverse-engineered N0120 **keyboard matrix**
-   (columns PC1/PC4/PC5/PC6/PC9/PC11; rows on port A: PA0, PA1, PA2, PA3, PA6,
-   PA7, PA8, PA10, PA15) and the external-flash QSPI bus. Reusing a matrix pin
-   for UART would both break keys and corrupt serial — note the old-model USART6
-   console on **PC6/PC7** clashes, as **PC6 is a keyboard column** on the N0120.
-   Avoid **USART3 on PD8/PD9**: those are FMC_D13/D14, most likely the LCD data
-   bus. **Confirm PB4 (NJTRST) is physically reachable** on your unit; if not,
-   see [`pinout.md`](pinout.md) for alternatives.
+1. **Prefer the default: the labelled `TX`/`RX` test pads (USART1 on PB6/PB7,
+   AF7).** Traced on a real N0120: TX pad → MCU pin 92 (PB6), RX pad → pin 93
+   (PB7). The bring-up refuses to touch them if the running firmware has them
+   on another function (PB6 can be the external flash's chip select), so a
+   wrong guess fails safely.
 2. **Find the pads physically.** Use the ayabusa.dev teardown photos to identify
    accessible test points / pads, and a multimeter in continuity mode to trace a
    pad back to a specific STM32 pin where you can.

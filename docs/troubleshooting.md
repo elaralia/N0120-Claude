@@ -86,6 +86,17 @@ Always rebuild **both** firmwares after changing `TGT_BAUD` or
 
 ---
 
+## Bring-up log lines about the UART
+
+| Log line | Meaning | What to do |
+| --- | --- | --- |
+| `usart: verified at kernel clock N Hz` | the bridge received its own test pattern from the calculator's USART: baud is right | nothing |
+| `usart: no clock verified (check the RX wire ...)` | none of the candidate clocks produced a readable pattern | check the calculator `TX` pad → bridge RX wire (and GND); if wiring is right, read crystal X2 and set `TGT_HSE_HZ` |
+| `gpio: TX is already AF10 in the calculator firmware - NOT touching it` | that pin is in use for something else (AF10 on PB6 = external flash chip select) | don't use those pads; pick another pin pair in [pinout.md](pinout.md) |
+| `bringup: FAIL at step N` | an SWD step failed; the calculator is resumed, not left frozen | step 1–3: SWD wiring (JIO/JTCK/GND); later steps: see the line before it |
+
+---
+
 ## Wi-Fi / network / API errors (the `CLE_*` codes)
 
 Once the link works, failures come back as a `CLT_ERR` frame carrying a

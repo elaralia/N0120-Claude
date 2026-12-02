@@ -40,14 +40,17 @@ unchanged, and implements the same `link.h` / `wifi.h` / `claude_api.h` /
 
 | Stamp | ⇄ | Calculator | Notes |
 |---|---|---|---|
-| **G5** | → | SWD **CLK** pad | bring-up at boot, and the probe's SWCLK |
-| **G6** | ⇄ | SWD **IO** pad | |
-| **G7** (UART1 TX) | → | USART **RX** (default PB3) | cross TX/RX as with the Pico |
-| **G8** (UART1 RX) | ← | USART **TX** (default PB4) | |
+| **G5** | → | debug block **JTCK** | bring-up at boot, and the probe's SWCLK |
+| **G6** | ⇄ | debug block **JIO** | |
+| **G7** (UART1 TX) | → | the **`RX`** test pad (PB7, MCU pin 93) | cross TX/RX as with the Pico |
+| **G8** (UART1 RX) | ← | the **`TX`** test pad (PB6, MCU pin 92) | |
 | **BAT** (SH1.0 +/−) | — | calculator battery +/− | powers the Stamp, and the Stamp charges it |
 | **GND** | — | GND | one common ground |
 | **WAKE** pad | ← | a calculator "on" signal | optional; see [Sleep and wake](#sleep-and-wake) |
 
+- On the calculator's debug block (`3.3V JIO / GND JTCK / GND JTDO / NC NC /
+  NC NRST`), use only **JIO**, **JTCK** and a **GND**. Leave **3.3V** and
+  **NRST** unconnected.
 - The pad labels G5–G8 are the ESP32-S3 GPIO numbers. G3 is avoided because
   it's a boot-strapping pin. To move a pin, edit `esp32/main/board.h`.
 - The camera plugs into the 24-pin BTB connector and uses no header pins.

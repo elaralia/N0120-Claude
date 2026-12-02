@@ -32,7 +32,7 @@ entry, model choice, and a prompt/response console.
   |                                 |        |    opens the MPU window) |
   |                                 |        |                         |
   |   USART  RX  <------------------UART----- GP4  Pico TX              |
-  |   (PB3 RX / PB4 TX) ------------UART----> GP5  Pico RX              |
+  |   (TX/RX pads, PB6/PB7) --------UART----> GP5  Pico RX              |
   |          GND ===================GND====== GND                      |
   +---------------------------------+        +-----------+-------------+
                                                          |
@@ -103,9 +103,10 @@ N0120-Claude/
 1. **Wire the Pico to the calculator.** SWD (GP2/GP3) to the calculator's debug
    pads, UART (GP4/GP5) to the USART pins you chose, common ground. See
    [`docs/wiring.md`](docs/wiring.md).
-2. **Choose your UART pins.** The default is UART7 on PB3/PB4 (the JTAG pads, free in SWD mode). If you wired
-   different GPIOs, edit the six macros in `shared/target_n0120.h` — see
-   [`docs/pinout.md`](docs/pinout.md) — and rebuild **both** sides.
+2. **Choose your UART pins.** The default is USART1 on the calculator's
+   labelled `TX`/`RX` test pads (PB6/PB7). If you wired different GPIOs, edit the
+   macros in `shared/target_n0120.h` (see [`docs/pinout.md`](docs/pinout.md))
+   and rebuild **both** sides.
 3. **Build and flash the Pico firmware.** See `pico/README.md`.
 4. **Build and install the calculator app:**
    ```sh

@@ -13,7 +13,7 @@ Pin numbers are never invented here — where a value is unknown it says so.
 | Board revision | 4.19 (silkscreen near USB-C) | [CONFIRMED] |
 | USB | USB-C | [CONFIRMED] |
 | **UART console pads** | **labeled gold pads `TX`, `RX`, `VREF+` beside the MCU** | [CONFIRMED physical] |
-| UART GPIO / USART instance behind those pads | **NOT PUBLIC** | — |
+| UART GPIO / USART instance behind those pads | **TX → PB6, RX → PB7 (USART1, AF7)** | [TRACED on one unit] |
 | HSE crystal | ~25 MHz | [INFERRED] |
 | SYSCLK / APB (NumWorks runtime) | **NOT PUBLIC** | — |
 
@@ -103,11 +103,26 @@ From epsilon `n0120/config/board.h` **[CONFIRMED]**: internal flash
 slot B `0x90400000`), SRAM `0x24000000` (256 KiB), ST system bootloader
 `0x1FF00000`.
 
+### TX/RX pads traced (continuity, one real N0120)
+
+- `TX` pad → MCU **pin 92 = PB6**; `RX` pad → MCU **pin 93 = PB7** (LQFP100).
+- On the STM32H725 (DS13311 Table 9) that pair is **USART1, AF7**
+  (PB6 = USART1_TX, PB7 = USART1_RX). This is now the compiled-in default.
+- **Conflict to keep in mind:** the community CubeMX project (Sources) assigns
+  PB6 to `OCTOSPIM_P1_NCS` (external flash chip select, AF10) and PB5 to the
+  green LED. The bring-up therefore reads PB6/PB7's live mode/AF over SWD and
+  refuses to re-mux them if the running firmware has them on another AF.
+- The SWD debug block is `3.3V JIO / GND JTCK / GND JTDO / NC NC / NC NRST`:
+  **PB4 (NJTRST) is not broken out**; the fifth pad is the MCU reset.
+
 ## Open items (no public data exists)
 
-1. The exact STM32 GPIO + USART instance behind the `TX`/`RX` pads.
+1. ~~The exact STM32 GPIO + USART instance behind the `TX`/`RX` pads.~~ Traced:
+   PB6/PB7, USART1 (above). Still to confirm on the live firmware: that PB6 is
+   not the flash chip select (the bring-up checks this).
 2. The real SYSCLK/APB clocks NumWorks firmware runs (hence the baud divisor).
-3. Independent confirmation of the 25 MHz HSE.
+3. Independent confirmation of the 25 MHz HSE (read crystal X2's marking). The
+   bring-up no longer depends on it: it calibrates the baud on the wire.
 
 The only ways to close (1)–(3) are to **continuity-probe `TX`/`RX`/`VREF+` to the
 MCU pins** and read the crystal marking on a real unit, or to let the Pico

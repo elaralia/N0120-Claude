@@ -30,6 +30,7 @@
 #include "../../pico/src/camera.h"
 
 #include "api_client.h"
+#include "link_uart.h"
 #include "pm1.h"
 #include "probe_usb.h"
 #include "store.h"
@@ -89,6 +90,7 @@ void app_main(void) {
   link_init();
 
   swd_bringup_set_log(bridge_log);
+  swd_bringup_set_rx_check(link_rx_check);   /* calibrate the baud on the wire */
   uint32_t idcode = 0;
   int bg = swd_bringup_run(&idcode);
   char msg[64];

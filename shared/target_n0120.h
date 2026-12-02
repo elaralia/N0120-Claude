@@ -15,10 +15,10 @@
  * must agree on every address, pin and bit. They do by both including this one
  * header. Change a value here, rebuild both sides, and re-wire to match.
  *
- * None of the N0120 schematics are public. The defaults below are a sane,
- * collision-free choice (USART3 on PD8/PD9), NOT a confirmed factory pinout.
- * Pick the STM32 pins you actually wired the Pico's UART to, set them here,
- * and wire Pico-TX -> STM32-RX, Pico-RX -> STM32-TX, common ground.
+ * None of the N0120 schematics are public. The default below (USART1 on the
+ * labelled TX/RX pads) was traced on a real unit, not taken from a schematic.
+ * If you wire other STM32 pins, set them here, rebuild both sides, and wire
+ * bridge-TX -> STM32-RX, bridge-RX -> STM32-TX, common ground.
  *
  * All addresses are from ST RM0468 (STM32H72x/73x reference manual).
  */
@@ -32,44 +32,31 @@
  * Edit this block. Everything below it is derived or fixed silicon.      */
 
 /* --- Which USART, and on which pins ---------------------------------- *
- * Default: UART7, TX=PB4, RX=PB3, alternate function AF11.
+ * Default: USART1 on the calculator's labelled TX/RX test pads, AF7:
+ *   TX pad -> MCU pin 92 = PB6 = USART1_TX (AF7)
+ *   RX pad -> MCU pin 93 = PB7 = USART1_RX (AF7)
+ * Traced by continuity on a real N0120 (LQFP100) and checked against the
+ * STM32H725 datasheet (DS13311 Table 9). Pads labelled TX/RX on a USART pair
+ * strongly suggest the factory console, and neither pin is in the keyboard
+ * matrix (cols PC1/4/5/6/9/11, rows PA0/1/2/3/6/7/8/10/15).
  *
- * Why PB3/PB4 are the best pins on the N0120:
- *   Because the Pico brings the USART up over SWD, we are NOT limited to a
- *   factory UART pad -- any GPIO with a USART AF works, as long as it is
- *   physically reachable AND not already driven by the kernel. On the N0120
- *   the only pin pair that is *guaranteed* free at runtime is the JTAG group:
- *     - PB3 = JTDO/SWO, PB4 = NJTRST, PA15 = JTDI.
- *   The calculator debugs over SWD (PA13/PA14), so the JTAG pins sit idle.
- *   PA15 is out (it is a keyboard row), leaving PB3 + PB4. Neither is in the
- *   keyboard matrix (cols PC1/4/5/6/9/11, rows PA0/1/2/3/6/7/8/10/15), neither
- *   is a QUADSPI/OCTOSPI pin (external flash), and -- because PB3 is physically
- *   broken out as the JTDO pad in the SWD debug block (ayabusa.dev teardown) --
- *   the LCD's 16-bit FMC data bus must be routed on the other FMC-capable pins
- *   (PD8/PD9/PD10...), not PB3/PB4. UART7 maps to PB3(RX)/PB4(TX) at AF11 on
- *   every classic STM32H7 (H72x/H73x included; verified against the ST AF
- *   table). Best of all, PB3 is right in the pad cluster you already solder for
- *   SWD, so TX/RX can share that connector.
+ * CAUTION: PB6 can also be OCTOSPIM_P1_NCS (AF10), the external flash's chip
+ * select, and one community CubeMX project for the N0120 assigns it that way.
+ * Re-muxing the flash CS would crash the calculator, so swd_bringup.c reads
+ * each pin's current mode first and refuses to touch a pin that the running
+ * firmware already has on a *different* alternate function.
  *
- * ACTION REQUIRED: confirm PB4 (NJTRST) is physically reachable on your unit.
- *   The teardown clearly shows SWDIO/SWCLK/JTDO/NRST on the debug block; NJTRST
- *   may or may not be broken out. If PB4 is NOT reachable, see the candidate
- *   table in docs/pinout.md and pick another TX pin on the SAME USART, or fall
- *   back to a different instance. Avoid PD8/PD9 unless you have ruled out that
- *   the N0120 uses them as LCD FMC_D13/D14.
- *
- * Candidate pin pairs (see docs/pinout.md for the full matrix):
- *   UART7  RX=PB3  TX=PB4   AF11   <-- default: JTAG pins, free in SWD mode
- *   UART7  RX=PB3  TX=PE8   AF7/11 if PB4 unreachable but PE8 is
- *   USART2 RX=PD6  TX=PD5   AF7    if port D is reachable and free
- *   USART3 RX=PD9  TX=PD8   AF7    WARNING: likely LCD FMC data on N0120       */
-#define TGT_USART                 TGT_UART7_ID
+ * Previous default (still valid if you wire to the JTAG pads instead):
+ *   UART7  RX=PB3 (JTDO pad)  TX=PB4 (NJTRST, NOT broken out on the N0120's
+ *   debug block, whose 5th pad is NRST)  AF11
+ * Other candidates: see docs/pinout.md.                                   */
+#define TGT_USART                 TGT_USART1_ID
 
 #define TGT_TX_PORT               TGT_GPIOB
-#define TGT_TX_PIN                4          /* PB4 = NJTRST, UART7_TX AF11 */
+#define TGT_TX_PIN                6          /* PB6 = TX pad, USART1_TX AF7 */
 #define TGT_RX_PORT               TGT_GPIOB
-#define TGT_RX_PIN                3          /* PB3 = JTDO,   UART7_RX AF11 */
-#define TGT_GPIO_AF               11         /* AF11 => UART7/UART8 on H7   */
+#define TGT_RX_PIN                7          /* PB7 = RX pad, USART1_RX AF7 */
+#define TGT_GPIO_AF               7          /* AF7 => USART1/2/3/6 on H7   */
 
 /* --- Baud rate ------------------------------------------------------- *
  * BRR = USART_kernel_clock / baud  (oversampling by 16, the reset value).
@@ -84,7 +71,15 @@
  * 115200 baud is the debugprobe/picoprobe convention. Drop to 9600 if you
  * want maximum tolerance to a wrong clock estimate while bringing the link up.*/
 #define TGT_BAUD                  115200u
-#define TGT_USART_KERNEL_HZ       100000000u  /* initial guess: 100 MHz */
+#define TGT_USART_KERNEL_HZ       100000000u  /* last-resort guess: 100 MHz */
+
+/* HSE crystal frequency, used to compute the USART kernel clock from the live
+ * RCC registers. 25 MHz is INFERRED (community .ioc; it is also CubeMX's
+ * default, so not proof): read the marking on crystal X2 next to the MCU.
+ * The bring-up does not depend on it being right: it calibrates the baud by
+ * sending a test pattern and keeping the clock that the bridge receives
+ * correctly, trying 8 MHz and 25 MHz crystals among the candidates. */
+#define TGT_HSE_HZ                25000000u
 
 /* --- MPU window the Pico opens for the app --------------------------- *
  * The last public NumWorks kernel programs MPU regions 0..7 and explicitly
