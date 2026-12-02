@@ -52,4 +52,14 @@ menu "Claude bridge (Stamp-S3Bat)"
             Byte order of esp32-camera's jpg2rgb565 output. VERIFY: if the
             greyscale preview looks like noise, flip this.
 
+
+    config BRIDGE_SWD_DIAG
+        bool "SWD diagnostic build (report line state + swd.c bring-up over USB serial)"
+        default n
+        help
+            Temporary bring-up aid. When set, the firmware does nothing normal:
+            it reports the two SWD lines' electrical state and the result of the
+            bridge's own swd.c bring-up over the USB-CDC serial port, in a loop.
+            Use it to tell a wiring/target fault from a probe-firmware fault.
+
 endmenu
