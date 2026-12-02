@@ -24,7 +24,6 @@
 #include "bridge_config.h"
 #if CONFIG_BRIDGE_SWD_DIAG
 #include "driver/gpio.h"
-#include "tinyusb_cdc_acm.h"
 #endif
 
 #include "../../pico/src/bridge.h"
@@ -43,16 +42,10 @@ static const char *TAG = "main";
 
 #if CONFIG_BRIDGE_SWD_DIAG
 /* Diagnostic build: report the SWD line state and the bridge's own swd.c
- * bring-up over the USB-CDC serial port, in a loop, so a reading is caught
- * whenever the calculator is awake. Not built in a normal firmware. */
-static void cdc_log(const char *line) {
-  char buf[200];
-  int n = snprintf(buf, sizeof(buf), "%s\r\n", line);
-  if (n > 0) {
-    tinyusb_cdcacm_write_queue(TINYUSB_CDC_ACM_0, (const uint8_t *)buf, (size_t)n);
-    tinyusb_cdcacm_write_flush(TINYUSB_CDC_ACM_0, pdMS_TO_TICKS(100));
-  }
-}
+ * bring-up over the plain console (USB-Serial-JTAG, read with `cat`), in a
+ * loop, so a reading is caught whenever the calculator is awake. No native-USB
+ * stack, Wi-Fi or camera: just the SWD path. Not built in a normal firmware. */
+static void diag_log(const char *line) { printf("%s\n", line); fflush(stdout); }
 
 /* Read the two SWD lines with the ESP pulls off/up/down. A connected, powered
  * STM32 holds SWDIO high (pull-up) and SWCLK low (pull-down) with pulls off. */
@@ -65,31 +58,26 @@ static void pin_char(void) {
     gpio_set_pull_mode(BOARD_SWCLK_PIN, pulls[i]);
     gpio_set_pull_mode(BOARD_SWDIO_PIN, pulls[i]);
     vTaskDelay(pdMS_TO_TICKS(5));
-    char l[96];
-    snprintf(l, sizeof(l), "  pins %s : SWCLK(G5)=%d  SWDIO(G6)=%d",
-             names[i], gpio_get_level(BOARD_SWCLK_PIN), gpio_get_level(BOARD_SWDIO_PIN));
-    cdc_log(l);
+    printf("  pins %s : SWCLK(G5)=%d  SWDIO(G6)=%d\n", names[i],
+           gpio_get_level(BOARD_SWCLK_PIN), gpio_get_level(BOARD_SWDIO_PIN));
   }
+  fflush(stdout);
 }
 
 static void swd_diag_main(void) {
   link_init();                              /* UART, for baud calibration if we get that far */
-  swd_bringup_set_log(cdc_log);             /* bring-up steps -> USB serial */
+  swd_bringup_set_log(diag_log);            /* bring-up steps -> console */
   swd_bringup_set_rx_check(link_rx_check);
-  probe_usb_start();                        /* USB up: the CDC we print to */
-  vTaskDelay(pdMS_TO_TICKS(2000));          /* let the host open the port */
 
   for (;;) {
-    cdc_log("");
-    cdc_log("=== N0120 SWD diag (keep the calculator awake) ===");
+    printf("\n=== N0120 SWD diag (keep the calculator awake) ===\n");
     pin_char();
-    cdc_log("  expect when connected+awake: float -> SWCLK=0 SWDIO=1");
+    printf("  (connected+awake should read: float -> SWCLK=0 SWDIO=1)\n");
     uint32_t id = 0;
-    int r = swd_bringup_run(&id);           /* logs each step via cdc_log */
-    char l[96];
-    snprintf(l, sizeof(l), "bring-up: %s  (step/DPIDR 0x%08lx)",
-             r == BRINGUP_DONE ? "DONE" : "FAILED", (unsigned long)id);
-    cdc_log(l);
+    int r = swd_bringup_run(&id);           /* logs each step via diag_log */
+    printf("bring-up: %s  (DPIDR 0x%08lx)\n",
+           r == BRINGUP_DONE ? "DONE" : "FAILED", (unsigned long)id);
+    fflush(stdout);
     vTaskDelay(pdMS_TO_TICKS(2000));
   }
 }

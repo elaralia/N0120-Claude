@@ -11,7 +11,7 @@ CONFIG_ESP_MAIN_TASK_STACK_SIZE=12288
 
 # Console/log on UART0 (G43/G44, unused by the camera). The USB-C port belongs
 # to TinyUSB (probe mode), so the USB-Serial-JTAG console is not used.
-CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
 
 # HTTPS: verify api.anthropic.com against the built-in CA bundle.
 CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
