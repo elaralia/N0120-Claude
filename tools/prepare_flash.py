@@ -40,7 +40,7 @@ def build_dfuse(elems, vid, pid):
 
     image = target_prefix + target_data
     prefix = b"DfuSe" + struct.pack("<B", 1)
-    prefix += struct.pack("<I", len(prefix) + 4 + 1 + len(image) + 16)
+    prefix += struct.pack("<I", len(prefix) + 4 + 1 + len(image))
     prefix += struct.pack("<B", 1)
 
     body = prefix + image
