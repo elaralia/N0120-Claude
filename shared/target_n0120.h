@@ -81,12 +81,15 @@
  * correctly, trying 8 MHz and 25 MHz crystals among the candidates. */
 #define TGT_HSE_HZ                25000000u
 
-/* --- MPU window the Pico opens for the app --------------------------- *
- * The last public NumWorks kernel programs MPU regions 0..7 and explicitly
- * leaves region 7 DISABLED ("empty sector ... override the bootloader").
- * We reuse that free slot so we don't clobber a live region. The region is
- * made unprivileged read/write, device-typed, execute-never, and just large
- * enough to cover the chosen USART's 1 KiB peripheral page.               */
+/* --- MPU window for unprivileged USART access ------------------------ *
+ * The modified LibreCalc bootloader (flash/librecalc-bootloader.dfu)
+ * configures MPU region 8 with unprivileged RW over USART1 before
+ * jumping to Epsilon. Epsilon only programs regions 0-7 (leaving 7
+ * disabled), so region 8's config survives the boot handoff. The SWD
+ * bringup path (unused when SWD is locked) still uses this define;
+ * both regions can coexist if SWD bringup ever runs again.
+ *
+ * STM32H725 Cortex-M7 has 16 MPU regions (MPU_TYPE.DREGION = 16).     */
 #define TGT_MPU_REGION            7u
 #define TGT_MPU_REGION_SIZE_POW2  9u   /* 2^(9+1)=1024 bytes, covers one USART */
 
