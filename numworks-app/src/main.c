@@ -515,17 +515,14 @@ static void pick_model(void) {
 }
 
 /* ============================ main ============================ */
+static bool g_connected = false;
+
 int main(int argc, char *argv[]) {
   (void)argc; (void)argv;
   eadk_backlight_set_brightness(220);
 
-  if (!connect_pico()) {
-    splash("Could not reach the Pico.", "See docs/troubleshooting.md", UI_ACCENT);
-    int32_t t = 4000; eadk_event_get(&t);
-    return 0;
-  }
-
   enum {
+    M_CONNECT,
     M_ASK,
 #ifdef CAMERA
     M_PHOTO,
@@ -534,6 +531,7 @@ int main(int argc, char *argv[]) {
   };
   for (;;) {
     const char *menu[M_COUNT];
+    menu[M_CONNECT] = g_connected ? "Reconnect bridge" : "Connect bridge";
     menu[M_ASK]    = "Ask Claude";
 #ifdef CAMERA
     menu[M_PHOTO]  = g_photo_attached ? "Retake photo  [attached]" : "Take photo";
@@ -544,7 +542,19 @@ int main(int argc, char *argv[]) {
     menu[M_STATUS] = "Status";
     menu[M_QUIT]   = "Quit";
     int sel = ui_menu("Claude on NumWorks", menu, M_COUNT);
+    if (!g_connected && sel != M_CONNECT && sel != M_MODEL && sel != M_QUIT && sel != -1) {
+      splash("Bridge not connected.", "Connect the bridge first.", UI_ACCENT);
+      int32_t t = 2000; eadk_event_get(&t);
+      continue;
+    }
     switch (sel) {
+      case M_CONNECT:
+        if (connect_pico()) {
+          g_connected = true;
+          splash("Bridge connected!", NULL, UI_FG);
+          int32_t t = 1200; eadk_event_get(&t);
+        }
+        break;
       case M_ASK:    ask_claude();  break;
 #ifdef CAMERA
       case M_PHOTO:  take_photo();  break;
