@@ -33,6 +33,7 @@
 #include "link_uart.h"
 #include "pm1.h"
 #include "probe_usb.h"
+#include "status_led.h"
 #include "store.h"
 
 static const char *TAG = "main";
@@ -71,6 +72,9 @@ void app_main(void) {
   esp_log_level_set("HTTP_CLIENT", ESP_LOG_ERROR);   /* quiet the 1 s read timeouts */
   printf("\n" BRIDGE_LOG_PREFIX " Claude bridge (Stamp-S3Bat) starting\n");
 
+  status_led_init();
+  STATUS_LED_BOOT();
+
   store_init();
 
   /* One I2C bus for the M5PM1 and the camera's SCCB (cam_esp.c reuses it). */
@@ -89,13 +93,19 @@ void app_main(void) {
   /* Calculator link first, so bring-up progress also reaches the calculator. */
   link_init();
 
+  STATUS_LED_SWD();
   swd_bringup_set_log(bridge_log);
   swd_bringup_set_rx_check(link_rx_check);   /* calibrate the baud on the wire */
   uint32_t idcode = 0;
   int bg = swd_bringup_run(&idcode);
   char msg[64];
-  if (bg == BRINGUP_DONE) snprintf(msg, sizeof(msg), "SWD bring-up OK (DPIDR=0x%08lx)", (unsigned long)idcode);
-  else                    snprintf(msg, sizeof(msg), "SWD bring-up FAILED at step %d; continuing", -bg);
+  if (bg == BRINGUP_DONE) {
+    snprintf(msg, sizeof(msg), "SWD bring-up OK (DPIDR=0x%08lx)", (unsigned long)idcode);
+    STATUS_LED_UART_OK();
+  } else {
+    snprintf(msg, sizeof(msg), "SWD bring-up FAILED at step %d; continuing", -bg);
+    STATUS_LED_SWD_FAIL();
+  }
   bridge_log(msg);
 
   claude_api_load_saved_key();
@@ -107,6 +117,7 @@ void app_main(void) {
   /* USB last: from here on the SWD pins may be claimed by a CMSIS-DAP host. */
   probe_usb_start();
 
+  STATUS_LED_READY();
   bridge_log("ready; waiting for calculator");
 
   for (;;) {
