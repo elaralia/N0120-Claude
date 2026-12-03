@@ -36,6 +36,26 @@ static void splash(const char *l1, const char *l2, eadk_color_t c) {
 
 /* Wait for the link to the Pico, with a visible retry loop. */
 static bool connect_pico(void) {
+  /* Reading USART1 regs faults if the ESP32 hasn't done SWD bringup (the MPU
+   * window won't be open). Gate on user confirmation so a misconfigured setup
+   * doesn't silently crash the app. */
+  ui_clear();
+  ui_title("Connect bridge");
+  ui_text(1, 3, "Before connecting, confirm:", UI_FG, UI_BG);
+  ui_text(1, 5, "1. ESP32 bridge is powered on", UI_FG, UI_BG);
+  ui_text(1, 6, "2. ESP32 firmware is flashed", UI_FG, UI_BG);
+  ui_text(1, 7, "3. SWD + UART wires attached", UI_FG, UI_BG);
+  ui_text(1, 9, "If the bridge hasn't run SWD bringup,", UI_ACCENT, UI_BG);
+  ui_text(1, 10, "the app WILL crash. This is normal.", UI_ACCENT, UI_BG);
+  ui_text(1, 12, "EXE: continue    Back: cancel", UI_DIM, UI_BG);
+  for (;;) {
+    int32_t t = 60000;
+    eadk_event_t e = eadk_event_get(&t);
+    if (e == eadk_event_back) return false;
+    if (e == eadk_event_exe || e == eadk_event_ok) break;
+    if (t <= 0) return false;
+  }
+
   for (int attempt = 0; attempt < 20; attempt++) {
     splash("Connecting to Pico over UART...", "Back to cancel", UI_FG);
     char line[UI_COLS + 1];
