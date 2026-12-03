@@ -10,7 +10,6 @@ void status_led_init(void) {
         .strip_gpio_num = BOARD_LED_PIN,
         .max_leds = BOARD_LED_COUNT,
         .led_model = LED_MODEL_WS2812,
-        .color_component_format = LED_STRIP_COLOR_COMPONENT_FMT_GRB,
         .flags.invert_out = false,
     };
     led_strip_rmt_config_t rmt_cfg = {
