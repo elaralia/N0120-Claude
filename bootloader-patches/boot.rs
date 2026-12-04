@@ -70,9 +70,26 @@ pub fn boot_slot(base: u32) -> Result<(), &'static str> {
         initialize_system(EPSILON_CPU_MHZ);
         restore_pcb_revision()?;
         initialize_battery()?;
-        // USB pre-initialization skipped: Epsilon's own driver handles it.
-        // initialize_usb_hardware() has unbounded busy-waits on HSI48RDY and
-        // USB33RDY that can hang if the USB supply is not ready at boot.
+        // Bounded USB pre-init: enable HSI48 clock and USB 3.3 V transceiver
+        // supply so Epsilon's driver finds them ready.  Original
+        // initialize_usb_hardware() has unbounded while-loops that hang on
+        // battery-only boot; these bounded loops just move on after a timeout.
+        unsafe {
+            // HSI48 — 48 MHz RC oscillator, USB clock source
+            let rcc_cr = 0x5802_4400 as *mut u32;
+            write_volatile(rcc_cr, read_volatile(rcc_cr) | (1 << 12));
+            for _ in 0..1_000_000u32 {
+                if read_volatile(rcc_cr as *const u32) & (1 << 13) != 0 { break; }
+            }
+            // USB 3.3 V transceiver supply — powers the internal PHY.
+            // USB33RDY depends on VBUS; without a cable the loop times out
+            // harmlessly and the supply activates when USB is plugged in.
+            let pwr_cr3 = 0x5802_480C as *mut u32;
+            write_volatile(pwr_cr3, read_volatile(pwr_cr3) | (1 << 24));
+            for _ in 0..1_000_000u32 {
+                if read_volatile(pwr_cr3 as *const u32) & (1 << 26) != 0 { break; }
+            }
+        }
     } else {
         initialize_system(FAST_CPU_MHZ);
     }

@@ -16,15 +16,18 @@ version 2, Epsilon 25.x may not have it at all. Removed the check since
 `protect_bootloader_sectors()` already prevents Epsilon from overwriting
 internal flash via WRP option bytes.
 
-### 3. Skip USB pre-initialization (boot_slot)
+### 3. Bounded USB pre-initialization (boot_slot)
 **Root cause of Epsilon boot hang.** `initialize_usb_hardware()` contains two
 unbounded `while` loops:
 - `while rcc.cr().read().hsi48rdy().bit_is_clear() {}` (usb.rs:36)
 - `while pwr.cr3().read().usb33rdy().bit_is_clear() {}` (usb.rs:44)
 
 These hang forever if the USB 3.3V supply is not ready (e.g. battery-only boot
-without USB cable). Epsilon initializes USB itself, so the bootloader
-pre-init is not strictly required.
+without USB cable). Replaced with bounded loops (1M iterations) that enable
+HSI48 (48 MHz USB clock, RCC_CR bit 12/13) and the USB 3.3V transceiver supply
+(PWR_CR3 bit 24/26) with timeouts. Epsilon's USB driver expects these to be
+running; skipping them entirely leaves the USB hardware unpowered and prevents
+enumeration.
 
 ### 4. OCTOSPI reinit after clock change (boot_slot)
 `initialize_system(EPSILON_CPU_MHZ)` switches the OCTOSPI clock source from
