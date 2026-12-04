@@ -49,7 +49,31 @@ cargo build --release
 arm-none-eabi-objcopy -O binary \
   target/thumbv7em-none-eabihf/release/librecalc-bootloader \
   /tmp/librecalc_fix.bin
+```
 
-# Enter recovery DFU (hold key 6 during reset)
+### Flashing via wirehax (recommended)
+
+The release binary is ~523 KB — 99.8% of the 512 KB internal flash. LibreCalc's
+recovery DFU (`erase_internal_flash` in flash.rs) preserves a 512-byte metadata
+region at `0x0807FA00` by writing it back after erasing sector 3. Since the
+binary overlaps this region, `program_words` will fail (it requires the target
+to be erased / all `0xFF`). Use wirehax `overwrite_bootloader` instead — it
+programs flash directly without metadata preservation.
+
+```bash
+cd Wirehax/examples/overwrite_bootloader
+# Copy the binary into the payload source, then build and run:
+# 1. Put the calculator into ST ROM DFU (black screen, red LED)
+# 2. cargo run --release
+```
+
+### Flashing via recovery DFU (broken for large binaries)
+
+Recovery DFU (hold key 6 during reset) works only when the binary is small
+enough to avoid the metadata region at `0x0807FA00`–`0x0807FBFF`. With the
+current ~523 KB binary this will fail at ~96%.
+
+```bash
+# Will fail — documented here for reference only
 dfu-util -a 0 -s 0x08000000 -D /tmp/librecalc_fix.bin
 ```
