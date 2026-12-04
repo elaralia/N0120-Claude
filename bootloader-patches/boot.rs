@@ -6,7 +6,7 @@ use core::{arch::asm, ptr::write_volatile};
 use n0120_hardware::{AXI_SRAM, DTCM, EXTERNAL_FLASH_END, EXTERNAL_FLASH_START, initialize_spi};
 #[cfg(target_arch = "arm")]
 use n0120_hardware::{
-    EPSILON_CPU_MHZ, FAST_CPU_MHZ, initialize_battery, initialize_system,
+    EPSILON_CPU_MHZ, FAST_CPU_MHZ, initialize_battery, initialize_system, initialize_usb_hardware,
     protect_bootloader_sectors, restore_pcb_revision,
 };
 
@@ -70,26 +70,41 @@ pub fn boot_slot(base: u32) -> Result<(), &'static str> {
         initialize_system(EPSILON_CPU_MHZ);
         restore_pcb_revision()?;
         initialize_battery()?;
-        // Bounded USB pre-init: enable HSI48 clock and USB 3.3 V transceiver
-        // supply so Epsilon's driver finds them ready.  Original
-        // initialize_usb_hardware() has unbounded while-loops that hang on
-        // battery-only boot; these bounded loops just move on after a timeout.
-        unsafe {
-            // HSI48 — 48 MHz RC oscillator, USB clock source
-            let rcc_cr = 0x5802_4400 as *mut u32;
-            write_volatile(rcc_cr, read_volatile(rcc_cr) | (1 << 12));
-            for _ in 0..1_000_000u32 {
-                if read_volatile(rcc_cr as *const u32) & (1 << 13) != 0 { break; }
-            }
-            // USB 3.3 V transceiver supply — powers the internal PHY.
-            // USB33RDY depends on VBUS; without a cable the loop times out
-            // harmlessly and the supply activates when USB is plugged in.
-            let pwr_cr3 = 0x5802_480C as *mut u32;
-            write_volatile(pwr_cr3, read_volatile(pwr_cr3) | (1 << 24));
-            for _ in 0..1_000_000u32 {
-                if read_volatile(pwr_cr3 as *const u32) & (1 << 26) != 0 { break; }
-            }
+        initialize_usb_hardware();
+        let otg = unsafe { &*stm32h7::stm32h725::OTG1_HS_GLOBAL::ptr() };
+        let device = unsafe { &*stm32h7::stm32h725::OTG1_HS_DEVICE::ptr() };
+        let power = unsafe { &*stm32h7::stm32h725::OTG1_HS_PWRCLK::ptr() };
+        // Leave the embedded full-speed PHY and device core ready for Epsilon.
+        power.pcgcr().write(|w| w.stppclk().clear_bit());
+        if !(0..5_000_000).any(|_| otg.grstctl().read().ahbidl().bit_is_set()) {
+            return Err("USB bus idle timeout");
         }
+        otg.gusbcfg()
+            .write(|w| w.physel().set_bit().fdmod().set_bit());
+        cortex_m::asm::delay(1000);
+        if !(0..5_000_000).any(|_| otg.grstctl().read().ahbidl().bit_is_set()) {
+            return Err("USB PHY bus idle timeout");
+        }
+        otg.grstctl().write(|w| w.csrst().set_bit());
+        if !(0..5_000_000).any(|_| otg.grstctl().read().csrst().bit_is_clear()) {
+            return Err("USB controller reset timeout");
+        }
+        otg.gccfg()
+            .write(|w| w.pwrdwn().set_bit().vbden().set_bit());
+        otg.gusbcfg().modify(|_, w| unsafe { w.trdt().bits(6) });
+        device.dcfg().write(|w| unsafe { w.dspd().bits(3) });
+        otg.grxfsiz().write(|w| unsafe { w.rxfd().bits(128) });
+        otg.gahbcfg().write(|w| w.gintmsk().set_bit());
+        otg.gintmsk().write(|w| {
+            w.enumdnem()
+                .set_bit()
+                .rxflvlm()
+                .set_bit()
+                .iepint()
+                .set_bit()
+        });
+        device.daintmsk().write(|w| unsafe { w.iepm().bits(1) });
+        device.diepmsk().write(|w| w.xfrcm().set_bit());
     } else {
         initialize_system(FAST_CPU_MHZ);
     }
