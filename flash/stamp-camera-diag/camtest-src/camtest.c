@@ -32,34 +32,12 @@
 #define P_PCLK  13
 static const int P_D[8] = { 21, 18, 16, 15, 14, 12, 38, 40 };
 
-static void scan(unsigned ms) {
-  static const uint8_t cand[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
-                                  17, 18, 21, 38, 39, 40, 41, 42, 45, 46, 47, 48 };
-  static unsigned edges[49];
-  for (size_t i = 0; i < sizeof(cand); i++) gpio_input_enable(cand[i]);
-  memset(edges, 0, sizeof(edges));
-  uint32_t p0 = REG_READ(GPIO_IN_REG), p1 = REG_READ(GPIO_IN1_REG);
-  int64_t end = esp_timer_get_time() + (int64_t)ms * 1000;
-  unsigned samples = 0;
-  for (unsigned it = 0;; it++) {
-    if ((it & 255u) == 0 && esp_timer_get_time() >= end) break;
-    uint32_t a = REG_READ(GPIO_IN_REG), b = REG_READ(GPIO_IN1_REG);
-    uint32_t x = a ^ p0, y = b ^ p1;
-    p0 = a; p1 = b; samples++;
-    while (x) { edges[__builtin_ctz(x)]++; x &= x - 1; }
-    while (y) { unsigned k = 32u + (unsigned)__builtin_ctz(y); if (k < 49u) edges[k]++; y &= y - 1; }
-  }
-  printf("  edges in %u ms (%u samples):", ms, samples);
-  for (size_t i = 0; i < sizeof(cand); i++)
-    if (edges[cand[i]]) printf(" G%u:%u", cand[i], edges[cand[i]]);
-  printf("\n");
-}
-
 static void b64_dump(const char *tag, const uint8_t *d, size_t n) {
   static const char t[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   printf("IMG %s %u\n", tag, (unsigned)n);
   char line[80];
   size_t o = 0;
+  unsigned nl = 0;
   for (size_t i = 0; i < n; i += 3) {
     uint32_t v = (uint32_t)d[i] << 16;
     if (i + 1 < n) v |= (uint32_t)d[i + 1] << 8;
@@ -68,7 +46,7 @@ static void b64_dump(const char *tag, const uint8_t *d, size_t n) {
     line[o++] = t[(v >> 12) & 63];
     line[o++] = (i + 1 < n) ? t[(v >> 6) & 63] : '=';
     line[o++] = (i + 2 < n) ? t[v & 63] : '=';
-    if (o >= 76) { line[o] = 0; printf("%s\n", line); o = 0; fflush(stdout); vTaskDelay(1); }
+    if (o >= 76) { line[o] = 0; printf("%s\n", line); o = 0; if ((++nl & 31u) == 0) { fflush(stdout); vTaskDelay(1); } }
   }
   if (o) { line[o] = 0; printf("%s\n", line); }
   printf("ENDIMG\n");
@@ -86,12 +64,14 @@ static unsigned roughness(const uint8_t *b, size_t n) {
 
 typedef struct {
   const char *name;
-  int xclk_hz;
+  const char *tag;
   framesize_t fs;
   pixformat_t pf;
   int mul, seld5, pclk_div;   /* sensor PLL, chosen so PCLK == XCLK */
-  bool inv;                   /* sample on the other XCLK edge */
+  int fb_count;
 } variant_t;
+
+#define XCLK_HZ 10000000
 
 static void run(const variant_t *v, int cycle) {
   printf("\n=== %s ===\n", v->name);
@@ -102,11 +82,12 @@ static void run(const variant_t *v, int cycle) {
     .pin_d3 = P_D[3], .pin_d2 = P_D[2], .pin_d1 = P_D[1], .pin_d0 = P_D[0],
     .pin_vsync = P_VSYNC, .pin_href = P_HREF,
     .pin_pclk = P_XCLK,   /* routes CAM_PCLK_IDX from the XCLK pad */
-    .xclk_freq_hz = v->xclk_hz,
+    .xclk_freq_hz = XCLK_HZ,
     .ledc_timer = LEDC_TIMER_0, .ledc_channel = LEDC_CHANNEL_0,
-    .pixel_format = v->pf, .frame_size = v->fs, .jpeg_quality = 12,
-    .fb_count = 2, .fb_location = CAMERA_FB_IN_PSRAM,
-    .grab_mode = CAMERA_GRAB_LATEST, .sccb_i2c_port = 0,
+    .pixel_format = v->pf, .frame_size = v->fs, .jpeg_quality = 10,
+    .fb_count = v->fb_count, .fb_location = CAMERA_FB_IN_PSRAM,
+    .grab_mode = v->fb_count > 1 ? CAMERA_GRAB_LATEST : CAMERA_GRAB_WHEN_EMPTY,
+    .sccb_i2c_port = 0,
   };
   int64_t t0 = esp_timer_get_time();
   esp_err_t e = esp_camera_init(&c);
@@ -114,55 +95,51 @@ static void run(const variant_t *v, int cycle) {
   if (e != ESP_OK) goto off;
   sensor_t *s = esp_camera_sensor_get();
   if (!s) goto deinit;
-  printf("  sensor PID 0x%04x\n", s->id.PID);
 
   /* Stop the sensor driving its PCLK pad into the short (0x3017 bit 4). */
-  int r3017 = s->get_reg(s, 0x3017, 0xff) & 0xff;
-  s->set_reg(s, 0x3017, 0xff, r3017 & ~0x10);
-  printf("  ov 3017 %02x -> %02x (PCLK pad off)\n", r3017, s->get_reg(s, 0x3017, 0xff) & 0xff);
-
+  s->set_reg(s, 0x3017, 0xff, (s->get_reg(s, 0x3017, 0xff) & 0xff) & ~0x10);
   /* PLL: VCO = xclk*mul, PLLCLK = VCO*2/seld5x2, PCLK = PLLCLK/2/pclk_div. */
   s->set_pll(s, 0, v->mul, 1, 0, 0, v->seld5, 1, v->pclk_div);
-  printf("  ov 303a=%02x 303b=%02x 303c=%02x 303d=%02x 3824=%02x 460c=%02x 4740=%02x\n",
-         s->get_reg(s, 0x303a, 0xff) & 0xff, s->get_reg(s, 0x303b, 0xff) & 0xff,
-         s->get_reg(s, 0x303c, 0xff) & 0xff, s->get_reg(s, 0x303d, 0xff) & 0xff,
-         s->get_reg(s, 0x3824, 0xff) & 0xff, s->get_reg(s, 0x460c, 0xff) & 0xff,
-         s->get_reg(s, 0x4740, 0xff) & 0xff);
-
   /* Read XCLK back through its own pad into the camera's PCLK input. */
   PIN_INPUT_ENABLE(GPIO_PIN_MUX_REG[P_XCLK]);
-  esp_rom_gpio_connect_in_signal(P_XCLK, CAM_PCLK_IDX, v->inv);
+  esp_rom_gpio_connect_in_signal(P_XCLK, CAM_PCLK_IDX, false);
+  printf("  PSRAM free %u KB\n", (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024u));
   vTaskDelay(pdMS_TO_TICKS(300));
-  scan(150);
 
-  bool dumped = false;
   int ok = 0;
-  for (int i = 0; i < 5; i++) {
+  const int N = 5;   /* let auto-exposure settle; dump the last good frame */
+  for (int i = 0; i < N; i++) {
     int64_t t = esp_timer_get_time();
     camera_fb_t *fb = esp_camera_fb_get();
     int ms = (int)((esp_timer_get_time() - t) / 1000);
     if (!fb) { printf("  frame %d: NONE (%d ms)\n", i, ms); continue; }
     ok++;
-    printf("  frame %d: OK %ux%u len %u (%d ms) rough %u bytes", i,
-           (unsigned)fb->width, (unsigned)fb->height, (unsigned)fb->len, ms,
-           roughness(fb->buf, fb->len));
-    for (int k = 0; k < 12 && k < (int)fb->len; k++) printf(" %02x", fb->buf[fb->len / 2 + k]);
-    printf("\n");
-    if (!dumped && i >= 1) {
-      uint8_t *jpg = NULL; size_t jl = 0;
-      if (frame2jpg(fb, 70, &jpg, &jl)) {
-        char tag[48];
-        snprintf(tag, sizeof(tag), "c%d_%s", cycle, v->inv ? "inv" : "norm");
-        b64_dump(tag, jpg, jl);
-        free(jpg);
-        dumped = true;
+    bool jpeg = fb->format == PIXFORMAT_JPEG;
+    bool soi = fb->len > 2 && fb->buf[0] == 0xff && fb->buf[1] == 0xd8;
+    printf("  frame %d: OK %ux%u len %u (%d ms)", i, (unsigned)fb->width, (unsigned)fb->height,
+           (unsigned)fb->len, ms);
+    if (jpeg) printf(" SOI %s\n", soi ? "yes" : "NO");
+    else printf(" rough %u\n", roughness(fb->buf, fb->len));
+    if (i == N - 1) {
+      char tag[48];
+      snprintf(tag, sizeof(tag), "c%d_%s", cycle, v->tag);
+      if (jpeg) {
+        b64_dump(tag, fb->buf, fb->len);
       } else {
-        printf("  frame2jpg failed\n");
+        uint8_t *jpg = NULL; size_t jl = 0;
+        int64_t tj = esp_timer_get_time();
+        if (frame2jpg(fb, 80, &jpg, &jl)) {
+          printf("  frame2jpg %u bytes (%lld ms)\n", (unsigned)jl, (esp_timer_get_time() - tj) / 1000);
+          b64_dump(tag, jpg, jl);
+          free(jpg);
+        } else {
+          printf("  frame2jpg failed\n");
+        }
       }
     }
     esp_camera_fb_return(fb);
   }
-  printf("  RESULT %s: %d/5 frames\n", v->name, ok);
+  printf("  RESULT %s: %d/%d frames\n", v->name, ok, N);
 deinit:
   esp_camera_deinit();
 off:
@@ -171,18 +148,24 @@ off:
   gpio_set_level(P_PWDN, 1);
 }
 
+/* RGB565: SYSCLK 10 MHz, PCLK 10 MHz.  JPEG: SYSCLK 40 MHz, PCLK 10 MHz
+ * (the driver's own JPEG ratio, so the compressor has headroom). */
 static const variant_t VARIANTS[] = {
-  { "QVGA RGB565 xclk 10MHz pclk=xclk, rising",  10000000, FRAMESIZE_QVGA, PIXFORMAT_RGB565, 8, 2, 2, false },
-  { "QVGA RGB565 xclk 10MHz pclk=xclk, falling", 10000000, FRAMESIZE_QVGA, PIXFORMAT_RGB565, 8, 2, 2, true  },
+  { "VGA 640x480 RGB565",     "vga_rgb",   FRAMESIZE_VGA,  PIXFORMAT_RGB565, 8, 2, 2, 2 },
+  { "SVGA 800x600 RGB565",    "svga_rgb",  FRAMESIZE_SVGA, PIXFORMAT_RGB565, 8, 2, 2, 1 },
+  { "VGA 640x480 JPEG",       "vga_jpg",   FRAMESIZE_VGA,  PIXFORMAT_JPEG,  16, 0, 8, 2 },
+  { "XGA 1024x768 JPEG",      "xga_jpg",   FRAMESIZE_XGA,  PIXFORMAT_JPEG,  16, 0, 8, 2 },
+  { "SXGA 1280x1024 JPEG",    "sxga_jpg",  FRAMESIZE_SXGA, PIXFORMAT_JPEG,  16, 0, 8, 2 },
+  { "UXGA 1600x1200 JPEG",    "uxga_jpg",  FRAMESIZE_UXGA, PIXFORMAT_JPEG,  16, 0, 8, 2 },
+  { "QXGA 2048x1536 JPEG",    "qxga_jpg",  FRAMESIZE_QXGA, PIXFORMAT_JPEG,  16, 0, 8, 2 },
 };
 
 void app_main(void) {
   vTaskDelay(pdMS_TO_TICKS(3000));
   for (int cycle = 1;; cycle++) {
-    printf("\n##### camtest v2 cycle %d  (PSRAM free %u KB) #####\n", cycle,
-           (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024u));
+    printf("\n##### camtest v3 cycle %d #####\n", cycle);
     for (size_t i = 0; i < sizeof(VARIANTS) / sizeof(VARIANTS[0]); i++) run(&VARIANTS[i], cycle);
-    printf("\n##### end of cycle %d; next in 20 s #####\n", cycle);
-    vTaskDelay(pdMS_TO_TICKS(20000));
+    printf("\n##### end of cycle %d; next in 60 s #####\n", cycle);
+    vTaskDelay(pdMS_TO_TICKS(60000));
   }
 }
