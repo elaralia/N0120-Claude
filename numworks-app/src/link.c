@@ -7,6 +7,32 @@
 static ClaudeFrameDecoder g_dec;
 static bool g_dec_init = false;
 
+/* Ring of the bridge's CLT_LOG lines, wrapped to LINK_LOG_W columns. */
+static char g_log[LINK_LOG_LINES][LINK_LOG_W + 1];
+static unsigned g_log_total;
+
+static void log_push(const char *s, size_t n) {
+  char *line = g_log[g_log_total % LINK_LOG_LINES];
+  if (n > LINK_LOG_W) n = LINK_LOG_W;
+  for (size_t i = 0; i < n; i++) line[i] = ((unsigned char)s[i] < 0x20) ? ' ' : s[i];
+  line[n] = 0;
+  g_log_total++;
+}
+
+static void log_store(const uint8_t *p, uint16_t len) {
+  const char *s = (const char *)p;
+  size_t n = len;
+  if (n == 0) { log_push("", 0); return; }
+  for (size_t off = 0; off < n; off += LINK_LOG_W)
+    log_push(s + off, n - off);
+}
+
+unsigned link_log_total(void) { return g_log_total; }
+
+const char *link_log_line(unsigned i) {
+  return g_log[i % LINK_LOG_LINES];
+}
+
 bool link_send(uint8_t type, const void *payload, uint16_t len) {
   uint8_t frame[CLAUDE_LINK_MAX_FRAME];
   size_t n = claude_frame_encode(type, payload, len, frame);
@@ -31,6 +57,7 @@ int link_pump(link_frame_cb cb, void *ctx, uint32_t timeout_ms) {
       uint16_t len;
       if (claude_frame_feed(&g_dec, b, &type, &len)) {
         delivered++;
+        if (type == CLT_LOG) log_store(g_dec.payload, len);
         last = eadk_timing_millis();
         if (!cb(type, g_dec.payload, len, ctx)) {
           return delivered;
@@ -43,9 +70,8 @@ int link_pump(link_frame_cb cb, void *ctx, uint32_t timeout_ms) {
       last = now;
     } else if (now - last >= timeout_ms) {
       return delivered;   /* idle for too long */
-    } else {
-      eadk_timing_msleep(1);   /* yield; keeps the OS responsive */
     }
+    /* No sleep here: a 1 ms nap fills most of the 16-byte RX FIFO at 115200. */
   }
 }
 
@@ -62,7 +88,7 @@ static bool hs_cb(uint8_t type, const uint8_t *payload, uint16_t len,
     ClaudeLinkHello h;
     memcpy(&h, payload, sizeof(h));
     /* Accept any version: v1 and v2 share every struct layout, and the caller
-     * warns on a mismatch. Refusing here made an old Pico look unreachable. */
+     * warns on a mismatch. Refusing here made an old bridge look unreachable. */
     g_peer_version = h.version;
     c->ok = true;
     return false;   /* done */

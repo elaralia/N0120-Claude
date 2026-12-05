@@ -12,6 +12,7 @@
 #include "driver/uart.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
+#include "freertos/task.h"
 
 #define LINK_UART ((uart_port_t)BOARD_CALC_UART_NUM)
 
@@ -48,6 +49,15 @@ bool link_send(uint8_t type, const void *payload, uint16_t len) {
   return true;
 }
 
+/* For the ESP_LOG hook: never blocks on, or re-enters, the TX lock. */
+void link_log_nonblocking(const char *msg) {
+  if (!g_tx_lock || g_paused) return;
+  if (xSemaphoreGetMutexHolder(g_tx_lock) == xTaskGetCurrentTaskHandle()) return;
+  if (xSemaphoreTake(g_tx_lock, pdMS_TO_TICKS(20)) != pdTRUE) return;
+  xSemaphoreGive(g_tx_lock);
+  link_log(msg);
+}
+
 void link_log(const char *msg) {
   size_t n = strlen(msg);
   if (n > CLAUDE_LINK_MAX_PAYLOAD) n = CLAUDE_LINK_MAX_PAYLOAD;
@@ -70,3 +80,15 @@ void link_poll(link_dispatch_fn cb, void *user) {
 
 /* Probe mode: hand the raw UART to the USB CDC bridge (probe_usb.c). */
 void link_pause_for_probe(void) { g_paused = true; }
+
+bool link_rx_check(const uint8_t *pattern, size_t len, uint32_t timeout_ms) {
+  size_t matched = 0;
+  TickType_t end = xTaskGetTickCount() + pdMS_TO_TICKS(timeout_ms) + 1;
+  while ((int32_t)(end - xTaskGetTickCount()) > 0) {
+    uint8_t c;
+    if (uart_read_bytes(LINK_UART, &c, 1, 1) != 1) continue;
+    matched = (c == pattern[matched]) ? matched + 1 : (c == pattern[0] ? 1u : 0u);
+    if (matched == len) return true;
+  }
+  return false;
+}

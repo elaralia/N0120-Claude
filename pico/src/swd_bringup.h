@@ -6,6 +6,8 @@
 #define PICO_SWD_BRINGUP_H
 
 #include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 /* Progress codes, also used as the failure point if bring-up aborts. Returned
  * by swd_bringup_run(); >=0 means success (BRINGUP_DONE), <0 is the step that
@@ -38,5 +40,17 @@ void swd_bringup_set_log(swd_bringup_log_fn fn);
  * Returns the computed frequency in Hz, or 0 if it could not be determined (the
  * caller then falls back to TGT_USART_KERNEL_HZ). */
 uint32_t swd_measure_usart_clock(void);
+
+/* Candidate USART kernel clocks derived from the live RCC registers (crystal
+ * 25 MHz and 8 MHz variants included), best guess first, then the
+ * TGT_USART_KERNEL_HZ and HSI fallbacks. Returns the count written. */
+int swd_usart_clock_candidates(uint32_t *out, int cap);
+
+/* Optional board hook for baud calibration. During bring-up the calculator's
+ * USART sends `pattern`; return true if those `len` bytes arrive, in order, on
+ * the bridge's UART within `timeout_ms`. With a hook registered, the bring-up
+ * tries each candidate clock until one is received intact. */
+typedef bool (*swd_bringup_rx_check_fn)(const uint8_t *pattern, size_t len, uint32_t timeout_ms);
+void swd_bringup_set_rx_check(swd_bringup_rx_check_fn fn);
 
 #endif /* PICO_SWD_BRINGUP_H */

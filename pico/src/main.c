@@ -32,6 +32,19 @@
 
 #include "bridge.h"
 
+/* ---- baud calibration hook for swd_bringup: did the pattern arrive? ---- */
+static bool target_rx_check(const uint8_t *pattern, size_t len, uint32_t timeout_ms) {
+  size_t matched = 0;
+  absolute_time_t deadline = make_timeout_time_ms(timeout_ms);
+  while (absolute_time_diff_us(get_absolute_time(), deadline) > 0) {
+    if (!uart_is_readable(BOARD_TARGET_UART)) continue;
+    uint8_t c = (uint8_t)uart_getc(BOARD_TARGET_UART);
+    matched = (c == pattern[matched]) ? matched + 1 : (c == pattern[0] ? 1u : 0u);
+    if (matched == len) return true;
+  }
+  return false;
+}
+
 /* ---- console UART (optional host debug log) ---- */
 static void console_init(void) {
   uart_init(BOARD_CONSOLE_UART, BOARD_CONSOLE_UART_BAUD);
@@ -53,6 +66,7 @@ int main(void) {
   /* SWD bring-up of the STM32H7 USART. Best effort: on failure we log and keep
    * running, since the USART may already be up by other means. */
   swd_bringup_set_log(bridge_log);
+  swd_bringup_set_rx_check(target_rx_check);   /* calibrate the baud on the wire */
   uint32_t idcode = 0;
   int bg = swd_bringup_run(&idcode);
   if (bg == BRINGUP_DONE) {

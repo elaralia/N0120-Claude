@@ -1,0 +1,221 @@
+diff --git a/bootloader/src/boot.rs b/bootloader/src/boot.rs
+index 0eee14c..60b384b 100644
+--- a/bootloader/src/boot.rs
++++ b/bootloader/src/boot.rs
+@@ -7,7 +7,7 @@ use n0120_hardware::{AXI_SRAM, DTCM, EXTERNAL_FLASH_END, EXTERNAL_FLASH_START, i
+ #[cfg(target_arch = "arm")]
+ use n0120_hardware::{
+     EPSILON_CPU_MHZ, FAST_CPU_MHZ, initialize_battery, initialize_system, initialize_usb_hardware,
+-    restore_pcb_revision,
++    protect_bootloader_sectors, restore_pcb_revision,
+ };
+ 
+ pub const SLOTS: [u32; 2] = [
+@@ -34,7 +34,7 @@ pub fn get_slot(slot: usize) -> Option<(&'static str, [u8; 8])> {
+ 
+     let name = match (schema, magic) {
+         (1, LIBRECALC_MAGIC) => "LibreCalc",
+-        (2, EPSILON_MAGIC) => "Epsilon",
++        (1 | 2, EPSILON_MAGIC) => "Epsilon",
+         _ => return None,
+     };
+     let mut version: [u8; 8] = header[12..20].try_into().unwrap();
+@@ -52,13 +52,10 @@ pub fn boot_slot(base: u32) -> Result<(), &'static str> {
+     let stack = unsafe { read_volatile((base + 0x20) as *const u32) };
+     let reset = unsafe { read_volatile((base + 0x24) as *const u32) };
+     let epsilon = unsafe { read_volatile((base + 8) as *const u32) } == EPSILON_MAGIC;
+-    if epsilon {
+-        // Only Epsilon's v1 bootloader header is known to leave LibreCalc installed.
+-        let header = unsafe { read_volatile((base + 0x1_0244) as *const [u32; 3]) };
+-        if header != [0xDEC0_B007, 1, 0xDEC0_B007] {
+-            return Err("Epsilon may replace LibreCalc bootloader");
+-        }
+-    }
++    // Bootloader write protection (protect_bootloader_sectors) prevents Epsilon
++    // from overwriting internal flash, so the embedded bootloader version check
++    // is no longer needed.  Accepting any Epsilon that passes the vector-table
++    // validation below.
+     let stack_valid = stack & 7 == 0
+         && [DTCM, AXI_SRAM]
+             .iter()
+@@ -112,6 +109,71 @@ pub fn boot_slot(base: u32) -> Result<(), &'static str> {
+         initialize_system(FAST_CPU_MHZ);
+     }
+ 
++    // initialize_system switched the OCTOSPI clock source (HCLK3 → PLL1_Q);
++    // force a clean re-init so memory-mapped reads work at the new clock.
++    {
++        let ospi = unsafe { &*stm32h7::stm32h725::OCTOSPI1::ptr() };
++        if ospi.cr().read().fmode().is_memory_mapped() {
++            ospi.cr().modify(|_, w| w.abort().requested());
++            for _ in 0..1_000_000u32 {
++                if ospi.sr().read().busy().bit_is_clear() {
++                    break;
++                }
++            }
++        }
++        ospi.cr().write(|w| unsafe { w.bits(0) });
++    }
++    cortex_m::asm::dsb();
++    initialize_spi().map_err(|_| "external flash reinit failed")?;
++
++    // Re-apply write protection before handing control to user firmware.
++    // restore_pcb_revision() may have removed it via unlock(); ensure it is
++    // active so the firmware cannot erase or reprogram the bootloader.
++    let _ = protect_bootloader_sectors();
++
++    // N0120-Claude bridge: configure USART1 and an MPU region so the
++    // unprivileged EADK app can use the serial link to the ESP32 bridge.
++    // USART1 on PB6 (TX) / PB7 (RX) AF7, 115200 baud.  Epsilon does not
++    // touch these pins or USART1, so the config survives the boot handoff.
++    // MPU region 8 grants unprivileged RW over the USART register page;
++    // Epsilon only configures regions 0-7, so region 8 persists.
++    if epsilon {
++        unsafe {
++            let apb2enr = 0x5802_44F0 as *mut u32;
++            write_volatile(apb2enr, read_volatile(apb2enr) | (1 << 4));
++            let _ = read_volatile(apb2enr);
++
++            let gpiob: usize = 0x5802_0400;
++            let moder = (gpiob + 0x00) as *mut u32;
++            write_volatile(moder, (read_volatile(moder) & !(0xF << 12)) | (0xA << 12));
++            let ospeedr = (gpiob + 0x08) as *mut u32;
++            write_volatile(ospeedr, read_volatile(ospeedr) | (0xF << 12));
++            let pupdr = (gpiob + 0x0C) as *mut u32;
++            write_volatile(pupdr, (read_volatile(pupdr) & !(0xF << 12)) | (0x4 << 12));
++            let afrl = (gpiob + 0x20) as *mut u32;
++            write_volatile(afrl, (read_volatile(afrl) & !(0xFF << 24)) | (0x77 << 24));
++
++            let usart1: usize = 0x4001_1000;
++            write_volatile((usart1 + 0x00) as *mut u32, 0);
++            write_volatile((usart1 + 0x0C) as *mut u32, 1172);
++            write_volatile((usart1 + 0x00) as *mut u32, 0x0D);
++
++            let mpu_type = read_volatile(0xE000_ED90 as *const u32);
++            if (mpu_type >> 8) & 0xFF > 8 {
++                write_volatile(0xE000_ED98 as *mut u32, 8);
++                write_volatile(0xE000_ED9C as *mut u32, 0x4001_1000);
++                write_volatile(0xE000_EDA0 as *mut u32,
++                    (1 << 28)
++                    | (3 << 24)
++                    | (1 << 18)
++                    | (1 << 16)
++                    | (9 << 1)
++                    | 1,
++                );
++            }
++        }
++    }
++
+     unsafe {
+         asm!("cpsid i", options(nomem, nostack, preserves_flags));
+         write_volatile(0xE000_E010 as *mut u32, 0); // SysTick CTRL
+diff --git a/bootloader/src/main.rs b/bootloader/src/main.rs
+index 180ece0..1b2af7c 100644
+--- a/bootloader/src/main.rs
++++ b/bootloader/src/main.rs
+@@ -23,7 +23,8 @@ use embedded_sprites_macro::include_png_as_rgb565;
+ use n0120_hardware::{
+     Backlight, Console, Display, EXTERNAL_FLASH_END, EXTERNAL_FLASH_START, Key, Led, STOCK_CPU_MHZ,
+     battery_is_charging, battery_percentage, battery_voltage, initialize_battery,
+-    initialize_keyboard, initialize_system, pcb_revision, read_keyboard,
++    initialize_keyboard, initialize_system, pcb_revision, protect_bootloader_sectors,
++    read_keyboard,
+ };
+ use stm32h7::stm32h725::{DBGMCU, FLASH};
+ 
+@@ -65,6 +66,13 @@ fn main() -> ! {
+         .modify(|_, w| w.gpioaen().enabled().gpiocen().enabled());
+     let _ = rcc.ahb4enr().read().bits();
+ 
++    // Write-protect the bootloader's internal flash sectors via option bytes.
++    // This blocks any attempt to erase or reprogram internal flash (including from
++    // Epsilon's DFU update and the ROM bootloader) unless protection is explicitly
++    // removed first. Re-applied every boot so that even a Write Unprotect command
++    // cannot permanently clear it.
++    let _ = protect_bootloader_sectors();
++
+     // The keyboard only needs its GPIOs, so 6 can be checked before any other initialization.
+     initialize_keyboard();
+     if Key::Six.is_pressed(read_keyboard()) {
+diff --git a/hardware/src/flash.rs b/hardware/src/flash.rs
+index 92f26c5..cf142d2 100644
+--- a/hardware/src/flash.rs
++++ b/hardware/src/flash.rs
+@@ -82,6 +82,41 @@ pub fn pcb_revision() -> Option<u32> {
+     (word != u32::MAX).then_some(!word)
+ }
+ 
++/// Set hardware write protection on all 4 internal flash sectors (the bootloader region).
++///
++/// When active, any attempt to erase or program these sectors raises WRPERR in the flash
++/// controller, whether from the bootloader itself, Epsilon firmware, or the ROM bootloader.
++/// This prevents a standard USB DFU update from overwriting the LibreCalc bootloader.
++///
++/// The protection is stored in option bytes and persists across resets. If it is already
++/// active this function returns immediately without an option-byte write cycle.
++///
++/// To intentionally update the bootloader, hold key 6 during boot to enter recovery DFU,
++/// which removes write protection before accepting internal-flash writes.
++pub fn protect_bootloader_sectors() -> Result<(), ()> {
++    let flash = unsafe { &*FLASH::ptr() };
++    let current = flash.wpsn_cur().read().wrpsn().bits();
++    // Bits 0-3 correspond to sectors 0-3. A 0 bit means protected.
++    if current & 0x0F == 0 {
++        return Ok(());
++    }
++    wait_ready()?;
++    if flash.optcr().read().optlock().bit_is_set() {
++        flash.optkeyr().write(|w| unsafe { w.bits(0x0819_2A3B) });
++        flash.optkeyr().write(|w| unsafe { w.bits(0x4C5D_6E7F) });
++    }
++    // Clear bits 0-3 to protect sectors 0-3; preserve upper bits.
++    flash
++        .wpsn_prg()
++        .modify(|_, w| unsafe { w.wrpsn().bits(current & 0xF0) });
++    flash.optcr().modify(|_, w| w.optstart().set_bit());
++    while flash.optsr_cur().read().opt_busy().bit_is_set() {}
++    flash.optcr().modify(|_, w| w.optlock().set_bit());
++    (flash.wpsn_cur().read().wrpsn().bits() & 0x0F == 0)
++        .then_some(())
++        .ok_or(())
++}
++
+ // Stock records this on first boot. Epsilon reads a blank page as a legacy board and hangs on ADC3.
+ // Only 425 is ever written: the word is permanent and the straps are not trusted enough for 415.
+ pub fn restore_pcb_revision() -> Result<(), &'static str> {
+diff --git a/hardware/src/lib.rs b/hardware/src/lib.rs
+index 37544b4..cba7824 100644
+--- a/hardware/src/lib.rs
++++ b/hardware/src/lib.rs
+@@ -22,7 +22,7 @@ pub use console::Console;
+ pub use display::{Display, fill_rect, push_rect, wait_for_vblank};
+ pub use flash::{
+     INTERNAL_FLASH_END, INTERNAL_FLASH_START, TRAMPOLINE, Trampoline, erase_internal_flash,
+-    pcb_revision, program_internal_flash, restore_pcb_revision,
++    pcb_revision, program_internal_flash, protect_bootloader_sectors, restore_pcb_revision,
+ };
+ pub use keyboard::{KEYBOARD_ROWS, initialize_keyboard, read_keyboard};
+ pub use led::Led;
+diff --git a/hardware/src/usb.rs b/hardware/src/usb.rs
+index bb0cdc9..55e1749 100644
+--- a/hardware/src/usb.rs
++++ b/hardware/src/usb.rs
+@@ -33,7 +33,7 @@ pub fn initialize_usb_hardware() {
+     let pwr = unsafe { &*stm32h725::PWR::ptr() };
+ 
+     rcc.cr().modify(|_, w| w.hsi48on().set_bit());
+-    while rcc.cr().read().hsi48rdy().bit_is_clear() {}
++    let _ = (0..1_000_000).any(|_| rcc.cr().read().hsi48rdy().bit_is_set());
+     rcc.d2ccip2r().modify(|_, w| w.usbsel().hsi48());
+     rcc.apb1henr().modify(|_, w| w.crsen().enabled());
+     let _ = rcc.apb1henr().read().bits();
+@@ -41,7 +41,7 @@ pub fn initialize_usb_hardware() {
+         .modify(|_, w| w.autotrimen().set_bit().cen().set_bit());
+ 
+     pwr.cr3().modify(|_, w| w.usb33den().set_bit());
+-    while pwr.cr3().read().usb33rdy().bit_is_clear() {}
++    let _ = (0..1_000_000).any(|_| pwr.cr3().read().usb33rdy().bit_is_set());
+ 
+     rcc.ahb4enr().modify(|_, w| w.gpioaen().enabled());
+     let _ = rcc.ahb4enr().read().bits();

@@ -1,9 +1,12 @@
-/* main.c — "Claude over Pico" external app for the NumWorks N0120.
+/* main.c — "Claude" external app for the NumWorks N0120.
  *
- * Talks to a Raspberry Pi Pico W over the calculator's UART. The Pico brings
- * the USART up over SWD (it is wired to the debug port too), joins Wi-Fi, and
- * proxies requests to the Claude API. This app is the on-calculator front end:
- * Wi-Fi setup, API-key entry, and a prompt/response console.
+ * Talks to a bridge board over the calculator's UART: by default an M5Stack
+ * Stamp-S3Bat (esp32/), or a Raspberry Pi Pico W (pico/). The USART and the
+ * MPU window that lets this unprivileged app use it are set up before the app
+ * runs, either by the modified LibreCalc bootloader or by the bridge over SWD.
+ * The bridge joins Wi-Fi and proxies requests to the Claude API; this app is
+ * the on-calculator front end: Wi-Fi setup, API-key entry, camera, and a
+ * prompt/response console.
  *
  * Build: see Makefile (mirrors numworks/epsilon-sample-app-c).
  */
@@ -16,12 +19,13 @@
 #include "ui.h"
 #include "uart.h"
 #include "link.h"
+#include "target_n0120.h"
 
 /* Required EADK app metadata. */
 const char eadk_app_name[]      __attribute__((section(".rodata.eadk_app_name"))) = "Claude";
 const uint32_t eadk_api_level   __attribute__((section(".rodata.eadk_api_level"))) = 0;
 
-/* ---- persistent-ish app state (RAM only; the Pico stores credentials) ---- */
+/* ---- persistent-ish app state (RAM only; the bridge stores credentials) ---- */
 static char g_model[48] = "claude-opus-4-8";
 static char g_console_store[8192];
 
@@ -29,15 +33,35 @@ static char g_console_store[8192];
 
 static void splash(const char *l1, const char *l2, eadk_color_t c) {
   ui_clear();
-  ui_title("Claude  -  Pico W bridge");
+  ui_title("Claude  -  Stamp-S3 bridge");
   ui_text(1, 4, l1, c, UI_BG);
   if (l2) ui_text(1, 6, l2, UI_DIM, UI_BG);
 }
 
-/* Wait for the link to the Pico, with a visible retry loop. */
-static bool connect_pico(void) {
+/* Wait for the link to the bridge, with a visible retry loop. */
+static bool connect_bridge(void) {
+  /* Reading USART1 regs faults if the ESP32 hasn't done SWD bringup (the MPU
+   * window won't be open). Gate on user confirmation so a misconfigured setup
+   * doesn't silently crash the app. */
+  ui_clear();
+  ui_title("Connect bridge");
+  ui_text(1, 3, "Before connecting, confirm:", UI_FG, UI_BG);
+  ui_text(1, 5, "1. ESP32 bridge is powered on", UI_FG, UI_BG);
+  ui_text(1, 6, "2. ESP32 firmware is flashed", UI_FG, UI_BG);
+  ui_text(1, 7, "3. SWD + UART wires attached", UI_FG, UI_BG);
+  ui_text(1, 9, "If the bridge hasn't run SWD bringup,", UI_ACCENT, UI_BG);
+  ui_text(1, 10, "the app WILL crash. This is normal.", UI_ACCENT, UI_BG);
+  ui_text(1, 12, "EXE: continue    Back: cancel", UI_DIM, UI_BG);
+  for (;;) {
+    int32_t t = 60000;
+    eadk_event_t e = eadk_event_get(&t);
+    if (e == eadk_event_back) return false;
+    if (e == eadk_event_exe || e == eadk_event_ok) break;
+    if (t <= 0) return false;
+  }
+
   for (int attempt = 0; attempt < 20; attempt++) {
-    splash("Connecting to Pico over UART...", "Back to cancel", UI_FG);
+    splash("Connecting to bridge over UART...", "Back to cancel", UI_FG);
     char line[UI_COLS + 1];
     snprintf(line, sizeof(line), "attempt %d / 20", attempt + 1);
     ui_text(1, 8, line, UI_DIM, UI_BG);
@@ -48,8 +72,8 @@ static bool connect_pico(void) {
     if (e == eadk_event_back) return false;
 
     if (!uart_present()) {
-      ui_text(1, 10, "USART not up yet. Is the Pico attached and", UI_ACCENT, UI_BG);
-      ui_text(1, 11, "has it run SWD bring-up? (see docs)", UI_ACCENT, UI_BG);
+      ui_text(1, 10, "USART not up yet. Is the bridge bootloader", UI_ACCENT, UI_BG);
+      ui_text(1, 11, "installed (or SWD bring-up run)? See docs", UI_ACCENT, UI_BG);
       eadk_timing_msleep(600);
       continue;
     }
@@ -57,7 +81,7 @@ static bool connect_pico(void) {
       uint8_t pv = link_peer_version();
       if (pv != 0 && pv != CLAUDE_LINK_VERSION) {
         char l2[UI_COLS + 1];
-        snprintf(l2, sizeof(l2), "Pico protocol v%u, app v%u: update both", pv,
+        snprintf(l2, sizeof(l2), "Bridge protocol v%u, app v%u: update both", pv,
                  (unsigned)CLAUDE_LINK_VERSION);
         splash("Warning: version mismatch", l2, UI_ACCENT);
         int32_t wt = 3000; eadk_event_get(&wt);
@@ -104,7 +128,7 @@ static void show_status(void) {
              st.ip[0], st.ip[1], st.ip[2], st.ip[3]);
     ui_text(1, 5, line, UI_FG, UI_BG);
   } else {
-    ui_text(1, 3, "No answer from Pico.", UI_ACCENT, UI_BG);
+    ui_text(1, 3, "No answer from bridge.", UI_ACCENT, UI_BG);
   }
   snprintf(g_console_store, sizeof(g_console_store), "Model: %s", g_model);
   ui_text(1, 7, g_console_store, UI_DIM, UI_BG);
@@ -138,7 +162,7 @@ static void wifi_setup(void) {
   link_pump(scan_cb, &sc, 8000);
 
   if (sc.count == 0) {
-    splash("No networks found.", "Check the Pico and try again.", UI_ACCENT);
+    splash("No networks found.", "Check the bridge and try again.", UI_ACCENT);
     int32_t t = 4000; eadk_event_get(&t);
     return;
   }
@@ -209,10 +233,10 @@ static void set_api_key(void) {
   if (n > CLAUDE_LINK_MAX_PAYLOAD) n = CLAUDE_LINK_MAX_PAYLOAD;
   link_send(CLT_API_KEY_SET, key, (uint16_t)n);
 
-  splash("Storing key on Pico...", NULL, UI_FG);
+  splash("Storing key on bridge...", NULL, UI_FG);
   terminal_ctx kc = { false, false };
   link_pump(terminal_cb, &kc, 2500);
-  splash(kc.ok ? "API key stored." : "No confirmation from Pico.",
+  splash(kc.ok ? "API key stored." : "No confirmation from bridge.",
          NULL, kc.ok ? UI_FG : UI_ACCENT);
   int32_t t = 1500; eadk_event_get(&t);
 }
@@ -231,8 +255,10 @@ typedef struct {
 static bool ask_cb(uint8_t ty, const uint8_t *p, uint16_t len, void *cx) {
   ask_ctx *a = cx;
   if (ty == CLT_STREAM) {
+    /* No render here: a full redraw outlasts the 16-byte RX FIFO and drops
+     * later frames (often the final RESULT). The backlight is off during the
+     * request anyway; the whole reply is drawn once it completes. */
     ui_console_append(a->con, (const char *)p, len);
-    ui_console_render(a->con, "Claude");
     return true;
   }
   if (ty == CLT_LOG) {
@@ -254,7 +280,7 @@ static bool ask_cb(uint8_t ty, const uint8_t *p, uint16_t len, void *cx) {
 
 #ifdef CAMERA
 /* ---------------- Camera ---------------- */
-/* The JPEG itself lives on the Pico; the app only tracks that one is attached
+/* The JPEG itself lives on the bridge; the app only tracks that one is attached
  * to the next "Ask Claude" request. */
 static bool g_photo_attached = false;
 
@@ -368,7 +394,7 @@ static void take_photo(void) {
     link_pump(cam_cb, &c, 15000);    /* idle timeout; every frame resets it */
 
     if (!c.done || c.error || !c.got_info) {
-      splash("Photo failed.", c.done ? c.errmsg : "No answer from Pico.", UI_ACCENT);
+      splash("Photo failed.", c.done ? c.errmsg : "No answer from bridge.", UI_ACCENT);
       ui_text(0, UI_ROWS - 1, "EXE: retry   Back: menu", UI_DIM, UI_BG);
       int32_t t = 60000;
       eadk_event_t e = eadk_event_get(&t);
@@ -457,7 +483,7 @@ static void ask_claude(void) {
   } else {
     ask_ctx a; memset(&a, 0, sizeof(a)); a.con = &g_con;
     /* Dim the backlight for the duration of the request. The backlight is the
-     * calculator's biggest current draw; when the Pico is powered from the
+     * calculator's biggest current draw; when the bridge is powered from the
      * calculator's own battery, cutting it gives the Wi-Fi/TLS transmit bursts
      * (~200-300mA, short-lived) more headroom. Cut all the way to 0 during the
      * request: the reply is not read until it is restored, when the full
@@ -468,8 +494,8 @@ static void ask_claude(void) {
     link_pump(ask_cb, &a, 60000);
     eadk_backlight_set_brightness(saved_brightness);
 #ifdef CAMERA
-    /* The photo went with this request (the Pico drops it on success), or the
-     * Pico no longer has it; either way it is no longer attached. On other
+    /* The photo went with this request (the bridge drops it on success), or the
+     * bridge no longer has it; either way it is no longer attached. On other
      * errors keep it, so the question can simply be asked again. */
     if (req.attach_image && ((a.done && !a.error) || (a.error && a.errcode == CLE_CAMERA)))
       g_photo_attached = false;
@@ -514,26 +540,222 @@ static void pick_model(void) {
   }
 }
 
+/* ============================ built-in defaults ============================ */
+#if __has_include("defaults.h")
+#include "defaults.h"
+#endif
+
+/* Send the locally configured API key and Wi-Fi network to the bridge. */
+static void push_defaults(void) {
+#ifdef DEFAULT_API_KEY
+  {
+    const char *key = DEFAULT_API_KEY;
+    size_t n = strlen(key);
+    if (n > CLAUDE_LINK_MAX_PAYLOAD) n = CLAUDE_LINK_MAX_PAYLOAD;
+    splash("Sending API key...", NULL, UI_FG);
+    link_send(CLT_API_KEY_SET, key, (uint16_t)n);
+    terminal_ctx kc = { false, false };
+    link_pump(terminal_cb, &kc, 2500);
+    splash(kc.ok ? "API key stored." : "API key: no confirmation.", NULL,
+           kc.ok ? UI_FG : UI_ACCENT);
+    int32_t t = 800; eadk_event_get(&t);
+  }
+#endif
+#ifdef DEFAULT_WIFI_SSID
+  {
+    ClaudeLinkWifiState st;
+    if (wifi_query(&st, 1500) && st.phase == CLW_CONNECTED) return;
+
+    ClaudeLinkWifiConnect cc;
+    memset(&cc, 0, sizeof(cc));
+    strncpy(cc.ssid, DEFAULT_WIFI_SSID, sizeof(cc.ssid) - 1);
+    strncpy(cc.psk, DEFAULT_WIFI_PSK, sizeof(cc.psk) - 1);
+    splash("Joining Wi-Fi...", cc.ssid, UI_FG);
+    link_send(CLT_WIFI_CONNECT, &cc, sizeof(cc));
+    for (int i = 0; i < 20; i++) {
+      if (wifi_query(&st, 1500)) {
+        if (st.phase == CLW_CONNECTED) {
+          char line[UI_COLS + 1];
+          snprintf(line, sizeof(line), "Connected: %u.%u.%u.%u",
+                   st.ip[0], st.ip[1], st.ip[2], st.ip[3]);
+          splash("Wi-Fi connected!", line, UI_FG);
+          int32_t t = 1500; eadk_event_get(&t);
+          return;
+        }
+        if (st.phase == CLW_FAILED) {
+          splash("Wi-Fi failed.", "Check SSID/password in defaults.h", UI_ACCENT);
+          int32_t t = 2500; eadk_event_get(&t);
+          return;
+        }
+      }
+      eadk_timing_msleep(500);
+    }
+    splash("Still joining Wi-Fi...", "Check Status later.", UI_DIM);
+    int32_t t = 1500; eadk_event_get(&t);
+  }
+#endif
+}
+
+/* ============================ bridge log ============================ */
+static bool log_only_cb(uint8_t ty, const uint8_t *p, uint16_t len, void *cx) {
+  (void)ty; (void)p; (void)len; (void)cx;
+  return true;   /* link_pump stores CLT_LOG lines itself */
+}
+
+static void show_bridge_log(void) {
+  const int first_row = 1, rows = UI_ROWS - 2;
+  unsigned shown = ~0u;
+  uart_present();
+  ui_clear();
+  for (;;) {
+    int32_t t = 1;
+    eadk_event_t e = eadk_event_get(&t);
+    if (e == eadk_event_back) return;
+    /* Returns once the line has been quiet for 40 ms, so drawing below never
+     * overlaps incoming bytes for long. */
+    link_pump(log_only_cb, NULL, 40);
+
+    unsigned total = link_log_total();
+    if (total == shown) continue;
+    shown = total;
+    ui_clear();
+    ui_title("Bridge log (live)");
+    unsigned start = total > (unsigned)rows ? total - (unsigned)rows : 0;
+    for (unsigned i = start; i < total; i++)
+      ui_text(0, first_row + (int)(i - start), link_log_line(i), UI_FG, UI_BG);
+    if (total == 0)
+      ui_text(1, 3, "No log lines yet. Power-cycle the Stamp", UI_DIM, UI_BG);
+    ui_text(0, UI_ROWS - 1, "Back: menu", UI_DIM, UI_BG);
+  }
+}
+
+/* ============================ UART diagnostics ============================ */
+static inline uint32_t usart_reg(uint32_t off) {
+  return *(volatile uint32_t *)(uintptr_t)(TGT_USART_BASE + off);
+}
+
+static void uart_diag(void) {
+  static const char hx[] = "0123456789ABCDEF";
+  uint8_t last[16] = {0};
+  int nlast = 0;
+  unsigned long total = 0, pings = 0, fe = 0, ne = 0, ore = 0, pe = 0;
+  uint64_t next_draw = 0;
+
+  uart_present();   /* turns the RX FIFO on if the USART is up */
+  ui_clear();
+  ui_title("UART diagnostics");
+  ui_text(1, 15, "OK: hello+ping  1: baud test  Back: exit", UI_DIM, UI_BG);
+
+  for (;;) {
+    int32_t t = 1;
+    eadk_event_t e = eadk_event_get(&t);
+    if (e == eadk_event_back) return;
+    if (e == eadk_event_ok || e == eadk_event_exe) {
+      ClaudeLinkHello hello = {
+        .version = CLAUDE_LINK_VERSION, .role = 0, .max_payload = CLAUDE_LINK_MAX_PAYLOAD,
+      };
+      link_send(CLT_HELLO, &hello, sizeof(hello));
+      link_send(CLT_PING, NULL, 0);
+      pings++;
+    }
+    if (e == eadk_event_one) {
+      /* Time 2000 frames (10 bits each) on TX to measure the real baud. */
+      const unsigned n = 2000;
+      while (!(usart_reg(TGT_USART_ISR_OFF) & TGT_USART_ISR_TC)) {}
+      uint64_t t0 = eadk_timing_millis();
+      while (eadk_timing_millis() == t0) {}
+      t0 = eadk_timing_millis();
+      for (unsigned i = 0; i < n; i++) uart_write_byte(0x55);
+      while (!(usart_reg(TGT_USART_ISR_OFF) & TGT_USART_ISR_TC)) {}
+      uint64_t dt = eadk_timing_millis() - t0;
+      char l[UI_COLS + 1];
+      if (dt == 0) dt = 1;
+      unsigned long baud = (unsigned long)((uint64_t)n * 10u * 1000u / dt);
+      snprintf(l, sizeof(l), "baud test: %lu ms -> ~%lu baud     ", (unsigned long)dt, baud);
+      ui_text(1, 14, l, UI_ACCENT, UI_BG);
+      snprintf(l, sizeof(l), "(expect 174 ms / 115200; clk ~%lu MHz)  ",
+               baud * 1172ul / 1000000ul);
+      ui_text(1, 9, l, UI_DIM, UI_BG);
+    }
+
+    uint32_t isr = usart_reg(TGT_USART_ISR_OFF);
+    if (isr & 0xFu) {
+      if (isr & 1u) pe++;
+      if (isr & 2u) fe++;
+      if (isr & 4u) ne++;
+      if (isr & 8u) ore++;
+      *(volatile uint32_t *)(uintptr_t)TGT_USART_ICR = 0xFu;
+    }
+    uint8_t b;
+    while (uart_read_byte(&b)) {
+      total++;
+      if (nlast < 16) last[nlast++] = b;
+      else { memmove(last, last + 1, 15); last[15] = b; }
+    }
+
+    uint64_t now = eadk_timing_millis();
+    if (now < next_draw) continue;
+    next_draw = now + 150;
+
+    uint32_t cr1 = usart_reg(TGT_USART_CR1_OFF);
+    char l[UI_COLS + 1];
+    snprintf(l, sizeof(l), "CR1 %08lX UE%d RE%d TE%d FIFO%d      ",
+             (unsigned long)cr1, (int)(cr1 & 1u), (int)((cr1 >> 2) & 1u),
+             (int)((cr1 >> 3) & 1u), (int)((cr1 >> 29) & 1u));
+    ui_text(1, 2, l, UI_FG, UI_BG);
+    snprintf(l, sizeof(l), "CR2 %08lX  CR3 %08lX      ",
+             (unsigned long)usart_reg(TGT_USART_CR2_OFF),
+             (unsigned long)usart_reg(TGT_USART_CR3_OFF));
+    ui_text(1, 3, l, UI_FG, UI_BG);
+    snprintf(l, sizeof(l), "BRR %lu  (bootloader sets 1172)      ",
+             (unsigned long)usart_reg(TGT_USART_BRR_OFF));
+    ui_text(1, 4, l, UI_FG, UI_BG);
+    snprintf(l, sizeof(l), "ISR %08lX      ", (unsigned long)isr);
+    ui_text(1, 5, l, UI_FG, UI_BG);
+    snprintf(l, sizeof(l), "errors  FE %lu  NE %lu  ORE %lu  PE %lu      ", fe, ne, ore, pe);
+    ui_text(1, 7, l, (fe || ne) ? UI_ACCENT : UI_FG, UI_BG);
+    snprintf(l, sizeof(l), "bytes in %lu   pings sent %lu      ", total, pings);
+    ui_text(1, 8, l, UI_FG, UI_BG);
+
+    char hexl[2][UI_COLS + 1], asc[UI_COLS + 1];
+    for (int row = 0; row < 2; row++) {
+      int p = 0;
+      for (int i = row * 8; i < row * 8 + 8; i++) {
+        if (i < nlast) { hexl[row][p++] = hx[last[i] >> 4]; hexl[row][p++] = hx[last[i] & 15]; }
+        else { hexl[row][p++] = ' '; hexl[row][p++] = ' '; }
+        hexl[row][p++] = ' ';
+      }
+      hexl[row][p] = 0;
+    }
+    int p = 0;
+    for (int i = 0; i < 16; i++)
+      asc[p++] = (i < nlast && last[i] >= 0x20 && last[i] < 0x7f) ? (char)last[i] : (i < nlast ? '.' : ' ');
+    asc[p] = 0;
+    ui_text(1, 10, "last bytes:", UI_DIM, UI_BG);
+    ui_text(1, 11, hexl[0], UI_FG, UI_BG);
+    ui_text(1, 12, hexl[1], UI_FG, UI_BG);
+    ui_text(1, 13, asc, UI_FG, UI_BG);
+  }
+}
+
 /* ============================ main ============================ */
+static bool g_connected = false;
+
 int main(int argc, char *argv[]) {
   (void)argc; (void)argv;
   eadk_backlight_set_brightness(220);
 
-  if (!connect_pico()) {
-    splash("Could not reach the Pico.", "See docs/troubleshooting.md", UI_ACCENT);
-    int32_t t = 4000; eadk_event_get(&t);
-    return 0;
-  }
-
   enum {
+    M_CONNECT,
     M_ASK,
 #ifdef CAMERA
     M_PHOTO,
 #endif
-    M_WIFI, M_KEY, M_MODEL, M_STATUS, M_QUIT, M_COUNT
+    M_WIFI, M_KEY, M_MODEL, M_STATUS, M_LOG, M_DIAG, M_QUIT, M_COUNT
   };
   for (;;) {
     const char *menu[M_COUNT];
+    menu[M_CONNECT] = g_connected ? "Reconnect bridge" : "Connect bridge";
     menu[M_ASK]    = "Ask Claude";
 #ifdef CAMERA
     menu[M_PHOTO]  = g_photo_attached ? "Retake photo  [attached]" : "Take photo";
@@ -542,9 +764,25 @@ int main(int argc, char *argv[]) {
     menu[M_KEY]    = "Set API key";
     menu[M_MODEL]  = "Choose model";
     menu[M_STATUS] = "Status";
+    menu[M_LOG]    = "Bridge log";
+    menu[M_DIAG]   = "UART diagnostics";
     menu[M_QUIT]   = "Quit";
     int sel = ui_menu("Claude on NumWorks", menu, M_COUNT);
+    if (!g_connected && sel != M_CONNECT && sel != M_MODEL && sel != M_DIAG &&
+        sel != M_LOG && sel != M_QUIT && sel != -1) {
+      splash("Bridge not connected.", "Connect the bridge first.", UI_ACCENT);
+      int32_t t = 2000; eadk_event_get(&t);
+      continue;
+    }
     switch (sel) {
+      case M_CONNECT:
+        if (connect_bridge()) {
+          g_connected = true;
+          splash("Bridge connected!", NULL, UI_FG);
+          int32_t t = 1200; eadk_event_get(&t);
+          push_defaults();
+        }
+        break;
       case M_ASK:    ask_claude();  break;
 #ifdef CAMERA
       case M_PHOTO:  take_photo();  break;
@@ -553,6 +791,8 @@ int main(int argc, char *argv[]) {
       case M_KEY:    set_api_key(); break;
       case M_MODEL:  pick_model();  break;
       case M_STATUS: show_status(); break;
+      case M_LOG:    show_bridge_log(); break;
+      case M_DIAG:   uart_diag();   break;
       case M_QUIT: case -1:
         ui_clear();
         return 0;

@@ -1,55 +1,85 @@
-# LibreCalc Bootloader Patches for N0120-Claude
+# LibreCalc bootloader patch for N0120-Claude
 
-Patches applied to LibreCalc bootloader (`bootloader/src/boot.rs`) to enable
-Epsilon 25.2.0 booting from external flash and add the UART/MPU bridge for
-the ESP32 serial link.
+These are changes to the [LibreCalc](https://github.com/NumCrack/LibreCalc)
+bootloader. With them it boots Epsilon 25.2.0 from external flash and leaves
+USART1 and an MPU window ready for the unprivileged "Claude" app, so the
+bridge board needs only a UART connection.
+
+| File | What |
+|---|---|
+| `librecalc.patch` | The complete diff, against LibreCalc commit `f974b6b` ("26.4.1 support"). |
+| `boot.rs` | The patched `bootloader/src/boot.rs`, for reading. |
+| `../flash/librecalc-bootloader.dfu` | The built image, ready for `dfu-util`. |
 
 ## Changes from stock LibreCalc
 
-### 1. Accept Epsilon schema 1 (get_slot)
-Stock LibreCalc only recognizes `(2, EPSILON_MAGIC)`. Epsilon 25.2.0 uses
-schema 1. Changed to `(1 | 2, EPSILON_MAGIC)`.
+### 1. Accept Epsilon schema 1 (`get_slot`, boot.rs)
+Stock LibreCalc only recognises `(2, EPSILON_MAGIC)`. Epsilon 25.2.0 uses
+schema 1, so the match is now `(1 | 2, EPSILON_MAGIC)`.
 
-### 2. Remove bootloader header version check (boot_slot)
+### 2. Remove the bootloader header version check (`boot_slot`, boot.rs)
 Stock checks for `[DEC0B007, 1, DEC0B007]` at base+0x10244. Epsilon 26.x has
-version 2, Epsilon 25.x may not have it at all. Removed the check since
-`protect_bootloader_sectors()` already prevents Epsilon from overwriting
-internal flash via WRP option bytes.
+version 2, and Epsilon 25.x may not have it at all. The check is removed. The
+write protection in item 6 already stops Epsilon from overwriting the
+internal flash.
 
-### 3. Skip USB pre-initialization (boot_slot)
-**Root cause of Epsilon boot hang.** `initialize_usb_hardware()` contains two
-unbounded `while` loops:
-- `while rcc.cr().read().hsi48rdy().bit_is_clear() {}` (usb.rs:36)
-- `while pwr.cr3().read().usb33rdy().bit_is_clear() {}` (usb.rs:44)
+### 3. Bounded USB waits (`hardware/src/usb.rs`)
+`initialize_usb_hardware()` had two unbounded loops that could hang forever
+if the USB 3.3 V supply never reported ready. Both are now bounded:
 
-These hang forever if the USB 3.3V supply is not ready (e.g. battery-only boot
-without USB cable). Epsilon initializes USB itself, so the bootloader
-pre-init is not strictly required.
+```rust
+let _ = (0..1_000_000).any(|_| rcc.cr().read().hsi48rdy().bit_is_set());
+let _ = (0..1_000_000).any(|_| pwr.cr3().read().usb33rdy().bit_is_set());
+```
 
-### 4. OCTOSPI reinit after clock change (boot_slot)
+The stock USB setup in `boot_slot` is kept as it is: USB clock mux to HSI48,
+CRS, PA11/PA12 AF10, OTG clock, PHY select, core reset and device config.
+**Epsilon depends on the bootloader leaving the PHY and device core ready.**
+An earlier version of this patch removed that block, and USB then stopped
+enumerating under Epsilon.
+
+### 4. OCTOSPI reinit after the clock change (`boot_slot`, boot.rs)
 `initialize_system(EPSILON_CPU_MHZ)` switches the OCTOSPI clock source from
-HCLK3 to PLL1_Q while the controller is in memory-mapped mode. Although the
-effective SPI clock rate stays at 67.5 MHz, the source switch could leave the
-controller in a dirty state. Added an explicit abort + disable + reinit
-sequence before the jump to Epsilon, ensuring clean memory-mapped reads at the
-new clock.
+HCLK3 to PLL1_Q while the controller is in memory-mapped mode. The patch adds
+an explicit abort, disable and re-init before the jump to Epsilon, so
+memory-mapped reads are clean at the new clock.
 
-### 5. UART/MPU bridge (boot_slot)
-Configures USART1 (PB6 TX / PB7 RX, AF7, 115200 baud @ 135 MHz APB2) and
-MPU region 8 (unprivileged RW over the USART1 register page at 0x40011000)
-before jumping to Epsilon. Epsilon only configures MPU regions 0-7, so
-region 8 persists, allowing the EADK app to communicate with the ESP32
-bridge over serial.
+### 5. UART and MPU bridge (`boot_slot`, boot.rs)
+Before jumping to Epsilon, it configures:
+- **USART1**: PB6 TX, PB7 RX, AF7, pull-up on RX, 115200 baud from the
+  135 MHz APB2 clock (BRR 1172).
+- **MPU region 8**: unprivileged read/write over the USART1 register page at
+  `0x40011000`.
 
-## Build & flash
+Epsilon only configures MPU regions 0–7, so region 8 persists. The app
+enables the USART's FIFO itself, which can only be set while the USART is
+disabled. See `numworks-app/src/uart.c`.
+
+### 6. Write-protect the bootloader (`main.rs`, `hardware/src/flash.rs`)
+`protect_bootloader_sectors()` sets the option-byte write protection on
+internal flash sectors 0–3. It runs at every boot, and again just before
+handing over to Epsilon. A firmware update from Epsilon or the ROM can't
+overwrite the bootloader by accident. Recovery DFU (hold **6** at reset) is
+still the way to update it.
+
+## Build and flash
 
 ```bash
-cd LibreCalc
-cargo build --release
-arm-none-eabi-objcopy -O binary \
-  target/thumbv7em-none-eabihf/release/librecalc-bootloader \
-  /tmp/librecalc_fix.bin
-
-# Enter recovery DFU (hold key 6 during reset)
-dfu-util -a 0 -s 0x08000000 -D /tmp/librecalc_fix.bin
+git clone https://github.com/NumCrack/LibreCalc && cd LibreCalc
+git checkout f974b6b
+git apply /path/to/N0120-Claude/bootloader-patches/librecalc.patch
+make bootloader          # -> build/librecalc-bootloader.dfu
 ```
+
+Hold **6** while resetting the calculator to enter LibreCalc's recovery DFU,
+then:
+
+```bash
+dfu-util -a 0 -D build/librecalc-bootloader.dfu
+```
+
+**Use the `.dfu` from `make bootloader`, not a raw `objcopy` binary.** The
+Makefile splits off the `.trampoline` section and packs about 120 KB. A raw
+`objcopy -O binary` of the ELF is about 523 KB, and it overlaps the 512-byte
+metadata page at `0x0807FA00` that recovery DFU preserves. A flash of that
+raw image fails at about 96 %.
