@@ -1,0 +1,11 @@
+/* defaults.h — optional credentials baked into the app.
+ *
+ * Copy this file to defaults.h (which is gitignored) and fill it in. When it
+ * exists, the app sends the key and Wi-Fi network to the bridge right after
+ * "Connect bridge" succeeds, so nothing has to be typed on the keypad.
+ * Anyone with the .nwa file can read these back, so only use it for your own
+ * calculator and never commit defaults.h.
+ */
+#define DEFAULT_API_KEY   "sk-ant-..."
+#define DEFAULT_WIFI_SSID "your-network"
+#define DEFAULT_WIFI_PSK  "your-password"

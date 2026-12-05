@@ -1,73 +1,102 @@
-# NumWorks N0120 — "Claude" app
+# NumWorks N0120: the "Claude" app
 
-The calculator-side half of the project: an [EADK](https://github.com/numworks/epsilon-sample-app-c)
-external app (`.nwa`) that talks to a Raspberry Pi Pico W over UART to set up
-Wi-Fi and chat with the Claude API. See the repo [root README](../README.md) and
-[docs/architecture.md](../docs/architecture.md) for how the two halves fit
-together.
+This is the calculator half of the project: an
+[EADK](https://github.com/numworks/epsilon-sample-app-c) external app (`.nwa`).
+It talks over the calculator's UART to a bridge board, by default the M5Stack
+Stamp-S3Bat (`../esp32/`), which does the Wi-Fi, the Claude API and the
+camera. See the [root README](../README.md) for the whole setup.
 
-## What it does
+## Menu
 
-- **Ask Claude** — type a prompt on the keypad, stream the reply into a
-  scrolling console.
-- **Wi-Fi setup** — scan, pick a network, enter the password; the Pico stores it.
-- **Set API key** — paste your Anthropic key (masked); it is sent to and kept on
-  the Pico, never on the calculator.
-- **Choose model** — pick a Claude model or enter a custom id.
-- **Status** — show Wi-Fi phase, SSID and IP.
+| Item | What it does |
+|---|---|
+| **Connect bridge** | Handshakes with the bridge (HELLO/PING, up to 20 tries). On success it sends any [baked-in defaults](#baked-in-key-and-wi-fi). |
+| **Ask Claude** | Type a prompt on the keypad. The reply is shown in a scrolling console once it has fully arrived. An attached photo goes with it. |
+| **Take photo** | The bridge captures a 1600×1200 JPEG and the app shows a 160×120 preview. **EXE** attaches it, **DEL** retakes, **Back** discards. Only in camera builds. |
+| **Wi-Fi setup** | Scan, pick a network, enter the password. The bridge stores it. |
+| **Set API key** | Enter your Anthropic key (masked). It's sent to and kept on the bridge, never on the calculator. |
+| **Choose model** | Pick a Claude model or enter a custom id. |
+| **Status** | Wi-Fi phase, SSID and IP. |
+| **Bridge log** | The last 64 log lines from the bridge: warnings, errors and camera messages, sent as `CLT_LOG` frames. |
+| **UART diagnostics** | USART registers, error counters (PE/FE/NE/ORE), bytes received and the last 16 bytes. **OK** sends HELLO+PING. **1** runs a 2000-byte baud test, which should report about 116000 baud. |
+| **Quit** | Leave the app. |
 
 ## How it reaches the UART
 
-An EADK app runs *unprivileged*, and the MPU blocks peripheral registers, so the
-app cannot turn a USART on by itself. The Pico W — wired to the calculator's SWD
-port as well — does that over the debug link and opens an MPU window for the
-USART (see [docs/architecture.md](../docs/architecture.md)). This app then does
-plain polled reads/writes of the USART data registers (`src/uart.c`). The USART
-instance, pins, alternate function and baud all come from
-[`../shared/target_n0120.h`](../shared/target_n0120.h) — **edit that one header
-to match your wiring and rebuild both sides.**
+An EADK app runs unprivileged, and the MPU blocks the peripheral registers, so
+the app can't switch a USART on by itself. Something privileged has to do
+that first:
+
+- **Default: the patched LibreCalc bootloader** (`../bootloader-patches/`).
+  Before starting Epsilon, it configures USART1 on PB6/PB7 at 115200 baud and
+  sets MPU region 8 to give unprivileged read/write access over the USART1
+  register page. Epsilon only uses regions 0–7, so the window survives.
+- **Alternative: the Pico bridge over SWD** (`../pico/src/swd_bringup.c`).
+
+The app then polls the USART data registers (`src/uart.c`). When it first
+finds the USART enabled, it turns on the USART's **FIFO**. Without it, the
+receive register holds a single byte and polling overruns partway through
+every frame. It also clears line errors as it reads. The USART instance,
+pins and register offsets come from
+[`../shared/target_n0120.h`](../shared/target_n0120.h).
+
+If nothing has opened the window, the first register read faults and Epsilon
+restarts the app. The app checks `uart_present()` before using the UART, and
+tells you if the USART isn't up.
 
 ## Build
 
-Requirements:
-
-- `arm-none-eabi-gcc` (Arm GNU toolchain)
-- Node.js (the `nwlink` packager is fetched automatically by `npx`)
-
-```bash
-make build
-```
-
-Produces `output/app.nwa`. `make CAMERA=1 build` adds the **Take photo**
-screen (needs Pico firmware built with `-DWITH_CAMERA=ON`; see
-[`../docs/camera.md`](../docs/camera.md)). Install it either by uploading `output/app.nwa` at
-[my.numworks.com/apps](https://my.numworks.com/apps), or over USB:
+You need:
+- `arm-none-eabi-gcc`, the Arm GNU toolchain
+- Node.js. `nwlink` 1.0.0 is fetched by `npx`.
 
 ```bash
-make run        # calls `nwlink install-nwa`
+make build            # output/app.nwa, with the camera screen
+make CAMERA=0 build   # without the camera screen (e.g. a Pico with no camera)
+make run              # build, then install over USB with `nwlink install-nwa`
 make clean
 ```
 
-### Node 22 note
-
-`nwlink@0.0.16` assigns the now read-only global `navigator` and crashes on
-Node ≥ 21. The Makefile routes nwlink through `tools/nwlink-shim.js`, which
-redefines that global first. To use the stock invocation on an older Node:
+To install, connect the calculator over USB with Epsilon running. If you've
+already built the app:
 
 ```bash
-make build NWLINK='npx --yes -- nwlink@0.0.16'
+npx --yes -- nwlink@1.0.0 install-nwa output/app.nwa
 ```
+
+You can also upload `output/app.nwa` at my.numworks.com.
+
+If you're offline and `nwlink` is already in the npx cache:
+
+```bash
+make build NWLINK='npx --offline --yes -- nwlink@1.0.0'
+```
+
+### Baked-in key and Wi-Fi
+
+```bash
+cp src/defaults.h.example src/defaults.h
+```
+
+Fill in `DEFAULT_API_KEY`, `DEFAULT_WIFI_SSID` and `DEFAULT_WIFI_PSK`, then
+rebuild. The app picks the file up with `__has_include`. After a successful
+**Connect bridge**, it sends the key, and sends the Wi-Fi network if the
+bridge isn't already connected.
+
+`src/defaults.h` is gitignored. Never commit it. Anyone with the `.nwa` can
+read the values out of it.
 
 ## Layout
 
 | File | Purpose |
-|------|---------|
-| `src/main.c`  | App flow: handshake, menu, and each screen. |
-| `src/ui.c/.h` | Screen drawing, keypad→ASCII text entry, scrolling console. |
-| `src/link.c/.h` | Message layer over the shared framing (send/pump/handshake). |
-| `src/uart.c/.h` | Polled USART register access (needs the Pico's MPU window). |
+|---|---|
+| `src/main.c` | App flow: menu, connect, each screen, diagnostics, log viewer, defaults push. |
+| `src/ui.c/.h` | Screen drawing, keypad-to-ASCII text entry, scrolling console. |
+| `src/link.c/.h` | Message layer over the shared framing: send, pump, handshake. Also keeps the `CLT_LOG` ring buffer. |
+| `src/uart.c/.h` | Polled USART access: FIFO enable, error clearing. |
+| `src/defaults.h.example` | Template for the optional baked-in credentials. |
 | `src/icon.png` | 55×56 app icon. |
-| `tools/nwlink-shim.js` | Node ≥ 21 workaround for nwlink. |
+| `tools/nwlink-shim.js` | Workaround for running the old `nwlink@0.0.16` on Node 21 or newer. Not needed with the default `nwlink@1.0.0`. |
 
-The wire protocol and target register map are shared with the Pico in
-[`../shared/`](../shared/).
+The wire protocol and the target register map are shared with the bridge
+firmware in [`../shared/`](../shared/).

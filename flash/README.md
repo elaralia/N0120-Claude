@@ -1,0 +1,38 @@
+# Prebuilt images
+
+| File | Goes to | How |
+|---|---|---|
+| `librecalc-bootloader.dfu` | calculator internal flash | Hold **6** at reset (LibreCalc recovery DFU), then `dfu-util -a 0 -D flash/librecalc-bootloader.dfu` |
+| `stamp-s3/claude_esp32_merged.bin` | Stamp-S3Bat, offset `0x0` | Full image: bootloader + partition table + app. Use for a fresh board. |
+| `stamp-s3/claude_esp32.bin` | Stamp-S3Bat, offset `0x10000` | App only. Keeps the saved API key and Wi-Fi (NVS). |
+| `stamp-s3/SHA256SUMS` | | Checksums for the two Stamp images. |
+
+The calculator app isn't prebuilt, because a build can contain your own
+baked-in key. Build it with `make` in `numworks-app/`.
+
+## Stamp-S3Bat
+
+Disconnect the Stamp's BAT lead from the calculator, then put it in download
+mode by holding GPIO0 low while connecting USB-C:
+
+```bash
+esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash 0x0 flash/stamp-s3/claude_esp32_merged.bin
+```
+
+To update, write only the app image:
+
+```bash
+esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash 0x10000 flash/stamp-s3/claude_esp32.bin
+```
+
+Release GPIO0 before the final reset, or the board stays in download mode.
+
+The images are built from `esp32/` with ESP-IDF v5.5, camera on: 1600×1200
+JPEG, with the pixel clock taken from XCLK (see
+[docs/esp32-stamp.md](../docs/esp32-stamp.md#pixel-clock-from-xclk)).
+
+## Camera test
+
+`tools/camtest/camtest.bin` is a standalone camera test that logs over USB.
+Flash it at `0x10000`; see [tools/camtest/README.md](../tools/camtest/README.md).
+Flash `stamp-s3/claude_esp32.bin` again afterwards.

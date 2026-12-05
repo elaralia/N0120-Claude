@@ -9,5 +9,7 @@ void link_pause_for_probe(void);
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+/* link_log for the ESP_LOG forwarder: drops the line rather than block. */
+void link_log_nonblocking(const char *msg);
 bool link_rx_check(const uint8_t *pattern, size_t len, uint32_t timeout_ms);
 #endif

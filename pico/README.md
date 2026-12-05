@@ -1,4 +1,10 @@
-# Pico W firmware — "Claude over Pico" bridge
+# Pico W firmware: the alternative bridge
+
+> The default bridge is now the M5Stack Stamp-S3Bat (`../esp32/`) with the
+> patched LibreCalc bootloader; see the [root README](../README.md). The Pico
+> still works with the same calculator app. It's useful on a calculator with
+> an unmodified bootloader, because it opens the UART itself over SWD. Build
+> the app with `make CAMERA=0` unless the Pico has the ArduCAM option.
 
 The Raspberry Pi Pico W half of the NumWorks N0120 ↔ Claude project. The Pico is
 wired to the calculator's **SWD debug port** *and* to a **UART**, and it:

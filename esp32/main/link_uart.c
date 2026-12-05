@@ -49,6 +49,15 @@ bool link_send(uint8_t type, const void *payload, uint16_t len) {
   return true;
 }
 
+/* For the ESP_LOG hook: never blocks on, or re-enters, the TX lock. */
+void link_log_nonblocking(const char *msg) {
+  if (!g_tx_lock || g_paused) return;
+  if (xSemaphoreGetMutexHolder(g_tx_lock) == xTaskGetCurrentTaskHandle()) return;
+  if (xSemaphoreTake(g_tx_lock, pdMS_TO_TICKS(20)) != pdTRUE) return;
+  xSemaphoreGive(g_tx_lock);
+  link_log(msg);
+}
+
 void link_log(const char *msg) {
   size_t n = strlen(msg);
   if (n > CLAUDE_LINK_MAX_PAYLOAD) n = CLAUDE_LINK_MAX_PAYLOAD;

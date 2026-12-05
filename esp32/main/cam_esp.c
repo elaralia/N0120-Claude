@@ -10,6 +10,13 @@
  * The Cam3660 is fixed focus: sharp from ~20 cm (M5Stack spec), so hold a page
  * a little further away than with an autofocus module. want_autofocus is
  * accepted and ignored.
+ *
+ * PCLK workaround: this module's PCLK line is shorted to GND, so the sensor's
+ * pixel clock never reaches GPIO13.  The sensor's PCLK is derived from XCLK,
+ * so instead we (1) switch the sensor's PCLK pad off, so it stops driving
+ * into the short, (2) set its PLL so PCLK == XCLK, and (3) read XCLK back
+ * through its own pad (GPIO46) into the LCD_CAM PCLK input.  Tested clean
+ * at every size up to 2048x1536.
  */
 #include "../../pico/src/camera.h"
 #include "../../pico/src/cam_preview.h"
@@ -25,16 +32,25 @@
 #include "driver/gpio.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "esp_timer.h"
+#include "esp_rom_sys.h"
+#include "soc/gpio_reg.h"
+#include "soc/soc.h"
+#include "soc/io_mux_reg.h"
+#include "soc/gpio_periph.h"
+#include "soc/gpio_sig_map.h"
+#include "esp_rom_gpio.h"
 #include "bridge_config.h"
 
 #define ESP_JPEG_CAP     (1024u * 1024u)   /* PSRAM hold buffer for the JPEG */
-#define JPEG_W           1280u             /* FRAMESIZE_SXGA: ~1.3 MP, see docs */
-#define JPEG_H           1024u
-#define DEC_W            (JPEG_W / 8u)     /* 160 */
-#define DEC_H            (JPEG_H / 8u)     /* 128 -> cropped to 120 */
+#define JPEG_W           1600u             /* FRAMESIZE_UXGA: ~Claude's max useful size */
+#define JPEG_H           1200u
+#define DEC_W            (JPEG_W / 8u)     /* 200 */
+#define DEC_H            (JPEG_H / 8u)     /* 150 -> scaled to 160x120 */
+#define CAM_XCLK_HZ      10000000          /* also the pixel clock, see above */
 #define SETTLE_FRAMES    4                 /* let auto-exposure/white-balance settle */
 
-_Static_assert(DEC_W == CAM_PREVIEW_W && DEC_H >= CAM_PREVIEW_H, "preview geometry");
+_Static_assert(DEC_W >= CAM_PREVIEW_W && DEC_H >= CAM_PREVIEW_H, "preview geometry");
 
 static camera_log_fn g_log;
 static char          g_err[96] = "camera not initialised";
@@ -89,14 +105,14 @@ static camera_config_t make_config(void) {
     .pin_d1 = BOARD_CAM_PIN_D1, .pin_d0 = BOARD_CAM_PIN_D0,
     .pin_vsync = BOARD_CAM_PIN_VSYNC,
     .pin_href = BOARD_CAM_PIN_HREF,
-    .pin_pclk = BOARD_CAM_PIN_PCLK,
-    .xclk_freq_hz = BOARD_CAM_XCLK_HZ,
+    .pin_pclk = BOARD_CAM_PIN_XCLK,      /* XCLK looped back; GPIO13 is shorted */
+    .xclk_freq_hz = CAM_XCLK_HZ,
     .ledc_timer = LEDC_TIMER_0,
     .ledc_channel = LEDC_CHANNEL_0,
     .pixel_format = PIXFORMAT_JPEG,
-    .frame_size = FRAMESIZE_SXGA,
-    .jpeg_quality = 10,                   /* 0-63, lower = better */
-    .fb_count = 1,
+    .frame_size = FRAMESIZE_UXGA,
+    .jpeg_quality = 12,                   /* 0-63, lower = better */
+    .fb_count = 2,                        /* GRAB_LATEST needs >= 2 buffers */
     .fb_location = CAMERA_FB_IN_PSRAM,
     .grab_mode = CAMERA_GRAB_LATEST,
     .sccb_i2c_port = BOARD_I2C_PORT,
@@ -110,6 +126,13 @@ static int power_up(void) {
   if (e != ESP_OK) return camera_fail("camera init failed (%s) - check the BTB connector", esp_err_to_name(e));
   sensor_t *s = esp_camera_sensor_get();
   if (!s) { esp_camera_deinit(); return camera_fail("no sensor"); }
+  /* PCLK workaround (see top of file).  0x3017 bit 4 is the PCLK pad
+   * output enable.  PLL: VCO = 10 MHz * 16 = 160 MHz, SYSCLK 40 MHz,
+   * PCLK = 160 / 2 / 8 = 10 MHz = XCLK, the driver's own JPEG ratio. */
+  s->set_reg(s, 0x3017, 0x10, 0x00);
+  s->set_pll(s, 0, 16, 1, 0, 0, 0, 1, 8);
+  PIN_INPUT_ENABLE(GPIO_PIN_MUX_REG[BOARD_CAM_PIN_XCLK]);
+  esp_rom_gpio_connect_in_signal(BOARD_CAM_PIN_XCLK, CAM_PCLK_IDX, false);
   s->set_hmirror(s, BRIDGE_CAM_HMIRROR);
   s->set_vflip(s, BRIDGE_CAM_VFLIP);
   g_pid = s->id.PID;
@@ -139,7 +162,8 @@ int camera_init(void) {
 
 int camera_selftest(void) {
   int rc = camera_init();
-  if (rc == 0) logf_("camera: %s (PID 0x%04x), fixed focus", g_info.name, (unsigned)g_pid);
+  if (rc == 0) logf_("camera: %s (PID 0x%04x), PSRAM free %u KB", g_info.name, (unsigned)g_pid,
+                     (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024u));
   else         logf_("camera selftest FAILED: %s", g_err);
   return rc;
 }
@@ -150,10 +174,16 @@ static int make_preview(camera_photo *out) {
     return camera_fail("preview decode failed");
   const uint8_t fmt = CAM_PREVIEW_FORMAT;
   const size_t out_row = (size_t)CAM_PREVIEW_W * claude_cam_fmt_bpp(fmt);
-  const unsigned top = (DEC_H - CAM_PREVIEW_H) / 2u;
+  static uint8_t row[CAM_PREVIEW_W * 2u];
   for (unsigned y = 0; y < CAM_PREVIEW_H; y++) {
-    cam_preview_convert_row(g_dec + (size_t)(y + top) * DEC_W * 2u, DEC_W, 1,
-                            g_info.rgb565_big_endian, fmt, g_preview + y * out_row);
+    const uint8_t *src = g_dec + (size_t)(y * DEC_H / CAM_PREVIEW_H) * DEC_W * 2u;
+    for (unsigned x = 0; x < CAM_PREVIEW_W; x++) {
+      const uint8_t *px = src + (size_t)(x * DEC_W / CAM_PREVIEW_W) * 2u;
+      row[2u * x] = px[0];
+      row[2u * x + 1u] = px[1];
+    }
+    cam_preview_convert_row(row, CAM_PREVIEW_W, 1, g_info.rgb565_big_endian, fmt,
+                            g_preview + y * out_row);
   }
   out->preview = g_preview;
   out->preview_format = fmt;
@@ -171,9 +201,12 @@ int camera_take_photo(bool want_autofocus, camera_photo *out) {
   logf_("camera: capturing %ux%u", JPEG_W, JPEG_H);
   if (power_up() != 0) { g_ready = false; return -1; }
 
+  /* Fail on the first missing frame: five full driver timeouts outlast the
+   * calculator's wait, and the error would never reach it. */
   for (int i = 0; i < SETTLE_FRAMES; i++) {
     camera_fb_t *fb = esp_camera_fb_get();
-    if (fb) esp_camera_fb_return(fb);
+    if (!fb) { power_down(); return camera_fail("no frame %d", i); }
+    esp_camera_fb_return(fb);
   }
   camera_fb_t *fb = esp_camera_fb_get();
   if (!fb) { power_down(); return camera_fail("capture timed out"); }

@@ -23,6 +23,27 @@ policy. We treat that as the working assumption throughout.
 
 So the calculator app, by itself, has no way to obtain a working UART.
 
+## Two ways to open the window
+
+Something privileged has to switch the USART on and open an MPU window before
+the app runs. This project supports two ways.
+
+| | Patched bootloader (default) | SWD-assisted (Pico) |
+|---|---|---|
+| Who does it | the LibreCalc bootloader, just before it jumps to Epsilon | the bridge, over the debug port, while Epsilon runs |
+| MPU region | **8** (Epsilon programs only 0–7) | 7 (left disabled by the public kernel) |
+| Wiring | UART + GND only | UART + SWD (JIO/JTCK) + GND |
+| Calculator change | bootloader replaced (LibreCalc + [patch](../bootloader-patches/CHANGES.md)) | none |
+| Survives a bridge reset | yes, it's set once per calculator boot | no, the bridge must run bring-up again |
+
+With the bootloader, USART1 (PB6/PB7, AF7, 115200 baud, BRR 1172 at 135 MHz
+APB2) and region 8 (unprivileged RW over `0x40011000`) are set before the
+jump. The app then turns on the USART's FIFO itself (`uart_present()` in
+`numworks-app/src/uart.c`). FIFOEN can only be written while UE=0, and
+without it a polled 1-byte receive register overruns at 115200.
+
+The rest of this page describes the SWD-assisted path, which came first.
+
 ## The insight: a debugger bypasses the MPU
 
 The MPU constrains **software running on the core**. It does **not** constrain

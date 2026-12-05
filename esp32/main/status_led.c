@@ -6,6 +6,12 @@
 static led_strip_handle_t s_strip;
 
 void status_led_init(void) {
+#if WITH_CAMERA
+    /* The LED's data pin (GPIO21) is also the camera's D0 line: leave it to
+     * the camera. */
+    s_strip = NULL;
+    return;
+#endif
     led_strip_config_t cfg = {
         .strip_gpio_num = BOARD_LED_PIN,
         .max_leds = BOARD_LED_COUNT,

@@ -1,72 +1,206 @@
 # Claude on NumWorks (N0120)
 
-Chat with the Claude API from a **NumWorks N0120** graphing calculator.
+Chat with Claude, and show it photos, from a **NumWorks N0120** graphing
+calculator.
 
-The calculator has no radio and runs third-party apps unprivileged behind an
-MPU, so it cannot do networking (or even turn on a UART) by itself. A
-**Raspberry Pi Pico 2 W** (or the original Pico W), wired to the calculator in a Raspberry Pi *debugprobe*
-arrangement, does two jobs:
+The calculator has no radio. It also runs third-party apps unprivileged behind
+an MPU, so an app can't even switch on a serial port by itself. This project
+adds three pieces:
 
-1. At startup it uses the calculator's **SWD** debug port to bring a USART to
-   life and open a tiny MPU window so the unprivileged app may use it.
-2. It then acts as the calculator's network stack: UART on one side, Wi-Fi +
-   TLS to `api.anthropic.com` on the other.
+1. **A small patch to the LibreCalc bootloader** (`bootloader-patches/`). Before
+   it starts Epsilon, it switches on USART1 on the calculator's `TX`/`RX` pads
+   and opens an MPU window so the app may use it.
+2. **A bridge board**, by default an **M5Stack Stamp-S3Bat** (ESP32-S3) with
+   the **Cam3660** camera (`esp32/`). It talks to the calculator over that
+   UART, and to `api.anthropic.com` over Wi-Fi with verified TLS. It also takes
+   the photos.
+3. **The "Claude" calculator app** (`numworks-app/`). It handles connecting,
+   Wi-Fi, the API key, model choice, taking photos and the chat console.
 
-The on-calculator app (`numworks-app/`) is the front end: Wi-Fi setup, API-key
-entry, model choice, and a prompt/response console.
+A Raspberry Pi Pico 2 W can stand in for the Stamp (`pico/`). It can also open
+the UART itself over SWD, with no bootloader change. See
+[Alternative: Pico W bridge](#alternative-pico-w-bridge).
+
+> **Status:** working end to end on a real N0120 with Epsilon 25.2.0: the
+> bootloader, the UART link, Wi-Fi, streamed replies and 1600×1200 photos.
+> See [Known issues](#known-issues).
 
 ---
 
-## Hardware block diagram
+## How it fits together
 
 ```
-      NumWorks N0120 calculator                 Raspberry Pi Pico W
-  +---------------------------------+        +-------------------------+
-  |  STM32H725  (Cortex-M7, MPU)    |        |  RP2350 + CYW43439 WiFi  |
-  |                                 |        |                         |
-  |  "Claude" EADK app (unpriv.)    |        |  claude-link firmware    |
-  |    UI  -> link -> polled UART   |        |    UART peer + bridge    |
-  |                                 |        |                         |
-  |   SWD debug port  <=============SWD======> GP2 SWCLK / GP3 SWDIO    |
-  |     (bypasses MPU)              |        |   (brings up the USART,  |
-  |                                 |        |    opens the MPU window) |
-  |                                 |        |                         |
-  |   USART  RX  <------------------UART----- GP4  Pico TX              |
-  |   (TX/RX pads, PB6/PB7) --------UART----> GP5  Pico RX              |
-  |          GND ===================GND====== GND                      |
-  +---------------------------------+        +-----------+-------------+
-                                                         |
-                                               Wi-Fi + TLS 1.2/1.3
-                                                         |
-                                                         v
-                                              https://api.anthropic.com
-                                                   /v1/messages
+        NumWorks N0120                          M5Stack Stamp-S3Bat
+  +------------------------------+          +------------------------------+
+  | internal flash:              |          | ESP32-S3, 8 MB PSRAM         |
+  |  LibreCalc bootloader        |          |                              |
+  |  + USART1/MPU patch          |          |  claude bridge firmware      |
+  |      | boots                 |          |   UART peer, Wi-Fi, TLS,     |
+  |      v                       |          |   Claude API, camera         |
+  | external flash:              |          |                              |
+  |  Epsilon 25.2.0              |          |  Cam3660 (OV3660) on the     |
+  |   "Claude" app (unpriv.)     |          |  BTB connector               |
+  |   polled USART1 via MPU r8   |          |                              |
+  |                              |          |                              |
+  |  TX pad (PB6) ---------------UART------->  G8  (UART1 RX)            |
+  |  RX pad (PB7) <--------------UART-------- G7  (UART1 TX)             |
+  |  GND -------------------------GND-------- GND                        |
+  |  battery +/- ----------------BAT--------- BAT (SH1.0)                |
+  +------------------------------+          +--------------+---------------+
+                                                           |
+                                               Wi-Fi, TLS (CA-checked)
+                                                           v
+                                           https://api.anthropic.com/v1/messages
 ```
 
-The SWD link is used **only at startup** to configure the USART and MPU. After
-that, all calculator <-> Pico traffic is ordinary polled UART.
+The UART runs at 115200 baud and carries CRC-checked frames
+(`shared/claude_link.h`). The link resynchronises after noise or a reset.
 
 ---
 
 ## Features
 
-- Scan and join a Wi-Fi network from the calculator keypad.
-- Enter your Anthropic API key on the calculator; it is **stored on the Pico**,
-  never in the calculator's flash.
-- Pick a model (`claude-opus-4-8`, `claude-sonnet-4-5`, `claude-haiku-4-5`, or a
-  custom id).
-- Ask a prompt and watch the reply **stream** back into a scrolling console.
-- **Optional camera (vision):** photograph a page with an ArduCAM Mega on the
-  Pico, preview it on the calculator, and attach it to your next question.
-  Compile-time option on both sides (`make CAMERA=1`, `-DWITH_CAMERA=ON`); see
-  [`docs/camera.md`](docs/camera.md).
-- **Alternative bridge board:** an M5Stack **Stamp-S3Bat** (ESP32-S3) with its
-  OV3660 camera add-on. It's camera, battery charger and Wi-Fi bridge in one,
-  sleeps and wakes with the calculator, and becomes a **CMSIS-DAP debug probe**
-  for the calculator when plugged into a computer. See
-  [`docs/esp32-stamp.md`](docs/esp32-stamp.md).
-- A compact, CRC-checked framed link (`shared/claude_link.h`) that resynchronises
-  after noise or a reset.
+- **Chat:** type a prompt on the keypad and the reply is shown in a
+  scrolling console.
+- **Camera:** take a 1600×1200 photo, preview it on the calculator, and attach
+  it to your next question, for example "solve this", "what's in this
+  picture" or "read this page".
+- **Wi-Fi setup** on the calculator (scan and pick a network), or
+  [baked-in defaults](#optional-bake-in-your-key-and-wi-fi).
+- **API key** entry on the calculator. The key is stored on the Stamp (NVS
+  flash), never on the calculator.
+- **Model choice:** pick a Claude model or enter any model id.
+- **Bridge log:** the Stamp's warnings, errors and camera messages appear on
+  the calculator.
+- **UART diagnostics:** register dump, error counters, and a baud-rate test.
+- **Stamp extras** (from the original design; not yet tested on this build):
+  battery charging over its USB-C, sleep and wake with the calculator, and a
+  CMSIS-DAP debug probe for the calculator over USB. See
+  [docs/esp32-stamp.md](docs/esp32-stamp.md).
+
+---
+
+## What you need
+
+| Part | Notes |
+|---|---|
+| NumWorks **N0120** | Running Epsilon 25.x. Tested with 25.2.0. |
+| M5Stack **Stamp-S3Bat** (S015) | ESP32-S3-PICO-1-N8R8: 8 MB flash, 8 MB PSRAM. |
+| M5Stack **Stamp-AddOn Cam3660** (A182) | OV3660, 3 MP, fixed focus, sharp from about 20 cm. |
+| Fine wire and a soldering iron | For the four connections to the calculator board. |
+| A computer with `dfu-util`, `esptool`, `arm-none-eabi-gcc` and Node.js | Prebuilt images are in `flash/`, so you only need the compiler to build. |
+
+---
+
+## Quick start
+
+### 1. Install the bootloader
+
+The patched bootloader lives in the calculator's internal flash. It starts
+Epsilon from external flash unchanged, so your apps and data stay where they
+are.
+
+1. Hold **6** while resetting the calculator. That opens LibreCalc's
+   recovery DFU.
+2. Run:
+
+```bash
+dfu-util -a 0 -D flash/librecalc-bootloader.dfu
+```
+
+The patch and how to rebuild the image are in
+[`bootloader-patches/`](bootloader-patches/CHANGES.md). Use the `.dfu` file,
+not a raw `.bin`: the raw image overlaps LibreCalc's metadata page, so a
+recovery-DFU flash fails at about 96 %.
+
+### 2. Wire the Stamp
+
+| Stamp | | Calculator |
+|---|---|---|
+| **G7** (UART1 TX) | → | **`RX`** test pad (PB7) |
+| **G8** (UART1 RX) | ← | **`TX`** test pad (PB6) |
+| **GND** | — | GND |
+| **BAT** (SH1.0 +/−) | — | battery +/−, which powers the Stamp |
+| G5 / G6 | (optional) | debug block JTCK / JIO. Only needed for the USB debug probe, or to bring the UART up without the bootloader. |
+
+The camera plugs into the Stamp's BTB connector. Full details are in
+[docs/esp32-stamp.md](docs/esp32-stamp.md).
+
+> **Don't plug the Stamp's USB-C into a computer while its BAT lead is
+> connected to the calculator battery.** Disconnect BAT first whenever you
+> flash it.
+
+### 3. Flash the Stamp
+
+Put the Stamp in download mode, with GPIO0 held low as it powers up. For a
+fresh board, write the full image:
+
+```bash
+esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash 0x0 flash/stamp-s3/claude_esp32_merged.bin
+```
+
+To update a board that already has its key and Wi-Fi saved, write only the
+app image, which keeps them:
+
+```bash
+esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash 0x10000 flash/stamp-s3/claude_esp32.bin
+```
+
+Release GPIO0 before the reset at the end. If the console shows
+`waiting for download`, unplug and replug without holding it. To build from
+source, see [docs/esp32-stamp.md](docs/esp32-stamp.md#build-and-flash).
+
+### 4. Build and install the app
+
+Connect the calculator over USB with Epsilon running, then:
+
+```bash
+cd numworks-app
+make run
+```
+
+This builds `output/app.nwa` and installs it with `nwlink`. You can also
+upload `output/app.nwa` at my.numworks.com. The camera screen is included by
+default; `make CAMERA=0` leaves it out. See
+[numworks-app/README.md](numworks-app/README.md).
+
+### 5. Use it
+
+Open **Claude**. Choose **Connect bridge**, then **Wi-Fi setup** and
+**Set API key** (or use [defaults](#optional-bake-in-your-key-and-wi-fi)),
+then **Ask Claude** or **Take photo**.
+
+### Optional: bake in your key and Wi-Fi
+
+```bash
+cp numworks-app/src/defaults.h.example numworks-app/src/defaults.h
+```
+
+Edit the copy and rebuild the app. After **Connect bridge**, the app sends the
+key, and joins Wi-Fi if the Stamp isn't already connected. `defaults.h` is
+gitignored. Anyone with the `.nwa` file can read the values back, so keep that
+build to yourself.
+
+---
+
+## The camera
+
+- **Photos are 1600×1200 JPEG**, about 80 KB, compressed by the sensor
+  itself. That's about the largest size Claude uses without downscaling.
+- **Fixed focus:** hold the page about 20–30 cm away.
+- **The preview is the photo itself**, decoded at 1/8 scale and shown at
+  160×120 on the calculator.
+- **The pixel clock is taken from XCLK.** The firmware doesn't use the
+  sensor's PCLK pin. It switches off the sensor's PCLK output, sets the
+  sensor's PLL so the pixel clock equals XCLK (10 MHz), and feeds XCLK back
+  into the ESP32's camera input. This was needed because the first test
+  module had its PCLK line shorted to ground. It works the same on a healthy
+  module, and was tested clean at every size up to 2048×1536.
+- If the camera misbehaves, [`tools/camtest/`](tools/camtest/README.md) is a
+  standalone test firmware. It captures each size and dumps the pictures over
+  USB.
+
+More detail: [docs/camera.md](docs/camera.md).
 
 ---
 
@@ -74,80 +208,78 @@ that, all calculator <-> Pico traffic is ordinary polled UART.
 
 ```
 N0120-Claude/
-├── README.md            <- you are here
-├── numworks-app/        <- EADK external app that runs ON the calculator
-│   ├── Makefile         <- builds output/app.nwa (arm-none-eabi-gcc + nwlink)
-│   └── src/             <- main.c, ui.c, uart.c, link.c
-├── pico/                <- Raspberry Pi Pico W firmware (pico-sdk)
-│   └── src/             <- swd_bringup.*, board_config.h, Wi-Fi/API bridge;
-│                           bridge.c + the pure modules are shared with esp32/
-├── esp32/               <- ESP-IDF firmware for the M5Stack Stamp-S3Bat (+ Cam3660)
-│   └── main/            <- board implementations, CMSIS-DAP probe (Free-DAP)
-├── shared/              <- headers compiled by BOTH sides (source of truth)
-│   ├── target_n0120.h       <- register map + configurable UART/MPU bring-up
-│   ├── claude_link.h        <- wire protocol: message set + CRC
-│   └── claude_link_frame.h  <- header-only frame encoder/decoder
+├── README.md               <- you are here
+├── numworks-app/           <- the "Claude" EADK app that runs ON the calculator
+├── esp32/                  <- Stamp-S3Bat bridge firmware (ESP-IDF 5.5), the default
+├── pico/                   <- Pico 2 W bridge firmware (pico-sdk), the alternative.
+│                              bridge.c and the parsers are shared with esp32/
+├── shared/                 <- protocol + register map, compiled by both sides
+├── bootloader-patches/     <- LibreCalc patch: USART1 + MPU region 8, USB handoff
+├── flash/                  <- prebuilt images, see flash/README.md
+│   ├── librecalc-bootloader.dfu
+│   └── stamp-s3/           <- claude_esp32_merged.bin (0x0), claude_esp32.bin (0x10000)
+├── tools/
+│   ├── camtest/            <- standalone Cam3660 test firmware (logs over USB)
+│   ├── flash_epsilon.sh    <- restore a stock Epsilon 25 install
+│   ├── prepare_flash.py
+│   └── check-builds.sh     <- build every variant (used by CI)
 └── docs/
-    ├── architecture.md  <- the MPU problem and the SWD-assisted-UART solution
-    ├── wiring.md        <- pin-to-pin wiring, SWD pads, voltage notes
-    ├── pinout.md        <- candidate USART pin maps; which macros to edit
-    ├── camera.md        <- optional camera: wiring, build switch, focus, bring-up
-    ├── esp32-stamp.md   <- Stamp-S3Bat bridge: wiring, charging, sleep, probe mode
-    └── troubleshooting.md
+    ├── esp32-stamp.md      <- Stamp wiring, power, build/flash, probe mode
+    ├── camera.md           <- camera use and bring-up
+    ├── architecture.md     <- the MPU problem, bootloader vs SWD bring-up, protocol
+    ├── troubleshooting.md
+    ├── wiring.md, pinout.md, n0120-hardware-findings.md
+    └── camera-implementation-brief.md
 ```
 
 ---
 
-## Quick start
+## Known issues
 
-1. **Wire the Pico to the calculator.** SWD (GP2/GP3) to the calculator's debug
-   pads, UART (GP4/GP5) to the USART pins you chose, common ground. See
-   [`docs/wiring.md`](docs/wiring.md).
-2. **Choose your UART pins.** The default is USART1 on the calculator's
-   labelled `TX`/`RX` test pads (PB6/PB7). If you wired different GPIOs, edit the
-   macros in `shared/target_n0120.h` (see [`docs/pinout.md`](docs/pinout.md))
-   and rebuild **both** sides.
-3. **Build and flash the Pico firmware.** See `pico/README.md`.
-4. **Build and install the calculator app:**
-   ```sh
-   cd numworks-app
-   make run        # builds output/app.nwa and installs over USB via nwlink
-   ```
-   (or `make build` and upload `output/app.nwa` through my.numworks.com). See
-   `numworks-app/README.md`.
-5. Open **Claude** on the calculator, set Wi-Fi, paste your API key, and ask.
-
-If the app says *"Could not reach the Pico"*, start with
-[`docs/troubleshooting.md`](docs/troubleshooting.md).
+- **A reply can occasionally stall partway and the app then crashes.**
+  Reopening the app and reconnecting works. The cause hasn't been found yet.
+- **The Stamp's status LED is off in camera builds.** It shares GPIO21 with
+  the camera's D0 line.
+- **WAKE isn't wired yet**, so the Stamp doesn't sleep with the calculator.
+- **Charging over the Stamp's USB-C and the USB debug probe are untested** in
+  this setup.
 
 ---
 
-## Safety / scope
+## Alternative: Pico W bridge
 
-> **This is an experimental project for your own calculator.** Read this before
-> wiring anything.
+The original design used a **Raspberry Pi Pico 2 W** (or Pico W) wired in the
+debugprobe arrangement. Over SWD it brings the USART up and opens the MPU
+window at startup, so it works with an unmodified calculator, without the
+bootloader patch. An ArduCAM Mega camera is optional. The same app works with
+it; build with `make CAMERA=0` if the Pico has no camera. See
+[pico/README.md](pico/README.md), [docs/wiring.md](docs/wiring.md) and
+[docs/architecture.md](docs/architecture.md).
 
-- The Pico **pokes a running calculator kernel over SWD**: it halts the
-  Cortex-M7, writes clock/GPIO/USART registers, and opens an MPU region. This is
-  not an officially supported NumWorks mechanism and relies on reverse-engineered
-  and *unofficial* details of the N0120 (its kernel and schematics are not
-  public). It may break with a firmware update.
-- Use it **only on a device you own** and are willing to risk. If a wrong USART
-  base address or an un-opened MPU window makes the app fault, the calculator
-  reboots.
-- **Recovery:** a mis-wire or a bad config does not normally brick the device —
-  worst case, reflash the stock firmware over USB in **DFU** mode
-  (`my.numworks.com` / `dfu-util`). See the recovery section in
-  [`docs/troubleshooting.md`](docs/troubleshooting.md).
-- **The UART pinout must match your wiring.** There is no public schematic naming
-  the N0120's exposed UART pads, so you pick free GPIOs, set them in
-  `shared/target_n0120.h`, and wire to match. Build both sides from the same
-  header.
-- **API key:** you enter it on the calculator; it is sent to the Pico and stored
-  there. Treat the Pico as holding a secret.
+---
+
+## Safety and scope
+
+> This is an experimental project for your own calculator.
+
+- **Bootloader:** it replaces the calculator's bootloader with LibreCalc, a
+  free, independent bootloader, plus a small patch. It write-protects its own
+  sectors every boot. Recovery DFU (hold **6** at reset) is always available
+  to reflash it. `tools/flash_epsilon.sh` restores a complete stock Epsilon 25
+  install from the ST ROM DFU.
+- **Unofficial details:** the UART and MPU details are reverse-engineered,
+  and an Epsilon update could change them. The bootloader patch relies on
+  Epsilon using only MPU regions 0–7.
+- **API key:** it's stored on the Stamp in NVS flash, unencrypted. Anyone
+  holding the board can read it back. Treat the Stamp as holding a secret,
+  and turn off `CONFIG_BRIDGE_PERSIST_SECRETS` to keep the key RAM-only.
+- **Battery:** the Stamp runs from the calculator's cell. Don't connect the
+  Stamp's USB-C and the calculator battery at the same time unless you've
+  checked the charging path for your setup.
 
 ---
 
 ## License
 
-See [`LICENSE`](LICENSE).
+GPL-3.0. See [`LICENSE`](LICENSE). The LibreCalc patch in
+`bootloader-patches/` is GPL-3.0 too, like LibreCalc itself.
