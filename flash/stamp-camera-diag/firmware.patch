@@ -1,14 +1,17 @@
 --- a/esp32/main/cam_esp.c
 +++ b/esp32/main/cam_esp.c
-@@ -25,6 +25,7 @@
+@@ -25,6 +25,10 @@
  #include "driver/gpio.h"
  #include "freertos/FreeRTOS.h"
  #include "freertos/task.h"
 +#include "esp_timer.h"
++#include "esp_rom_sys.h"
++#include "soc/gpio_reg.h"
++#include "soc/soc.h"
  #include "bridge_config.h"
  
  #define ESP_JPEG_CAP     (1024u * 1024u)   /* PSRAM hold buffer for the JPEG */
-@@ -95,8 +96,8 @@
+@@ -95,8 +99,8 @@
      .ledc_channel = LEDC_CHANNEL_0,
      .pixel_format = PIXFORMAT_JPEG,
      .frame_size = FRAMESIZE_SXGA,
@@ -19,7 +22,7 @@
      .fb_location = CAMERA_FB_IN_PSRAM,
      .grab_mode = CAMERA_GRAB_LATEST,
      .sccb_i2c_port = BOARD_I2C_PORT,
-@@ -139,7 +140,8 @@
+@@ -139,7 +143,8 @@
  
  int camera_selftest(void) {
    int rc = camera_init();
@@ -29,37 +32,63 @@
    else         logf_("camera selftest FAILED: %s", g_err);
    return rc;
  }
-@@ -161,6 +163,23 @@
+@@ -161,6 +166,50 @@
    return 0;
  }
  
-+/* Count level changes on the DVP timing lines for 200 ms. All zero means the
-+ * sensor is not driving the bus (no XCLK, powered down, or a connector fault). */
-+static void probe_pins(char *out, size_t n) {
-+  const int pin[3] = { BOARD_CAM_PIN_VSYNC, BOARD_CAM_PIN_HREF, BOARD_CAM_PIN_PCLK };
-+  unsigned edges[3] = { 0, 0, 0 };
-+  int last[3];
-+  for (int i = 0; i < 3; i++) last[i] = gpio_get_level(pin[i]);
++/* Count level changes on every usable GPIO for 200 ms, then log the active
++ * ones and pull-test PCLK. Flash/PSRAM (26-37), USB (19/20) and the UART0
++ * console (43/44) are left alone. */
++static unsigned g_edges[49];
++
++static void scan_pins(char *out, size_t n) {
++  static const uint8_t cand[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
++                                  17, 18, 21, 38, 39, 40, 41, 42, 45, 46, 47, 48 };
++  for (size_t i = 0; i < sizeof(cand); i++) gpio_input_enable(cand[i]);
++  memset(g_edges, 0, sizeof(g_edges));
++  uint32_t p0 = REG_READ(GPIO_IN_REG), p1 = REG_READ(GPIO_IN1_REG);
 +  int64_t end = esp_timer_get_time() + 200000;
-+  while (esp_timer_get_time() < end) {
-+    for (int i = 0; i < 3; i++) {
-+      int v = gpio_get_level(pin[i]);
-+      if (v != last[i]) { edges[i]++; last[i] = v; }
-+    }
++  for (unsigned iter = 0;; iter++) {
++    if ((iter & 255u) == 0 && esp_timer_get_time() >= end) break;
++    uint32_t a = REG_READ(GPIO_IN_REG), b = REG_READ(GPIO_IN1_REG);
++    uint32_t x = a ^ p0, y = b ^ p1;
++    p0 = a; p1 = b;
++    while (x) { g_edges[__builtin_ctz(x)]++; x &= x - 1; }
++    while (y) { unsigned k = 32u + (unsigned)__builtin_ctz(y); if (k < 49u) g_edges[k]++; y &= y - 1; }
 +  }
-+  snprintf(out, n, "VSYNC %u HREF %u PCLK %u", edges[0], edges[1], edges[2]);
++
++  char line[96];
++  size_t len = (size_t)snprintf(line, sizeof(line), "edges");
++  for (size_t i = 0; i < sizeof(cand); i++) {
++    unsigned g = cand[i];
++    if (!g_edges[g]) continue;
++    char item[20];
++    int k = snprintf(item, sizeof(item), " G%u:%u", g, g_edges[g]);
++    if (len + (size_t)k >= 44) { logf_("cam %s", line); len = (size_t)snprintf(line, sizeof(line), "edges"); }
++    memcpy(line + len, item, (size_t)k + 1);
++    len += (size_t)k;
++  }
++  logf_("cam %s", line);
++
++  const int pc = BOARD_CAM_PIN_PCLK;
++  gpio_set_pull_mode(pc, GPIO_PULLUP_ONLY);   esp_rom_delay_us(200); int up = gpio_get_level(pc);
++  gpio_set_pull_mode(pc, GPIO_PULLDOWN_ONLY); esp_rom_delay_us(200); int dn = gpio_get_level(pc);
++  gpio_set_pull_mode(pc, GPIO_FLOATING);
++  logf_("cam G%d pull-up reads %d, pull-down reads %d", pc, up, dn);
++
++  snprintf(out, n, "VSYNC %u HREF %u PCLK %u pull %d/%d",
++           g_edges[BOARD_CAM_PIN_VSYNC], g_edges[BOARD_CAM_PIN_HREF], g_edges[pc], up, dn);
 +}
 +
  int camera_take_photo(bool want_autofocus, camera_photo *out) {
    (void)want_autofocus;                  /* fixed-focus module */
    memset(out, 0, sizeof(*out));
-@@ -171,12 +190,19 @@
+@@ -171,12 +220,18 @@
    logf_("camera: capturing %ux%u", JPEG_W, JPEG_H);
    if (power_up() != 0) { g_ready = false; return -1; }
  
 +  char pins[64];
-+  probe_pins(pins, sizeof(pins));
-+  logf_("camera: pin edges in 200ms: %s", pins);
++  scan_pins(pins, sizeof(pins));
 +
 +  /* Fail on the first missing frame: five full driver timeouts outlast the
 +   * calculator's wait, and the error would never reach it. */
