@@ -1,3 +1,6 @@
+# Local credentials baked into the calculator app
+numworks-app/src/defaults.h
+
 # Build outputs
 numworks-app/output/
 build-check/

@@ -27,12 +27,18 @@ bool link_send(uint8_t type, const void *payload, uint16_t len);
  * long reply does not spuriously time out. */
 int link_pump(link_frame_cb cb, void *ctx, uint32_t timeout_ms);
 
-/* Convenience: exchange HELLO and confirm the Pico answers. Returns true if it
+/* Convenience: exchange HELLO and confirm the bridge answers. Returns true if it
  * does, whatever its protocol version (the structs stay layout-compatible);
  * compare link_peer_version() with CLAUDE_LINK_VERSION to warn on mismatch. */
 bool link_handshake(uint32_t timeout_ms);
 
-/* Protocol version from the Pico's last HELLO, or 0 if none was seen. */
+/* Protocol version from the bridge's last HELLO, or 0 if none was seen. */
 uint8_t link_peer_version(void);
+
+/* Bridge log: every CLT_LOG seen by link_pump, wrapped into lines. */
+#define LINK_LOG_LINES 64
+#define LINK_LOG_W     45
+unsigned link_log_total(void);            /* lines ever stored */
+const char *link_log_line(unsigned i);    /* valid for i in [total-64, total) */
 
 #endif /* NWAPP_LINK_H */

@@ -1,7 +1,8 @@
 /* uart.h — Polled USART access from the unprivileged EADK app.
  *
- * This works ONLY after the Pi Pico W has, over SWD, enabled the USART and
- * opened an MPU window for it (see pico/src/swd_bringup.c and
+ * This works ONLY after the USART has been enabled and an MPU window opened
+ * for it: by the modified LibreCalc bootloader (bootloader-patches/, MPU
+ * region 8) or by the bridge over SWD (pico/src/swd_bringup.c,
  * shared/target_n0120.h). Until then, reads/writes here would fault. The app
  * calls uart_present() first to decide whether the bring-up has happened.
  */
