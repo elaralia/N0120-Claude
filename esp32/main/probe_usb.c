@@ -211,23 +211,16 @@ void probe_usb_run(void) {
   s_probe_mode = true;
   if (!s_attached) esp_restart();       /* raced with an unplug */
 
-  /* The Stamp is battery-powered and has no VBUS-sense GPIO, so the USB stack
-   * may never see an unplug. The M5PM1 does: when it reports battery power,
-   * the cable is gone -> restart into bridge mode. */
+  /* The USB DETACHED event (usb_event callback) handles the transition back
+   * to bridge mode.  An earlier version also checked pm1_on_external_power()
+   * here, but that fires when the calculator battery is the main supply —
+   * which is the normal case — causing an immediate restart loop. */
   uint8_t buf[256];
-  int ticks = 0;
   for (;;) {
     int n = uart_read_bytes(CALC_UART, buf, sizeof(buf), pdMS_TO_TICKS(20));
     if (n > 0 && tinyusb_cdcacm_initialized(TINYUSB_CDC_ACM_0)) {
       tinyusb_cdcacm_write_queue(TINYUSB_CDC_ACM_0, buf, (size_t)n);
       tinyusb_cdcacm_write_flush(TINYUSB_CDC_ACM_0, 0);
-    }
-    if (++ticks >= 25) {                 /* ~0.5 s */
-      ticks = 0;
-      if (pm1_present() && !pm1_on_external_power()) {
-        ESP_LOGI(TAG, "USB power gone: restarting into bridge mode");
-        esp_restart();
-      }
     }
   }
 }

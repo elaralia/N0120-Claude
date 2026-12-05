@@ -48,4 +48,8 @@
 #define BOARD_CAM_PIN_PCLK         13
 #define BOARD_CAM_XCLK_HZ          20000000
 
+/* ---- Status LED (WS2812B NeoPixel, shared with CAM D0) ---- */
+#define BOARD_LED_PIN              21u
+#define BOARD_LED_COUNT            1
+
 #endif /* ESP32_BOARD_H */

@@ -12,6 +12,7 @@ idf_component_register(
         cam_esp.c           # camera.h      : esp32-camera, OV3660
         pm1.c               # M5PM1 power chip: charging, WAKE pin, shutdown
         store.c             # NVS for the API key / Wi-Fi credentials
+        status_led.c        # WS2812 NeoPixel status indicator
         probe_usb.c         # USB probe mode: CMSIS-DAP v2 + CDC UART
         compat_gpio.c       # pico-sdk shims for swd.c
         free_dap/dap.c      # CMSIS-DAP core (BSD-3, vendored)

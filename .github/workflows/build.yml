@@ -7,13 +7,16 @@ on:
 jobs:
   all-variants:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30          # a stalled apt/npm mirror fails fast instead of 6 h
     steps:
       - uses: actions/checkout@v4
 
       - name: Toolchain
+        timeout-minutes: 10
         run: |
-          sudo apt-get update
-          sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib cmake
+          APT="-o Acquire::Retries=3 -o Acquire::http::Timeout=30"
+          sudo apt-get $APT update
+          sudo apt-get $APT install -y gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib cmake
 
       - uses: actions/setup-node@v4
         with:
@@ -30,6 +33,7 @@ jobs:
 
   esp32-stamp:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -39,3 +43,20 @@ jobs:
           esp_idf_version: v5.5
           target: esp32s3
           path: esp32
+          # Build, then merge bootloader + partition table + app into one image
+          # that flashes at offset 0: `esptool --chip esp32s3 write_flash 0 <file>`
+          command: >-
+            idf.py build &&
+            cd build &&
+            python -m esptool --chip esp32s3 merge_bin -o claude_esp32_merged.bin @flash_args &&
+            sha256sum claude_esp32_merged.bin | tee claude_esp32_merged.bin.sha256
+
+      - name: Upload flashable firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: claude-esp32-stamp-firmware
+          path: |
+            esp32/build/claude_esp32_merged.bin
+            esp32/build/claude_esp32_merged.bin.sha256
+            esp32/build/flash_args
+          if-no-files-found: error

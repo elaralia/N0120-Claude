@@ -3,4 +3,11 @@
 #define ESP32_LINK_UART_H
 /* Stop framing the calculator UART: probe mode bridges it raw to USB CDC. */
 void link_pause_for_probe(void);
+
+/* swd_bringup baud-calibration hook: true if `pattern` arrives, in order, on
+ * the calculator UART within `timeout_ms`. Only used at boot, before framing. */
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+bool link_rx_check(const uint8_t *pattern, size_t len, uint32_t timeout_ms);
 #endif
