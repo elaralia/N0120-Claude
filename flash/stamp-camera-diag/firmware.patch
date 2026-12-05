@@ -1,0 +1,181 @@
+--- a/esp32/main/cam_esp.c
++++ b/esp32/main/cam_esp.c
+@@ -25,6 +25,7 @@
+ #include "driver/gpio.h"
+ #include "freertos/FreeRTOS.h"
+ #include "freertos/task.h"
++#include "esp_timer.h"
+ #include "bridge_config.h"
+ 
+ #define ESP_JPEG_CAP     (1024u * 1024u)   /* PSRAM hold buffer for the JPEG */
+@@ -95,8 +96,8 @@
+     .ledc_channel = LEDC_CHANNEL_0,
+     .pixel_format = PIXFORMAT_JPEG,
+     .frame_size = FRAMESIZE_SXGA,
+-    .jpeg_quality = 10,                   /* 0-63, lower = better */
+-    .fb_count = 1,
++    .jpeg_quality = 12,                   /* 0-63, lower = better */
++    .fb_count = 2,                        /* GRAB_LATEST needs >= 2 buffers */
+     .fb_location = CAMERA_FB_IN_PSRAM,
+     .grab_mode = CAMERA_GRAB_LATEST,
+     .sccb_i2c_port = BOARD_I2C_PORT,
+@@ -139,7 +140,8 @@
+ 
+ int camera_selftest(void) {
+   int rc = camera_init();
+-  if (rc == 0) logf_("camera: %s (PID 0x%04x), fixed focus", g_info.name, (unsigned)g_pid);
++  if (rc == 0) logf_("camera: %s (PID 0x%04x), PSRAM free %u KB", g_info.name, (unsigned)g_pid,
++                     (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024u));
+   else         logf_("camera selftest FAILED: %s", g_err);
+   return rc;
+ }
+@@ -161,6 +163,23 @@
+   return 0;
+ }
+ 
++/* Count level changes on the DVP timing lines for 200 ms. All zero means the
++ * sensor is not driving the bus (no XCLK, powered down, or a connector fault). */
++static void probe_pins(char *out, size_t n) {
++  const int pin[3] = { BOARD_CAM_PIN_VSYNC, BOARD_CAM_PIN_HREF, BOARD_CAM_PIN_PCLK };
++  unsigned edges[3] = { 0, 0, 0 };
++  int last[3];
++  for (int i = 0; i < 3; i++) last[i] = gpio_get_level(pin[i]);
++  int64_t end = esp_timer_get_time() + 200000;
++  while (esp_timer_get_time() < end) {
++    for (int i = 0; i < 3; i++) {
++      int v = gpio_get_level(pin[i]);
++      if (v != last[i]) { edges[i]++; last[i] = v; }
++    }
++  }
++  snprintf(out, n, "VSYNC %u HREF %u PCLK %u", edges[0], edges[1], edges[2]);
++}
++
+ int camera_take_photo(bool want_autofocus, camera_photo *out) {
+   (void)want_autofocus;                  /* fixed-focus module */
+   memset(out, 0, sizeof(*out));
+@@ -171,12 +190,19 @@
+   logf_("camera: capturing %ux%u", JPEG_W, JPEG_H);
+   if (power_up() != 0) { g_ready = false; return -1; }
+ 
++  char pins[64];
++  probe_pins(pins, sizeof(pins));
++  logf_("camera: pin edges in 200ms: %s", pins);
++
++  /* Fail on the first missing frame: five full driver timeouts outlast the
++   * calculator's wait, and the error would never reach it. */
+   for (int i = 0; i < SETTLE_FRAMES; i++) {
+     camera_fb_t *fb = esp_camera_fb_get();
+-    if (fb) esp_camera_fb_return(fb);
++    if (!fb) { power_down(); return camera_fail("no frame %d; %s", i, pins); }
++    esp_camera_fb_return(fb);
+   }
+   camera_fb_t *fb = esp_camera_fb_get();
+-  if (!fb) { power_down(); return camera_fail("capture timed out"); }
++  if (!fb) { power_down(); return camera_fail("capture timed out; %s", pins); }
+   if (fb->format != PIXFORMAT_JPEG || fb->len < 4 || fb->buf[0] != 0xFF || fb->buf[1] != 0xD8) {
+     esp_camera_fb_return(fb);
+     power_down();
+--- a/esp32/main/status_led.c
++++ b/esp32/main/status_led.c
+@@ -6,6 +6,12 @@
+ static led_strip_handle_t s_strip;
+ 
+ void status_led_init(void) {
++#if WITH_CAMERA
++    /* The LED's data pin (GPIO21) is also the camera's D0 line: leave it to
++     * the camera. */
++    s_strip = NULL;
++    return;
++#endif
+     led_strip_config_t cfg = {
+         .strip_gpio_num = BOARD_LED_PIN,
+         .max_leds = BOARD_LED_COUNT,
+--- a/esp32/main/link_uart.c
++++ b/esp32/main/link_uart.c
+@@ -49,6 +49,15 @@
+   return true;
+ }
+ 
++/* For the ESP_LOG hook: never blocks on, or re-enters, the TX lock. */
++void link_log_nonblocking(const char *msg) {
++  if (!g_tx_lock || g_paused) return;
++  if (xSemaphoreGetMutexHolder(g_tx_lock) == xTaskGetCurrentTaskHandle()) return;
++  if (xSemaphoreTake(g_tx_lock, pdMS_TO_TICKS(20)) != pdTRUE) return;
++  xSemaphoreGive(g_tx_lock);
++  link_log(msg);
++}
++
+ void link_log(const char *msg) {
+   size_t n = strlen(msg);
+   if (n > CLAUDE_LINK_MAX_PAYLOAD) n = CLAUDE_LINK_MAX_PAYLOAD;
+--- a/esp32/main/link_uart.h
++++ b/esp32/main/link_uart.h
+@@ -9,5 +9,7 @@
+ #include <stdbool.h>
+ #include <stddef.h>
+ #include <stdint.h>
++/* link_log for the ESP_LOG forwarder: drops the line rather than block. */
++void link_log_nonblocking(const char *msg);
+ bool link_rx_check(const uint8_t *pattern, size_t len, uint32_t timeout_ms);
+ #endif
+--- a/esp32/main/main.c
++++ b/esp32/main/main.c
+@@ -14,7 +14,9 @@
+  *   sleep:  with the WAKE pad wired to a calculator "on" signal, the board
+  *           powers itself off while the calculator is off and wakes with it.
+  */
++#include <stdarg.h>
+ #include <stdio.h>
++#include <string.h>
+ 
+ #include "freertos/FreeRTOS.h"
+ #include "freertos/task.h"
+@@ -38,6 +40,40 @@
+ 
+ static const char *TAG = "main";
+ 
++/* ---- forward ESP_LOG lines to the calculator's Bridge log ----
++ * Errors and warnings from any component, plus camera-driver info lines; at
++ * most 10 lines a second so a per-frame driver error cannot flood the link. */
++static vprintf_like_t s_prev_vprintf;
++static volatile bool s_in_hook;
++
++static int log_forward(const char *fmt, va_list ap) {
++  va_list ap2;
++  va_copy(ap2, ap);
++  int r = s_prev_vprintf(fmt, ap);
++  if (!s_in_hook && !xPortInIsrContext()) {
++    s_in_hook = true;
++    char raw[128], line[112];
++    vsnprintf(raw, sizeof(raw), fmt, ap2);
++    size_t n = 0;
++    for (const char *c = raw; *c && n < sizeof(line) - 1; c++) {
++      if (*c == '\033') { while (*c && *c != 'm') c++; if (!*c) break; continue; }
++      if (*c == '\n' || *c == '\r') continue;
++      line[n++] = *c;
++    }
++    line[n] = 0;
++    bool cam = strstr(line, "cam") || strstr(line, "sccb") || strstr(line, "ov3660");
++    bool fwd = (line[0] == 'E' || line[0] == 'W') || (line[0] == 'I' && cam);
++    static int64_t window;
++    static int count;
++    int64_t now = esp_timer_get_time() / 1000;
++    if (now - window >= 1000) { window = now; count = 0; }
++    if (fwd && n && count < 10) { count++; link_log_nonblocking(line); }
++    s_in_hook = false;
++  }
++  va_end(ap2);
++  return r;
++}
++
+ #if CONFIG_BRIDGE_CALC_SENSE
+ /* Follow the calculator's power state on the WAKE pad (M5PM1 G4). */
+ static void power_tick(void) {
+@@ -92,6 +128,7 @@
+ 
+   /* Calculator link first, so bring-up progress also reaches the calculator. */
+   link_init();
++  s_prev_vprintf = esp_log_set_vprintf(log_forward);
+ 
+   STATUS_LED_SWD();
+   swd_bringup_set_log(bridge_log);
