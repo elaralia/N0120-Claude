@@ -1,6 +1,6 @@
 --- a/esp32/main/cam_esp.c
 +++ b/esp32/main/cam_esp.c
-@@ -25,6 +25,10 @@
+@@ -25,6 +25,12 @@
  #include "driver/gpio.h"
  #include "freertos/FreeRTOS.h"
  #include "freertos/task.h"
@@ -8,10 +8,12 @@
 +#include "esp_rom_sys.h"
 +#include "soc/gpio_reg.h"
 +#include "soc/soc.h"
++#include "soc/io_mux_reg.h"
++#include "soc/gpio_periph.h"
  #include "bridge_config.h"
  
  #define ESP_JPEG_CAP     (1024u * 1024u)   /* PSRAM hold buffer for the JPEG */
-@@ -95,8 +99,8 @@
+@@ -95,8 +101,8 @@
      .ledc_channel = LEDC_CHANNEL_0,
      .pixel_format = PIXFORMAT_JPEG,
      .frame_size = FRAMESIZE_SXGA,
@@ -22,7 +24,7 @@
      .fb_location = CAMERA_FB_IN_PSRAM,
      .grab_mode = CAMERA_GRAB_LATEST,
      .sccb_i2c_port = BOARD_I2C_PORT,
-@@ -139,7 +143,8 @@
+@@ -139,7 +145,8 @@
  
  int camera_selftest(void) {
    int rc = camera_init();
@@ -32,7 +34,7 @@
    else         logf_("camera selftest FAILED: %s", g_err);
    return rc;
  }
-@@ -161,6 +166,50 @@
+@@ -161,6 +168,81 @@
    return 0;
  }
  
@@ -76,6 +78,37 @@
 +  gpio_set_pull_mode(pc, GPIO_FLOATING);
 +  logf_("cam G%d pull-up reads %d, pull-down reads %d", pc, up, dn);
 +
++  /* Is the ESP32 itself driving PCLK? Output enable, output signal select and
++   * the IO_MUX function/IE bits for the pin. */
++  uint32_t oe = (REG_READ(GPIO_ENABLE_REG) >> pc) & 1u;
++  uint32_t osel = REG_READ(GPIO_FUNC0_OUT_SEL_CFG_REG + 4u * (uint32_t)pc);
++  uint32_t mux = REG_READ(GPIO_PIN_MUX_REG[pc]);
++  logf_("cam G%d esp oe %lu outsel 0x%lx mux 0x%lx", pc, (unsigned long)oe,
++        (unsigned long)osel, (unsigned long)mux);
++
++  /* Sensor pad output enables (0x3017: FREX VSYNC HREF PCLK D9-6, 0x3018:
++   * D5-0), polarity/gating (0x4740) and format (0x4300). */
++  sensor_t *sn = esp_camera_sensor_get();
++  if (sn && sn->get_reg && sn->set_reg) {
++    int r17 = sn->get_reg(sn, 0x3017, 0xff), r18 = sn->get_reg(sn, 0x3018, 0xff);
++    int r40 = sn->get_reg(sn, 0x4740, 0xff), r43 = sn->get_reg(sn, 0x4300, 0xff);
++    logf_("cam ov 3017=%02x 3018=%02x 4740=%02x 4300=%02x", r17 & 0xff, r18 & 0xff,
++          r40 & 0xff, r43 & 0xff);
++    if ((r17 & 0x10) == 0) {
++      sn->set_reg(sn, 0x3017, 0x10, 0x10);   /* force the PCLK pad output on */
++      esp_rom_delay_us(2000);
++      unsigned e = 0;
++      int last = gpio_get_level(pc);
++      int64_t t_end = esp_timer_get_time() + 50000;
++      for (unsigned it = 0;; it++) {
++        if ((it & 255u) == 0 && esp_timer_get_time() >= t_end) break;
++        int v = gpio_get_level(pc);
++        if (v != last) { e++; last = v; }
++      }
++      logf_("cam PCLK pad forced on: G%d edges %u in 50ms", pc, e);
++    }
++  }
++
 +  snprintf(out, n, "VSYNC %u HREF %u PCLK %u pull %d/%d",
 +           g_edges[BOARD_CAM_PIN_VSYNC], g_edges[BOARD_CAM_PIN_HREF], g_edges[pc], up, dn);
 +}
@@ -83,7 +116,7 @@
  int camera_take_photo(bool want_autofocus, camera_photo *out) {
    (void)want_autofocus;                  /* fixed-focus module */
    memset(out, 0, sizeof(*out));
-@@ -171,12 +220,18 @@
+@@ -171,12 +253,18 @@
    logf_("camera: capturing %ux%u", JPEG_W, JPEG_H);
    if (power_up() != 0) { g_ready = false; return -1; }
  
