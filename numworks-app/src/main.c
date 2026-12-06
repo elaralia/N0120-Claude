@@ -710,6 +710,13 @@ static void uart_diag(void) {
     snprintf(l, sizeof(l), "BRR %lu  (bootloader sets 1172)      ",
              (unsigned long)usart_reg(TGT_USART_BRR_OFF));
     ui_text(1, 4, l, UI_FG, UI_BG);
+    if (uart_single_wire())
+      snprintf(l, sizeof(l), "single wire (PB7)  echo %s  collisions %u    ",
+               uart_echo_mode() == 1 ? "yes" : uart_echo_mode() == 0 ? "NO" : "?",
+               uart_collisions());
+    else
+      snprintf(l, sizeof(l), "two wires (TX PB6, RX PB7)                 ");
+    ui_text(1, 6, l, UI_FG, UI_BG);
     snprintf(l, sizeof(l), "ISR %08lX      ", (unsigned long)isr);
     ui_text(1, 5, l, UI_FG, UI_BG);
     snprintf(l, sizeof(l), "errors  FE %lu  NE %lu  ORE %lu  PE %lu      ", fe, ne, ore, pe);

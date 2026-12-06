@@ -1,0 +1,4 @@
+# Single-wire link to the calculator (G7 only). Build with:
+#   idf.py -B build-1wire -D SDKCONFIG=build-1wire/sdkconfig \
+#          -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.1wire" build
+CONFIG_BRIDGE_SINGLE_WIRE=y

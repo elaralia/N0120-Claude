@@ -55,6 +55,14 @@ Epsilon only configures MPU regions 0–7, so region 8 persists. The app
 enables the USART's FIFO itself, which can only be set while the USART is
 disabled. See `numworks-app/src/uart.c`.
 
+### 5a. Optional single-wire mode (`boot_slot`, boot.rs)
+Building with `N0120_SINGLE_WIRE=1 make bootloader` sets USART1 to
+half-duplex (`CR3.HDSEL`) with TX and RX swapped (`CR2.SWAP`), and makes PB7
+open-drain. The link then runs over the RX pad alone, for a calculator whose
+TX pad is damaged. PB6 is set to analog. Without the variable, the build is
+byte-identical to the normal one. See
+[docs/single-wire.md](../docs/single-wire.md).
+
 ### 6. Write-protect the bootloader (`main.rs`, `hardware/src/flash.rs`)
 `protect_bootloader_sectors()` sets the option-byte write protection on
 internal flash sectors 0–3. It runs at every boot, and again just before

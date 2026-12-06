@@ -1,5 +1,16 @@
 menu "Claude bridge (Stamp-S3Bat)"
 
+    config BRIDGE_SINGLE_WIRE
+        bool "Single-wire link to the calculator (G7 only)"
+        default n
+        help
+            Talk to the calculator over one wire instead of two: G7 to the
+            calculator's RX pad (PB7), open-drain, with a 4.7 kOhm pull-up
+            from G7 to 3V3. G8 is unused. For a calculator whose TX pad is
+            damaged. Needs the single-wire bootloader, which puts USART1
+            in half-duplex mode on PB7 (see docs/single-wire.md). Both ends
+            listen before talking and retry when they collide.
+
     config BRIDGE_PERSIST_SECRETS
         bool "Keep the API key and Wi-Fi password in flash (NVS)"
         default y

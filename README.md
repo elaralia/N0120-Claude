@@ -243,6 +243,9 @@ N0120-Claude/
 - **WAKE isn't wired yet**, so the Stamp doesn't sleep with the calculator.
 - **Charging over the Stamp's USB-C and the USB debug probe are untested** in
   this setup.
+- **Lost the calculator's TX pad?** There's a single-wire mode that uses the
+  RX pad only. It's untested on hardware so far. See
+  [docs/single-wire.md](docs/single-wire.md).
 
 ---
 

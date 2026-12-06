@@ -18,7 +18,8 @@
 typedef bool (*link_frame_cb)(uint8_t type, const uint8_t *payload,
                               uint16_t len, void *ctx);
 
-/* Send one frame. Returns false only if the payload is oversized. */
+/* Send one frame. Returns false if the payload is oversized, or (single
+ * wire) if it kept colliding and never got through. */
 bool link_send(uint8_t type, const void *payload, uint16_t len);
 
 /* Pump incoming frames until `cb` returns false, or `timeout_ms` elapses with
