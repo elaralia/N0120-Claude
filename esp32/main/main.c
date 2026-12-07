@@ -155,11 +155,22 @@ void app_main(void) {
   probe_usb_start();
 
   STATUS_LED_READY();
+#if CONFIG_BRIDGE_SINGLE_WIRE
+  bridge_log("ready (single-wire link on G7); waiting for calculator");
+#else
   bridge_log("ready; waiting for calculator");
+#endif
+  unsigned collisions_logged = 0;
 
   for (;;) {
     if (probe_usb_host_attached()) probe_usb_run();   /* does not return */
     link_poll(bridge_dispatch, NULL);
+    if (link_collisions() != collisions_logged) {
+      collisions_logged = link_collisions();
+      char cl[48];
+      snprintf(cl, sizeof(cl), "single-wire: %u collisions (retried)", collisions_logged);
+      bridge_log(cl);
+    }
     power_tick();
     vTaskDelay(1);
   }

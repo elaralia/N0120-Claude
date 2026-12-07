@@ -17,6 +17,7 @@ camera. See the [root README](../README.md) for the whole setup.
 | **Set API key** | Enter your Anthropic key (masked). It's sent to and kept on the bridge, never on the calculator. |
 | **Choose model** | Pick a Claude model or enter a custom id. |
 | **Status** | Wi-Fi phase, SSID and IP. |
+| **Text size** | Big (the default: 28-pixel lines, 22 characters by 8 rows on stock Epsilon) or normal. Diagnostics, the bridge log and the photo screen always use normal size. |
 | **Bridge log** | The last 64 log lines from the bridge: warnings, errors and camera messages, sent as `CLT_LOG` frames. |
 | **UART diagnostics** | USART registers, error counters (PE/FE/NE/ORE), bytes received and the last 16 bytes. **OK** sends HELLO+PING. **1** runs a 2000-byte baud test, which should report about 116000 baud. |
 | **Quit** | Leave the app. |
@@ -33,7 +34,12 @@ that first:
   register page. Epsilon only uses regions 0–7, so the window survives.
 - **Alternative: the Pico bridge over SWD** (`../pico/src/swd_bringup.c`).
 
-The app then polls the USART data registers (`src/uart.c`). When it first
+The app then polls the USART data registers (`src/uart.c`). Epsilon's sleep
+can switch USART1 off; the app notices (every register reads 0, or the pins
+lost their function) and redoes the bootloader's set-up, through two more
+MPU windows the bootloader opens over RCC and GPIOB. With an older
+bootloader that lacks them, the attempt faults, Epsilon restarts and the
+bootloader sets the USART up again. When it first
 finds the USART enabled, it turns on the USART's **FIFO**. Without it, the
 receive register holds a single byte and polling overruns partway through
 every frame. It also clears line errors as it reads. The USART instance,
@@ -53,7 +59,10 @@ You need:
 ```bash
 make build            # output/app.nwa, with the camera screen
 make CAMERA=0 build   # without the camera screen (e.g. a Pico with no camera)
-make run              # build, then install over USB with `nwlink install-nwa`
+make BIG_TEXT=0 build # start with normal-size text
+make SINGLE_WIRE=1 build  # for the single-wire bootloader
+make run              # build, then install over USB with `nwlink install-nwa`,
+                      # with ../reboot-app if it's built
 make clean
 ```
 
@@ -91,9 +100,9 @@ read the values out of it.
 | File | Purpose |
 |---|---|
 | `src/main.c` | App flow: menu, connect, each screen, diagnostics, log viewer, defaults push. |
-| `src/ui.c/.h` | Screen drawing, keypad-to-ASCII text entry, scrolling console. |
+| `src/ui.c/.h` | Screen drawing (big text is the font scaled up from a read-back), keypad-to-ASCII text entry, word-wrapped scrolling console. |
 | `src/link.c/.h` | Message layer over the shared framing: send, pump, handshake. Also keeps the `CLT_LOG` ring buffer. |
-| `src/uart.c/.h` | Polled USART access: FIFO enable, error clearing. |
+| `src/uart.c/.h` | Polled USART access: FIFO enable, error clearing, bringing the USART back after sleep, single-wire sending. |
 | `src/defaults.h.example` | Template for the optional baked-in credentials. |
 | `src/icon.png` | 55×56 app icon. |
 | `tools/nwlink-shim.js` | Workaround for running the old `nwlink@0.0.16` on Node 21 or newer. Not needed with the default `nwlink@1.0.0`. |

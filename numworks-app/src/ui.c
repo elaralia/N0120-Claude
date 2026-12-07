@@ -15,23 +15,128 @@ void ui_fill(eadk_color_t c) {
 
 void ui_clear(void) { ui_fill(UI_BG); }
 
-void ui_text(int col, int row, const char *s, eadk_color_t fg, eadk_color_t bg) {
-  eadk_point_t p = { (uint16_t)(col * UI_CH_W), (uint16_t)(row * UI_CH_H) };
-  eadk_display_draw_string(s, p, false, fg, bg);
+/* ---- text, as the font draws it or scaled up ---- */
+static int s_scale = UI_DEFAULT_SCALE;
+static int s_gw, s_gh;          /* the font's cell, measured on first use */
+
+/* Paint a space with the same fore- and background colour: what changes is
+ * exactly one character cell. */
+static void measure_font(void) {
+  static eadk_color_t px[32 * 32];
+  eadk_rect_t r = { 0, 0, 32, 32 };
+  eadk_display_push_rect_uniform(r, 0x0000);
+  eadk_point_t p = { 0, 0 };
+  eadk_display_draw_string(" ", p, false, 0xFFFF, 0xFFFF);
+  eadk_display_pull_rect(r, px);
+  int w = 0, h = 0;
+  while (w < 32 && px[w] == 0xFFFF) w++;
+  while (h < 32 && px[h * 32] == 0xFFFF) h++;
+  eadk_display_push_rect_uniform(r, UI_BG);
+  s_gw = (w >= 5 && w < 32) ? w : 7;
+  s_gh = (h >= 8 && h < 32) ? h : 14;
 }
 
+static int glyph_w(void) { if (!s_gw) measure_font(); return s_gw; }
+static int glyph_h(void) { if (!s_gh) measure_font(); return s_gh; }
+
+int ui_cell_h(void) { return s_scale == 1 ? glyph_h() : UI_BIG_LINE_H; }
+int ui_cell_w(void) {
+  return s_scale == 1 ? glyph_w() : (glyph_w() * UI_BIG_LINE_H + glyph_h() / 2) / glyph_h();
+}
+int ui_scale(void) { return s_scale; }
+void ui_set_scale(int scale) { s_scale = scale == 2 ? 2 : 1; }
+
+/* One line of text as the font draws it, and one scaled row. */
+static eadk_color_t s_glyphs[EADK_SCREEN_WIDTH * 32];
+static eadk_color_t s_wide[EADK_SCREEN_WIDTH];
+
+/* Draw s with its top-left corner at pixel (x,y), cut at the right edge. */
+static void draw_at(int x, int y, const char *s, eadk_color_t fg, eadk_color_t bg) {
+  if (x < 0 || y < 0 || x >= EADK_SCREEN_WIDTH || y >= EADK_SCREEN_HEIGHT) return;
+  int n = (int)strlen(s);
+  int fit = (EADK_SCREEN_WIDTH - x) / UI_CH_W;
+  if (n > fit) n = fit;
+  if (n <= 0) return;
+  char tmp[UI_MAX_COLS + 1];
+  memcpy(tmp, s, (size_t)n);
+  tmp[n] = '\0';
+  eadk_point_t p = { (uint16_t)x, (uint16_t)y };
+  if (s_scale == 1) {
+    eadk_display_draw_string(tmp, p, false, fg, bg);
+    return;
+  }
+
+  /* Big: draw it as the font does, read it back and push it scaled to the
+   * big cell size. Drawn at (x,y), the unscaled text is inside the area the
+   * scaled text covers, so none of it is left on screen. Where the unscaled
+   * line would not fit on screen, draw it from the left edge instead. */
+  int gw = glyph_w(), gh = glyph_h();
+  int sw = n * gw;
+  int dx = x + sw <= EADK_SCREEN_WIDTH ? x : 0;
+  int dy = y + gh <= EADK_SCREEN_HEIGHT ? y : EADK_SCREEN_HEIGHT - gh;
+  eadk_point_t q = { (uint16_t)dx, (uint16_t)dy };
+  eadk_display_draw_string(tmp, q, false, fg, bg);
+  eadk_rect_t src = { (uint16_t)dx, (uint16_t)dy, (uint16_t)sw, (uint16_t)gh };
+  eadk_display_pull_rect(src, s_glyphs);
+  int ow = n * UI_CH_W, oh = UI_CH_H;
+  if (x + ow > EADK_SCREEN_WIDTH) ow = EADK_SCREEN_WIDTH - x;
+  for (int oy = 0; oy < oh && y + oy < EADK_SCREEN_HEIGHT; oy++) {
+    const eadk_color_t *line = s_glyphs + (oy * gh / oh) * sw;
+    for (int ox = 0; ox < ow; ox++) s_wide[ox] = line[ox * sw / (n * UI_CH_W)];
+    eadk_rect_t one = { (uint16_t)x, (uint16_t)(y + oy), (uint16_t)ow, 1 };
+    eadk_display_push_rect(one, s_wide);
+  }
+}
+
+void ui_text(int col, int row, const char *s, eadk_color_t fg, eadk_color_t bg) {
+  draw_at(col * UI_CH_W, row * UI_CH_H, s, fg, bg);
+}
+
+/* Title bar. At 1x it is 18 px and row 1 starts under it at 14 px, as
+ * before; at 2x it is exactly row 0. */
 void ui_title(const char *s) {
-  eadk_rect_t bar = { 0, 0, EADK_SCREEN_WIDTH, UI_CH_H + 4 };
+  int h = s_scale == 1 ? UI_CH_H + 4 : UI_CH_H;
+  eadk_rect_t bar = { 0, 0, EADK_SCREEN_WIDTH, (uint16_t)h };
   eadk_display_push_rect_uniform(bar, UI_ACCENT);
-  eadk_point_t p = { 4, 2 };
-  eadk_display_draw_string(s, p, false, UI_BG, UI_ACCENT);
+  draw_at(4, s_scale == 1 ? 2 : 0, s, UI_BG, UI_ACCENT);
 }
 
 void ui_status(const char *s, eadk_color_t fg) {
-  eadk_rect_t bar = { 0, EADK_SCREEN_HEIGHT - UI_CH_H,
-                      EADK_SCREEN_WIDTH, UI_CH_H };
+  eadk_rect_t bar = { 0, (uint16_t)(EADK_SCREEN_HEIGHT - UI_CH_H),
+                      EADK_SCREEN_WIDTH, (uint16_t)UI_CH_H };
   eadk_display_push_rect_uniform(bar, UI_BG);
-  ui_text(0, UI_ROWS - 1, s, fg, UI_BG);
+  draw_at(0, EADK_SCREEN_HEIGHT - UI_CH_H, s, fg, UI_BG);
+}
+
+/* Next line of s[0..n) at most `cols` wide, broken after a space where it
+ * can be. Returns its length; *adv is how far to move to the next line. */
+static size_t wrap_line(const char *s, size_t n, int cols, size_t *adv) {
+  size_t i = 0;
+  while (i < n && s[i] != '\n' && i < (size_t)cols) i++;
+  if (i == n) { *adv = n; return n; }
+  if (s[i] == '\n' || s[i] == ' ') { *adv = i + 1; return i; }
+  size_t b = i;
+  while (b > 0 && s[b - 1] != ' ') b--;
+  if (b == 0) { *adv = i; return i; }     /* one long word: cut it */
+  *adv = b;
+  return b - 1;
+}
+
+int ui_para(int row, const char *s, eadk_color_t fg) {
+  int cols = UI_COLS - 1;
+  size_t n = strlen(s), pos = 0;
+  char line[UI_MAX_COLS + 1];
+  do {
+    size_t adv, len = wrap_line(s + pos, n - pos, cols, &adv);
+    if (row < UI_ROWS - 1) {
+      memcpy(line, s + pos, len);
+      line[len] = '\0';
+      ui_text(1, row, line, fg, UI_BG);
+    }
+    row++;
+    pos += adv;
+  } while (pos < n);
+  return row;
 }
 
 /* ---- keypad -> ASCII ---- */
@@ -110,30 +215,35 @@ bool ui_input_line(const char *title, char *buf, size_t cap, bool masked) {
   for (;;) {
     ui_clear();
     ui_title(title);
-    ui_text(0, 2, "Type with the keypad. EXE=OK  Back=cancel", UI_DIM, UI_BG);
-    ui_text(0, 3, "Del=backspace  (alpha/shift as usual)", UI_DIM, UI_BG);
+    int row = ui_para(s_scale == 1 ? 2 : 1,
+                      s_scale == 1 ? "Type with the keypad. EXE=OK  Back=cancel  "
+                                     "Del=backspace  (alpha/shift as usual)"
+                                   : "EXE: OK  Back: quit",
+                      UI_DIM) + 1;
 
-    /* Render current buffer, wrapped across rows starting at row 5. */
-    char shown[256];
+    /* The buffer, wrapped at the screen width; if it is taller than the
+     * space left, its last lines (where the cursor is). */
+    char shown[512];
     size_t sl = len < sizeof(shown) - 1 ? len : sizeof(shown) - 1;
     for (size_t i = 0; i < sl; i++) shown[i] = masked ? '*' : buf[i];
     shown[sl] = '\0';
 
-    int row = 5, col = 0;
-    char line[UI_COLS + 1];
-    size_t idx = 0;
-    for (size_t i = 0; i <= sl; i++) {
-      if (i == sl || col >= UI_COLS) {
-        line[idx] = '\0';
-        ui_text(0, row, line, UI_FG, UI_BG);
-        row++; col = 0; idx = 0;
-        if (i == sl) break;
-      }
-      line[idx++] = shown[i];
-      col++;
+    int cols = UI_COLS;
+    int avail = UI_ROWS - row;
+    if (avail < 1) avail = 1;
+    int lines = (int)(sl / (size_t)cols) + 1;      /* +1: the cursor's line */
+    int first = lines > avail ? lines - avail : 0;
+    char line[UI_MAX_COLS + 1];
+    for (int l = first; l < lines; l++) {
+      size_t from = (size_t)l * (size_t)cols;
+      if (from > sl) break;
+      size_t n = sl - from < (size_t)cols ? sl - from : (size_t)cols;
+      memcpy(line, shown + from, n);
+      line[n] = '\0';
+      ui_text(0, row + (l - first), line, UI_FG, UI_BG);
     }
-    /* cursor */
-    ui_text((int)(sl % UI_COLS), 5 + (int)(sl / UI_COLS), "_", UI_ACCENT, UI_BG);
+    ui_text((int)(sl % (size_t)cols), row + (int)(sl / (size_t)cols) - first, "_",
+            UI_ACCENT, UI_BG);
 
     int32_t timeout = 20000;
     eadk_event_t e = eadk_event_get(&timeout);
@@ -147,24 +257,43 @@ bool ui_input_line(const char *title, char *buf, size_t cap, bool masked) {
 
 /* ---- vertical menu ---- */
 int ui_menu(const char *title, const char *const *items, int count) {
-  int sel = 0;
+  int sel = 0, top = 0;
   for (;;) {
+    int first_row = s_scale == 1 ? 2 : 1;
+    int visible = UI_ROWS - 1 - first_row;           /* last row: footer */
+    if (visible < 1) visible = 1;
+    if (sel < top) top = sel;
+    if (sel >= top + visible) top = sel - visible + 1;
+
     ui_clear();
     ui_title(title);
-    for (int i = 0; i < count; i++) {
+    for (int i = top; i < count && i < top + visible; i++) {
+      int row = first_row + (i - top);
       eadk_color_t fg = (i == sel) ? UI_BG : UI_FG;
       eadk_color_t bg = (i == sel) ? UI_ACCENT : UI_BG;
       if (i == sel) {
-        eadk_rect_t r = { 0, (uint16_t)((2 + i) * UI_CH_H),
-                          EADK_SCREEN_WIDTH, UI_CH_H };
+        eadk_rect_t r = { 0, (uint16_t)(row * UI_CH_H),
+                          EADK_SCREEN_WIDTH, (uint16_t)UI_CH_H };
         eadk_display_push_rect_uniform(r, UI_ACCENT);
       }
-      char line[UI_COLS + 1];
+      char line[UI_MAX_COLS + 1];
       snprintf_like(line, sizeof(line), items[i]);
-      ui_text(1, 2 + i, line, fg, bg);
+      ui_text(1, row, line, fg, bg);
     }
-    ui_text(0, UI_ROWS - 1, "Up/Down + EXE to select, Back to exit",
-            UI_DIM, UI_BG);
+    const char *foot = s_scale == 1 ? "Up/Down + EXE to select, Back to exit"
+                                    : "EXE: pick  Back: exit";
+    ui_text(0, UI_ROWS - 1, foot, UI_DIM, UI_BG);
+    if (count > visible && (int)strlen(foot) + 6 <= UI_COLS) {
+      char pos[8];
+      int n = 0, a = sel + 1;
+      if (a >= 10) pos[n++] = (char)('0' + a / 10);
+      pos[n++] = (char)('0' + a % 10);
+      pos[n++] = '/';
+      if (count >= 10) pos[n++] = (char)('0' + count / 10);
+      pos[n++] = (char)('0' + count % 10);
+      pos[n] = '\0';
+      ui_text(UI_COLS - n, UI_ROWS - 1, pos, UI_ACCENT, UI_BG);
+    }
     int32_t timeout = 30000;
     eadk_event_t e = eadk_event_get(&timeout);
     if (e == eadk_event_back) return -1;
@@ -202,13 +331,16 @@ void ui_console_append(UiConsole *c, const char *text, size_t n) {
   c->buf[c->len] = '\0';
 }
 
-/* Compute wrapped lines and render the visible window. */
+/* Word-wrapped lines of the console text, at the current width. */
 static int console_total_lines(UiConsole *c) {
-  int lines = 1, col = 0;
-  for (size_t i = 0; i < c->len; i++) {
-    if (c->buf[i] == '\n') { lines++; col = 0; }
-    else if (++col >= UI_COLS) { lines++; col = 0; }
-  }
+  int lines = 0;
+  size_t pos = 0, adv;
+  do {
+    wrap_line(c->buf + pos, c->len - pos, UI_COLS, &adv);
+    pos += adv;
+    lines++;
+  } while (pos < c->len);
+  if (c->len && c->buf[c->len - 1] == '\n') lines++;
   return lines;
 }
 
@@ -217,40 +349,28 @@ void ui_console_render(UiConsole *c, const char *title) {
   ui_title(title);
   const int body_rows = UI_ROWS - 2;   /* leave title + status */
   int total = console_total_lines(c);
-  if (c->follow) {
+  if (c->follow || c->top_line > total - 1) {
     c->top_line = total > body_rows ? total - body_rows : 0;
   }
 
-  int line = 0, col = 0, row = 0;
-  char rowbuf[UI_COLS + 1]; int ridx = 0;
-  for (size_t i = 0; i <= c->len; i++) {
-    char ch = (i < c->len) ? c->buf[i] : '\n';
-    bool wrap = (ch == '\n') || (col >= UI_COLS);
-    if (ch != '\n' && col < UI_COLS) { /* normal char */
-      if (line >= c->top_line && line < c->top_line + body_rows && ridx < UI_COLS)
-        rowbuf[ridx++] = ch;
-      col++;
-      continue;
+  char rowbuf[UI_MAX_COLS + 1];
+  size_t pos = 0, adv;
+  int line = 0;
+  do {
+    size_t n = wrap_line(c->buf + pos, c->len - pos, UI_COLS, &adv);
+    if (line >= c->top_line && line < c->top_line + body_rows) {
+      memcpy(rowbuf, c->buf + pos, n);
+      rowbuf[n] = '\0';
+      ui_text(0, 1 + line - c->top_line, rowbuf, UI_FG, UI_BG);
     }
-    if (wrap) {
-      if (line >= c->top_line && line < c->top_line + body_rows) {
-        rowbuf[ridx] = '\0';
-        ui_text(0, 1 + row, rowbuf, UI_FG, UI_BG);
-        row++;
-      }
-      ridx = 0; col = 0; line++;
-      if (ch != '\n') { /* the char that caused wrap still needs placing */
-        if (line >= c->top_line && line < c->top_line + body_rows && ridx < UI_COLS)
-          rowbuf[ridx++] = ch;
-        col++;
-      }
-    }
-  }
-  char foot[UI_COLS + 1];
+    pos += adv;
+    line++;
+  } while (pos < c->len && line < c->top_line + body_rows);
+
+  ui_text(0, UI_ROWS - 1, s_scale == 1 ? "Up/Down scroll  Back=menu" : "Back: menu",
+          UI_DIM, UI_BG);
   const char *mode = c->follow ? "LIVE" : "SCROLL";
-  snprintf_like(foot, sizeof(foot), mode);
-  ui_text(0, UI_ROWS - 1, "Up/Down scroll  Back=menu", UI_DIM, UI_BG);
-  ui_text(UI_COLS - 7, UI_ROWS - 1, foot, UI_ACCENT, UI_BG);
+  ui_text(UI_COLS - (int)strlen(mode), UI_ROWS - 1, mode, UI_ACCENT, UI_BG);
 }
 
 bool ui_console_handle(UiConsole *c, eadk_event_t e) {

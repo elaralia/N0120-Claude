@@ -37,8 +37,7 @@ bool link_send(uint8_t type, const void *payload, uint16_t len) {
   uint8_t frame[CLAUDE_LINK_MAX_FRAME];
   size_t n = claude_frame_encode(type, payload, len, frame);
   if (n == 0) return false;
-  uart_write(frame, n);
-  return true;
+  return uart_send_frame(frame, n);
 }
 
 int link_pump(link_frame_cb cb, void *ctx, uint32_t timeout_ms) {

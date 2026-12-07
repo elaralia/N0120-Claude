@@ -61,6 +61,9 @@ tested yet.
 - The camera plugs into the 24-pin BTB connector and uses no header pins.
 - A broken or intermittent UART wire shows up as mostly `FF` bytes in the
   app's **UART diagnostics** screen. Check the solder joints first.
+- **TX pad damaged?** The link can run over G7 and the RX pad alone, with a
+  4.7 kΩ pull-up and the single-wire builds. See
+  [single-wire.md](single-wire.md).
 
 ---
 

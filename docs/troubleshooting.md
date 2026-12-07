@@ -174,11 +174,22 @@ calculator now reboots on entry, treat it as the MPU-window case above.
 
 ---
 
+## The link stops working after the calculator sleeps
+
+Epsilon's sleep can switch USART1 off. The app checks the USART when it
+reads or sends and sets it up again (UART diagnostics, row 6, counts this as
+`restored`). That needs a bootloader with the RCC and GPIOB windows
+([CHANGES.md 5b](../bootloader-patches/CHANGES.md)); with an older one the
+app restarts instead, and the link works after that.
+
 ## Recovering a calculator that won't boot normally
 
 A wrong USART base or an unopened MPU window restarts the **app**, not the
 device, and normally leaves the calculator fine.
 
+- **No reset pin?** Open the **Reboot** app ([reboot-app/](../reboot-app/))
+  while holding **6**. It crashes on purpose, the calculator restarts and
+  the bootloader sees 6 held. Disconnecting power works too.
 - **Bootloader:** hold **6** while resetting to enter LibreCalc's recovery
   DFU, then reflash `flash/librecalc-bootloader.dfu`. The bootloader
   write-protects its own sectors, so Epsilon updates can't overwrite it.

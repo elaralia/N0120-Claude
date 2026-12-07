@@ -137,6 +137,13 @@ pub fn boot_slot(base: u32) -> Result<(), &'static str> {
     // touch these pins or USART1, so the config survives the boot handoff.
     // MPU region 8 grants unprivileged RW over the USART register page;
     // Epsilon only configures regions 0-7, so region 8 persists.
+    //
+    // Single-wire build (N0120_SINGLE_WIRE=1 make bootloader), for a
+    // calculator whose TX pad is gone: USART1 in half-duplex mode (CR3.HDSEL)
+    // with TX/RX swapped (CR2.SWAP), so PB7, the RX pad, carries both
+    // directions. PB7 is open-drain with its pull-up (the bridge adds a
+    // stronger one); PB6 is left in analog mode.
+    const SINGLE_WIRE: bool = option_env!("N0120_SINGLE_WIRE").is_some();
     if epsilon {
         unsafe {
             let apb2enr = 0x5802_44F0 as *mut u32;
@@ -145,7 +152,13 @@ pub fn boot_slot(base: u32) -> Result<(), &'static str> {
 
             let gpiob: usize = 0x5802_0400;
             let moder = (gpiob + 0x00) as *mut u32;
-            write_volatile(moder, (read_volatile(moder) & !(0xF << 12)) | (0xA << 12));
+            if SINGLE_WIRE {
+                let otyper = (gpiob + 0x04) as *mut u32;
+                write_volatile(otyper, read_volatile(otyper) | (1 << 7));
+            } else {
+                // PB6 and PB7 alternate function (10).
+                write_volatile(moder, (read_volatile(moder) & !(0xF << 12)) | (0xA << 12));
+            }
             let ospeedr = (gpiob + 0x08) as *mut u32;
             write_volatile(ospeedr, read_volatile(ospeedr) | (0xF << 12));
             let pupdr = (gpiob + 0x0C) as *mut u32;
@@ -156,10 +169,23 @@ pub fn boot_slot(base: u32) -> Result<(), &'static str> {
             let usart1: usize = 0x4001_1000;
             write_volatile((usart1 + 0x00) as *mut u32, 0);
             write_volatile((usart1 + 0x0C) as *mut u32, 1172);
+            if SINGLE_WIRE {
+                let cr2 = (usart1 + 0x04) as *mut u32;
+                write_volatile(cr2, read_volatile(cr2) | (1 << 15));
+                let cr3 = (usart1 + 0x08) as *mut u32;
+                write_volatile(cr3, read_volatile(cr3) | (1 << 3));
+                // PB6 analog (11), PB7 alternate function (10).
+                write_volatile(moder, (read_volatile(moder) & !(0xF << 12)) | (0xB << 12));
+            }
+            // GTPR (unused outside smartcard/IrDA mode) carries a marker that
+            // tells the app this bootloader opened the RCC and GPIOB windows
+            // below, so it may redo this bring-up itself after Epsilon's
+            // sleep turns the USART off.
+            write_volatile((usart1 + 0x10) as *mut u32, 0x5A);
             write_volatile((usart1 + 0x00) as *mut u32, 0x0D);
 
             let mpu_type = read_volatile(0xE000_ED90 as *const u32);
-            if (mpu_type >> 8) & 0xFF > 8 {
+            if (mpu_type >> 8) & 0xFF > 10 {
                 write_volatile(0xE000_ED98 as *mut u32, 8);
                 write_volatile(0xE000_ED9C as *mut u32, 0x4001_1000);
                 write_volatile(0xE000_EDA0 as *mut u32,
@@ -170,6 +196,23 @@ pub fn boot_slot(base: u32) -> Result<(), &'static str> {
                     | (9 << 1)
                     | 1,
                 );
+                // Region 9: RCC AHB4ENR..APB4ENR (0x580244E0, 32 bytes), for
+                // the GPIOB and USART1 clock enables. Region 10: GPIOB mode,
+                // type, speed, pull and AF registers (0x58020400, 64 bytes).
+                // Same attributes as region 8: device memory, full access,
+                // never execute.
+                for (rnr, base, size_field) in [(9u32, 0x5802_44E0u32, 4u32), (10, 0x5802_0400, 5)] {
+                    write_volatile(0xE000_ED98 as *mut u32, rnr);
+                    write_volatile(0xE000_ED9C as *mut u32, base);
+                    write_volatile(0xE000_EDA0 as *mut u32,
+                        (1 << 28)
+                        | (3 << 24)
+                        | (1 << 18)
+                        | (1 << 16)
+                        | (size_field << 1)
+                        | 1,
+                    );
+                }
             }
         }
     }

@@ -55,6 +55,25 @@ Epsilon only configures MPU regions 0–7, so region 8 persists. The app
 enables the USART's FIFO itself, which can only be set while the USART is
 disabled. See `numworks-app/src/uart.c`.
 
+### 5a. Optional single-wire mode (`boot_slot`, boot.rs)
+Building with `N0120_SINGLE_WIRE=1 make bootloader` sets USART1 to
+half-duplex (`CR3.HDSEL`) with TX and RX swapped (`CR2.SWAP`), and makes PB7
+open-drain. The link then runs over the RX pad alone, for a calculator whose
+TX pad is damaged. PB6 is set to analog. Without the variable, the build is
+byte-identical to the normal one. See
+[docs/single-wire.md](../docs/single-wire.md).
+
+### 5b. RCC and GPIOB windows for after sleep (`boot_slot`, boot.rs)
+Epsilon's sleep can turn USART1 off (its clock gated or the peripheral
+reset). Two more MPU regions let the app bring it back itself:
+- **Region 9**: RCC `0x580244E0`, 32 bytes (the AHB4/APB clock enables).
+- **Region 10**: GPIOB `0x58020400`, 64 bytes (mode, type, speed, pull and
+  alternate-function registers).
+
+Both have the same attributes as region 8. The bootloader also writes `0x5A`
+to USART1's `GTPR` (unused outside smartcard and IrDA modes) as a marker the
+app can read. See `uart_ensure()` in `numworks-app/src/uart.c`.
+
 ### 6. Write-protect the bootloader (`main.rs`, `hardware/src/flash.rs`)
 `protect_bootloader_sectors()` sets the option-byte write protection on
 internal flash sectors 0–3. It runs at every boot, and again just before

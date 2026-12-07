@@ -159,7 +159,11 @@ cd numworks-app
 make run
 ```
 
-This builds `output/app.nwa` and installs it with `nwlink`. You can also
+This builds `output/app.nwa` and installs it with `nwlink`. Text is twice
+the normal size by default; the menu's **Text size** item switches it. Build
+[`reboot-app/`](reboot-app/) first (`make build` there) to install it
+alongside: opening **Reboot** restarts the calculator, the way to reach the
+bootloader without the reset pin. You can also
 upload `output/app.nwa` at my.numworks.com. The camera screen is included by
 default; `make CAMERA=0` leaves it out. See
 [numworks-app/README.md](numworks-app/README.md).
@@ -214,7 +218,9 @@ N0120-Claude/
 ├── pico/                   <- Pico 2 W bridge firmware (pico-sdk), the alternative.
 │                              bridge.c and the parsers are shared with esp32/
 ├── shared/                 <- protocol + register map, compiled by both sides
-├── bootloader-patches/     <- LibreCalc patch: USART1 + MPU region 8, USB handoff
+├── bootloader-patches/     <- LibreCalc patch: USART1 + MPU regions 8-10, USB handoff
+├── epsilon-patches/        <- Epsilon 25.2.0 userland: keep apps after reset, bigger text
+├── reboot-app/             <- "Reboot" app: crashes on purpose to restart the calculator
 ├── flash/                  <- prebuilt images, see flash/README.md
 │   ├── librecalc-bootloader.dfu
 │   └── stamp-s3/           <- claude_esp32_merged.bin (0x0), claude_esp32.bin (0x10000)
@@ -243,6 +249,12 @@ N0120-Claude/
 - **WAKE isn't wired yet**, so the Stamp doesn't sleep with the calculator.
 - **Charging over the Stamp's USB-C and the USB debug probe are untested** in
   this setup.
+- **Epsilon deletes installed apps when it restarts** after anything but a
+  crash. [epsilon-patches/](epsilon-patches/) has an Epsilon 25.2.0 userland
+  that keeps them and draws all text bigger. Untested on hardware.
+- **Lost the calculator's TX pad?** There's a single-wire mode that uses the
+  RX pad only. It's untested on hardware so far. See
+  [docs/single-wire.md](docs/single-wire.md).
 
 ---
 
