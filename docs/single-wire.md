@@ -51,7 +51,7 @@ N0120_SINGLE_WIRE=1 make bootloader
 ```
 
 Without `N0120_SINGLE_WIRE` the same source builds the normal two-wire
-bootloader, byte-identical to `flash/librecalc-bootloader.dfu`.
+bootloader.
 
 Hold **6** while resetting the calculator to enter recovery DFU, then:
 
@@ -84,12 +84,14 @@ This is the normal build with `CONFIG_BRIDGE_SINGLE_WIRE=y`.
 
 ### 3. App
 
-Use the same app as for two wires: `make run` in `numworks-app/`.
+Build the app with `make SINGLE_WIRE=1 run` in `numworks-app/`. The app
+reads the wiring from the USART, and only uses `SINGLE_WIRE` if sleep wiped
+the USART's settings completely.
 
 ## Check it
 
-1. Open the app's **UART diagnostics** screen. Row 6 should read
-   `single wire (PB7)`.
+1. Open the app's **UART diagnostics** screen. Row 6 should start with
+   `1-wire`.
 2. Press **OK** to send hello and ping. `echo` should become `yes`, and
    `bytes in` should grow as the Stamp answers.
 3. In the **Bridge log**, the Stamp's boot message should end with

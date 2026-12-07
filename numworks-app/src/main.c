@@ -31,12 +31,24 @@ static char g_console_store[8192];
 
 /* ============================ helpers ============================ */
 
-static void splash(const char *l1, const char *l2, eadk_color_t c) {
+/* Title and one or two wrapped messages; returns the first free row after
+ * them (plus a blank one). */
+static int splash(const char *l1, const char *l2, eadk_color_t c) {
   ui_clear();
-  ui_title("Claude  -  Stamp-S3 bridge");
-  ui_text(1, 4, l1, c, UI_BG);
-  if (l2) ui_text(1, 6, l2, UI_DIM, UI_BG);
+  ui_title(ui_scale() == 1 ? "Claude  -  Stamp-S3 bridge" : "Claude");
+  int row = ui_para(ui_scale() == 1 ? 4 : 2, l1, c) + 1;
+  if (l2) row = ui_para(row, l2, UI_DIM) + 1;
+  return row;
 }
+
+/* Screens with too much on them for 2x text draw at 1x. */
+typedef struct { int scale; } small_text;
+static small_text small_text_begin(void) {
+  small_text t = { ui_scale() };
+  ui_set_scale(1);
+  return t;
+}
+static void small_text_end(small_text t) { ui_set_scale(t.scale); }
 
 /* Wait for the link to the bridge, with a visible retry loop. */
 static bool connect_bridge(void) {
@@ -45,13 +57,18 @@ static bool connect_bridge(void) {
    * doesn't silently crash the app. */
   ui_clear();
   ui_title("Connect bridge");
-  ui_text(1, 3, "Before connecting, confirm:", UI_FG, UI_BG);
-  ui_text(1, 5, "1. ESP32 bridge is powered on", UI_FG, UI_BG);
-  ui_text(1, 6, "2. ESP32 firmware is flashed", UI_FG, UI_BG);
-  ui_text(1, 7, "3. SWD + UART wires attached", UI_FG, UI_BG);
-  ui_text(1, 9, "If the bridge hasn't run SWD bringup,", UI_ACCENT, UI_BG);
-  ui_text(1, 10, "the app WILL crash. This is normal.", UI_ACCENT, UI_BG);
-  ui_text(1, 12, "EXE: continue    Back: cancel", UI_DIM, UI_BG);
+  if (ui_scale() == 1) {
+    ui_text(1, 3, "Before connecting, confirm:", UI_FG, UI_BG);
+    ui_text(1, 5, "1. ESP32 bridge is powered on", UI_FG, UI_BG);
+    ui_text(1, 6, "2. ESP32 firmware is flashed", UI_FG, UI_BG);
+    ui_text(1, 7, "3. SWD + UART wires attached", UI_FG, UI_BG);
+    ui_text(1, 9, "If the bridge hasn't run SWD bringup,", UI_ACCENT, UI_BG);
+    ui_text(1, 10, "the app WILL crash. This is normal.", UI_ACCENT, UI_BG);
+    ui_text(1, 12, "EXE: continue    Back: cancel", UI_DIM, UI_BG);
+  } else {
+    int row = ui_para(2, "Bridge on and wired up?", UI_FG) + 1;
+    ui_para(row, "EXE: connect  Back: cancel", UI_DIM);
+  }
   for (;;) {
     int32_t t = 60000;
     eadk_event_t e = eadk_event_get(&t);
@@ -61,10 +78,10 @@ static bool connect_bridge(void) {
   }
 
   for (int attempt = 0; attempt < 20; attempt++) {
-    splash("Connecting to bridge over UART...", "Back to cancel", UI_FG);
-    char line[UI_COLS + 1];
+    int row = splash("Connecting to bridge...", "Back to cancel", UI_FG);
+    char line[UI_MAX_COLS + 1];
     snprintf(line, sizeof(line), "attempt %d / 20", attempt + 1);
-    ui_text(1, 8, line, UI_DIM, UI_BG);
+    row = ui_para(row, line, UI_DIM) + 1;
 
     /* Allow the user to bail. */
     int32_t t = 1;
@@ -72,15 +89,15 @@ static bool connect_bridge(void) {
     if (e == eadk_event_back) return false;
 
     if (!uart_present()) {
-      ui_text(1, 10, "USART not up yet. Is the bridge bootloader", UI_ACCENT, UI_BG);
-      ui_text(1, 11, "installed (or SWD bring-up run)? See docs", UI_ACCENT, UI_BG);
+      ui_para(row, "USART not up yet. Is the bridge bootloader installed "
+                   "(or SWD bring-up run)? See docs", UI_ACCENT);
       eadk_timing_msleep(600);
       continue;
     }
     if (link_handshake(1500)) {
       uint8_t pv = link_peer_version();
       if (pv != 0 && pv != CLAUDE_LINK_VERSION) {
-        char l2[UI_COLS + 1];
+        char l2[UI_MAX_COLS + 1];
         snprintf(l2, sizeof(l2), "Bridge protocol v%u, app v%u: update both", pv,
                  (unsigned)CLAUDE_LINK_VERSION);
         splash("Warning: version mismatch", l2, UI_ACCENT);
@@ -115,23 +132,25 @@ static void show_status(void) {
   ClaudeLinkWifiState st;
   ui_clear();
   ui_title("Status");
+  int row = ui_scale() == 1 ? 3 : 1;
   if (wifi_query(&st, 3000)) {
     const char *phase =
       st.phase == CLW_CONNECTED ? "connected" :
       st.phase == CLW_CONNECTING ? "connecting" :
       st.phase == CLW_FAILED ? "failed" : "idle";
-    char line[UI_COLS + 1];
-    snprintf(line, sizeof(line), "Wi-Fi: %s", phase); ui_text(1, 3, line, UI_FG, UI_BG);
-    snprintf(line, sizeof(line), "SSID : %s", st.ssid[0] ? st.ssid : "(none)");
-    ui_text(1, 4, line, UI_FG, UI_BG);
-    snprintf(line, sizeof(line), "IP   : %u.%u.%u.%u",
+    char line[UI_MAX_COLS + 1];
+    snprintf(line, sizeof(line), "Wi-Fi: %s", phase);
+    row = ui_para(row, line, UI_FG);
+    snprintf(line, sizeof(line), "SSID: %s", st.ssid[0] ? st.ssid : "(none)");
+    row = ui_para(row, line, UI_FG);
+    snprintf(line, sizeof(line), "IP: %u.%u.%u.%u",
              st.ip[0], st.ip[1], st.ip[2], st.ip[3]);
-    ui_text(1, 5, line, UI_FG, UI_BG);
+    row = ui_para(row, line, UI_FG);
   } else {
-    ui_text(1, 3, "No answer from bridge.", UI_ACCENT, UI_BG);
+    row = ui_para(row, "No answer from bridge.", UI_ACCENT);
   }
   snprintf(g_console_store, sizeof(g_console_store), "Model: %s", g_model);
-  ui_text(1, 7, g_console_store, UI_DIM, UI_BG);
+  ui_para(row + 1, g_console_store, UI_DIM);
   ui_text(0, UI_ROWS - 1, "Any key to return", UI_DIM, UI_BG);
   int32_t t = 30000; eadk_event_get(&t);
 }
@@ -195,7 +214,7 @@ static void wifi_setup(void) {
     ClaudeLinkWifiState st;
     if (wifi_query(&st, 1500)) {
       if (st.phase == CLW_CONNECTED) {
-        char line[UI_COLS + 1];
+        char line[UI_MAX_COLS + 1];
         snprintf(line, sizeof(line), "Connected: %u.%u.%u.%u",
                  st.ip[0], st.ip[1], st.ip[2], st.ip[3]);
         splash("Wi-Fi connected!", line, UI_FG);
@@ -324,7 +343,7 @@ static bool cam_cb(uint8_t ty, const uint8_t *p, uint16_t len, void *cx) {
     case CLT_LOG:
       /* Progress ("autofocus...", "JPEG 1280x1024") until pixels start. */
       if (!c->got_info) {
-        char line[UI_COLS + 1];
+        char line[UI_MAX_COLS + 1];
         size_t k = len < UI_COLS ? len : UI_COLS;
         memset(line, ' ', UI_COLS); line[UI_COLS] = 0;
         memcpy(line, p, k);
@@ -376,7 +395,14 @@ static bool cam_cb(uint8_t ty, const uint8_t *p, uint16_t len, void *cx) {
   }
 }
 
+static void take_photo_screen(void);
 static void take_photo(void) {
+  small_text t = small_text_begin();   /* text drawn over the preview */
+  take_photo_screen();
+  small_text_end(t);
+}
+
+static void take_photo_screen(void) {
   for (;;) {
     /* Black background up front: the preview then paints over it with no
      * full-screen clear while pixels are arriving. */
@@ -402,7 +428,7 @@ static void take_photo(void) {
       return;
     }
 
-    char line[UI_COLS + 1];
+    char line[UI_MAX_COLS + 1];
     snprintf(line, sizeof(line), " %ux%u JPEG, %lu KB ",
              c.info.jpeg_width, c.info.jpeg_height,
              (unsigned long)((c.info.jpeg_bytes + 1023u) / 1024u));
@@ -575,7 +601,7 @@ static void push_defaults(void) {
     for (int i = 0; i < 20; i++) {
       if (wifi_query(&st, 1500)) {
         if (st.phase == CLW_CONNECTED) {
-          char line[UI_COLS + 1];
+          char line[UI_MAX_COLS + 1];
           snprintf(line, sizeof(line), "Connected: %u.%u.%u.%u",
                    st.ip[0], st.ip[1], st.ip[2], st.ip[3]);
           splash("Wi-Fi connected!", line, UI_FG);
@@ -602,7 +628,14 @@ static bool log_only_cb(uint8_t ty, const uint8_t *p, uint16_t len, void *cx) {
   return true;   /* link_pump stores CLT_LOG lines itself */
 }
 
+static void show_bridge_log_screen(void);
 static void show_bridge_log(void) {
+  small_text t = small_text_begin();   /* log lines are up to 45 columns */
+  show_bridge_log_screen();
+  small_text_end(t);
+}
+
+static void show_bridge_log_screen(void) {
   const int first_row = 1, rows = UI_ROWS - 2;
   unsigned shown = ~0u;
   uart_present();
@@ -634,7 +667,14 @@ static inline uint32_t usart_reg(uint32_t off) {
   return *(volatile uint32_t *)(uintptr_t)(TGT_USART_BASE + off);
 }
 
+static void uart_diag_screen(void);
 static void uart_diag(void) {
+  small_text t = small_text_begin();   /* a full screen of registers */
+  uart_diag_screen();
+  small_text_end(t);
+}
+
+static void uart_diag_screen(void) {
   static const char hx[] = "0123456789ABCDEF";
   uint8_t last[16] = {0};
   int nlast = 0;
@@ -644,7 +684,7 @@ static void uart_diag(void) {
   uart_present();   /* turns the RX FIFO on if the USART is up */
   ui_clear();
   ui_title("UART diagnostics");
-  ui_text(1, 15, "OK: hello+ping  1: baud test  Back: exit", UI_DIM, UI_BG);
+  ui_text(1, UI_ROWS - 1, "OK: hello+ping  1: baud test  Back: exit", UI_DIM, UI_BG);
 
   for (;;) {
     int32_t t = 1;
@@ -668,11 +708,11 @@ static void uart_diag(void) {
       for (unsigned i = 0; i < n; i++) uart_write_byte(0x55);
       while (!(usart_reg(TGT_USART_ISR_OFF) & TGT_USART_ISR_TC)) {}
       uint64_t dt = eadk_timing_millis() - t0;
-      char l[UI_COLS + 1];
+      char l[UI_MAX_COLS + 1];
       if (dt == 0) dt = 1;
       unsigned long baud = (unsigned long)((uint64_t)n * 10u * 1000u / dt);
       snprintf(l, sizeof(l), "baud test: %lu ms -> ~%lu baud     ", (unsigned long)dt, baud);
-      ui_text(1, 14, l, UI_ACCENT, UI_BG);
+      ui_text(1, UI_ROWS - 2, l, UI_ACCENT, UI_BG);
       snprintf(l, sizeof(l), "(expect 174 ms / 115200; clk ~%lu MHz)  ",
                baud * 1172ul / 1000000ul);
       ui_text(1, 9, l, UI_DIM, UI_BG);
@@ -698,7 +738,7 @@ static void uart_diag(void) {
     next_draw = now + 150;
 
     uint32_t cr1 = usart_reg(TGT_USART_CR1_OFF);
-    char l[UI_COLS + 1];
+    char l[UI_MAX_COLS + 1];
     snprintf(l, sizeof(l), "CR1 %08lX UE%d RE%d TE%d FIFO%d      ",
              (unsigned long)cr1, (int)(cr1 & 1u), (int)((cr1 >> 2) & 1u),
              (int)((cr1 >> 3) & 1u), (int)((cr1 >> 29) & 1u));
@@ -711,11 +751,12 @@ static void uart_diag(void) {
              (unsigned long)usart_reg(TGT_USART_BRR_OFF));
     ui_text(1, 4, l, UI_FG, UI_BG);
     if (uart_single_wire())
-      snprintf(l, sizeof(l), "single wire (PB7)  echo %s  collisions %u    ",
+      snprintf(l, sizeof(l), "1-wire echo %s coll %u restored %u    ",
                uart_echo_mode() == 1 ? "yes" : uart_echo_mode() == 0 ? "NO" : "?",
-               uart_collisions());
+               uart_collisions(), uart_restores());
     else
-      snprintf(l, sizeof(l), "two wires (TX PB6, RX PB7)                 ");
+      snprintf(l, sizeof(l), "two wires (TX PB6, RX PB7)  restored %u     ",
+               uart_restores());
     ui_text(1, 6, l, UI_FG, UI_BG);
     snprintf(l, sizeof(l), "ISR %08lX      ", (unsigned long)isr);
     ui_text(1, 5, l, UI_FG, UI_BG);
@@ -724,7 +765,7 @@ static void uart_diag(void) {
     snprintf(l, sizeof(l), "bytes in %lu   pings sent %lu      ", total, pings);
     ui_text(1, 8, l, UI_FG, UI_BG);
 
-    char hexl[2][UI_COLS + 1], asc[UI_COLS + 1];
+    char hexl[2][UI_MAX_COLS + 1], asc[UI_MAX_COLS + 1];
     for (int row = 0; row < 2; row++) {
       int p = 0;
       for (int i = row * 8; i < row * 8 + 8; i++) {
@@ -758,7 +799,7 @@ int main(int argc, char *argv[]) {
 #ifdef CAMERA
     M_PHOTO,
 #endif
-    M_WIFI, M_KEY, M_MODEL, M_STATUS, M_LOG, M_DIAG, M_QUIT, M_COUNT
+    M_WIFI, M_KEY, M_MODEL, M_STATUS, M_TEXT, M_LOG, M_DIAG, M_QUIT, M_COUNT
   };
   for (;;) {
     const char *menu[M_COUNT];
@@ -771,11 +812,13 @@ int main(int argc, char *argv[]) {
     menu[M_KEY]    = "Set API key";
     menu[M_MODEL]  = "Choose model";
     menu[M_STATUS] = "Status";
+    menu[M_TEXT]   = ui_scale() == 2 ? "Text size: big" : "Text size: normal";
     menu[M_LOG]    = "Bridge log";
     menu[M_DIAG]   = "UART diagnostics";
     menu[M_QUIT]   = "Quit";
     int sel = ui_menu("Claude on NumWorks", menu, M_COUNT);
     if (!g_connected && sel != M_CONNECT && sel != M_MODEL && sel != M_DIAG &&
+        sel != M_TEXT &&
         sel != M_LOG && sel != M_QUIT && sel != -1) {
       splash("Bridge not connected.", "Connect the bridge first.", UI_ACCENT);
       int32_t t = 2000; eadk_event_get(&t);
@@ -798,6 +841,7 @@ int main(int argc, char *argv[]) {
       case M_KEY:    set_api_key(); break;
       case M_MODEL:  pick_model();  break;
       case M_STATUS: show_status(); break;
+      case M_TEXT:   ui_set_scale(ui_scale() == 2 ? 1 : 2); break;
       case M_LOG:    show_bridge_log(); break;
       case M_DIAG:   uart_diag();   break;
       case M_QUIT: case -1:

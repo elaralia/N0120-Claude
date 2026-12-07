@@ -6,7 +6,11 @@
 #                  the Stamp-S3Bat + Cam3660 bridge.
 #   make CAMERA=0 build -> without the camera screen (e.g. a Pico without
 #                  the ArduCAM option; see docs/camera.md)
-#   make run     -> build + install over USB with nwlink
+#   make run     -> build + install over USB with nwlink (with the Reboot
+#                  app from ../reboot-app if built: nwlink replaces all apps)
+#   make BIG_TEXT=0 build -> start with normal-size text (the menu's "Text
+#                  size" item switches at run time; default is 2x)
+#   make SINGLE_WIRE=1 build -> for a single-wire bootloader (docs/single-wire.md)
 #   make clean
 #
 # Requires: arm-none-eabi-gcc and Node.js (nwlink is fetched by npx).
@@ -42,6 +46,14 @@ CFLAGS += $(shell $(NWLINK) eadk-cflags-device)
 CFLAGS += -I$(SHARED)
 CFLAGS += -Os -Wall -Wextra
 CFLAGS += -ggdb
+# SINGLE_WIRE=1: wiring to assume if the USART must be rebuilt from scratch
+# after sleep and nothing else says which (see src/uart.c).
+SINGLE_WIRE ?= 0
+# BIG_TEXT=1 (default): text at twice the size (22x8 characters); the menu's
+# "Text size" item switches it at run time. BIG_TEXT=0 starts at normal size.
+BIG_TEXT ?= 1
+CFLAGS += -DUI_DEFAULT_SCALE=$(if $(filter 1,$(BIG_TEXT)),2,1)
+CFLAGS += -DUART_SINGLE_WIRE_DEFAULT=$(SINGLE_WIRE)
 CAMERA ?= 1
 ifeq ($(CAMERA),1)
 CFLAGS += -DCAMERA=1
@@ -66,10 +78,14 @@ endif
 .PHONY: build
 build: $(BUILD_DIR)/app.nwa
 
+# nwlink replaces every installed app, so the Reboot app (../reboot-app) is
+# installed alongside when it has been built.
+REBOOT_NWA = $(wildcard ../reboot-app/output/app.nwa)
+
 .PHONY: run
 run: $(BUILD_DIR)/app.nwa
-	@echo "INSTALL $<"
-	$(Q) $(NWLINK) install-nwa $<
+	@echo "INSTALL $< $(REBOOT_NWA)"
+	$(Q) $(NWLINK) install-nwa $< $(REBOOT_NWA)
 
 $(BUILD_DIR)/app.nwa: $(call object_for,$(src)) $(BUILD_DIR)/icon.o
 	@echo "LD      $@"

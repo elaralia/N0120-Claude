@@ -48,4 +48,9 @@ void uart_flush_rx(void);
 int uart_echo_mode(void);
 unsigned uart_collisions(void);
 
+/* How many times the app brought the USART back after Epsilon's sleep (or
+ * anything else) turned it off. Reading, sending and uart_present() check it
+ * and redo the bootloader's bring-up when needed. */
+unsigned uart_restores(void);
+
 #endif /* NWAPP_UART_H */

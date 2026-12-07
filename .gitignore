@@ -21,3 +21,7 @@ esp32/managed_components/
 esp32/sdkconfig
 esp32/sdkconfig.old
 esp32/dependencies.lock
+reboot-app/output/
+epsilon-patches/epsilon/
+epsilon-patches/.venv/
+epsilon-patches/out/

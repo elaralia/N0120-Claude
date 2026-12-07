@@ -2,14 +2,17 @@
 
 | File | Goes to | How |
 |---|---|---|
-| `librecalc-bootloader.dfu` | calculator internal flash | Hold **6** at reset (LibreCalc recovery DFU), then `dfu-util -a 0 -D flash/librecalc-bootloader.dfu` |
+| `librecalc-bootloader.dfu` | calculator internal flash | Hold **6** at reset (LibreCalc recovery DFU), then `dfu-util -a 0 -D flash/librecalc-bootloader.dfu`. Built before the after-sleep fix ([CHANGES.md 5b](../bootloader-patches/CHANGES.md)); build from `bootloader-patches/` to get it. |
 | `stamp-s3/claude_esp32_merged.bin` | Stamp-S3Bat, offset `0x0` | Full image: bootloader + partition table + app. Use for a fresh board. |
 | `stamp-s3/claude_esp32.bin` | Stamp-S3Bat, offset `0x10000` | App only. Keeps the saved API key and Wi-Fi (NVS). |
 | `stamp-s3/claude_esp32_1wire.bin`, `stamp-s3/claude_esp32_1wire_merged.bin` | Stamp-S3Bat, `0x10000` / `0x0` | Single-wire builds (G7 only), for a calculator with a damaged TX pad. Need the single-wire bootloader; see [docs/single-wire.md](../docs/single-wire.md). |
 | `stamp-s3/SHA256SUMS` | | Checksums for the Stamp images. |
 
 The calculator app isn't prebuilt, because a build can contain your own
-baked-in key. Build it with `make` in `numworks-app/`.
+baked-in key. Build it with `make` in `numworks-app/`. Build `reboot-app/`
+too: it is how to reach the bootloader without the reset pin, and
+`nwlink install-nwa` replaces every installed app, so `make run` in either
+directory installs both.
 
 ## Stamp-S3Bat
 

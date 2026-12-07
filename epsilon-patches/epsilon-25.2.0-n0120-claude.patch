@@ -1,0 +1,81 @@
+diff --git a/shared/ion/src/device/userland/boot/rt0.cpp b/shared/ion/src/device/userland/boot/rt0.cpp
+index c6adfdcd0..afcea5a28 100644
+--- a/shared/ion/src/device/userland/boot/rt0.cpp
++++ b/shared/ion/src/device/userland/boot/rt0.cpp
+@@ -13,7 +13,9 @@ void __attribute__((noinline)) start() {
+   Ion::Init();
+   // Initialize slotInfo to be accessible to Kernel
+   Ion::Device::USB::slotInfo();
+-  Ion::ExternalApps::deleteApps(Ion::ExamMode::get().isActive(), true);
++  /* N0120-Claude: external apps are kept across every reset. Settings >
++   * Reset calculator still deletes them, and exam mode still hides them
++   * (this unofficial userland cannot start exam mode anyway). */
+   ion_main(0, nullptr);
+   abort();
+ }
+diff --git a/shared/kandinsky/include/kandinsky/font.h b/shared/kandinsky/include/kandinsky/font.h
+index 4fecd7531..65b6bf01b 100644
+--- a/shared/kandinsky/include/kandinsky/font.h
++++ b/shared/kandinsky/include/kandinsky/font.h
+@@ -42,6 +42,12 @@ constexpr static int indexOf(const uint32_t* array, const int arraySize,
+  * consecutive code points in the CodePoints table. m_glyphDataOffset[] is used
+  * to find the location of the buffer for a given glyph index. */
+ 
++/* N0120-Claude: draw every piece of text with the large font (10x18)
++ * instead of the small one (7x14). Build with N0120_BIG_TEXT=0 for stock. */
++#ifndef N0120_BIG_TEXT
++#define N0120_BIG_TEXT 1
++#endif
++
+ class KDFont {
+  private:
+ #if KANDINSKY_FONT_LARGE_FONT
+@@ -59,7 +65,7 @@ class KDFont {
+ #endif
+   };
+   constexpr static KDCoordinate GlyphHeight(Size size) {
+-    return size == Size::Small ? SmallFont::k_glyphHeight
++    return (!N0120_BIG_TEXT && size == Size::Small) ? SmallFont::k_glyphHeight
+                                : LargeFont::k_glyphHeight;
+   }
+   constexpr static KDCoordinate GlyphBaseline(Size size) {
+@@ -69,7 +75,7 @@ class KDFont {
+ #if KANDINSKY_FONT_VARIABLE_WIDTH
+   static KDCoordinate GlyphWidth(Size size, CodePoint codePoint);
+   constexpr static KDCoordinate GlyphMaxWidth(Size size) {
+-    return size == Size::Small ? SmallFont::k_glyphWidth
++    return (!N0120_BIG_TEXT && size == Size::Small) ? SmallFont::k_glyphWidth
+                                : LargeFont::k_glyphWidth;
+   }
+   static KDSize GlyphSize(Size size, CodePoint codePoint = ' ') {
+@@ -78,7 +84,7 @@ class KDFont {
+ #else
+   constexpr static KDCoordinate GlyphWidth(Size size,
+                                            CodePoint codePoint = ' ') {
+-    return size == Size::Small ? SmallFont::k_glyphWidth
++    return (!N0120_BIG_TEXT && size == Size::Small) ? SmallFont::k_glyphWidth
+                                : LargeFont::k_glyphWidth;
+   }
+   constexpr static KDCoordinate GlyphMaxWidth(Size size) {
+@@ -93,7 +99,7 @@ class KDFont {
+                 LargeFont::k_glyphWidth* LargeFont::k_glyphHeight});
+ #if KANDINSKY_FONT_LARGE_FONT
+   constexpr static const KDFont* Font(Size size) {
+-    return size == Size::Small ? &privateSmallFont : &privateLargeFont;
++    return (!N0120_BIG_TEXT && size == Size::Small) ? &privateSmallFont : &privateLargeFont;
+   }
+ #else
+   constexpr static const KDFont* Font(Size size) { return &privateSmallFont; }
+diff --git a/shared/kandinsky/src/font.cpp b/shared/kandinsky/src/font.cpp
+index 31a865dfa..b671c1246 100644
+--- a/shared/kandinsky/src/font.cpp
++++ b/shared/kandinsky/src/font.cpp
+@@ -15,7 +15,7 @@ constexpr static int k_tabCharacterWidth = 4;
+ KDCoordinate KDFont::GlyphWidth(Size size, CodePoint codePoint) {
+   int index = Font(size)->indexForCodePoint(codePoint);
+ #if KANDINSKY_FONT_LARGE_FONT
+-  return size == Size::Small ? privateSmallFont.m_glyphWidths[index]
++  return (!N0120_BIG_TEXT && size == Size::Small) ? privateSmallFont.m_glyphWidths[index]
+                              : privateLargeFont.m_glyphWidths[index];
+ #else
+   return privateSmallFont.m_glyphWidths[index];
