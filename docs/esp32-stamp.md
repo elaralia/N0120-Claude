@@ -14,7 +14,7 @@ talking to; the Pico 2 W (`pico/`) remains an alternative.
 | TLS | checked against ESP-IDF's CA bundle | certificate **not** checked |
 | Secrets | NVS flash by default (survives power-down) | RAM only |
 | Battery | powered from the calculator, and can charge it over its own USB-C | powered from the calculator |
-| Sleep | can power down with the calculator via the WAKE pad (~13 µA) | always on |
+| Sleep | deep sleep when idle, woken by the calculator's next message (no extra wiring); optionally full power-down via the WAKE pad (~13 µA) | always on |
 | USB | CMSIS-DAP probe + calculator UART when plugged into a computer | console |
 
 The calculator-facing logic is shared, not copied. `esp32/` compiles
@@ -86,6 +86,37 @@ What the firmware is designed to do, not yet tested here:
 
 ## Sleep and wake
 
+### Idle deep sleep (no extra wiring)
+
+*Not yet tested on hardware.*
+
+Awake and on Wi-Fi, the Stamp draws tens of mA, which flattens the
+calculator's battery in about a day. So by default (`CONFIG_BRIDGE_IDLE_SLEEP`)
+it deep-sleeps whenever the calculator has been quiet for a while:
+
+1. After `CONFIG_BRIDGE_IDLE_SLEEP_S` seconds (default 120) with no frame from
+   the calculator, it logs "idle: deep sleep…", turns the LED, Wi-Fi and camera
+   off, and puts the ESP32-S3 into deep sleep. With a photo waiting to be sent
+   the timeout is `CONFIG_BRIDGE_IDLE_SLEEP_PHOTO_S` (default 600). A photo
+   still held when it sleeps is lost.
+2. The link pin the calculator drives (G8, or G7 in single-wire mode) is the
+   wake source. The line idles high, so the start bit of the calculator's next
+   frame wakes the chip. If the line is low when the Stamp goes to sleep (a
+   calculator that pulls it down while off), it wakes when the line goes high
+   again instead.
+3. The frame that woke it is lost while it boots. The app pings first and
+   shows "Waking the bridge..." until the bridge answers (a second or two),
+   then waits for "Bridge joining Wi-Fi..." before sending a question.
+4. After a wake, the Stamp **skips the SWD bring-up**: the calculator is
+   running and its USART already works, and the bring-up would halt it.
+
+It never sleeps while USB power is present. Deep sleep still draws around
+1 mA (estimated, not measured) because the WS2812 LED and the camera's
+regulator stay powered, but that's well under the awake draw. For a full
+power-down, wire the WAKE pad as below.
+
+### Power-down with the calculator (WAKE pad)
+
 *Not yet tested; WAKE isn't wired in the current build.*
 
 The M5PM1 can power the whole board down to about 13 µA, and wake it on an
@@ -98,7 +129,8 @@ edge on the **WAKE** pad (M5PM1 G4). The firmware uses one wire for both:
    calculator has been off for `CONFIG_BRIDGE_SLEEP_DELAY_S` seconds (default
    10), the bridge arms WAKE for the "turning on" edge and powers itself down.
 3. When the calculator turns on, the edge wakes the board. It boots in under
-   a second and rejoins Wi-Fi.
+   a second and rejoins Wi-Fi. (This is a full power-on, so the SWD bring-up
+   does run.)
 
 Safety rails:
 - **Auto-sleep only arms after the signal has been seen "on" once since

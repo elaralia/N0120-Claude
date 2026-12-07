@@ -127,7 +127,51 @@ static bool wifi_query(ClaudeLinkWifiState *out, uint32_t timeout_ms) {
   return c.got;
 }
 
+/* ---------------- waking the bridge ----------------
+ * The Stamp deep-sleeps after a couple of minutes without a frame from us.
+ * The start bit of our next frame wakes it, but that frame is lost while it
+ * boots (a second or two), so ping it first and keep pinging until it answers.
+ * False if it never did or the user gave up; *woke says it had to wait. */
+static bool wake_bridge(bool *woke) {
+  if (woke) *woke = false;
+  if (link_handshake(300)) return true;
+  if (woke) *woke = true;
+  for (int attempt = 0; attempt < 15; attempt++) {
+    splash("Waking the bridge...", "Back to cancel", UI_FG);
+    int32_t t = 1;
+    if (eadk_event_get(&t) == eadk_event_back) return false;
+    if (link_handshake(800)) return true;
+  }
+  splash("Bridge not answering.", "Is it on and charged? Try Reconnect bridge.",
+         UI_ACCENT);
+  int32_t t = 2500; eadk_event_get(&t);
+  return false;
+}
+
+static void push_defaults(void);
+
+/* After a wake the bridge rejoins its saved Wi-Fi network, which takes a few
+ * seconds; a request sent before that fails. Wait while it is connecting.
+ * False only if the user pressed Back. */
+static bool wait_for_wifi(bool woke) {
+  ClaudeLinkWifiState st;
+  for (int i = 0; i < 40; i++) {
+    if (!wifi_query(&st, 1000)) return true;      /* the request reports it */
+    if (st.phase == CLW_CONNECTED) return true;
+    if (st.phase != CLW_CONNECTING) {
+      /* Nothing saved on the bridge (or it failed): send defaults.h's, if any. */
+      if (woke) push_defaults();
+      return true;
+    }
+    splash("Bridge joining Wi-Fi...", "Back to cancel", UI_FG);
+    int32_t t = 500;
+    if (eadk_event_get(&t) == eadk_event_back) return false;
+  }
+  return true;
+}
+
 static void show_status(void) {
+  if (!wake_bridge(NULL)) return;
   splash("Querying status...", NULL, UI_FG);
   ClaudeLinkWifiState st;
   ui_clear();
@@ -174,6 +218,7 @@ static bool scan_cb(uint8_t ty, const uint8_t *p, uint16_t len, void *cx) {
 }
 
 static void wifi_setup(void) {
+  if (!wake_bridge(NULL)) return;
   splash("Scanning for networks...", "This can take a few seconds", UI_FG);
   link_send(CLT_WIFI_SCAN, NULL, 0);
   static scan_ctx sc;
@@ -250,6 +295,7 @@ static void set_api_key(void) {
   size_t n = strlen(key);
   if (n == 0) return;
   if (n > CLAUDE_LINK_MAX_PAYLOAD) n = CLAUDE_LINK_MAX_PAYLOAD;
+  if (!wake_bridge(NULL)) return;
   link_send(CLT_API_KEY_SET, key, (uint16_t)n);
 
   splash("Storing key on bridge...", NULL, UI_FG);
@@ -397,6 +443,7 @@ static bool cam_cb(uint8_t ty, const uint8_t *p, uint16_t len, void *cx) {
 
 static void take_photo_screen(void);
 static void take_photo(void) {
+  if (!wake_bridge(NULL)) return;
   small_text t = small_text_begin();   /* text drawn over the preview */
   take_photo_screen();
   small_text_end(t);
@@ -455,7 +502,11 @@ static void take_photo_screen(void) {
 }
 
 /* Used when a photo is attached and the prompt is left empty. */
-#define CAM_DEFAULT_PROMPT "Describe this image. If it shows a question or problem, solve it."
+#define CAM_DEFAULT_PROMPT \
+  "Solve this problem with small, clear steps, for one mark each step, and give " \
+  "your answer at the bottom. Dont output unneccesary information, use ^2 " \
+  "formatting for powers, and dont use formatting such as bold text or boxes, " \
+  "stick to text only"
 #endif /* CAMERA */
 
 static void ask_claude(void) {
@@ -493,6 +544,10 @@ static void ask_claude(void) {
     memcpy(payload, &req, sizeof(req));
     total = (uint16_t)(sizeof(req) + plen);
   }
+
+  bool woke;
+  if (!wake_bridge(&woke)) return;
+  if (!wait_for_wifi(woke)) return;
 
   ui_console_init(&g_con, g_console_store, sizeof(g_console_store));
 #ifdef CAMERA

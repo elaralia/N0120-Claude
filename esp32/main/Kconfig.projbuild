@@ -21,6 +21,33 @@ menu "Claude bridge (Stamp-S3Bat)"
             anyone with the board and a USB cable can read them back). Turn it
             off to keep them RAM-only, like the Pico build.
 
+    config BRIDGE_IDLE_SLEEP
+        bool "Deep sleep when the calculator has been quiet for a while"
+        default y
+        help
+            Needs no extra wiring. After BRIDGE_IDLE_SLEEP_S seconds without a
+            frame from the calculator, the bridge turns Wi-Fi, the camera and
+            the LED off and puts the ESP32-S3 into deep sleep. It wakes when
+            the calculator next talks to it: the start bit of that frame on
+            the link pin (G8, or G7 in single-wire mode) wakes the chip. That
+            first frame is lost while the chip boots (about 0.3 s); the
+            calculator app retries until the bridge answers, then waits for
+            Wi-Fi to reconnect. A held photo is lost too. Waking skips the SWD
+            bring-up, which would halt the running calculator. Never sleeps
+            while USB power is in.
+
+    config BRIDGE_IDLE_SLEEP_S
+        int "Seconds without calculator traffic before deep sleep"
+        default 120
+        range 10 3600
+        depends on BRIDGE_IDLE_SLEEP
+
+    config BRIDGE_IDLE_SLEEP_PHOTO_S
+        int "The same, while a photo is waiting to be sent"
+        default 600
+        range 10 3600
+        depends on BRIDGE_IDLE_SLEEP
+
     config BRIDGE_CALC_SENSE
         bool "Sleep/wake with the calculator via the WAKE pad"
         default y

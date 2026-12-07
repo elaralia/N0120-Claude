@@ -246,7 +246,11 @@ N0120-Claude/
   Reopening the app and reconnecting works. The cause hasn't been found yet.
 - **The Stamp's status LED is off in camera builds.** It shares GPIO21 with
   the camera's D0 line.
-- **WAKE isn't wired yet**, so the Stamp doesn't sleep with the calculator.
+- **The Stamp deep-sleeps after 2 minutes without traffic** to save the
+  calculator's battery. Its next request wakes it, and the app shows "Waking
+  the bridge..." for a second or two. A photo held over a 10-minute gap is
+  lost. WAKE isn't wired yet, so the deeper power-down doesn't happen. See
+  [docs/esp32-stamp.md](docs/esp32-stamp.md#sleep-and-wake).
 - **Charging over the Stamp's USB-C and the USB debug probe are untested** in
   this setup.
 - **Epsilon deletes installed apps when it restarts** after anything but a

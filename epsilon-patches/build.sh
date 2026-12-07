@@ -18,9 +18,11 @@ fi
 git -C epsilon checkout -q "$COMMIT"
 git -C epsilon checkout -q -- .
 git -C epsilon apply "$HERE/epsilon-25.2.0-n0120-claude.patch"
+FONT=()
 if [ "${BIG_TEXT:-1}" = 0 ]; then
   sed -i 's/#define N0120_BIG_TEXT 1/#define N0120_BIG_TEXT 0/' \
     epsilon/shared/kandinsky/include/kandinsky/font.h
+  FONT=("N0120_LARGE_FONT=16 10 18")
 fi
 
 if [ ! -x .venv/bin/python ]; then
@@ -30,9 +32,13 @@ fi
 export PATH="$HERE/.venv/bin:$PATH" PYTHON="$HERE/.venv/bin/python"
 
 mkdir -p out
+# The rasterized fonts don't depend on the font size setting, so make them
+# again every time.
+rm -rf epsilon/epsilon/output/release/n0120/shared/kandinsky \
+       epsilon/epsilon/output/release/n0120/kandinsky*.a
 for slot in A B; do
   make -C epsilon/epsilon -j"$(nproc)" TARGET=n0120 EMBED_EXTRA_DATA=1 \
-    "userland.onboarding.allow3rdparty.$slot.dfu"
+    "${FONT[@]}" "userland.onboarding.allow3rdparty.$slot.dfu"
   cp "epsilon/epsilon/output/release/n0120/userland.onboarding.allow3rdparty.$slot.dfu" \
     "out/userland-$slot.dfu"
 done

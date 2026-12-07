@@ -107,8 +107,9 @@ Tunables (pass as `-D...` on the Pico side, via `target_compile_definitions` or
 3. **EXE/OK** = use the photo, **DEL** = retake, **Back** = discard.
 4. The menu item now reads *Retake photo [attached]*. Choose **Ask Claude**:
    the prompt title shows **[photo attached]**. Type your question, or leave it
-   empty for *"Describe this image. If it shows a question or problem, solve
-   it."*
+   empty to have it solved: step by step, one mark per step, answer at the
+   bottom, plain text with `^2` for powers (`CAM_DEFAULT_PROMPT` in
+   `numworks-app/src/main.c`).
 5. The photo goes with that one request. On success it is dropped on both
    sides. If the request fails (say, Wi-Fi was down), it stays attached, so
    just ask again.

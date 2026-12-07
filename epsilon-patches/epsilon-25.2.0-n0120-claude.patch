@@ -1,3 +1,105 @@
+diff --git a/epsilon/apps/home/controller.h b/epsilon/apps/home/controller.h
+index 9b3aa8360..0c2013487 100644
+--- a/epsilon/apps/home/controller.h
++++ b/epsilon/apps/home/controller.h
+@@ -87,12 +87,26 @@ class Controller : public Escher::ViewController,
+     Escher::SelectableTableView m_selectableTableView;
+   };
+   constexpr static KDMargins k_margins = {4, 4, 0, 0};
++#if !N0120_BIG_TEXT
+   constexpr static KDCoordinate k_bottomMargin = 14;
++#endif
+   constexpr static KDCoordinate k_indicatorMargin = 61;
++#if N0120_BIG_TEXT
++  /* N0120-Claude: two wider columns, so that app names in the bigger font
++   * ("Distributions", 13 characters) fit under their icons. */
++  constexpr static int k_numberOfColumns = 2;
++  constexpr static int k_numberOfReusableCells = 6;
++  constexpr static int k_cellHeight = 104;
++  constexpr static int k_cellWidth = 156;
++  /* Two rows of 104 still fill the screen under the taller title bar. */
++  constexpr static KDCoordinate k_bottomMargin =
++      Ion::Display::Height - Escher::Metric::TitleBarHeight - 2 * k_cellHeight;
++#else
+   constexpr static int k_numberOfColumns = 3;
+   constexpr static int k_numberOfReusableCells = 6;
+   constexpr static int k_cellHeight = 104;
+   constexpr static int k_cellWidth = 104;
++#endif
+   ContentView m_view;
+   AppCell m_reusableCells[k_numberOfReusableCells];
+ };
+diff --git a/epsilon/apps/shift_alpha_lock_view.cpp b/epsilon/apps/shift_alpha_lock_view.cpp
+index 31c34fb75..163c75952 100644
+--- a/epsilon/apps/shift_alpha_lock_view.cpp
++++ b/epsilon/apps/shift_alpha_lock_view.cpp
+@@ -17,6 +17,9 @@ ShiftAlphaLockView::ShiftAlphaLockView()
+       m_status(Ion::Events::ShiftAlphaStatus()) {}
+ 
+ void ShiftAlphaLockView::drawRect(KDContext* ctx, KDRect rect) const {
++  /* N0120-Claude: with the bigger font this view overlaps the end of the
++   * title, so it paints nothing while there is nothing to show. */
++  if (numberOfSubviews() == 0) return;
+   ctx->fillRect(bounds(), TitleBarView::k_backgroundColor);
+ }
+ 
+diff --git a/epsilon/apps/solver/solutions_controller.h b/epsilon/apps/solver/solutions_controller.h
+index 49ae7e5bf..03518801c 100644
+--- a/epsilon/apps/solver/solutions_controller.h
++++ b/epsilon/apps/solver/solutions_controller.h
+@@ -194,7 +194,7 @@ class SolutionsController : public Escher::ViewController,
+           k_defaultCellHeight +
+       1;
+   // This assert is just for information purposes
+-  static_assert(k_maxNumberOfVisibleCells == 10,
++  static_assert(k_maxNumberOfVisibleCells <= 10,  // N0120-Claude: taller title bar
+                 "k_maxNumberOfVisibleCells has changed");
+   static_assert(
+       k_maxNumberOfVisibleCells <=
+diff --git a/epsilon/escher/include/escher/metric.h b/epsilon/escher/include/escher/metric.h
+index 8713902c8..edc45445a 100644
+--- a/epsilon/escher/include/escher/metric.h
++++ b/epsilon/escher/include/escher/metric.h
+@@ -40,7 +40,7 @@ class Metric {
+   constexpr static KDCoordinate TitleBarExternHorizontalMargin = 5;
+ 
+   // ButtonRow
+-  constexpr static KDCoordinate ButtonRowPlainStyleHeight = 20;
++  constexpr static KDCoordinate ButtonRowPlainStyleHeight = (KDFont::GlyphHeight(KDFont::Size::Small) + 2 > 20 ? KDFont::GlyphHeight(KDFont::Size::Small) + 2 : 20);
+   constexpr static KDCoordinate ButtonRowEmbossedStyleHeightSmall = 36;
+   constexpr static KDCoordinate ButtonRowEmbossedStyleHeightLarge = 52;
+ 
+@@ -49,12 +49,13 @@ class Metric {
+   constexpr static KDCoordinate VerticalColorIndicatorThickness = 3;
+ 
+   // Misc
+-  constexpr static KDCoordinate TitleBarHeight = 18;
+-  constexpr static KDCoordinate StackTitleHeight = 20;
++  /* N0120-Claude: rows sized for one line of small text grow with the font. */
++  constexpr static KDCoordinate TitleBarHeight = (KDFont::GlyphHeight(KDFont::Size::Small) + 2 > 18 ? KDFont::GlyphHeight(KDFont::Size::Small) + 2 : 18);
++  constexpr static KDCoordinate StackTitleHeight = (KDFont::GlyphHeight(KDFont::Size::Small) + 2 > 20 ? KDFont::GlyphHeight(KDFont::Size::Small) + 2 : 20);
+   constexpr static KDCoordinate TabHeight = 27;
+   constexpr static KDCoordinate ScrollStep = 10;
+   constexpr static KDCoordinate StoreRowHeight = 50;
+-  constexpr static KDCoordinate SmallEditableCellHeight = 20;
++  constexpr static KDCoordinate SmallEditableCellHeight = (KDFont::GlyphHeight(KDFont::Size::Small) + 2 > 20 ? KDFont::GlyphHeight(KDFont::Size::Small) + 2 : 20);
+ 
+   // Display
+   constexpr static KDCoordinate DisplayHeightWithoutTitleBar =
+diff --git a/epsilon/escher/include/escher/text_area.h b/epsilon/escher/include/escher/text_area.h
+index 3fa2b93f1..b662db0a7 100644
+--- a/epsilon/escher/include/escher/text_area.h
++++ b/epsilon/escher/include/escher/text_area.h
+@@ -159,7 +159,8 @@ class TextArea : public TextInput {
+    * k_maxLineChars < (2^15-1 - padding) / glyphWidth(big font) = 3200
+    * We have chosen arbitrary values that respect this constraint. */
+   constexpr static int k_maxLines = 999;
+-  constexpr static int k_maxLineChars = 3000;
++  /* N0120-Claude: 2700 so that it still fits with 12-pixel-wide glyphs. */
++  constexpr static int k_maxLineChars = 2700;
+ 
+   static_assert(k_maxLines * KDFont::GlyphHeight(KDFont::Size::Large) <
+                 KDCOORDINATE_MAX);
 diff --git a/shared/ion/src/device/userland/boot/rt0.cpp b/shared/ion/src/device/userland/boot/rt0.cpp
 index c6adfdcd0..afcea5a28 100644
 --- a/shared/ion/src/device/userland/boot/rt0.cpp
@@ -14,15 +116,16 @@ index c6adfdcd0..afcea5a28 100644
    abort();
  }
 diff --git a/shared/kandinsky/include/kandinsky/font.h b/shared/kandinsky/include/kandinsky/font.h
-index 4fecd7531..65b6bf01b 100644
+index 4fecd7531..ed3945276 100644
 --- a/shared/kandinsky/include/kandinsky/font.h
 +++ b/shared/kandinsky/include/kandinsky/font.h
-@@ -42,6 +42,12 @@ constexpr static int indexOf(const uint32_t* array, const int arraySize,
+@@ -42,6 +42,13 @@ constexpr static int indexOf(const uint32_t* array, const int arraySize,
   * consecutive code points in the CodePoints table. m_glyphDataOffset[] is used
   * to find the location of the buffer for a given glyph index. */
  
-+/* N0120-Claude: draw every piece of text with the large font (10x18)
-+ * instead of the small one (7x14). Build with N0120_BIG_TEXT=0 for stock. */
++/* N0120-Claude: draw every piece of text with the large font (12x23 in
++ * this build, see module.mak) instead of the small one (7x14). Build with
++ * N0120_BIG_TEXT=0 for stock. */
 +#ifndef N0120_BIG_TEXT
 +#define N0120_BIG_TEXT 1
 +#endif
@@ -30,7 +133,7 @@ index 4fecd7531..65b6bf01b 100644
  class KDFont {
   private:
  #if KANDINSKY_FONT_LARGE_FONT
-@@ -59,7 +65,7 @@ class KDFont {
+@@ -59,7 +66,7 @@ class KDFont {
  #endif
    };
    constexpr static KDCoordinate GlyphHeight(Size size) {
@@ -39,7 +142,7 @@ index 4fecd7531..65b6bf01b 100644
                                 : LargeFont::k_glyphHeight;
    }
    constexpr static KDCoordinate GlyphBaseline(Size size) {
-@@ -69,7 +75,7 @@ class KDFont {
+@@ -69,7 +76,7 @@ class KDFont {
  #if KANDINSKY_FONT_VARIABLE_WIDTH
    static KDCoordinate GlyphWidth(Size size, CodePoint codePoint);
    constexpr static KDCoordinate GlyphMaxWidth(Size size) {
@@ -48,7 +151,7 @@ index 4fecd7531..65b6bf01b 100644
                                 : LargeFont::k_glyphWidth;
    }
    static KDSize GlyphSize(Size size, CodePoint codePoint = ' ') {
-@@ -78,7 +84,7 @@ class KDFont {
+@@ -78,7 +85,7 @@ class KDFont {
  #else
    constexpr static KDCoordinate GlyphWidth(Size size,
                                             CodePoint codePoint = ' ') {
@@ -57,7 +160,7 @@ index 4fecd7531..65b6bf01b 100644
                                 : LargeFont::k_glyphWidth;
    }
    constexpr static KDCoordinate GlyphMaxWidth(Size size) {
-@@ -93,7 +99,7 @@ class KDFont {
+@@ -93,7 +100,7 @@ class KDFont {
                  LargeFont::k_glyphWidth* LargeFont::k_glyphHeight});
  #if KANDINSKY_FONT_LARGE_FONT
    constexpr static const KDFont* Font(Size size) {
@@ -66,6 +169,22 @@ index 4fecd7531..65b6bf01b 100644
    }
  #else
    constexpr static const KDFont* Font(Size size) { return &privateSmallFont; }
+diff --git a/shared/kandinsky/module.mak b/shared/kandinsky/module.mak
+index 2b31d51bd..a0c535c9a 100644
+--- a/shared/kandinsky/module.mak
++++ b/shared/kandinsky/module.mak
+@@ -98,7 +98,10 @@ ifeq ($(KANDINSKY_font_variant),epsilon)
+ SFLAGS_kandinsky += -DKANDINSKY_FONT_LARGE_FONT=1 -DKANDINSKY_FONT_COMPRESS=1
+ TOOLS_CFLAGS += -DKANDINSKY_FONT_COMPRESS=1
+ $(call raster_font,SmallFont,12,7,14)
+-$(call raster_font,LargeFont,16,10,18)
++# N0120-Claude: the large font, which also stands in for the small one, is
++# rasterized bigger: 19 pt in 12x23 cells instead of 16 pt in 10x18.
++N0120_LARGE_FONT ?= 19 12 23
++$(call raster_font,LargeFont,$(word 1,$(N0120_LARGE_FONT)),$(word 2,$(N0120_LARGE_FONT)),$(word 3,$(N0120_LARGE_FONT)))
+ endif
+ ifeq ($(KANDINSKY_font_variant),scandium)
+ # Monochrome glyphs are so small that compression does not save a single byte
 diff --git a/shared/kandinsky/src/font.cpp b/shared/kandinsky/src/font.cpp
 index 31a865dfa..b671c1246 100644
 --- a/shared/kandinsky/src/font.cpp
