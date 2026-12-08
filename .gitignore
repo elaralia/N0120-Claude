@@ -22,6 +22,7 @@ esp32/sdkconfig
 esp32/sdkconfig.old
 esp32/dependencies.lock
 reboot-app/output/
+photos-app/output/
 epsilon-patches/epsilon/
 epsilon-patches/.venv/
 epsilon-patches/out/
