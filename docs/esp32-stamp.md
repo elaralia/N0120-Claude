@@ -11,6 +11,7 @@ talking to; the Pico 2 W (`pico/`) remains an alternative.
 | Camera | Cam3660 (OV3660) on the BTB connector, always built | ArduCAM Mega on SPI, optional build |
 | Photo | 1600×1200 sensor JPEG, about 80 KB | ArduCAM JPEG, up to 224 KB |
 | Preview | decoded from the photo actually sent | separate low-res capture |
+| Photos gallery | every photo saved (6 MB, about 65 photos), browsed with the Photos app | none |
 | TLS | checked against ESP-IDF's CA bundle | certificate **not** checked |
 | Secrets | NVS flash by default (survives power-down) | RAM only |
 | Battery | powered from the calculator, and can charge it over its own USB-C | powered from the calculator |
@@ -98,7 +99,8 @@ it deep-sleeps whenever the calculator has been quiet for a while:
    the calculator, it logs "idle: deep sleep…", turns the LED, Wi-Fi and camera
    off, and puts the ESP32-S3 into deep sleep. With a photo waiting to be sent
    the timeout is `CONFIG_BRIDGE_IDLE_SLEEP_PHOTO_S` (default 600). A photo
-   still held when it sleeps is lost.
+   still held when it sleeps is held again from the Photos gallery on waking,
+   so it stays attached.
 2. The link pin the calculator drives (G8, or G7 in single-wire mode) is the
    wake source. The line idles high, so the start bit of the calculator's next
    frame wakes the chip. If the line is low when the Stamp goes to sleep (a
@@ -147,6 +149,40 @@ RAM-only; you'd then re-enter the key after every power-down.
 
 ---
 
+## Photos gallery
+
+*Tested in the Epsilon simulator against this code built for the host. Not
+yet tested on the hardware.*
+
+Every photo the camera takes is also saved to flash, in the `photos`
+partition (6 MB, see [esp32/partitions.csv](../esp32/partitions.csv)). That's
+about 65 photos at 1600×1200; when it's full, the oldest photos make room.
+The [Photos app](../photos-app/README.md) on the calculator browses them.
+
+- **Storage** ([esp32/main/gallery.c](../esp32/main/gallery.c)): a ring of
+  entries, each a header, a 96×72 thumbnail and the photo's JPEG, starting on
+  a 4 KB sector. The header is written last, so a photo cut short by a power
+  loss is never listed. Deleting a photo marks its header; its space is reused
+  when the ring comes round. At boot the index is rebuilt from the headers.
+- **Viewing:** the calculator asks for any part of a photo at any size up to
+  320×240. The Stamp decodes that part with the ROM's TJpgDec at 1/1 to 1/8
+  scale, averages it down to the size asked for, and sends it as a new JPEG
+  (about 10–20 KB), which the calculator decodes itself.
+- Saving takes about a second after the photo's preview has been sent, so the
+  Claude app is not kept waiting.
+
+**The partition table changed** to make room for the gallery: the app
+partition is now 1.9 MB and the last 6 MB of flash hold photos. The NVS
+partition stays where it was. To update a Stamp that has the old table and
+keep its saved key and Wi-Fi, write the new table along with the app:
+
+```bash
+esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash 0x8000 flash/stamp-s3/partition-table.bin 0x10000 flash/stamp-s3/claude_esp32.bin
+```
+
+Writing only the app leaves the old table. Everything else works, but the
+Bridge log then says "no photos partition" and photos are not saved.
+
 ## Build and flash
 
 ### Prebuilt
@@ -156,8 +192,8 @@ RAM-only; you'd then re-enter the key after every power-down.
 ```bash
 # fresh board: bootloader + partition table + app
 esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash 0x0 flash/stamp-s3/claude_esp32_merged.bin
-# update: app only, keeps the saved key and Wi-Fi (NVS)
-esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash 0x10000 flash/stamp-s3/claude_esp32.bin
+# update: partition table + app, keeps the saved key and Wi-Fi (NVS)
+esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash 0x8000 flash/stamp-s3/partition-table.bin 0x10000 flash/stamp-s3/claude_esp32.bin
 ```
 
 ### From source
@@ -170,7 +206,7 @@ first build: `espressif/esp32-camera` and `espressif/esp_tinyusb`.
 cd esp32
 idf.py set-target esp32s3     # first time only
 idf.py build
-idf.py -p /dev/ttyACM0 app-flash      # or: flash (everything)
+idf.py -p /dev/ttyACM0 partition-table-flash app-flash   # or: flash (everything)
 ```
 
 Settings are under `idf.py menuconfig` → **Claude bridge (Stamp-S3Bat)**:

@@ -117,6 +117,9 @@ Tunables (pass as `-D...` on the Pico side, via `target_compile_definitions` or
 **The preview is greyscale and low-res on purpose.** It is only for framing.
 Claude gets the full-colour JPEG.
 
+On the Stamp, every photo is also saved for the **Photos** app, which shows
+it full-screen in colour with zoom. See [photos-app/](../photos-app/README.md).
+
 ---
 
 ## What gets sent

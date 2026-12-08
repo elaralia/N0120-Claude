@@ -26,6 +26,7 @@
 #include "driver/gpio.h"
 #include "driver/i2c_master.h"
 #include "driver/rtc_io.h"
+#include "esp_attr.h"
 #include "esp_sleep.h"
 #include "esp_wifi.h"
 #include "esp_log.h"
@@ -37,6 +38,7 @@
 #include "../../pico/src/swd_bringup.h"
 #include "../../pico/src/wifi.h"
 #include "../../pico/src/camera.h"
+#include "../../pico/src/gallery.h"
 
 #include "api_client.h"
 #include "link_uart.h"
@@ -99,6 +101,9 @@ static int log_forward(const char *fmt, va_list ap) {
 #endif
 
 static int64_t s_last_rx_ms;
+/* Survives deep sleep: the gallery copy of the photo held for the next Claude
+ * request, so it can be held again after waking. */
+static RTC_DATA_ATTR uint32_t s_sleep_held_photo;
 
 static void dispatch_and_stamp(uint8_t type, const uint8_t *payload, uint16_t len,
                                void *user) {
@@ -127,6 +132,7 @@ static void idle_sleep(void) {
   bridge_log("idle: deep sleep until the calculator talks again");
   vTaskDelay(pdMS_TO_TICKS(50));          /* let the log frame go out */
 
+  s_sleep_held_photo = bridge_held_photo_id();
   status_led_off();
   esp_wifi_stop();
   camera_discard();
@@ -265,6 +271,16 @@ void app_main(void) {
 
   camera_set_log(bridge_log);
   camera_selftest();
+
+  if (gallery_init() == 0) {
+    char gl[48];
+    snprintf(gl, sizeof(gl), "Photos: %u stored", gallery_count());
+    bridge_log(gl);
+  } else {
+    bridge_log(gallery_error());
+  }
+  if (from_idle) bridge_restore_held_photo(s_sleep_held_photo);
+  s_sleep_held_photo = 0;
 
   /* USB last: from here on the SWD pins may be claimed by a CMSIS-DAP host. */
   probe_usb_start();

@@ -11,6 +11,7 @@ idf_component_register(
         api_client.c        # claude_api.h  : esp_http_client + CA bundle
         cam_esp.c           # camera.h      : esp32-camera, OV3660
         pm1.c               # M5PM1 power chip: charging, WAKE pin, shutdown
+        gallery.c           # gallery.h     : saved photos for the Photos app
         store.c             # NVS for the API key / Wi-Fi credentials
         status_led.c        # WS2812 NeoPixel status indicator
         probe_usb.c         # USB probe mode: CMSIS-DAP v2 + CDC UART
@@ -29,6 +30,7 @@ idf_component_register(
     INCLUDE_DIRS "." "compat" "free_dap" "../../shared"
     REQUIRES esp_wifi esp_netif esp_event nvs_flash esp_http_client mbedtls
              esp_driver_uart esp_driver_gpio esp_driver_i2c esp_timer esp_psram
+             esp_partition
 )
 
 # board.h (pins) is force-included first everywhere, so the shared swd.c picks
@@ -37,4 +39,5 @@ target_compile_options(${COMPONENT_LIB} PRIVATE
     -include ${CMAKE_CURRENT_LIST_DIR}/board.h)
 target_compile_definitions(${COMPONENT_LIB} PRIVATE
     WITH_CAMERA=1
+    WITH_GALLERY=1
     BRIDGE_LOG_PREFIX="[esp32]")

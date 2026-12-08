@@ -32,7 +32,8 @@ menu "Claude bridge (Stamp-S3Bat)"
             the link pin (G8, or G7 in single-wire mode) wakes the chip. That
             first frame is lost while the chip boots (about 0.3 s); the
             calculator app retries until the bridge answers, then waits for
-            Wi-Fi to reconnect. A held photo is lost too. Waking skips the SWD
+            Wi-Fi to reconnect. A photo waiting to be sent is held again
+            from Photos on waking. Waking skips the SWD
             bring-up, which would halt the running calculator. Never sleeps
             while USB power is in.
 

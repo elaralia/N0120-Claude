@@ -7,6 +7,7 @@
  *   wifi.h        scan / connect / status
  *   claude_api.h  HTTPS request to the Messages API, streamed reply
  *   camera.h      (WITH_CAMERA) take/hold/discard a photo + preview
+ *   gallery.h     (WITH_GALLERY) saved photos for the Photos app
  * plus sleep_ms() from "pico/stdlib.h" (a shim on the ESP32).
  *
  * Every request is answered by zero or more streamed frames and exactly one
@@ -26,10 +27,16 @@
 #if WITH_CAMERA
 #include "camera.h"
 #endif
+#if WITH_GALLERY
+#include "gallery.h"
+#endif
 
 /* ---- shared state for in-flight request / cancellation ---- */
 static volatile bool g_cancel     = false;
 static volatile bool g_in_request = false;
+#if WITH_GALLERY
+static uint32_t g_held_photo_id;   /* gallery copy of the held photo, 0 = none */
+#endif
 
 /* ---- logging: mirror to the console and to the link as CLT_LOG ---- */
 void bridge_log(const char *line) {
@@ -167,8 +174,109 @@ static void handle_cam_capture(const uint8_t *payload, uint16_t len) {
   }
 
   send_result((uint32_t)ph.jpeg_len, 0);   /* total_text_bytes = JPEG bytes held */
+
+#if WITH_GALLERY
+  /* Keep a copy for the Photos app. After the reply, so the calculator is not
+   * kept waiting for the flash write (about a second). */
+  g_held_photo_id = 0;
+  size_t jl = 0;
+  const uint8_t *j = camera_held_jpeg(&jl);
+  if (j && gallery_ready()) {
+    uint32_t id = 0;
+    char line[64];
+    if (gallery_add(j, jl, &id) == 0) {
+      g_held_photo_id = id;
+      snprintf(line, sizeof(line), "saved to Photos (%u stored)", gallery_count());
+    } else {
+      snprintf(line, sizeof(line), "not saved to Photos: %s", gallery_error());
+    }
+    bridge_log(line);
+  }
+#endif
 }
 #endif /* WITH_CAMERA */
+
+#if WITH_GALLERY
+void bridge_restore_held_photo(uint32_t id) {
+  const uint8_t *j;
+  size_t jl;
+  if (id && gallery_read(id, &j, &jl) == 0 && camera_hold_jpeg(j, jl) == 0) {
+    g_held_photo_id = id;
+    bridge_log("photo for the next question restored from Photos");
+  }
+}
+
+uint32_t bridge_held_photo_id(void) {
+  size_t jl = 0;
+  return camera_held_jpeg(&jl) ? g_held_photo_id : 0;
+}
+
+/* ---- CLT_GAL_LIST: ids, newest first ---- */
+static void handle_gal_list(const uint8_t *payload, uint16_t len) {
+  ClaudeLinkGalListReq rq = { 0, CLAUDE_GAL_MAX_IDS };
+  if (len >= sizeof(rq)) memcpy(&rq, payload, sizeof(rq));
+  if (!gallery_ready()) { send_err(CLE_CAMERA, 0, gallery_error()); return; }
+  unsigned max = (rq.max && rq.max < CLAUDE_GAL_MAX_IDS) ? rq.max : CLAUDE_GAL_MAX_IDS;
+  static uint8_t buf[CLAUDE_LINK_MAX_PAYLOAD];
+  uint32_t ids[CLAUDE_GAL_MAX_IDS];
+  ClaudeLinkGalInfo gi;
+  memset(&gi, 0, sizeof(gi));
+  gi.n = (uint16_t)gallery_list(rq.first, ids, max);
+  gi.count = (uint16_t)gallery_count();
+  gi.first = rq.first;
+  uint32_t free_kb = 0, total_kb = 0;
+  gallery_space(&free_kb, &total_kb);
+  gi.free_kb = free_kb;
+  gi.total_kb = total_kb;
+  memcpy(buf, &gi, sizeof(gi));
+  memcpy(buf + sizeof(gi), ids, gi.n * 4u);
+  link_send(CLT_GAL_INFO, buf, (uint16_t)(sizeof(gi) + gi.n * 4u));
+}
+
+/* ---- CLT_GAL_VIEW: render part of a photo as a JPEG and stream it ---- */
+static void handle_gal_view(const uint8_t *payload, uint16_t len) {
+  if (len < sizeof(ClaudeLinkGalView)) { send_err(CLE_BAD_REQUEST, 0, "short view request"); return; }
+  ClaudeLinkGalView v;
+  memcpy(&v, payload, sizeof(v));
+  const uint8_t *jpeg = NULL;
+  size_t jl = 0;
+  uint16_t pw = 0, ph = 0;
+  if (gallery_render(v.id, v.src_x, v.src_y, v.src_w, v.src_h, v.out_w, v.out_h, v.quality,
+                     &jpeg, &jl, &pw, &ph) != 0) {
+    send_err(CLE_CAMERA, 0, gallery_error());
+    return;
+  }
+  int idx = gallery_index_of(v.id);
+  ClaudeLinkGalImg info = {
+    .id = v.id, .photo_w = pw, .photo_h = ph, .out_w = v.out_w, .out_h = v.out_h,
+    .jpeg_bytes = (uint32_t)jl, .index = (uint16_t)(idx < 0 ? 0 : idx),
+    .count = (uint16_t)gallery_count(),
+  };
+  link_send(CLT_GAL_IMG_INFO, &info, sizeof(info));
+  sleep_ms(CAM_PREVIEW_PACE_MS);
+
+  static uint8_t frame[CLAUDE_LINK_MAX_PAYLOAD];
+  for (uint32_t off = v.resume_offset; off < jl; off += CLAUDE_CAM_PREVIEW_CHUNK) {
+    uint32_t k = (uint32_t)jl - off;
+    if (k > CLAUDE_CAM_PREVIEW_CHUNK) k = CLAUDE_CAM_PREVIEW_CHUNK;
+    ClaudeLinkCamPreviewData hdr = { .offset = off };
+    memcpy(frame, &hdr, sizeof(hdr));
+    memcpy(frame + sizeof(hdr), jpeg + off, k);
+    link_send(CLT_GAL_IMG_DATA, frame, (uint16_t)(sizeof(hdr) + k));
+    sleep_ms(CAM_PREVIEW_PACE_MS);
+  }
+  send_result((uint32_t)jl, 0);
+}
+
+static void handle_gal_delete(const uint8_t *payload, uint16_t len) {
+  uint32_t id;
+  if (len < sizeof(id)) { send_err(CLE_BAD_REQUEST, 0, "short delete request"); return; }
+  memcpy(&id, payload, sizeof(id));
+  if (gallery_delete(id) != 0) { send_err(CLE_CAMERA, 0, gallery_error()); return; }
+  if (id == g_held_photo_id) g_held_photo_id = 0;
+  send_result(0, 0);
+}
+#endif /* WITH_GALLERY */
 
 /* ---- CLT_API_REQUEST handler ---- */
 static void handle_api_request(const uint8_t *payload, uint16_t len) {
@@ -335,6 +443,18 @@ void bridge_dispatch(uint8_t type, const uint8_t *payload, uint16_t len, void *u
       send_result(0, 0);
 #else
       send_err(CLE_CAMERA, 0, "firmware built without camera");
+#endif
+      break;
+
+    case CLT_GAL_LIST:
+    case CLT_GAL_VIEW:
+    case CLT_GAL_DELETE:
+#if WITH_GALLERY
+      if (type == CLT_GAL_LIST) handle_gal_list(payload, len);
+      else if (type == CLT_GAL_VIEW) handle_gal_view(payload, len);
+      else handle_gal_delete(payload, len);
+#else
+      send_err(CLE_CAMERA, 0, "this bridge has no photo gallery");
 #endif
       break;
 

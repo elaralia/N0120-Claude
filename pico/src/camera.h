@@ -106,6 +106,10 @@ int  camera_take_photo(bool want_autofocus, camera_photo *out);
 const uint8_t *camera_held_jpeg(size_t *len);
 void camera_discard(void);
 
+/* Hold this JPEG (copied) as if it had just been taken, e.g. a saved photo
+ * after the bridge woke from sleep. 0 on success. */
+int  camera_hold_jpeg(const uint8_t *jpeg, size_t len);
+
 const char *camera_error(void);
 
 #endif /* PICO_CAMERA_H */

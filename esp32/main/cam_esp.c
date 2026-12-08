@@ -92,6 +92,15 @@ const uint8_t *camera_held_jpeg(size_t *len) {
 }
 void camera_discard(void) { g_jpeg_len = 0; }
 
+int camera_hold_jpeg(const uint8_t *jpeg, size_t len) {
+  if (!g_jpeg) g_jpeg = heap_caps_malloc(ESP_JPEG_CAP, MALLOC_CAP_SPIRAM);
+  if (!g_jpeg) return camera_fail("out of PSRAM");
+  if (len == 0 || len > ESP_JPEG_CAP) return camera_fail("JPEG too large");
+  memcpy(g_jpeg, jpeg, len);
+  g_jpeg_len = len;
+  return 0;
+}
+
 static camera_config_t make_config(void) {
   camera_config_t c = {
     .pin_pwdn = BOARD_CAM_PIN_PWDN,

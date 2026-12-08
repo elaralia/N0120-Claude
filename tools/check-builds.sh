@@ -3,7 +3,7 @@
 #
 #   Pico firmware : WITH_CAMERA=OFF and ON   (PICO_BOARD=pico2_w)
 #   ESP32 firmware: Stamp-S3Bat, if IDF_PATH points at ESP-IDF >= 5.4
-#   NumWorks app  : CAMERA=0 and CAMERA=1
+#   NumWorks app  : CAMERA=0 and CAMERA=1, plus the Reboot and Photos apps
 #   Host tests    : SSE parser, base64, image body builder, preview converter,
 #                   SWD USART bring-up (fake target)
 #
@@ -41,6 +41,13 @@ for cam in 0 1; do
   make -C "$ROOT/numworks-app" CAMERA=$cam build >/dev/null
   cp "$ROOT/numworks-app/output/app.nwa" "$OUT/app-camera$cam.nwa"
   ls -l "$OUT/app-camera$cam.nwa" | awk '{print $5 " bytes"}'
+done
+
+for app in reboot-app photos-app; do
+  step "numworks $app"
+  make -C "$ROOT/$app" clean >/dev/null
+  make -C "$ROOT/$app" build >/dev/null
+  ls -l "$ROOT/$app/output/app.nwa" | awk '{print $5 " bytes"}'
 done
 
 if [ -n "${IDF_PATH:-}" ]; then

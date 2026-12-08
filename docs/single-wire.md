@@ -62,11 +62,11 @@ dfu-util -a 0 -D build/librecalc-bootloader.dfu
 ### 2. Stamp
 
 Disconnect the Stamp's BAT lead from the calculator, and hold G0 low while
-plugging in USB-C to enter download mode. Then write the app image, which
-keeps the saved key and Wi-Fi:
+plugging in USB-C to enter download mode. Then write the partition table
+and the app image, which keeps the saved key and Wi-Fi:
 
 ```bash
-esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash 0x10000 flash/stamp-s3/claude_esp32_1wire.bin
+esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash 0x8000 flash/stamp-s3/partition-table.bin 0x10000 flash/stamp-s3/claude_esp32_1wire.bin
 ```
 
 For a fresh board, use `claude_esp32_1wire_merged.bin` at `0x0` instead.

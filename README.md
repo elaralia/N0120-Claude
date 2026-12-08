@@ -65,6 +65,10 @@ The UART runs at 115200 baud and carries CRC-checked frames
 - **Camera:** take a 1600×1200 photo, preview it on the calculator, and attach
   it to your next question, for example "solve this", "what's in this
   picture" or "read this page".
+- **Photos:** every photo is also saved on the Stamp (about 65 of them). The
+  separate **Photos** app shows them as a gallery of thumbnails and
+  full-screen in colour, with 2x and 5x zoom. See
+  [photos-app/](photos-app/README.md).
 - **Wi-Fi setup** on the calculator (scan and pick a network), or
   [baked-in defaults](#optional-bake-in-your-key-and-wi-fi).
 - **API key** entry on the calculator. The key is stored on the Stamp (NVS
@@ -139,11 +143,12 @@ fresh board, write the full image:
 esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash 0x0 flash/stamp-s3/claude_esp32_merged.bin
 ```
 
-To update a board that already has its key and Wi-Fi saved, write only the
-app image, which keeps them:
+To update a board that already has its key and Wi-Fi saved, write the
+partition table and the app image, which keeps them (the table changed to
+make room for the Photos gallery):
 
 ```bash
-esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash 0x10000 flash/stamp-s3/claude_esp32.bin
+esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash 0x8000 flash/stamp-s3/partition-table.bin 0x10000 flash/stamp-s3/claude_esp32.bin
 ```
 
 Release GPIO0 before the reset at the end. If the console shows
@@ -161,9 +166,11 @@ make run
 
 This builds `output/app.nwa` and installs it with `nwlink`. Text is twice
 the normal size by default; the menu's **Text size** item switches it. Build
-[`reboot-app/`](reboot-app/) first (`make build` there) to install it
-alongside: opening **Reboot** restarts the calculator, the way to reach the
-bootloader without the reset pin. You can also
+[`reboot-app/`](reboot-app/) and [`photos-app/`](photos-app/) first
+(`make build` in each) to install them alongside, since `nwlink` replaces
+every installed app. Opening **Reboot** restarts the calculator, the way to
+reach the bootloader without the reset pin. **Photos** browses the photos
+saved on the Stamp. You can also
 upload `output/app.nwa` at my.numworks.com. The camera screen is included by
 default; `make CAMERA=0` leaves it out. See
 [numworks-app/README.md](numworks-app/README.md).
@@ -221,9 +228,11 @@ N0120-Claude/
 ├── bootloader-patches/     <- LibreCalc patch: USART1 + MPU regions 8-10, USB handoff
 ├── epsilon-patches/        <- Epsilon 25.2.0 userland: keep apps after reset, bigger text
 ├── reboot-app/             <- "Reboot" app: crashes on purpose to restart the calculator
+├── photos-app/             <- "Photos" app: gallery + full-screen viewer for the Stamp's photos
 ├── flash/                  <- prebuilt images, see flash/README.md
 │   ├── librecalc-bootloader.dfu
-│   └── stamp-s3/           <- claude_esp32_merged.bin (0x0), claude_esp32.bin (0x10000)
+│   └── stamp-s3/           <- claude_esp32_merged.bin (0x0), partition-table.bin (0x8000),
+│                              claude_esp32.bin (0x10000)
 ├── tools/
 │   ├── camtest/            <- standalone Cam3660 test firmware (logs over USB)
 │   ├── flash_epsilon.sh    <- restore a stock Epsilon 25 install
@@ -248,8 +257,9 @@ N0120-Claude/
   the camera's D0 line.
 - **The Stamp deep-sleeps after 2 minutes without traffic** to save the
   calculator's battery. Its next request wakes it, and the app shows "Waking
-  the bridge..." for a second or two. A photo held over a 10-minute gap is
-  lost. WAKE isn't wired yet, so the deeper power-down doesn't happen. See
+  the bridge..." for a second or two. A photo waiting to be sent is held
+  again from the Photos gallery after it wakes. WAKE isn't wired yet, so the
+  deeper power-down doesn't happen. See
   [docs/esp32-stamp.md](docs/esp32-stamp.md#sleep-and-wake).
 - **Charging over the Stamp's USB-C and the USB debug probe are untested** in
   this setup.

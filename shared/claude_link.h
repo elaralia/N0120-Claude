@@ -77,6 +77,14 @@ typedef enum {
                             * bytes held) or CLT_ERR. */
   CLT_CAM_DISCARD  = 0x24, /* payload: none; drop any held image. -> CLT_RESULT */
 
+  /* --- Photo gallery (calculator -> bridge). Photos are saved on the bridge
+   *     when taken; only firmware built WITH_GALLERY (the Stamp) acts on
+   *     these, others answer CLT_ERR/CLE_CAMERA. --- */
+  CLT_GAL_LIST     = 0x25, /* payload: ClaudeLinkGalListReq. -> CLT_GAL_INFO */
+  CLT_GAL_VIEW     = 0x26, /* payload: ClaudeLinkGalView. -> CLT_GAL_IMG_INFO,
+                            * CLT_GAL_IMG_DATA*, then CLT_RESULT, or CLT_ERR */
+  CLT_GAL_DELETE   = 0x27, /* payload: uint32_t id. -> CLT_RESULT or CLT_ERR */
+
   /* --- Responses (Pico -> calculator) --- */
   CLT_WIFI_AP      = 0x30, /* streamed: ClaudeLinkWifiAp, one per network */
   CLT_WIFI_STATE   = 0x31, /* payload: ClaudeLinkWifiState */
@@ -87,6 +95,9 @@ typedef enum {
   CLT_CAM_PREVIEW_INFO = 0x44, /* payload: ClaudeLinkCamPreview */
   CLT_CAM_PREVIEW_DATA = 0x45, /* payload: ClaudeLinkCamPreviewData header +
                                 * up to CLAUDE_CAM_PREVIEW_CHUNK preview bytes */
+  CLT_GAL_INFO     = 0x46, /* payload: ClaudeLinkGalInfo + uint32_t ids[n] */
+  CLT_GAL_IMG_INFO = 0x47, /* payload: ClaudeLinkGalImg */
+  CLT_GAL_IMG_DATA = 0x48, /* payload: ClaudeLinkCamPreviewData header + JPEG bytes */
 } ClaudeLinkType;
 
 /* Error codes carried in ClaudeLinkErr.code. */
@@ -236,6 +247,47 @@ typedef struct CLT_PACKED {
 
 #define CLAUDE_CAM_PREVIEW_CHUNK \
   ((CLAUDE_LINK_MAX_PAYLOAD - (unsigned)sizeof(ClaudeLinkCamPreviewData)) & ~3u)
+
+/* ---- Photo gallery ----
+ * Each photo has an id (increasing; newer photos have larger ids). The bridge
+ * renders any rectangle of a photo, scaled to out_w x out_h, as a baseline
+ * JPEG, which the calculator decodes itself: a 320x240 screen is about 15 KB,
+ * under 2 s on the link, where raw pixels would take 13 s. */
+typedef struct CLT_PACKED {
+  uint16_t first;            /* index into the newest-first list */
+  uint16_t max;              /* most ids wanted (capped to fit one frame) */
+} ClaudeLinkGalListReq;
+
+typedef struct CLT_PACKED {
+  uint16_t count;            /* photos stored */
+  uint16_t first;            /* index of ids[0] in the newest-first list */
+  uint16_t n;                /* ids that follow this header */
+  uint16_t reserved;
+  uint32_t free_kb;          /* space left before the oldest photos get reused */
+  uint32_t total_kb;
+} ClaudeLinkGalInfo;
+
+#define CLAUDE_GAL_MAX_IDS \
+  ((CLAUDE_LINK_MAX_PAYLOAD - (unsigned)sizeof(ClaudeLinkGalInfo)) / 4u)
+
+typedef struct CLT_PACKED {
+  uint32_t id;
+  uint16_t src_x, src_y;     /* rectangle of the photo, in its own pixels; */
+  uint16_t src_w, src_h;     /* src_w == 0 means the whole photo */
+  uint16_t out_w, out_h;     /* size of the JPEG to send (at most 320x240) */
+  uint8_t  quality;          /* JPEG quality 1-100, 0 = bridge default */
+  uint8_t  reserved[3];
+  uint32_t resume_offset;    /* resend from this byte of the same render */
+} ClaudeLinkGalView;
+
+typedef struct CLT_PACKED {
+  uint32_t id;
+  uint16_t photo_w, photo_h; /* the stored photo */
+  uint16_t out_w, out_h;     /* the JPEG that follows */
+  uint32_t jpeg_bytes;
+  uint16_t index;            /* position in the newest-first list */
+  uint16_t count;            /* photos stored */
+} ClaudeLinkGalImg;
 
 /* ---- CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF, no reflection) ---- */
 static inline uint16_t claude_link_crc16(const uint8_t *data, size_t len) {
