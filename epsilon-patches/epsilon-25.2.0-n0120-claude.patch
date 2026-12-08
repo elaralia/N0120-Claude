@@ -87,7 +87,7 @@ index 8713902c8..edc45445a 100644
    // Display
    constexpr static KDCoordinate DisplayHeightWithoutTitleBar =
 diff --git a/epsilon/escher/include/escher/text_area.h b/epsilon/escher/include/escher/text_area.h
-index 3fa2b93f1..b662db0a7 100644
+index 3fa2b93f1..87c78e588 100644
 --- a/epsilon/escher/include/escher/text_area.h
 +++ b/epsilon/escher/include/escher/text_area.h
 @@ -159,7 +159,8 @@ class TextArea : public TextInput {
@@ -95,8 +95,8 @@ index 3fa2b93f1..b662db0a7 100644
     * We have chosen arbitrary values that respect this constraint. */
    constexpr static int k_maxLines = 999;
 -  constexpr static int k_maxLineChars = 3000;
-+  /* N0120-Claude: 2700 so that it still fits with 12-pixel-wide glyphs. */
-+  constexpr static int k_maxLineChars = 2700;
++  /* N0120-Claude: 1900 so that it still fits with 17-pixel-wide glyphs. */
++  constexpr static int k_maxLineChars = 1900;
  
    static_assert(k_maxLines * KDFont::GlyphHeight(KDFont::Size::Large) <
                  KDCOORDINATE_MAX);
@@ -116,16 +116,16 @@ index c6adfdcd0..afcea5a28 100644
    abort();
  }
 diff --git a/shared/kandinsky/include/kandinsky/font.h b/shared/kandinsky/include/kandinsky/font.h
-index 4fecd7531..ed3945276 100644
+index 4fecd7531..a6844c153 100644
 --- a/shared/kandinsky/include/kandinsky/font.h
 +++ b/shared/kandinsky/include/kandinsky/font.h
 @@ -42,6 +42,13 @@ constexpr static int indexOf(const uint32_t* array, const int arraySize,
   * consecutive code points in the CodePoints table. m_glyphDataOffset[] is used
   * to find the location of the buffer for a given glyph index. */
  
-+/* N0120-Claude: draw every piece of text with the large font (12x23 in
-+ * this build, see module.mak) instead of the small one (7x14). Build with
-+ * N0120_BIG_TEXT=0 for stock. */
++/* N0120-Claude: both fonts are rasterized bigger in this build (see
++ * module.mak); a few layouts check this to make room for them. Build with
++ * N0120_BIG_TEXT=0 and the stock font sizes for stock layouts. */
 +#ifndef N0120_BIG_TEXT
 +#define N0120_BIG_TEXT 1
 +#endif
@@ -133,68 +133,33 @@ index 4fecd7531..ed3945276 100644
  class KDFont {
   private:
  #if KANDINSKY_FONT_LARGE_FONT
-@@ -59,7 +66,7 @@ class KDFont {
- #endif
-   };
-   constexpr static KDCoordinate GlyphHeight(Size size) {
--    return size == Size::Small ? SmallFont::k_glyphHeight
-+    return (!N0120_BIG_TEXT && size == Size::Small) ? SmallFont::k_glyphHeight
-                                : LargeFont::k_glyphHeight;
-   }
-   constexpr static KDCoordinate GlyphBaseline(Size size) {
-@@ -69,7 +76,7 @@ class KDFont {
- #if KANDINSKY_FONT_VARIABLE_WIDTH
-   static KDCoordinate GlyphWidth(Size size, CodePoint codePoint);
-   constexpr static KDCoordinate GlyphMaxWidth(Size size) {
--    return size == Size::Small ? SmallFont::k_glyphWidth
-+    return (!N0120_BIG_TEXT && size == Size::Small) ? SmallFont::k_glyphWidth
-                                : LargeFont::k_glyphWidth;
-   }
-   static KDSize GlyphSize(Size size, CodePoint codePoint = ' ') {
-@@ -78,7 +85,7 @@ class KDFont {
- #else
-   constexpr static KDCoordinate GlyphWidth(Size size,
-                                            CodePoint codePoint = ' ') {
--    return size == Size::Small ? SmallFont::k_glyphWidth
-+    return (!N0120_BIG_TEXT && size == Size::Small) ? SmallFont::k_glyphWidth
-                                : LargeFont::k_glyphWidth;
-   }
-   constexpr static KDCoordinate GlyphMaxWidth(Size size) {
-@@ -93,7 +100,7 @@ class KDFont {
-                 LargeFont::k_glyphWidth* LargeFont::k_glyphHeight});
- #if KANDINSKY_FONT_LARGE_FONT
-   constexpr static const KDFont* Font(Size size) {
--    return size == Size::Small ? &privateSmallFont : &privateLargeFont;
-+    return (!N0120_BIG_TEXT && size == Size::Small) ? &privateSmallFont : &privateLargeFont;
-   }
- #else
-   constexpr static const KDFont* Font(Size size) { return &privateSmallFont; }
 diff --git a/shared/kandinsky/module.mak b/shared/kandinsky/module.mak
-index 2b31d51bd..a0c535c9a 100644
+index 2b31d51bd..73f3d3d75 100644
 --- a/shared/kandinsky/module.mak
 +++ b/shared/kandinsky/module.mak
-@@ -98,7 +98,10 @@ ifeq ($(KANDINSKY_font_variant),epsilon)
+@@ -76,7 +76,7 @@ $(_kandinsky_rasterizer): TOOLS_LDFLAGS += $(_ldflags_kandinsky_rasterizer)
+ # raster_font, <name>, <size>, <packed width>, <packed height>
+ define raster_font
+ $(eval \
+-$(_kandinsky_generated_fonts_dir)/$(KANDINSKY_font_variant)/$1.cpp: $(PATH_kandinsky)/fonts/$(KANDINSKY_font_variant)/$1.ttf $(_kandinsky_rasterizer) | $$$$(@D)/.
++$(_kandinsky_generated_fonts_dir)/$(KANDINSKY_font_variant)/$1.cpp: $(PATH_kandinsky)/fonts/$(KANDINSKY_font_variant)/$(or $5,$1).ttf $(_kandinsky_rasterizer) | $$$$(@D)/.
+ 	$$(call rule_label,RASTER)
+ 	$(_kandinsky_rasterizer) \
+ 		$$< \
+@@ -97,8 +97,14 @@ endef
+ ifeq ($(KANDINSKY_font_variant),epsilon)
  SFLAGS_kandinsky += -DKANDINSKY_FONT_LARGE_FONT=1 -DKANDINSKY_FONT_COMPRESS=1
  TOOLS_CFLAGS += -DKANDINSKY_FONT_COMPRESS=1
- $(call raster_font,SmallFont,12,7,14)
+-$(call raster_font,SmallFont,12,7,14)
 -$(call raster_font,LargeFont,16,10,18)
-+# N0120-Claude: the large font, which also stands in for the small one, is
-+# rasterized bigger: 19 pt in 12x23 cells instead of 16 pt in 10x18.
-+N0120_LARGE_FONT ?= 19 12 23
-+$(call raster_font,LargeFont,$(word 1,$(N0120_LARGE_FONT)),$(word 2,$(N0120_LARGE_FONT)),$(word 3,$(N0120_LARGE_FONT)))
++# N0120-Claude: both fonts are bigger. Small text uses the large typeface at
++# 19 pt in 12x23 cells (stock: small typeface, 12 pt, 7x14) and large text
++# uses it at 25 pt in 17x30 cells (stock: 16 pt, 10x18). Each setting is
++# "<size> <width> <height> <typeface>".
++N0120_SMALL_FONT ?= 19 12 23 LargeFont
++N0120_LARGE_FONT ?= 25 17 30 LargeFont
++$(call raster_font,SmallFont,$(word 1,$(N0120_SMALL_FONT)),$(word 2,$(N0120_SMALL_FONT)),$(word 3,$(N0120_SMALL_FONT)),$(word 4,$(N0120_SMALL_FONT)))
++$(call raster_font,LargeFont,$(word 1,$(N0120_LARGE_FONT)),$(word 2,$(N0120_LARGE_FONT)),$(word 3,$(N0120_LARGE_FONT)),$(word 4,$(N0120_LARGE_FONT)))
  endif
  ifeq ($(KANDINSKY_font_variant),scandium)
  # Monochrome glyphs are so small that compression does not save a single byte
-diff --git a/shared/kandinsky/src/font.cpp b/shared/kandinsky/src/font.cpp
-index 31a865dfa..b671c1246 100644
---- a/shared/kandinsky/src/font.cpp
-+++ b/shared/kandinsky/src/font.cpp
-@@ -15,7 +15,7 @@ constexpr static int k_tabCharacterWidth = 4;
- KDCoordinate KDFont::GlyphWidth(Size size, CodePoint codePoint) {
-   int index = Font(size)->indexForCodePoint(codePoint);
- #if KANDINSKY_FONT_LARGE_FONT
--  return size == Size::Small ? privateSmallFont.m_glyphWidths[index]
-+  return (!N0120_BIG_TEXT && size == Size::Small) ? privateSmallFont.m_glyphWidths[index]
-                              : privateLargeFont.m_glyphWidths[index];
- #else
-   return privateSmallFont.m_glyphWidths[index];

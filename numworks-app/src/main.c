@@ -504,9 +504,9 @@ static void take_photo_screen(void) {
 /* Used when a photo is attached and the prompt is left empty. */
 #define CAM_DEFAULT_PROMPT \
   "Solve this problem with small, clear steps, for one mark each step, and give " \
-  "your answer at the bottom. Dont output unneccesary information, use ^2 " \
-  "formatting for powers, and dont use formatting such as bold text or boxes, " \
-  "stick to text only"
+  "your answer at the bottom. Don't output unnecessary information, use ^2 " \
+  "formatting for powers, and don't use formatting such as bold text or boxes, " \
+  "stick to text only."
 #endif /* CAMERA */
 
 static void ask_claude(void) {

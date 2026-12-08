@@ -22,7 +22,7 @@ FONT=()
 if [ "${BIG_TEXT:-1}" = 0 ]; then
   sed -i 's/#define N0120_BIG_TEXT 1/#define N0120_BIG_TEXT 0/' \
     epsilon/shared/kandinsky/include/kandinsky/font.h
-  FONT=("N0120_LARGE_FONT=16 10 18")
+  FONT=("N0120_SMALL_FONT=12 7 14 SmallFont" "N0120_LARGE_FONT=16 10 18 LargeFont")
 fi
 
 if [ ! -x .venv/bin/python ]; then

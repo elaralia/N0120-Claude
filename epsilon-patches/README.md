@@ -10,20 +10,19 @@ two things:
    Reset calculator** still deletes them, and exam mode still hides them.
    An unofficial userland can't start exam mode at all, so exams are not
    affected.
-2. **Bigger text.** Both of Epsilon's fonts get bigger. The large font goes
-   from 10x18 to 12x23 (rasterized at 19 pt instead of 16), and everything
-   drawn with the small font (7x14: menus, toolbars, settings, tables,
-   labels) uses that large font too. To make room:
+2. **Bigger text, in both sizes.** Small text goes from 7x14 to 12x23
+   pixels and large text from 10x18 to 17x30, so large text is still clearly
+   larger than small. Both use Epsilon's large typeface, rasterized at 19 pt
+   and 25 pt. (16 pixels wide isn't possible with that typeface: it jumps
+   from 15 to 17.) To make room:
    - title bars, button rows and small table cells grow to fit the taller
-     glyphs;
-   - the home screen has 2 columns of larger icons instead of 3, so long app
-     names like "Calculation" and "Statistics" show in full (on 3 columns they
-     were clipped, e.g. "alculatio");
-   - a text area holds at most 2700 characters on a line (was 3000), so
-     a full line still fits in Epsilon's 16-bit coordinates with the
-     wider glyphs.
-   External apps get the big font when they ask for the small one too; the
-   Claude app measures the font and copes.
+     small text;
+   - the home screen has 2 columns of larger icons instead of 3, so app
+     names such as "Distributions" fit under their icons;
+   - a text area holds at most 1900 characters on a line (was 3000), so a
+     full line still fits in Epsilon's 16-bit coordinates.
+   External apps get the 12x23 font when they ask for small text; the Claude
+   app measures the font and copes.
 
 `epsilon-25.2.0-n0120-claude.patch` is the change, against `d49cc1d1f`
 ("build: version 25.2.0") on the `version-25` branch of
@@ -38,15 +37,14 @@ code, so this directory has the patch and a build script, no binaries.
 
 This clones Epsilon, applies the patch and builds `out/userland-A.dfu` and
 `out/userland-B.dfu`, one for each external-flash slot. `BIG_TEXT=0
-./build.sh` builds it with the stock fonts (only the apps fix). It needs git, make, gcc,
+./build.sh` builds it with the stock fonts and layouts (only the apps fix). It needs git, make, gcc,
 pkg-config, the freetype/png/jpeg development packages, arm-none-eabi-gcc
 and python3; the Python packages go in a venv in `.venv/`.
 
 The build's RAM layout (storage and external-app RAM) matches the official
-25.2.0 userland. Its code is about 64 KiB smaller, so the external-apps area
-starts 64 KiB earlier: `0x90170000` in slot A, `0x90570000` in slot B. The
-bigger-font build keeps the same addresses as the first version of this
-patch, so updating from that version keeps installed apps.
+25.2.0 userland, and with the bigger fonts so does the external-apps area:
+`0x90180000` in slot A, `0x90580000` in slot B. (The first version of this
+patch, with one 12x23 font, put it 64 KiB earlier.)
 
 ## Flash
 
@@ -63,11 +61,9 @@ dfu-util -a 0 -D out/userland-A.dfu
 dfu-util -a 0 -D out/userland-B.dfu
 ```
 
-Then restart. Coming from the official firmware, **reinstall the apps**
-(`make run` in `numworks-app/`): apps installed before sit where the official
-userland put them and are not found. Coming from an earlier build of this
-patch, they are still there.
-Some settings may go back to their defaults.
+Then restart and **reinstall the apps** (`make run` in `numworks-app/`).
+Apps installed by a build with a different external-apps address are not
+found. Some settings may go back to their defaults.
 
 ## If it doesn't boot
 
