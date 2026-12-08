@@ -45,6 +45,28 @@ index 6769057c9..af99093a3 100644
        switchToBuiltinApp(initialAppSnapshot());
      }
    } else {
+diff --git a/epsilon/apps/apps_container_launch_on_boarding.cpp b/epsilon/apps/apps_container_launch_on_boarding.cpp
+index b7f0fb75f..b234ad232 100644
+--- a/epsilon/apps/apps_container_launch_on_boarding.cpp
++++ b/epsilon/apps/apps_container_launch_on_boarding.cpp
+@@ -1,4 +1,5 @@
+ #include "apps_container.h"
++#include "global_preferences.h"
+ 
+ Escher::App::Snapshot* AppsContainer::initialAppSnapshot() {
+ #if EPSILON_GETOPT
+@@ -6,5 +7,10 @@ Escher::App::Snapshot* AppsContainer::initialAppSnapshot() {
+     return m_initialAppSnapshot;
+   }
+ #endif
+-  return onBoardingAppSnapshot();
++  /* N0120: no language and country screens; start in English with the
++   * United Kingdom's settings (both can still be changed in Settings until
++   * the next restart). */
++  GlobalPreferences::SharedGlobalPreferences()->setLanguage(I18n::Language::EN);
++  GlobalPreferences::SharedGlobalPreferences()->setCountry(I18n::Country::GB);
++  return homeAppSnapshot();
+ }
 diff --git a/epsilon/apps/calculation/app.cpp b/epsilon/apps/calculation/app.cpp
 index ec28b11ca..71d7d3508 100644
 --- a/epsilon/apps/calculation/app.cpp
@@ -251,6 +273,158 @@ index a705f65a5..fd4b48f3b 100644
  };
  
  }  // namespace Distributions
+diff --git a/epsilon/apps/home/controller.cpp b/epsilon/apps/home/controller.cpp
+index 8dc01efaf..26e4a3337 100644
+--- a/epsilon/apps/home/controller.cpp
++++ b/epsilon/apps/home/controller.cpp
+@@ -10,6 +10,7 @@
+ 
+ extern "C" {
+ #include <assert.h>
++#include <string.h>
+ }
+ 
+ using namespace Escher;
+@@ -89,9 +90,8 @@ bool Controller::handleEvent(Ion::Events::Event event) {
+   if (length == 1 && eventText[0] >= '0' && eventText[0] <= '9') {
+     int iconIndex;
+     if (eventText[0] == '0') {
+-      // Settings app is the last visible builtin app
+-      iconIndex = numberOfIcons() - 1 -
+-                  AppsContainer::sharedAppsContainer()->numberOfExternalApps();
++      // N0120: Settings is the last icon
++      iconIndex = numberOfIcons() - 1;
+     } else {
+       iconIndex = eventText[0] - '1';
+     }
+@@ -137,6 +137,95 @@ HighlightCell* Controller::reusableCell(int index) {
+   return &m_reusableCells[index];
+ }
+ 
++/* N0120: one home order for built-in and installed apps, set for A-level
++ * Maths and Further Maths, with the N0120 apps next to the ones they go
++ * with. Apps not listed follow in their usual order; Settings is always
++ * last. Returns, for the icon at appIdx (1-based, as
++ * indexOfAppAtColumnAndRow), the builtin snapshot index if it is below
++ * numberOfBuiltinApps(), else numberOfBuiltinApps() + external app index. */
++namespace {
++struct N0120HomeEntry {
++  I18n::Message builtin;  // I18n::Message::Default for an external app
++  const char* external;
++};
++constexpr N0120HomeEntry k_n0120HomeOrder[] = {
++    {I18n::Message::CalculApp, nullptr},
++    {I18n::Message::Default, "Claude"},
++    {I18n::Message::FunctionApp, nullptr},
++    {I18n::Message::SolverApp, nullptr},
++    {I18n::Message::DistributionsApp, nullptr},
++    {I18n::Message::StatsApp, nullptr},
++    {I18n::Message::InferenceApp, nullptr},
++    {I18n::Message::RegressionApp, nullptr},
++    {I18n::Message::SequenceApp, nullptr},
++    {I18n::Message::Default, "Photos"},
++    {I18n::Message::Default, "xkcd"},
++    {I18n::Message::CodeApp, nullptr},
++    {I18n::Message::FinanceApp, nullptr},
++    {I18n::Message::ElementsApp, nullptr},
++    {I18n::Message::Default, "Reboot"},
++};
++}  // namespace
++
++static int N0120AppAt(int appIdx) {
++  AppsContainer* container = AppsContainer::sharedAppsContainer();
++  const int nb = container->numberOfBuiltinApps();
++  const int ne = container->numberOfExternalApps();
++  constexpr int k_maxBuiltin = 32, k_maxExternal = 64;
++  bool usedBuiltin[k_maxBuiltin] = {};
++  bool usedExternal[k_maxExternal] = {};
++  int settings = -1;
++  for (int b = 1; b < nb && b < k_maxBuiltin; b++) {
++    if (container->appSnapshotAtIndex(b)->descriptor()->name() ==
++        I18n::Message::SettingsApp) {
++      settings = b;
++      usedBuiltin[b] = true;
++    }
++  }
++  int position = 1;
++  for (const N0120HomeEntry& entry : k_n0120HomeOrder) {
++    int found = -1;
++    if (entry.external) {
++      for (int e = 0; e < ne && e < k_maxExternal; e++) {
++        if (!usedExternal[e] &&
++            strcmp(container->externalAppAtIndex(e).name(), entry.external) ==
++                0) {
++          usedExternal[e] = true;
++          found = nb + e;
++          break;
++        }
++      }
++    } else {
++      for (int b = 1; b < nb && b < k_maxBuiltin; b++) {
++        if (!usedBuiltin[b] &&
++            container->appSnapshotAtIndex(b)->descriptor()->name() ==
++                entry.builtin) {
++          usedBuiltin[b] = true;
++          found = b;
++          break;
++        }
++      }
++    }
++    if (found >= 0 && position++ == appIdx) {
++      return found;
++    }
++  }
++  for (int b = 1; b < nb && b < k_maxBuiltin; b++) {
++    if (!usedBuiltin[b] && position++ == appIdx) {
++      return b;
++    }
++  }
++  for (int e = 0; e < ne && e < k_maxExternal; e++) {
++    if (!usedExternal[e] && position++ == appIdx) {
++      return nb + e;
++    }
++  }
++  if (settings >= 0 && position == appIdx) {
++    return settings;
++  }
++  return nb + ne;
++}
++
+ void Controller::fillCellForLocation(HighlightCell* cell, int column, int row) {
+   AppCell* appCell = static_cast<AppCell*>(cell);
+   AppsContainer* container = AppsContainer::sharedAppsContainer();
+@@ -145,10 +234,10 @@ void Controller::fillCellForLocation(HighlightCell* cell, int column, int row) {
+     appCell->setVisible(false);
+   } else {
+     appCell->setVisible(true);
++    appIdx = N0120AppAt(appIdx);
+     if (appIdx < container->numberOfBuiltinApps()) {
+       const ::App::Descriptor* descriptor =
+-          container->appSnapshotAtIndex(PermutedAppSnapshotIndex(appIdx))
+-              ->descriptor();
++          container->appSnapshotAtIndex(appIdx)->descriptor();
+       appCell->setBuiltinAppDescriptor(descriptor);
+     } else {
+       Ion::ExternalApps::App a = container->externalAppAtIndex(
+@@ -185,11 +274,15 @@ SelectableTableViewDataSource* Controller::selectionDataSource() const {
+ 
+ void Controller::switchToSelectedApp() {
+   AppsContainer* container = AppsContainer::sharedAppsContainer();
+-  int appIdx = indexOfAppAtColumnAndRow(selectionDataSource()->selectedColumn(),
+-                                        selectionDataSource()->selectedRow());
++  int appIdx = N0120AppAt(
++      indexOfAppAtColumnAndRow(selectionDataSource()->selectedColumn(),
++                               selectionDataSource()->selectedRow()));
++  if (appIdx >= container->numberOfApps()) {
++    return;
++  }
+   if (appIdx < container->numberOfBuiltinApps()) {
+     ::App::Snapshot* selectedSnapshot =
+-        container->appSnapshotAtIndex(PermutedAppSnapshotIndex(appIdx));
++        container->appSnapshotAtIndex(appIdx);
+     if (appIsForbidden(selectedSnapshot->descriptor()->name())) {
+       App::app()->displayWarning(forbiddenAppMessage());
+     } else {
 diff --git a/epsilon/apps/home/controller.h b/epsilon/apps/home/controller.h
 index 9b3aa8360..0c2013487 100644
 --- a/epsilon/apps/home/controller.h

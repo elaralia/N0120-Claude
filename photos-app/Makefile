@@ -9,7 +9,7 @@
 #   make clean
 #
 # Install it with the other apps: `make run` in ../numworks-app installs
-# Claude, Reboot and Photos together (nwlink replaces every installed app).
+# Claude, Reboot, Photos and xkcd together (nwlink replaces every installed app).
 #
 # Requires: arm-none-eabi-gcc and Node.js (nwlink is fetched by npx).
 
@@ -44,7 +44,7 @@ LDFLAGS += -flinker-output=nolto-rel
 .PHONY: build
 build: $(BUILD_DIR)/app.nwa
 
-OTHER_NWA = $(wildcard ../numworks-app/output/app.nwa ../reboot-app/output/app.nwa)
+OTHER_NWA = $(wildcard ../numworks-app/output/app.nwa ../reboot-app/output/app.nwa ../xkcd-app/output/app.nwa)
 
 .PHONY: run
 run: $(BUILD_DIR)/app.nwa

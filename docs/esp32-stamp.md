@@ -12,6 +12,7 @@ talking to; the Pico 2 W (`pico/`) remains an alternative.
 | Photo | 1600×1200 sensor JPEG, about 80 KB | ArduCAM JPEG, up to 224 KB |
 | Preview | decoded from the photo actually sent | separate low-res capture |
 | Photos gallery | every photo saved (6 MB, about 65 photos), browsed with the Photos app | none |
+| xkcd | downloads and scales comics for the xkcd app | none |
 | TLS | checked against ESP-IDF's CA bundle | certificate **not** checked |
 | Secrets | NVS flash by default (survives power-down) | RAM only |
 | Battery | powered from the calculator, and can charge it over its own USB-C | powered from the calculator |
@@ -182,6 +183,28 @@ esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash 0x8000 flash/stamp-
 
 Writing only the app leaves the old table. Everything else works, but the
 Bridge log then says "no photos partition" and photos are not saved.
+
+## xkcd
+
+*Tested in the Epsilon simulator against this code built for the host, with
+saved copies of xkcd's files in place of the network. Not yet tested on the
+hardware.*
+
+For the [xkcd app](../xkcd-app/README.md), the Stamp downloads a comic's
+`info.0.json` and image from xkcd.com over HTTPS (checked against the CA
+bundle) and decodes the image into PSRAM
+([esp32/main/xkcd.c](../esp32/main/xkcd.c)):
+
+- **PNG** with [esp32/main/png_decode.c](../esp32/main/png_decode.c), which
+  inflates with the ROM's miniz and handles every PNG colour type and bit
+  depth (not interlaced). **JPEG** with the ROM's TJpgDec. GIFs (a few
+  animated comics) are refused.
+- Black-and-white comics are kept at one byte a pixel. A comic too big for
+  the PSRAM left (over about 1.5 million pixels) is averaged down by a whole
+  factor while it is decoded.
+- Views work like the Photos gallery's: the calculator asks for any part at
+  any size up to 320×240, and gets a JPEG (grey for black-and-white comics).
+- The latest comic's number is remembered for half an hour.
 
 ## Build and flash
 

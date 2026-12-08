@@ -2,7 +2,7 @@
 
 A patch for NumWorks' Epsilon 25.2.0 **userland** (the open-source half of
 the firmware; the kernel is closed and stays the official one). It changes
-four things:
+six things:
 
 1. **Installed apps survive a reset.** Stock Epsilon deletes external apps
    whenever it boots after anything but a crash (reset pin, power loss, the
@@ -43,6 +43,17 @@ four things:
    and calculations are run in Calculation the next time it opens, exactly
    as if they had been typed; lines Epsilon can't parse or plot are
    skipped. Other apps can use the same block.
+5. **Home screen order for A-level Maths and Further Maths.** Calculation,
+   Claude, Grapher, Equations, Distributions, Statistics, Inference,
+   Regression, Sequences, Photos, xkcd, Python, Finance, Elements, Reboot,
+   then Settings last. External apps are placed by name
+   (`apps/home/controller.cpp`); an app that isn't installed is left out,
+   and any other app goes after the listed ones, before Settings. The **0**
+   key still jumps to the last icon (Settings).
+6. **No language and country screens.** The calculator starts straight on
+   the home screen, set to English and United Kingdom
+   (`apps_container_launch_on_boarding.cpp`). Both can still be changed in
+   Settings, but go back to English / United Kingdom at every restart.
 
 `epsilon-25.2.0-n0120-claude.patch` is the change, against `d49cc1d1f`
 ("build: version 25.2.0") on the `version-25` branch of

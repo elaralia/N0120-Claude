@@ -74,6 +74,9 @@ The UART runs at 115200 baud and carries CRC-checked frames
   separate **Photos** app shows them as a gallery of thumbnails and
   full-screen in colour, with 2x and 5x zoom. See
   [photos-app/](photos-app/README.md).
+- **xkcd:** read xkcd comics over Wi-Fi: latest, previous/next, random or by
+  number, with zoom and the alt text. The Stamp downloads and scales them.
+  See [xkcd-app/](xkcd-app/README.md).
 - **Wi-Fi setup** on the calculator (scan and pick a network), or
   [baked-in defaults](#optional-bake-in-your-key-and-wi-fi).
 - **API key** entry on the calculator. The key is stored on the Stamp (NVS
@@ -171,11 +174,12 @@ make run
 
 This builds `output/app.nwa` and installs it with `nwlink`. Text is twice
 the normal size by default; the menu's **Text size** item switches it. Build
-[`reboot-app/`](reboot-app/) and [`photos-app/`](photos-app/) first
-(`make build` in each) to install them alongside, since `nwlink` replaces
-every installed app. Opening **Reboot** restarts the calculator, the way to
-reach the bootloader without the reset pin. **Photos** browses the photos
-saved on the Stamp. You can also
+[`reboot-app/`](reboot-app/), [`photos-app/`](photos-app/) and
+[`xkcd-app/`](xkcd-app/) first (`make build` in each) to install them
+alongside, since `nwlink` replaces every installed app. Opening **Reboot**
+restarts the calculator, the way to reach the bootloader without the reset
+pin. **Photos** browses the photos saved on the Stamp, and **xkcd** reads
+xkcd comics. You can also
 upload `output/app.nwa` at my.numworks.com. The camera screen is included by
 default; `make CAMERA=0` leaves it out. See
 [numworks-app/README.md](numworks-app/README.md).
@@ -231,9 +235,11 @@ N0120-Claude/
 │                              bridge.c and the parsers are shared with esp32/
 ├── shared/                 <- protocol + register map, compiled by both sides
 ├── bootloader-patches/     <- LibreCalc patch: USART1 + MPU regions 8-10, USB handoff
-├── epsilon-patches/        <- Epsilon 25.2.0 userland: keep apps, bigger text, Distributions, Claude results
+├── epsilon-patches/        <- Epsilon 25.2.0 userland: keep apps, bigger text, Distributions,
+│                              Claude results, home order, no language/country screens
 ├── reboot-app/             <- "Reboot" app: crashes on purpose to restart the calculator
 ├── photos-app/             <- "Photos" app: gallery + full-screen viewer for the Stamp's photos
+├── xkcd-app/               <- "xkcd" app: xkcd comics, downloaded and scaled by the Stamp
 ├── flash/                  <- prebuilt images, see flash/README.md
 │   ├── librecalc-bootloader.dfu
 │   └── stamp-s3/           <- claude_esp32_merged.bin (0x0), partition-table.bin (0x8000),

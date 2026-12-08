@@ -6,8 +6,9 @@
 #                  the Stamp-S3Bat + Cam3660 bridge.
 #   make CAMERA=0 build -> without the camera screen (e.g. a Pico without
 #                  the ArduCAM option; see docs/camera.md)
-#   make run     -> build + install over USB with nwlink, with the Reboot and
-#                  Photos apps from ../reboot-app and ../photos-app if built
+#   make run     -> build + install over USB with nwlink, with the Reboot,
+#                  Photos and xkcd apps from ../reboot-app, ../photos-app and
+#                  ../xkcd-app if built
 #                  (nwlink replaces every installed app)
 #   make BIG_TEXT=0 build -> start with normal-size text (the menu's "Text
 #                  size" item switches at run time; default is 2x)
@@ -79,9 +80,10 @@ endif
 .PHONY: build
 build: $(BUILD_DIR)/app.nwa
 
-# nwlink replaces every installed app, so the Reboot (../reboot-app) and
-# Photos (../photos-app) apps are installed alongside when they have been built.
-OTHER_NWA = $(wildcard ../reboot-app/output/app.nwa ../photos-app/output/app.nwa)
+# nwlink replaces every installed app, so the Reboot (../reboot-app), Photos
+# (../photos-app) and xkcd (../xkcd-app) apps are installed alongside when they
+# have been built.
+OTHER_NWA = $(wildcard ../reboot-app/output/app.nwa ../photos-app/output/app.nwa ../xkcd-app/output/app.nwa)
 
 .PHONY: run
 run: $(BUILD_DIR)/app.nwa

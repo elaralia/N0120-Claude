@@ -85,6 +85,13 @@ typedef enum {
                             * CLT_GAL_IMG_DATA*, then CLT_RESULT, or CLT_ERR */
   CLT_GAL_DELETE   = 0x27, /* payload: uint32_t id. -> CLT_RESULT or CLT_ERR */
 
+  /* --- xkcd (calculator -> bridge; WITH_XKCD firmware, the Stamp) --- */
+  CLT_XKCD_GET     = 0x28, /* payload: uint32_t comic number, 0 = the latest.
+                            * The bridge downloads and decodes it, then answers
+                            * CLT_LOG* (progress), CLT_XKCD_INFO and CLT_RESULT,
+                            * or CLT_ERR. It is then shown with CLT_GAL_VIEW and
+                            * id CLAUDE_XKCD_VIEW_ID. */
+
   /* --- Responses (Pico -> calculator) --- */
   CLT_WIFI_AP      = 0x30, /* streamed: ClaudeLinkWifiAp, one per network */
   CLT_WIFI_STATE   = 0x31, /* payload: ClaudeLinkWifiState */
@@ -98,6 +105,7 @@ typedef enum {
   CLT_GAL_INFO     = 0x46, /* payload: ClaudeLinkGalInfo + uint32_t ids[n] */
   CLT_GAL_IMG_INFO = 0x47, /* payload: ClaudeLinkGalImg */
   CLT_GAL_IMG_DATA = 0x48, /* payload: ClaudeLinkCamPreviewData header + JPEG bytes */
+  CLT_XKCD_INFO    = 0x49, /* payload: ClaudeLinkXkcdInfo + alt_len bytes of alt text */
 } ClaudeLinkType;
 
 /* Error codes carried in ClaudeLinkErr.code. */
@@ -300,6 +308,21 @@ typedef struct CLT_PACKED {
   uint16_t index;            /* position in the newest-first list */
   uint16_t count;            /* photos stored */
 } ClaudeLinkGalImg;
+
+/* ---- xkcd ---- */
+/* CLT_GAL_VIEW id that shows the comic the last CLT_XKCD_GET loaded. */
+#define CLAUDE_XKCD_VIEW_ID 0xFFFFFFFEu
+
+typedef struct CLT_PACKED {
+  uint32_t num;              /* this comic */
+  uint32_t latest;           /* the newest comic's number */
+  uint16_t w, h;             /* the image as the bridge holds it (shrunk if huge) */
+  uint16_t year;
+  uint8_t  month, day;
+  char     title[64];        /* NUL-terminated, UTF-8 */
+  uint16_t alt_len;          /* bytes of alt text after this struct */
+  uint16_t reserved;
+} ClaudeLinkXkcdInfo;
 
 /* ---- CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF, no reflection) ---- */
 static inline uint16_t claude_link_crc16(const uint8_t *data, size_t len) {

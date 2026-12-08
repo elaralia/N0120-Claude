@@ -31,6 +31,9 @@
 #if WITH_GALLERY
 #include "gallery.h"
 #endif
+#if WITH_XKCD
+#include "xkcd.h"
+#endif
 
 /* ---- shared state for in-flight request / cancellation ---- */
 static volatile bool g_cancel     = false;
@@ -242,16 +245,32 @@ static void handle_gal_view(const uint8_t *payload, uint16_t len) {
   const uint8_t *jpeg = NULL;
   size_t jl = 0;
   uint16_t pw = 0, ph = 0;
-  if (gallery_render(v.id, v.src_x, v.src_y, v.src_w, v.src_h, v.out_w, v.out_h, v.quality,
-                     &jpeg, &jl, &pw, &ph) != 0) {
-    send_err(CLE_CAMERA, 0, gallery_error());
+  int idx = 0;
+  unsigned count = 0;
+  if (v.id == CLAUDE_XKCD_VIEW_ID) {
+#if WITH_XKCD
+    if (xkcd_render(v.src_x, v.src_y, v.src_w, v.src_h, v.out_w, v.out_h, v.quality,
+                    &jpeg, &jl, &pw, &ph) != 0) {
+      send_err(CLE_CAMERA, 0, xkcd_error());
+      return;
+    }
+#else
+    send_err(CLE_CAMERA, 0, "this bridge has no xkcd viewer");
     return;
+#endif
+  } else {
+    if (gallery_render(v.id, v.src_x, v.src_y, v.src_w, v.src_h, v.out_w, v.out_h, v.quality,
+                       &jpeg, &jl, &pw, &ph) != 0) {
+      send_err(CLE_CAMERA, 0, gallery_error());
+      return;
+    }
+    idx = gallery_index_of(v.id);
+    count = gallery_count();
   }
-  int idx = gallery_index_of(v.id);
   ClaudeLinkGalImg info = {
     .id = v.id, .photo_w = pw, .photo_h = ph, .out_w = v.out_w, .out_h = v.out_h,
     .jpeg_bytes = (uint32_t)jl, .index = (uint16_t)(idx < 0 ? 0 : idx),
-    .count = (uint16_t)gallery_count(),
+    .count = (uint16_t)count,
   };
   link_send(CLT_GAL_IMG_INFO, &info, sizeof(info));
   sleep_ms(CAM_PREVIEW_PACE_MS);
@@ -278,6 +297,35 @@ static void handle_gal_delete(const uint8_t *payload, uint16_t len) {
   send_result(0, 0);
 }
 #endif /* WITH_GALLERY */
+
+#if WITH_XKCD
+/* ---- CLT_XKCD_GET: download and decode a comic, answer with its details ---- */
+static void handle_xkcd_get(const uint8_t *payload, uint16_t len) {
+  uint32_t num = 0;
+  if (len >= sizeof(num)) memcpy(&num, payload, sizeof(num));
+  if (!wifi_is_up()) { send_err(CLE_WIFI_DOWN, 0, "Wi-Fi is not connected."); return; }
+  static xkcd_meta m;
+  if (xkcd_load(num, bridge_log, &m) != 0) { send_err(CLE_CAMERA, 0, xkcd_error()); return; }
+  static uint8_t buf[CLAUDE_LINK_MAX_PAYLOAD];
+  ClaudeLinkXkcdInfo info;
+  memset(&info, 0, sizeof(info));
+  info.num = m.num;
+  info.latest = m.latest;
+  info.w = m.w;
+  info.h = m.h;
+  info.year = m.year;
+  info.month = m.month;
+  info.day = m.day;
+  strncpy(info.title, m.title, sizeof(info.title) - 1);
+  size_t alt = strlen(m.alt);
+  if (alt > sizeof(buf) - sizeof(info)) alt = sizeof(buf) - sizeof(info);
+  info.alt_len = (uint16_t)alt;
+  memcpy(buf, &info, sizeof(info));
+  memcpy(buf + sizeof(info), m.alt, alt);
+  link_send(CLT_XKCD_INFO, buf, (uint16_t)(sizeof(info) + alt));
+  send_result(0, 200);
+}
+#endif
 
 /* ---- CLT_API_REQUEST handler ---- */
 static void handle_api_request(const uint8_t *payload, uint16_t len) {
@@ -457,6 +505,14 @@ void bridge_dispatch(uint8_t type, const uint8_t *payload, uint16_t len, void *u
       else handle_gal_delete(payload, len);
 #else
       send_err(CLE_CAMERA, 0, "this bridge has no photo gallery");
+#endif
+      break;
+
+    case CLT_XKCD_GET:
+#if WITH_XKCD
+      handle_xkcd_get(payload, len);
+#else
+      send_err(CLE_CAMERA, 0, "this bridge has no xkcd viewer");
 #endif
       break;
 

@@ -2,7 +2,7 @@
 #
 #   make build   -> output/app.nwa
 #   make run     -> install it next to the Claude app (build that first) and
-#                  the Photos app, if built
+#                  the Photos and xkcd apps, if built
 #
 # Requires arm-none-eabi-gcc and Node.js (nwlink is fetched by npx).
 
@@ -23,7 +23,7 @@ LDFLAGS += -Wl,-e,main -Wl,-u,eadk_app_name -Wl,-u,eadk_app_icon -Wl,-u,eadk_api
 build: $(BUILD_DIR)/app.nwa
 
 # nwlink replaces every installed app, so install them all together.
-PHOTOS_NWA = $(wildcard ../photos-app/output/app.nwa)
+PHOTOS_NWA = $(wildcard ../photos-app/output/app.nwa ../xkcd-app/output/app.nwa)
 
 .PHONY: run
 run: $(BUILD_DIR)/app.nwa

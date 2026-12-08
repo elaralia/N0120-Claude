@@ -10,11 +10,12 @@
 | `stamp-s3/SHA256SUMS` | | Checksums for the Stamp images. |
 
 The calculator app isn't prebuilt, because a build can contain your own
-baked-in key. Build it with `make` in `numworks-app/`. Build `reboot-app/`
-and `photos-app/` too: Reboot is how to reach the bootloader without the
-reset pin, and Photos shows the photos saved on the Stamp. `nwlink
-install-nwa` replaces every installed app, so `make run` in any of the three
-directories installs all of them that are built.
+baked-in key. Build it with `make` in `numworks-app/`. Build `reboot-app/`,
+`photos-app/` and `xkcd-app/` too: Reboot is how to reach the bootloader
+without the reset pin, Photos shows the photos saved on the Stamp, and xkcd
+reads xkcd comics. `nwlink install-nwa` replaces every installed app, so
+`make run` in any of the four directories installs all of them that are
+built.
 
 ## Stamp-S3Bat
 

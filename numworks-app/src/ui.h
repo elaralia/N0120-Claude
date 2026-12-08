@@ -70,6 +70,7 @@ typedef struct {
   size_t  len;
   int     top_line;   /* first visible wrapped line */
   bool    follow;     /* auto-scroll to bottom as text arrives */
+  const char *footer; /* bottom line in place of the default; NULL: default */
 } UiConsole;
 
 void ui_console_init(UiConsole *c, char *storage, size_t cap);

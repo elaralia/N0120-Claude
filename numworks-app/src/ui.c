@@ -315,6 +315,7 @@ static void snprintf_like(char *dst, size_t cap, const char *src) {
 void ui_console_init(UiConsole *c, char *storage, size_t cap) {
   c->buf = storage; c->cap = cap; c->len = 0;
   c->top_line = 0; c->follow = true;
+  c->footer = NULL;
   if (cap) storage[0] = '\0';
 }
 
@@ -367,6 +368,10 @@ void ui_console_render(UiConsole *c, const char *title) {
     line++;
   } while (pos < c->len && line < c->top_line + body_rows);
 
+  if (c->footer) {
+    ui_text(0, UI_ROWS - 1, c->footer, UI_DIM, UI_BG);
+    return;
+  }
   ui_text(0, UI_ROWS - 1, s_scale == 1 ? "Up/Down scroll  Back=menu" : "Back: menu",
           UI_DIM, UI_BG);
   const char *mode = c->follow ? "LIVE" : "SCROLL";
