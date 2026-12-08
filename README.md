@@ -62,6 +62,11 @@ The UART runs at 115200 baud and carries CRC-checked frames
 
 - **Chat:** type a prompt on the keypad and the reply is shown in a
   scrolling console.
+- **Modes:** **Solve** (full working, one mark per step), **Next step**
+  (checks your working and gives only the next step), **Calculator** (also
+  puts the calculations into the Calculation history and graphs into
+  Grapher; needs the patched Epsilon) and **Chat**. See
+  [numworks-app/](numworks-app/README.md#modes).
 - **Camera:** take a 1600×1200 photo, preview it on the calculator, and attach
   it to your next question, for example "solve this", "what's in this
   picture" or "read this page".
@@ -226,7 +231,7 @@ N0120-Claude/
 │                              bridge.c and the parsers are shared with esp32/
 ├── shared/                 <- protocol + register map, compiled by both sides
 ├── bootloader-patches/     <- LibreCalc patch: USART1 + MPU regions 8-10, USB handoff
-├── epsilon-patches/        <- Epsilon 25.2.0 userland: keep apps after reset, bigger text
+├── epsilon-patches/        <- Epsilon 25.2.0 userland: keep apps, bigger text, Distributions, Claude results
 ├── reboot-app/             <- "Reboot" app: crashes on purpose to restart the calculator
 ├── photos-app/             <- "Photos" app: gallery + full-screen viewer for the Stamp's photos
 ├── flash/                  <- prebuilt images, see flash/README.md
@@ -265,7 +270,9 @@ N0120-Claude/
   this setup.
 - **Epsilon deletes installed apps when it restarts** after anything but a
   crash. [epsilon-patches/](epsilon-patches/) has an Epsilon 25.2.0 userland
-  that keeps them and draws all text bigger. Untested on hardware.
+  that keeps them, draws all text bigger, lets Distributions solve an
+  interval with one bound fixed, and takes Calculator mode's results.
+  Untested on hardware.
 - **Lost the calculator's TX pad?** There's a single-wire mode that uses the
   RX pad only. It's untested on hardware so far. See
   [docs/single-wire.md](docs/single-wire.md).

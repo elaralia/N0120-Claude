@@ -24,6 +24,7 @@
 #include "link.h"
 #include "wifi.h"
 #include "claude_api.h"
+#include "claude_prompts.h"
 #if WITH_CAMERA
 #include "camera.h"
 #endif
@@ -327,6 +328,7 @@ static void handle_api_request(const uint8_t *payload, uint16_t len) {
   r.prompt_len = plen;
   r.max_tokens = hdr.max_tokens;
   r.stream = hdr.stream;
+  r.system = claude_system_prompt(hdr.mode);
   r.on_text = stream_cb;
   r.should_cancel = cancel_cb;
   r.user = NULL;

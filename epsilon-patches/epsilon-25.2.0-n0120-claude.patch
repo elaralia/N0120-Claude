@@ -1,3 +1,256 @@
+diff --git a/epsilon/apps/apps_container.cpp b/epsilon/apps/apps_container.cpp
+index 6769057c9..af99093a3 100644
+--- a/epsilon/apps/apps_container.cpp
++++ b/epsilon/apps/apps_container.cpp
+@@ -10,6 +10,7 @@
+ #include "apps_container_storage.h"
+ #include "exam_mode_manager.h"
+ #include "global_preferences.h"
++#include "n0120_handoff.h"
+ #include "on_boarding/startup_prompt_controller.h"
+ #include "shared/global_store.h"
+ #include "shared/record_restrictive_extensions_helper.h"
+@@ -252,9 +253,13 @@ void AppsContainer::switchToExternalApp(Ion::ExternalApps::App app) {
+   if (appStart) {
+     appStart();
+   }
++  /* N0120: copy out results the app left for Calculation/Grapher before the
++   * pool and tree stack reuse its RAM. */
++  N0120Handoff::Collect();
+   /* NOTE: init shared objects once we exit external app */
+   Internal::TreeStack::SharedTreeStack.init();
+   Pool::sharedPool.init();
++  N0120Handoff::ImportGraphs();
+   switchToBuiltinApp(homeAppSnapshot());
+   assert(activeApp());
+   if (!appStart) {
+@@ -312,6 +317,9 @@ void AppsContainer::run() {
+   ExceptionCheckpoint exceptionCheckpoint;
+   if (ExceptionRun(exceptionCheckpoint)) {
+     if (homeInterruptOcurred) {
++      /* N0120: Home pressed in an external app; the handoff was collected by
++       * the pool rollback (n0120_handoff_collect). */
++      N0120Handoff::ImportGraphs();
+       /* Reset backlight and suspend timers here, because a keyboard event has
+        * loaded the checkpoint and did not call AppsContainer::dispatchEvent. */
+       m_backlightDimmingTimer.reset();
+@@ -330,6 +338,10 @@ void AppsContainer::run() {
+       /* Normal execution. The exception checkpoint must be created before
+        * switching to the first app, because the first app might create objects
+        * on the pool. */
++#if !PLATFORM_DEVICE
++      N0120Handoff::Collect();  // N0120_HANDOFF test file
++      N0120Handoff::ImportGraphs();
++#endif
+       switchToBuiltinApp(initialAppSnapshot());
+     }
+   } else {
+diff --git a/epsilon/apps/calculation/app.cpp b/epsilon/apps/calculation/app.cpp
+index ec28b11ca..71d7d3508 100644
+--- a/epsilon/apps/calculation/app.cpp
++++ b/epsilon/apps/calculation/app.cpp
+@@ -1,6 +1,11 @@
+ #include "app.h"
+ 
+ #include <apps/i18n.h>
++#include <apps/n0120_handoff.h>
++#include <apps/shared/math_field_delegate.h>
++#include <poincare/exception_checkpoint.h>
++#include <poincare/layout.h>
++#include <string.h>
+ 
+ #include "calculation_icon.h"
+ 
+@@ -47,7 +52,39 @@ App::App(Snapshot* snapshot)
+       m_editExpressionController(&m_modalViewController, &m_historyController,
+                                  snapshot->calculationStore()) {}
+ 
++/* N0120: push the calculations the Claude app handed over (Calculator
++ * mode), as if each had been typed and run. */
++static void importHandoffCalculations(CalculationStore* store) {
++  const char* line = N0120Handoff::PendingCalculations();
++  while (*line) {
++    const char* nl = strchr(line, '\n');
++    size_t n = nl ? static_cast<size_t>(nl - line) : strlen(line);
++    char text[256];
++    if (n >= sizeof(text)) {
++      n = sizeof(text) - 1;
++    }
++    memcpy(text, line, n);
++    text[n] = 0;
++    line += n + (nl ? 1 : 0);
++    ExceptionCheckpoint ecp;
++    if (ExceptionRun(ecp)) {
++      Layout layout = Layout::Parse(text);
++      PoolVariableContext ansContext = store->createAnsContext();
++      if (!layout.isUninitialized() &&
++          MathLayoutFieldDelegate::Default()->isAcceptableLayout(layout,
++                                                                 ansContext)) {
++        Calculation* calculation = store->push(layout).pointer();
++        if (calculation) {
++          HistoryViewCell::ComputeCalculationHeights(calculation);
++        }
++      }
++    }
++  }
++  N0120Handoff::ClearCalculations();
++}
++
+ void App::didBecomeActive(Window* window) {
++  importHandoffCalculations(snapshot()->calculationStore());
+   m_editExpressionController.restoreInput();
+   m_historyController.recomputeHistoryCellHeightsIfNeeded();
+   Shared::SharedApp::didBecomeActive(window);
+diff --git a/epsilon/apps/distributions/controllers/calculation_controller.cpp b/epsilon/apps/distributions/controllers/calculation_controller.cpp
+index 710e73221..a546ec617 100644
+--- a/epsilon/apps/distributions/controllers/calculation_controller.cpp
++++ b/epsilon/apps/distributions/controllers/calculation_controller.cpp
+@@ -260,10 +260,10 @@ void CalculationController::updateCells() {
+     m_calculationCells[i].messageTextView()->setMessage(
+         m_calculation->legendForParameterAtIndex(i));
+     // Update editability
++    /* N0120: the interval probability can be entered for any continuous
++     * distribution (central interval, or with the bound typed last fixed). */
+     bool notEditable =
+-        ((!m_distribution->isSymmetrical() ||
+-          !m_distribution->isContinuous()) &&
+-         i == 2) ||
++        (!m_distribution->isContinuous() && i == 2) ||
+         (m_calculation->type() == Calculation::Type::Discrete && i == 1);
+     m_calculationCells[i].setEditable(!notEditable);
+   }
+diff --git a/epsilon/apps/distributions/models/calculation/calculation.cpp b/epsilon/apps/distributions/models/calculation/calculation.cpp
+index 1e4fb5e75..9be638e8b 100644
+--- a/epsilon/apps/distributions/models/calculation/calculation.cpp
++++ b/epsilon/apps/distributions/models/calculation/calculation.cpp
+@@ -33,6 +33,10 @@ bool Calculation::Initialize(Calculation* calculation, Type type,
+       default:
+         assert(false);
+     }
++  } else {
++    /* N0120: picking the same calculation again from the menu goes back to
++     * the central interval. */
++    calculation->resetFixedBound();
+   }
+   if (distribution->allParametersAreInitialized()) {
+     calculation->compute(0);
+diff --git a/epsilon/apps/distributions/models/calculation/calculation.h b/epsilon/apps/distributions/models/calculation/calculation.h
+index 6dc33e924..c14ae6a28 100644
+--- a/epsilon/apps/distributions/models/calculation/calculation.h
++++ b/epsilon/apps/distributions/models/calculation/calculation.h
+@@ -35,6 +35,8 @@ class Calculation {
+   virtual double parameterAtIndex(int index) = 0;
+   virtual double lowerBound() const;
+   virtual double upperBound() const;
++  /* N0120: forget which interval bound the user fixed (FiniteIntegral). */
++  virtual void resetFixedBound() {}
+ 
+  protected:
+   constexpr static double k_medianProbability = 0.5;
+diff --git a/epsilon/apps/distributions/models/calculation/finite_integral_calculation.cpp b/epsilon/apps/distributions/models/calculation/finite_integral_calculation.cpp
+index b4d9e5719..0191462d6 100644
+--- a/epsilon/apps/distributions/models/calculation/finite_integral_calculation.cpp
++++ b/epsilon/apps/distributions/models/calculation/finite_integral_calculation.cpp
+@@ -2,6 +2,8 @@
+ 
+ #include <assert.h>
+ 
++#include <cmath>
++
+ #include "../distribution/normal_distribution.h"
+ 
+ namespace Distributions {
+@@ -9,7 +11,8 @@ namespace Distributions {
+ FiniteIntegralCalculation::FiniteIntegralCalculation(Distribution* distribution)
+     : Calculation(distribution),
+       m_lowerBound(distribution->defaultComputedValue()),
+-      m_upperBound(m_lowerBound + 1.0) {
++      m_upperBound(m_lowerBound + 1.0),
++      m_fixedBound(FixedBound::None) {
+   assert(distribution->allParametersAreInitialized());
+ }
+ 
+@@ -28,9 +31,11 @@ void FiniteIntegralCalculation::setParameterAtIndex(double f, int index) {
+   assert(index >= 0 && index < 3);
+   if (index == 0) {
+     m_lowerBound = f;
++    m_fixedBound = FixedBound::Lower;
+   }
+   if (index == 1) {
+     m_upperBound = f;
++    m_fixedBound = FixedBound::Upper;
+   }
+   if (index == 2) {
+     m_result = f;
+@@ -54,11 +59,41 @@ void FiniteIntegralCalculation::compute(int indexKnownElement) {
+     return;
+   }
+   if (indexKnownElement == 2) {
+-    assert(m_distribution->isContinuous() && m_distribution->isSymmetrical());
+-    double p = (1.0 + m_result) / 2.0;
+-    m_upperBound =
+-        m_distribution->cumulativeDistributiveInverseForProbability(p);
+-    m_lowerBound = 2.0 * (m_distribution->meanAbscissa()) - m_upperBound;
++    assert(m_distribution->isContinuous());
++    if (m_fixedBound == FixedBound::Lower) {
++      /* P(a <= X <= b) = p with a fixed: F(b) = F(a) + p. */
++      double target =
++          m_distribution->cumulativeDistributiveFunctionAtAbscissa(
++              m_lowerBound) +
++          m_result;
++      m_upperBound =
++          target >= 1.0
++              ? INFINITY
++              : m_distribution->cumulativeDistributiveInverseForProbability(
++                    target);
++    } else if (m_fixedBound == FixedBound::Upper) {
++      /* b fixed: F(a) = F(b) - p. */
++      double target =
++          m_distribution->cumulativeDistributiveFunctionAtAbscissa(
++              m_upperBound) -
++          m_result;
++      m_lowerBound =
++          target <= 0.0
++              ? -INFINITY
++              : m_distribution->cumulativeDistributiveInverseForProbability(
++                    target);
++    } else if (m_distribution->isSymmetrical()) {
++      double p = (1.0 + m_result) / 2.0;
++      m_upperBound =
++          m_distribution->cumulativeDistributiveInverseForProbability(p);
++      m_lowerBound = 2.0 * (m_distribution->meanAbscissa()) - m_upperBound;
++    } else {
++      /* Central interval: equal probability (1-p)/2 in each tail. */
++      m_upperBound = m_distribution->cumulativeDistributiveInverseForProbability(
++          (1.0 + m_result) / 2.0);
++      m_lowerBound = m_distribution->cumulativeDistributiveInverseForProbability(
++          (1.0 - m_result) / 2.0);
++    }
+   }
+   m_result = m_distribution->finiteIntegralBetweenAbscissas(m_lowerBound,
+                                                             m_upperBound);
+diff --git a/epsilon/apps/distributions/models/calculation/finite_integral_calculation.h b/epsilon/apps/distributions/models/calculation/finite_integral_calculation.h
+index a705f65a5..fd4b48f3b 100644
+--- a/epsilon/apps/distributions/models/calculation/finite_integral_calculation.h
++++ b/epsilon/apps/distributions/models/calculation/finite_integral_calculation.h
+@@ -14,12 +14,17 @@ class FiniteIntegralCalculation : public Calculation {
+   double parameterAtIndex(int index) override;
+   double lowerBound() const override { return m_lowerBound; }
+   double upperBound() const override { return m_upperBound; }
++  /* N0120: the bound the user typed last stays fixed when a probability is
++   * entered; with no bound typed, the interval is the central one. */
++  void resetFixedBound() override { m_fixedBound = FixedBound::None; }
+ 
+  private:
++  enum class FixedBound : uint8_t { None, Lower, Upper };
+   void compute(int indexKnownElement) override;
+   double m_lowerBound;
+   double m_upperBound;
+   double m_result;
++  FixedBound m_fixedBound;
+ };
+ 
+ }  // namespace Distributions
 diff --git a/epsilon/apps/home/controller.h b/epsilon/apps/home/controller.h
 index 9b3aa8360..0c2013487 100644
 --- a/epsilon/apps/home/controller.h
@@ -29,6 +282,261 @@ index 9b3aa8360..0c2013487 100644
    ContentView m_view;
    AppCell m_reusableCells[k_numberOfReusableCells];
  };
+diff --git a/epsilon/apps/module.mak b/epsilon/apps/module.mak
+index e21c79582..1571ae980 100644
+--- a/epsilon/apps/module.mak
++++ b/epsilon/apps/module.mak
+@@ -7,6 +7,7 @@ $(call create_module,apps,1, \
+   apps_container_prompt_none.cpp:-beta:-update:-test \
+   apps_container_prompt_update.cpp:+update:-test \
+   apps_container_storage.cpp:-test \
++  n0120_handoff.cpp \
+   apps_window.cpp:-test \
+   backlight_dimming_timer.cpp \
+   battery_timer.cpp:-test \
+diff --git a/epsilon/apps/n0120_handoff.cpp b/epsilon/apps/n0120_handoff.cpp
+new file mode 100644
+index 000000000..6f189ae8a
+--- /dev/null
++++ b/epsilon/apps/n0120_handoff.cpp
+@@ -0,0 +1,157 @@
++#include "n0120_handoff.h"
++
++#include <apps/shared/continuous_function.h>
++#include <apps/shared/continuous_function_store.h>
++#include <apps/shared/global_store.h>
++#include <poincare/exception_checkpoint.h>
++#include <poincare/layout.h>
++#include <stdint.h>
++#include <string.h>
++
++#include "n0120_handoff_format.h"
++
++#if !PLATFORM_DEVICE
++#include <stdio.h>
++#include <stdlib.h>
++#endif
++
++using namespace Poincare;
++
++#if PLATFORM_DEVICE
++extern char _external_apps_RAM_start;
++extern char _external_apps_RAM_end;
++#endif
++
++namespace N0120Handoff {
++
++static char s_calculations[N0120_HANDOFF_TEXT_MAX + 1];
++static size_t s_calculationsLength = 0;
++static char s_graphs[1024];
++static size_t s_graphsLength = 0;
++
++static void append(char* buffer, size_t capacity, size_t* length,
++                   const char* line, size_t n) {
++  if (*length + n + 2 > capacity) {
++    return;  // full: drop the line
++  }
++  memcpy(buffer + *length, line, n);
++  *length += n;
++  buffer[(*length)++] = '\n';
++  buffer[*length] = 0;
++}
++
++static void parse(const char* text, size_t len) {
++  size_t i = 0;
++  while (i < len) {
++    size_t end = i;
++    while (end < len && text[end] != '\n') {
++      end++;
++    }
++    const char* line = text + i;
++    size_t n = end - i;
++    if (n > 2 && line[1] == ' ') {
++      if (line[0] == 'C') {
++        append(s_calculations, sizeof(s_calculations), &s_calculationsLength,
++               line + 2, n - 2);
++      } else if (line[0] == 'G') {
++        append(s_graphs, sizeof(s_graphs), &s_graphsLength, line + 2, n - 2);
++      }
++    }
++    i = end + 1;
++  }
++}
++
++void Collect() {
++#if PLATFORM_DEVICE
++  uintptr_t start = (reinterpret_cast<uintptr_t>(&_external_apps_RAM_start) +
++                     3) & ~static_cast<uintptr_t>(3);
++  uintptr_t end = reinterpret_cast<uintptr_t>(&_external_apps_RAM_end);
++  for (uintptr_t a = start; a + 16 <= end; a += 4) {
++    uint32_t* w = reinterpret_cast<uint32_t*>(a);
++    if (w[0] != N0120_HANDOFF_MAGIC0 || w[1] != N0120_HANDOFF_MAGIC1) {
++      continue;
++    }
++    uint32_t len = w[2];
++    const char* text = reinterpret_cast<const char*>(w + 4);
++    if (len <= N0120_HANDOFF_TEXT_MAX && a + 16 + len <= end &&
++        n0120_handoff_hash(text, len) == w[3]) {
++      parse(text, len);
++    }
++    w[0] = 0;  // consumed (or corrupt): never read it twice
++  }
++#else
++  static bool s_done = false;
++  if (s_done) {
++    return;
++  }
++  s_done = true;
++  const char* path = getenv("N0120_HANDOFF");
++  if (!path) {
++    return;
++  }
++  FILE* f = fopen(path, "rb");
++  if (!f) {
++    return;
++  }
++  static char text[N0120_HANDOFF_TEXT_MAX];
++  size_t len = fread(text, 1, sizeof(text), f);
++  fclose(f);
++  parse(text, len);
++#endif
++}
++
++void ImportGraphs() {
++  if (s_graphsLength == 0) {
++    return;
++  }
++  Shared::ContinuousFunctionStore& store =
++      Shared::GlobalContextAccessor::ContinuousFunctionStore();
++  const char* line = s_graphs;
++  while (*line) {
++    const char* nl = strchr(line, '\n');
++    size_t n = nl ? static_cast<size_t>(nl - line) : strlen(line);
++    char definition[256];
++    if (n >= sizeof(definition)) {
++      n = sizeof(definition) - 1;
++    }
++    memcpy(definition, line, n);
++    definition[n] = 0;
++    line += n + (nl ? 1 : 0);
++    ExceptionCheckpoint ecp;
++    if (ExceptionRun(ecp)) {
++      Layout layout = Layout::Parse(definition);
++      if (layout.isUninitialized() ||
++          store.addEmptyModel() != Ion::Storage::Record::ErrorStatus::None) {
++        continue;
++      }
++      Shared::ContinuousFunction* f;
++      {
++        /* As in Graph's test helper: setContent can rename the record (a
++         * "f(x)=" definition), so keep the model, not the record. */
++        Ion::Storage::Record record =
++            store.recordAtIndex(store.numberOfModels() - 1);
++        f = store.modelForRecord(record).operator->();
++      }
++      Ion::Storage::Record::ErrorStatus error =
++          f->setContent(layout, Shared::GlobalContextAccessor::Context());
++      /* Drop anything Grapher cannot plot (e.g. a line of words). */
++      if (error != Ion::Storage::Record::ErrorStatus::None ||
++          !f->properties().isEnabled()) {
++        store.removeModel(*f);
++      }
++    }
++  }
++  s_graphsLength = 0;
++  s_graphs[0] = 0;
++}
++
++const char* PendingCalculations() { return s_calculations; }
++
++void ClearCalculations() {
++  s_calculationsLength = 0;
++  s_calculations[0] = 0;
++}
++
++}  // namespace N0120Handoff
++
++extern "C" void n0120_handoff_collect() { N0120Handoff::Collect(); }
+diff --git a/epsilon/apps/n0120_handoff.h b/epsilon/apps/n0120_handoff.h
+new file mode 100644
+index 000000000..cf7f7369f
+--- /dev/null
++++ b/epsilon/apps/n0120_handoff.h
+@@ -0,0 +1,25 @@
++#pragma once
++
++/* N0120: results handed over by an external app (the Claude app's
++ * Calculator mode). Format: n0120_handoff_format.h. */
++
++namespace N0120Handoff {
++
++/* Finds a block the external app that just ran left in the external apps'
++ * RAM and copies its text out. Must run before that RAM is reused (pool,
++ * tree stack, app buffer). Simulator: reads the file named by the
++ * N0120_HANDOFF environment variable, once. */
++void Collect();
++
++/* Adds the pending "G" lines to Grapher. Needs the Poincare pool. */
++void ImportGraphs();
++
++/* Pending "C" lines for the Calculation app, '\n'-separated ("" if none). */
++const char* PendingCalculations();
++void ClearCalculations();
++
++}  // namespace N0120Handoff
++
++/* Called by Poincare's PoolCheckpoint::rollback when it re-initialises the
++ * pool after the Home key was pressed in an external app. */
++extern "C" void n0120_handoff_collect();
+diff --git a/epsilon/apps/n0120_handoff_format.h b/epsilon/apps/n0120_handoff_format.h
+new file mode 100644
+index 000000000..4b196e47b
+--- /dev/null
++++ b/epsilon/apps/n0120_handoff_format.h
+@@ -0,0 +1,43 @@
++/* n0120_handoff.h — results an external app hands to the Calculation and
++ * Grapher apps of the N0120 custom Epsilon (epsilon-patches/).
++ *
++ * The app keeps one N0120HandoffBlock in a static (zero-initialised) buffer.
++ * When it exits, by returning or by the Home key, the patched userland scans
++ * the external apps' RAM for magic0/magic1, checks the hash and copies the
++ * text out before that RAM is reused:
++ *   - "G <function>" lines are added to Grapher straight away,
++ *   - "C <expression>" lines are pushed to the Calculation history the next
++ *     time Calculation opens.
++ * Lines are '\n'-separated, in Epsilon's text syntax (e.g. "C 2*sin(30)",
++ * "G y=x^2-3"). A stock Epsilon ignores the block.
++ *
++ * A copy of this file is in the Epsilon patch as
++ * epsilon/apps/n0120_handoff_format.h: keep the two identical. */
++#ifndef N0120_HANDOFF_H
++#define N0120_HANDOFF_H
++
++#include <stdint.h>
++
++#define N0120_HANDOFF_MAGIC0   0x4E314843u /* "CH1N" */
++#define N0120_HANDOFF_MAGIC1   0xB1CEB7BCu /* ~MAGIC0 */
++#define N0120_HANDOFF_TEXT_MAX 2048u
++
++typedef struct {
++  uint32_t magic0;
++  uint32_t magic1;
++  uint32_t len;   /* bytes of text used, <= N0120_HANDOFF_TEXT_MAX */
++  uint32_t hash;  /* n0120_handoff_hash(text, len) */
++  char     text[N0120_HANDOFF_TEXT_MAX];
++} N0120HandoffBlock;
++
++/* FNV-1a, 32 bit. */
++static inline uint32_t n0120_handoff_hash(const char *s, uint32_t n) {
++  uint32_t h = 2166136261u;
++  for (uint32_t i = 0; i < n; i++) {
++    h ^= (uint8_t)s[i];
++    h *= 16777619u;
++  }
++  return h;
++}
++
++#endif /* N0120_HANDOFF_H */
 diff --git a/epsilon/apps/shift_alpha_lock_view.cpp b/epsilon/apps/shift_alpha_lock_view.cpp
 index 31c34fb75..163c75952 100644
 --- a/epsilon/apps/shift_alpha_lock_view.cpp
@@ -100,6 +608,31 @@ index 3fa2b93f1..87c78e588 100644
  
    static_assert(k_maxLines * KDFont::GlyphHeight(KDFont::Size::Large) <
                  KDCOORDINATE_MAX);
+diff --git a/poincare/src/pool/pool_checkpoint.cpp b/poincare/src/pool/pool_checkpoint.cpp
+index c95d14209..9cbabfcd6 100644
+--- a/poincare/src/pool/pool_checkpoint.cpp
++++ b/poincare/src/pool/pool_checkpoint.cpp
+@@ -4,6 +4,8 @@
+ #include <poincare/pool_object.h>
+ #include <poincare/src/memory/tree_stack.h>
+ 
++extern "C" void n0120_handoff_collect() __attribute__((weak));
++
+ namespace Poincare {
+ 
+ PoolCheckpoint* PoolCheckpoint::s_topmost = nullptr;
+@@ -36,6 +38,11 @@ void PoolCheckpoint::rollback() const {
+   if (Internal::SharedTreeStack.isInitialized()) {
+     Internal::SharedTreeStack->flush();
+   } else {
++    /* N0120: leaving an external app with Home; let the apps copy out what
++     * it handed over before the tree stack reuses its RAM. */
++    if (n0120_handoff_collect) {
++      n0120_handoff_collect();
++    }
+     Internal::SharedTreeStack.init();
+   }
+   if (Pool::sharedPool.isInitialized()) {
 diff --git a/shared/ion/src/device/userland/boot/rt0.cpp b/shared/ion/src/device/userland/boot/rt0.cpp
 index c6adfdcd0..afcea5a28 100644
 --- a/shared/ion/src/device/userland/boot/rt0.cpp

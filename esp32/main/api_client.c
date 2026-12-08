@@ -108,6 +108,7 @@ int claude_api_request(claude_request *r) {
     .model = r->model ? r->model : "claude-opus-4-8",
     .max_tokens = maxtok,
     .stream = r->stream,
+    .system = r->system,
     .prompt = r->prompt,
     .prompt_len = r->prompt_len,
     .image = r->image_jpeg,

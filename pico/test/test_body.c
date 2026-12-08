@@ -94,7 +94,7 @@ static void run_case(const char *name, const char *model, uint16_t mt, uint8_t s
                      const char *prompt, size_t img_len) {
   static uint8_t img[200000], back[200000];
   for (size_t i = 0; i < img_len; i++) img[i] = (uint8_t)(i * 131u + 7u);
-  claude_body_params p = { model, mt, stream, prompt, strlen(prompt), img, img_len, "image/jpeg" };
+  claude_body_params p = { model, mt, stream, prompt, strlen(prompt), img, img_len, "image/jpeg", NULL };
 
   sink_reset();
   size_t want = claude_body_length(&p);
@@ -121,7 +121,7 @@ int main(void) {
   /* 1. exact bytes for a tiny case */
   {
     const uint8_t img[] = { 0xFF, 0xD8, 0xFF, 0xD9 };
-    claude_body_params p = { "claude-opus-4-8", 1024, 1, "Hi \"x\"\n", 7, img, 4, "image/jpeg" };
+    claude_body_params p = { "claude-opus-4-8", 1024, 1, "Hi \"x\"\n", 7, img, 4, "image/jpeg", NULL };
     sink_reset();
     claude_body_stream(&p, sink, NULL);
     g_sink[g_sink_len] = 0;
@@ -137,7 +137,7 @@ int main(void) {
 
   /* 1b. text-only form (no image): exact bytes */
   {
-    claude_body_params p = { "claude-opus-4-8", 256, 1, "2+2?", 4, NULL, 0, NULL };
+    claude_body_params p = { "claude-opus-4-8", 256, 1, "2+2?", 4, NULL, 0, NULL, NULL };
     sink_reset();
     claude_body_stream(&p, sink, NULL);
     g_sink[g_sink_len] = 0;
@@ -148,6 +148,32 @@ int main(void) {
     else if (claude_body_length(&p) != strlen(want)) FAIL("text-only length");
     else if (!json_valid(g_sink)) FAIL("text-only JSON");
     else printf("ok text-only body\n");
+  }
+
+  /* 1c. system prompt, text-only and with an image */
+  {
+    claude_body_params p = { "m", 256, 1, "2+2?", 4, NULL, 0, NULL, "Be \"brief\".\nPlain text." };
+    sink_reset();
+    claude_body_stream(&p, sink, NULL);
+    g_sink[g_sink_len] = 0;
+    const char *want =
+      "{\"model\":\"m\",\"max_tokens\":256,\"stream\":true,"
+      "\"system\":\"Be \\\"brief\\\".\\nPlain text.\","
+      "\"messages\":[{\"role\":\"user\",\"content\":\"2+2?\"}]}";
+    if (strcmp(g_sink, want) != 0) FAIL("system body:\n got  %s\n want %s", g_sink, want);
+    else if (claude_body_length(&p) != strlen(want)) FAIL("system length");
+    else if (!json_valid(g_sink)) FAIL("system JSON");
+    else printf("ok system prompt body\n");
+
+    static uint8_t img[3000];
+    claude_body_params q = { "m", 256, 1, "p", 1, img, sizeof(img), "image/jpeg", "sys \xc2\xb0" };
+    sink_reset();
+    claude_body_stream(&q, sink, NULL);
+    g_sink[g_sink_len] = 0;
+    if (g_sink_len != claude_body_length(&q) || !json_valid(g_sink) ||
+        !strstr(g_sink, "\"stream\":true,\"system\":\"sys \xc2\xb0\",\"messages\""))
+      FAIL("system + image body: %.200s", g_sink);
+    else printf("ok system prompt + image body\n");
   }
 
   /* 2. lengths across base64 tails, chunk boundaries and escaping */
@@ -168,7 +194,7 @@ int main(void) {
   /* 4. writer error aborts and is propagated */
   {
     static uint8_t img[10000];
-    claude_body_params p = { "m", 1, 1, "p", 1, img, sizeof(img), "image/jpeg" };
+    claude_body_params p = { "m", 1, 1, "p", 1, img, sizeof(img), "image/jpeg", NULL };
     sink_reset(); g_fail_after = 3;
     int rc = claude_body_stream(&p, sink, NULL);
     if (rc != 42 || g_writes != 3) FAIL("writer error: rc=%d writes=%zu", rc, g_writes);

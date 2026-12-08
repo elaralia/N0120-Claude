@@ -26,6 +26,7 @@ typedef struct {
   size_t      prompt_len;
   uint16_t    max_tokens;     /* clamped to CLAUDE_API_MAX_TOKENS_CEIL */
   uint8_t     stream;         /* 1 => request SSE and stream chunks */
+  const char *system;         /* NUL-terminated system prompt, or NULL */
 
   /* --- optional image (WITH_CAMERA builds only; ignored otherwise) ---
    * When set, the JPEG is sent as a base64 image block ahead of the prompt and

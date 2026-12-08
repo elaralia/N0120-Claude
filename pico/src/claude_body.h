@@ -10,7 +10,7 @@
  *      JPEG and JSON-escaping the prompt on the fly.
  *
  * Body shape (image block first, as the API docs recommend):
- *   {"model":"M","max_tokens":N,"stream":true,"messages":[{"role":"user",
+ *   {"model":"M","max_tokens":N,"stream":true,["system":"S",]"messages":[{"role":"user",
  *    "content":[{"type":"image","source":{"type":"base64",
  *    "media_type":"image/jpeg","data":"<B64>"}},{"type":"text","text":"<P>"}]}]}
  *
@@ -40,6 +40,7 @@ typedef struct {
   const uint8_t *image;        /* JPEG bytes */
   size_t         image_len;
   const char    *media_type;   /* e.g. "image/jpeg" */
+  const char    *system;       /* NUL-terminated system prompt, or NULL */
 } claude_body_params;
 
 /* Writer: send `len` bytes (1..CLAUDE_BODY_CHUNK). Return 0 on success or a

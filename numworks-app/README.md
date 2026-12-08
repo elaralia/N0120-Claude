@@ -11,8 +11,9 @@ camera. See the [root README](../README.md) for the whole setup.
 | Item | What it does |
 |---|---|
 | **Connect bridge** | Handshakes with the bridge (HELLO/PING, up to 20 tries). On success it sends any [baked-in defaults](#baked-in-key-and-wi-fi). |
-| **Ask Claude** | Type a prompt on the keypad. The reply is shown in a scrolling console once it has fully arrived. An attached photo goes with it. |
+| **Ask Claude** | Type a prompt on the keypad. The reply is shown in a scrolling console once it has fully arrived. An attached photo goes with it; with a photo, an empty prompt asks Claude to solve it (or, in Next step mode, for your next step). |
 | **Take photo** | The bridge captures a 1600×1200 JPEG and the app shows a 160×120 preview. **EXE** attaches it, **DEL** retakes, **Back** discards. Only in camera builds. |
+| **Mode** | How Claude answers; see [Modes](#modes). The input title shows the mode. |
 | **Wi-Fi setup** | Scan, pick a network, enter the password. The bridge stores it. |
 | **Set API key** | Enter your Anthropic key (masked). It's sent to and kept on the bridge, never on the calculator. |
 | **Choose model** | Pick a Claude model or enter a custom id. |
@@ -21,6 +22,22 @@ camera. See the [root README](../README.md) for the whole setup.
 | **Bridge log** | The last 64 log lines from the bridge: warnings, errors and camera messages, sent as `CLT_LOG` frames. |
 | **UART diagnostics** | USART registers, error counters (PE/FE/NE/ORE), bytes received and the last 16 bytes. **OK** sends HELLO+PING. **1** runs a 2000-byte baud test, which should report about 116000 baud. |
 | **Quit** | Leave the app. |
+
+## Modes
+
+The app sends a mode number with each question, and the bridge turns it into
+the request's system prompt (`../shared/claude_prompts.h`, so changing a
+prompt means rebuilding the Stamp firmware). Every mode asks for short,
+plain-text answers with maths written as `x^2`, `sqrt(x)`, `3/4`.
+
+| Mode | What Claude does |
+|---|---|
+| **Solve** (the default) | Solves the whole problem in short numbered steps, about one mark each, and ends with `Answer: ...`. |
+| **Next step** | Checks your working so far (from the photo or what you type), says where any mistake is, and gives only the next step. |
+| **Calculator** | Solves it like Solve, then lists the calculations it used as `C` lines and any graphs as `G y=...` lines. When you leave the app (Back, Quit or Home), the calculations are added to the **Calculation** history (they appear the next time you open it, run as if typed) and the graphs to **Grapher**. Needs the patched Epsilon in [`../epsilon-patches/`](../epsilon-patches/); a stock Epsilon ignores them. Lines that don't parse or can't be plotted are skipped. |
+| **Chat** | Short, direct answers to anything. |
+
+The mode resets to Solve when the app restarts.
 
 ## How it reaches the UART
 

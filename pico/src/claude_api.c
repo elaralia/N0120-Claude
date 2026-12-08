@@ -246,11 +246,17 @@ static size_t build_body(const claude_request *r, char *body, size_t cap) {
 
   size_t o = 0;
   o += (size_t)snprintf(body + o, cap - o,
-      "{\"model\":\"%s\",\"max_tokens\":%u,\"stream\":%s,"
-      "\"messages\":[{\"role\":\"user\",\"content\":\"",
+      "{\"model\":\"%s\",\"max_tokens\":%u,\"stream\":%s,",
       r->model ? r->model : "claude-opus-4-8",
       (unsigned)maxtok,
       r->stream ? "true" : "false");
+  if (r->system && r->system[0]) {
+    o += (size_t)snprintf(body + o, cap - o, "\"system\":\"");
+    o += json_escape(r->system, strlen(r->system), body + o, cap - o);
+    o += (size_t)snprintf(body + o, cap - o, "\",");
+  }
+  o += (size_t)snprintf(body + o, cap - o,
+      "\"messages\":[{\"role\":\"user\",\"content\":\"");
   o += json_escape(r->prompt, r->prompt_len, body + o, cap - o);
   o += (size_t)snprintf(body + o, cap - o, "\"}]}");
   return o;
@@ -312,7 +318,9 @@ int claude_api_request(claude_request *r) {
   if (!claude_api_have_key()) { r->error = CLE_NO_API_KEY; return -1; }
   if (!r->prompt || r->prompt_len == 0) { r->error = CLE_BAD_REQUEST; return -1; }
 
-  static char body[1024];
+  /* System prompt (<= ~1.1 KB) + escaped prompt (<= 512 B, x6 worst case
+   * for control bytes, ~600 B in practice) + JSON framing. */
+  static char body[3072];
   size_t body_len;
 #if WITH_CAMERA
   const int with_image = (r->image_jpeg != NULL && r->image_len > 0);
@@ -325,6 +333,7 @@ int claude_api_request(claude_request *r) {
     bp.model = r->model ? r->model : "claude-opus-4-8";
     bp.max_tokens = maxtok;
     bp.stream = r->stream;
+    bp.system = r->system;
     bp.prompt = r->prompt;
     bp.prompt_len = r->prompt_len;
     bp.image = r->image_jpeg;
@@ -335,7 +344,7 @@ int claude_api_request(claude_request *r) {
 #endif
   body_len = build_body(r, body, sizeof(body));
 
-  static char req[1024 + 512];
+  static char req[1024 + 3072];
   int hn = snprintf(req, sizeof(req),
       "POST " API_PATH " HTTP/1.1\r\n"
       "Host: " API_HOST "\r\n"

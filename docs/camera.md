@@ -106,10 +106,11 @@ Tunables (pass as `-D...` on the Pico side, via `target_compile_definitions` or
 2. The preview appears full-screen. It fills in line by line over about 2 s.
 3. **EXE/OK** = use the photo, **DEL** = retake, **Back** = discard.
 4. The menu item now reads *Retake photo [attached]*. Choose **Ask Claude**:
-   the prompt title shows **[photo attached]**. Type your question, or leave it
-   empty to have it solved: step by step, one mark per step, answer at the
-   bottom, plain text with `^2` for powers (`CAM_DEFAULT_PROMPT` in
-   `numworks-app/src/main.c`).
+   the prompt title shows the mode and **[photo]**. Type your question, or
+   leave it empty: Claude then solves it, or in **Next step** mode gives your
+   next step. How it answers (numbered steps, one mark each, answer at the
+   bottom, plain text with `^2` for powers) comes from the mode's system
+   prompt in `shared/claude_prompts.h`.
 5. The photo goes with that one request. On success it is dropped on both
    sides. If the request fails (say, Wi-Fi was down), it stays attached, so
    just ask again.

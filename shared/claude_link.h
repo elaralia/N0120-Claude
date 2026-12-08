@@ -170,8 +170,20 @@ typedef struct CLT_PACKED {
   uint8_t  stream;        /* 1 => reply delivered as CLT_STREAM chunks */
   uint8_t  attach_image;  /* 1 => attach the JPEG held by the last CLT_CAM_CAPTURE
                            * (was reserved[0]; old senders zero it) */
-  uint8_t  reserved[2];
+  uint8_t  mode;          /* ClaudeLinkMode: picks the system prompt
+                           * (was reserved[0]; old senders zero it) */
+  uint8_t  reserved;
 } ClaudeLinkApiRequest;
+
+/* ClaudeLinkApiRequest.mode. The bridge turns it into the request's system
+ * prompt (shared/claude_prompts.h). */
+typedef enum {
+  CLM_NONE       = 0,   /* no system prompt (older calculator apps) */
+  CLM_CHAT       = 1,   /* short plain-text answers */
+  CLM_SOLVE      = 2,   /* full worked solution */
+  CLM_NEXT_STEP  = 3,   /* only the next step of the user's working */
+  CLM_CALCULATOR = 4,   /* solution + "C"/"G" lines for Calculation/Grapher */
+} ClaudeLinkMode;
 
 /* attach_image reused a reserved byte: the header must stay 56 bytes so v1 and
  * v2 builds agree on where the prompt starts. */

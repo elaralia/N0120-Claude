@@ -2,7 +2,7 @@
 
 A patch for NumWorks' Epsilon 25.2.0 **userland** (the open-source half of
 the firmware; the kernel is closed and stays the official one). It changes
-two things:
+four things:
 
 1. **Installed apps survive a reset.** Stock Epsilon deletes external apps
    whenever it boots after anything but a crash (reset pin, power loss, the
@@ -23,6 +23,26 @@ two things:
      full line still fits in Epsilon's 16-bit coordinates.
    External apps get the 12x23 font when they ask for small text; the Claude
    app measures the font and copes.
+3. **Distributions: intervals with one bound fixed.** In
+   P(a ≤ X ≤ b) = p, typing p used to always give an interval centred on the
+   mean. Now, if you typed a or b first, that bound stays where it is and
+   the other one is solved: type a = 10, then p = 0.9, and b is the value
+   with P(10 ≤ X ≤ b) = 0.9. The bound you typed last is the one kept. With
+   no bound typed, p gives the central interval as before (equal tails;
+   this now also works for non-symmetric distributions such as χ², F and
+   exponential). Picking the interval type again from the menu on the left
+   goes back to the central interval. If p is more than the fixed bound
+   allows, the other bound becomes ∞ and p shows the most it can be.
+4. **Results from the Claude app.** In the Claude app's Calculator mode,
+   Claude lists the calculations it used as `C` lines and any graphs as `G`
+   lines. The app keeps them in a block in its RAM
+   (`shared/n0120_handoff.h`); when you leave the app, with Back or Home,
+   the userland copies the block out before that RAM is reused
+   (`apps/n0120_handoff.cpp`, called from `switchToExternalApp` and, for
+   Home, from Poincare's pool rollback). Graphs are added to Grapher at once
+   and calculations are run in Calculation the next time it opens, exactly
+   as if they had been typed; lines Epsilon can't parse or plot are
+   skipped. Other apps can use the same block.
 
 `epsilon-25.2.0-n0120-claude.patch` is the change, against `d49cc1d1f`
 ("build: version 25.2.0") on the `version-25` branch of
@@ -37,14 +57,16 @@ code, so this directory has the patch and a build script, no binaries.
 
 This clones Epsilon, applies the patch and builds `out/userland-A.dfu` and
 `out/userland-B.dfu`, one for each external-flash slot. `BIG_TEXT=0
-./build.sh` builds it with the stock fonts and layouts (only the apps fix). It needs git, make, gcc,
+./build.sh` builds it with the stock fonts and layouts (everything else is kept). It needs git, make, gcc,
 pkg-config, the freetype/png/jpeg development packages, arm-none-eabi-gcc
 and python3; the Python packages go in a venv in `.venv/`.
 
-The build's RAM layout (storage and external-app RAM) matches the official
-25.2.0 userland, and with the bigger fonts so does the external-apps area:
+The external-apps flash area matches the official 25.2.0 userland:
 `0x90180000` in slot A, `0x90580000` in slot B. (The first version of this
-patch, with one 12x23 font, put it 64 KiB earlier.)
+patch, with one 12x23 font, put it 64 KiB earlier.) External apps get 3 KB
+less RAM than on the official userland (147 KB), because the userland holds
+the handed-over results; `nwlink` reads the range from the calculator when
+it installs an app.
 
 ## Flash
 

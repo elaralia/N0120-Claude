@@ -16,6 +16,7 @@
 #include <stdio.h>
 
 #include "claude_link.h"
+#include "n0120_handoff.h"
 #include "ui.h"
 #include "uart.h"
 #include "link.h"
@@ -27,6 +28,7 @@ const uint32_t eadk_api_level   __attribute__((section(".rodata.eadk_api_level")
 
 /* ---- persistent-ish app state (RAM only; the bridge stores credentials) ---- */
 static char g_model[48] = "claude-opus-4-8";
+static uint8_t g_mode = CLM_SOLVE;   /* ClaudeLinkMode */
 static char g_console_store[8192];
 
 /* ============================ helpers ============================ */
@@ -315,7 +317,86 @@ typedef struct {
   bool error;
   uint8_t errcode;
   char errmsg[96];
+  /* Calculator mode: the reply is also split into lines, and "C ..." /
+   * "G ..." lines are handed to Calculation and Grapher. */
+  bool calc;
+  char line[256];
+  uint16_t line_len;
+  bool line_long;
+  uint8_t calcs, graphs, dropped;
 } ask_ctx;
+
+/* ---------------- Calculator mode handoff ----------------
+ * Kept in a static (zero-initialised) block; the patched Epsilon copies it
+ * out when this app exits (shared/n0120_handoff.h). */
+static N0120HandoffBlock g_handoff;
+
+static bool handoff_add(char kind, const char *expr, size_t n) {
+  if (g_handoff.len + 2 + n + 1 > N0120_HANDOFF_TEXT_MAX) return false;
+  char *t = g_handoff.text + g_handoff.len;
+  t[0] = kind; t[1] = ' ';
+  memcpy(t + 2, expr, n);
+  t[2 + n] = '\n';
+  g_handoff.len += (uint32_t)(n + 3);
+  g_handoff.hash = n0120_handoff_hash(g_handoff.text, g_handoff.len);
+  g_handoff.magic1 = N0120_HANDOFF_MAGIC1;
+  g_handoff.magic0 = N0120_HANDOFF_MAGIC0;
+  return true;
+}
+
+/* One complete reply line: "C <expr>" or "G <function>", possibly indented
+ * or with a "- " bullet. Anything else is ordinary text. */
+static void handoff_line(ask_ctx *a, const char *s, size_t n) {
+  while (n && (*s == ' ' || *s == '-' || *s == '*')) { s++; n--; }
+  while (n && (s[n - 1] == ' ' || s[n - 1] == '\r')) n--;
+  if (n < 3 || (s[0] != 'C' && s[0] != 'G') || (s[1] != ' ' && s[1] != ':')) return;
+  char kind = s[0];
+  s += 2; n -= 2;
+  while (n && *s == ' ') { s++; n--; }
+  if (n == 0) return;
+  if (kind == 'G') {
+    /* Grapher names y= functions itself; "f(x)=" could clash with one the
+     * user already has, so it becomes "y=". */
+    const char *eq = memchr(s, '=', n);
+    if (!eq) {
+      char buf[256];
+      if (n > sizeof(buf) - 3) n = sizeof(buf) - 3;
+      buf[0] = 'y'; buf[1] = '=';
+      memcpy(buf + 2, s, n);
+      if (handoff_add('G', buf, n + 2)) a->graphs++; else a->dropped++;
+      return;
+    }
+    if (eq - s >= 4 && eq[-1] == ')' && eq[-2] == 'x' && eq[-3] == '(') {
+      char buf[256];
+      size_t rest = n - (size_t)(eq + 1 - s);
+      if (rest > sizeof(buf) - 3) rest = sizeof(buf) - 3;
+      buf[0] = 'y'; buf[1] = '=';
+      memcpy(buf + 2, eq + 1, rest);
+      if (handoff_add('G', buf, rest + 2)) a->graphs++; else a->dropped++;
+      return;
+    }
+  }
+  if (handoff_add(kind, s, n)) {
+    if (kind == 'C') a->calcs++; else a->graphs++;
+  } else {
+    a->dropped++;
+  }
+}
+
+static void handoff_feed(ask_ctx *a, const char *p, size_t len) {
+  for (size_t i = 0; i < len; i++) {
+    char ch = p[i];
+    if (ch == '\n') {
+      if (!a->line_long) handoff_line(a, a->line, a->line_len);
+      a->line_len = 0;
+      a->line_long = false;
+    } else if (a->line_len < sizeof(a->line)) {
+      a->line[a->line_len++] = ch;
+    } else {
+      a->line_long = true;
+    }
+  }
+}
 
 static bool ask_cb(uint8_t ty, const uint8_t *p, uint16_t len, void *cx) {
   ask_ctx *a = cx;
@@ -324,6 +405,7 @@ static bool ask_cb(uint8_t ty, const uint8_t *p, uint16_t len, void *cx) {
      * later frames (often the final RESULT). The backlight is off during the
      * request anyway; the whole reply is drawn once it completes. */
     ui_console_append(a->con, (const char *)p, len);
+    if (a->calc) handoff_feed(a, (const char *)p, len);
     return true;
   }
   if (ty == CLT_LOG) {
@@ -501,23 +583,63 @@ static void take_photo_screen(void) {
   }
 }
 
-/* Used when a photo is attached and the prompt is left empty. */
-#define CAM_DEFAULT_PROMPT \
-  "Solve this problem with small, clear steps, for one mark each step, and give " \
-  "your answer at the bottom. Don't output unnecessary information, use ^2 " \
-  "formatting for powers, and don't use formatting such as bold text or boxes, " \
-  "stick to text only."
 #endif /* CAMERA */
+
+/* ---------------- modes ----------------
+ * The bridge turns the mode into the system prompt (shared/claude_prompts.h),
+ * which says how to answer; the text here is only what the user sees. */
+static const char *mode_name(uint8_t m) {
+  switch (m) {
+    case CLM_CHAT:       return "Chat";
+    case CLM_NEXT_STEP:  return "Next step";
+    case CLM_CALCULATOR: return "Calculator";
+    default:             return "Solve";
+  }
+}
+
+#ifdef CAMERA
+/* Sent when a photo is attached and the question is left empty. */
+static const char *mode_photo_prompt(uint8_t m) {
+  switch (m) {
+    case CLM_CHAT:      return "Answer the question in this photo.";
+    case CLM_NEXT_STEP: return "What is my next step?";
+    default:            return "Solve this.";
+  }
+}
+#endif
+
+static void pick_mode(void) {
+  static const char *const items[] = {
+    "Solve: full working",
+    "Next step only",
+    "Calculator + graphs",
+    "Chat: short answers",
+  };
+  static const uint8_t modes[] = { CLM_SOLVE, CLM_NEXT_STEP, CLM_CALCULATOR, CLM_CHAT };
+  int sel = ui_menu("Mode", items, 4);
+  if (sel < 0) return;
+  g_mode = modes[sel];
+  if (g_mode == CLM_CALCULATOR) {
+    splash("Calculator mode",
+           "Claude also lists the calculations it used. When you leave this "
+           "app they are added to the Calculation history, and any graphs to "
+           "Grapher. Needs the N0120 Epsilon.", UI_FG);
+    int32_t t = 8000; eadk_event_get(&t);
+  }
+}
 
 static void ask_claude(void) {
   static char prompt[512] = {0};
+  char title[48];
 #ifdef CAMERA
-  const char *title = g_photo_attached ? "Ask Claude [photo attached]" : "Ask Claude";
+  snprintf(title, sizeof(title), g_photo_attached ? "%s [photo]" : "%s",
+           mode_name(g_mode));
   if (!ui_input_line(title, prompt, sizeof(prompt), false)) return;
   if (prompt[0] == 0 && g_photo_attached)
-    strncpy(prompt, CAM_DEFAULT_PROMPT, sizeof(prompt) - 1);
+    strncpy(prompt, mode_photo_prompt(g_mode), sizeof(prompt) - 1);
 #else
-  if (!ui_input_line("Ask Claude", prompt, sizeof(prompt), false)) return;
+  snprintf(title, sizeof(title), "%s", mode_name(g_mode));
+  if (!ui_input_line(title, prompt, sizeof(prompt), false)) return;
 #endif
   size_t plen = strlen(prompt);
   if (plen == 0) return;
@@ -528,6 +650,7 @@ static void ask_claude(void) {
   req.prompt_len = (uint16_t)plen;
   req.max_tokens = 1024;
   req.stream = 1;
+  req.mode = g_mode;
   strncpy(req.model, g_model, sizeof(req.model) - 1);
 #ifdef CAMERA
   req.attach_image = g_photo_attached ? 1 : 0;
@@ -563,6 +686,7 @@ static void ask_claude(void) {
     ui_console_render(&g_con, "Claude");
   } else {
     ask_ctx a; memset(&a, 0, sizeof(a)); a.con = &g_con;
+    a.calc = (g_mode == CLM_CALCULATOR);
     /* Dim the backlight for the duration of the request. The backlight is the
      * calculator's biggest current draw; when the bridge is powered from the
      * calculator's own battery, cutting it gives the Wi-Fi/TLS transmit bursts
@@ -589,6 +713,21 @@ static void ask_claude(void) {
       ui_console_append(&g_con, "\n[timed out waiting for reply]\n", 31);
     } else {
       ui_console_append(&g_con, "\n\n[done]\n", 9);
+    }
+    if (a.calc) {
+      handoff_feed(&a, "\n", 1);   /* a last line without a newline */
+      char note[160];
+      int n;
+      if (a.calcs || a.graphs)
+        n = snprintf(note, sizeof(note),
+                     "[%u calculation%s and %u graph%s go to Calculation and "
+                     "Grapher when you leave this app%s]\n",
+                     a.calcs, a.calcs == 1 ? "" : "s",
+                     a.graphs, a.graphs == 1 ? "" : "s",
+                     a.dropped ? "; some did not fit" : "");
+      else
+        n = snprintf(note, sizeof(note), "[no calculations to send]\n");
+      ui_console_append(&g_con, note, (size_t)n);
     }
     ui_console_render(&g_con, "Claude");
   }
@@ -854,7 +993,7 @@ int main(int argc, char *argv[]) {
 #ifdef CAMERA
     M_PHOTO,
 #endif
-    M_WIFI, M_KEY, M_MODEL, M_STATUS, M_TEXT, M_LOG, M_DIAG, M_QUIT, M_COUNT
+    M_MODE, M_WIFI, M_KEY, M_MODEL, M_STATUS, M_TEXT, M_LOG, M_DIAG, M_QUIT, M_COUNT
   };
   for (;;) {
     const char *menu[M_COUNT];
@@ -863,6 +1002,9 @@ int main(int argc, char *argv[]) {
 #ifdef CAMERA
     menu[M_PHOTO]  = g_photo_attached ? "Retake photo  [attached]" : "Take photo";
 #endif
+    char mode_item[32];
+    snprintf(mode_item, sizeof(mode_item), "Mode: %s", mode_name(g_mode));
+    menu[M_MODE]   = mode_item;
     menu[M_WIFI]   = "Wi-Fi setup";
     menu[M_KEY]    = "Set API key";
     menu[M_MODEL]  = "Choose model";
@@ -873,7 +1015,7 @@ int main(int argc, char *argv[]) {
     menu[M_QUIT]   = "Quit";
     int sel = ui_menu("Claude on NumWorks", menu, M_COUNT);
     if (!g_connected && sel != M_CONNECT && sel != M_MODEL && sel != M_DIAG &&
-        sel != M_TEXT &&
+        sel != M_TEXT && sel != M_MODE &&
         sel != M_LOG && sel != M_QUIT && sel != -1) {
       splash("Bridge not connected.", "Connect the bridge first.", UI_ACCENT);
       int32_t t = 2000; eadk_event_get(&t);
@@ -892,6 +1034,7 @@ int main(int argc, char *argv[]) {
 #ifdef CAMERA
       case M_PHOTO:  take_photo();  break;
 #endif
+      case M_MODE:   pick_mode();   break;
       case M_WIFI:   wifi_setup();  break;
       case M_KEY:    set_api_key(); break;
       case M_MODEL:  pick_model();  break;
