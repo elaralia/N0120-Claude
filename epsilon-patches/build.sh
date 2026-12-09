@@ -17,7 +17,12 @@ if [ ! -d epsilon ]; then
 fi
 git -C epsilon checkout -q "$COMMIT"
 git -C epsilon checkout -q -- .
+git -C epsilon clean -fdq   # files a previous run's patch added
 git -C epsilon apply "$HERE/epsilon-25.2.0-n0120-claude.patch"
+# The Notes formula sheet, from notes/notes.txt.
+python3 notes/gen_notes.py notes/notes.txt \
+  epsilon/shared/kandinsky/fonts/code_points.h \
+  epsilon/epsilon/apps/n0120_notes_data.cpp
 FONT=()
 if [ "${BIG_TEXT:-1}" = 0 ]; then
   sed -i 's/#define N0120_BIG_TEXT 1/#define N0120_BIG_TEXT 0/' \

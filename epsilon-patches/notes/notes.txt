@@ -1,0 +1,1170 @@
+# Pure maths
+## Algebra
+### Quadratics
+ax^2+bx+c=0
+x = (-b ± √(b^2-4ac))/(2a)
+Discriminant b^2-4ac:
+ >0  two real roots
+ =0  one repeated root
+ <0  no real roots
+Complete the square:
+ax^2+bx+c
+ = a(x+b/2a)^2 + c - b^2/4a
+Turning point (-b/2a, c-b^2/4a)
+Roots α, β:
+ α+β = -b/a,  αβ = c/a
+### Indices and logs
+a^m × a^n = a^(m+n)
+a^m ÷ a^n = a^(m-n)
+(a^m)^n = a^(mn)
+a^-n = 1/a^n
+a^(m/n) = (n-th root of a)^m
+a^x = b  <=>  x = log_a(b)
+log(xy) = log x + log y
+log(x/y) = log x - log y
+log(x^k) = k log x
+log_a(a) = 1, log_a(1) = 0
+log_a(x) = log_b(x)/log_b(a)
+e^(ln x) = x,  ln(e^x) = x
+Modelling:
+y = ax^n → log y = n log x + log a
+y = kb^x → log y = x log b + log k
+### Surds
+√a × √b = √(ab)
+√a / √b = √(a/b)
+Rationalise:
+1/√a = √a/a
+1/(a+√b) = (a-√b)/(a^2-b)
+### Polynomials
+Factor theorem:
+f(a)=0 <=> (x-a) is a factor
+f(b/a)=0 <=> (ax-b) is a factor
+Remainder of f(x)÷(x-a) is f(a)
+Divide by long division or by
+comparing coefficients.
+### Partial fractions
+(px+q)/((x-a)(x-b))
+ = A/(x-a) + B/(x-b)
+Repeated factor:
+ A/(x-a) + B/(x-a)^2 + C/(x-b)
+Irreducible quadratic (FM):
+ (Ax+B)/(x^2+c)
+Improper fraction: divide first.
+Cover-up: A = value of the rest at x=a.
+### Binomial expansion
+(a+b)^n = Σ nCr a^(n-r) b^r
+nCr = n!/(r!(n-r)!)
+Any n:
+(1+x)^n = 1 + nx + n(n-1)x^2/2!
+ + n(n-1)(n-2)x^3/3! + ...
+Valid for |x| < 1 (n not a
+positive integer).
+(a+bx)^n = a^n(1+bx/a)^n,
+valid for |x| < |a/b|.
+### Inequalities
+Quadratic: find roots, sketch,
+read off the region.
+Multiplying by a negative flips
+the sign.
+Set notation:
+ {x: x<2} or {x: x>5}
+Graphs: dotted line for < or >,
+solid line for ≤ or ≥.
+### Functions
+Domain: allowed inputs.
+Range: resulting outputs.
+fg(x) = f(g(x)), do g first.
+Inverse f^-1: swap x and y,
+make y the subject.
+Domain of f^-1 = range of f.
+y=f^-1(x) is the reflection of
+y=f(x) in y=x.
+f must be one-to-one.
+### Modulus
+|x| = x if x≥0, -x if x<0
+y = |f(x)|: reflect parts below
+the x-axis upwards.
+y = f(|x|): reflect the right
+half in the y-axis.
+|x-a| < b <=> a-b < x < a+b
+### Transformations
+y = f(x)+a: up a
+y = f(x+a): left a
+y = af(x): stretch ×a in y
+y = f(ax): stretch ×1/a
+ in x
+y = -f(x): reflect in the
+ x-axis
+y = f(-x): reflect in the
+ y-axis
+### Proof
+Deduction: general algebra.
+Exhaustion: check every case.
+Counter-example: one case is
+enough to disprove.
+Contradiction: assume the
+opposite, reach a contradiction.
+Classic: √2 irrational, infinitely
+many primes.
+Even 2n, odd 2n+1,
+consecutive n, n+1.
+## Coordinate geometry
+### Straight lines
+m = (y2-y1)/(x2-x1)
+y - y1 = m(x - x1)
+y = mx + c
+ax + by + c = 0
+Parallel: equal gradients
+Perpendicular: m1 × m2 = -1
+Midpoint ((x1+x2)/2, (y1+y2)/2)
+Distance √((x2-x1)^2+(y2-y1)^2)
+### Circles
+(x-a)^2 + (y-b)^2 = r^2
+centre (a,b), radius r
+x^2+y^2+2fx+2gy+c=0:
+ centre (-f,-g), r = √(f^2+g^2-c)
+Tangent is perpendicular to
+the radius.
+Angle in a semicircle = 90°.
+Perpendicular bisector of a
+chord passes through the centre.
+Line meets circle: substitute,
+use the discriminant.
+### Parametric equations
+x = f(t), y = g(t)
+Cartesian: eliminate t.
+dy/dx = (dy/dt)/(dx/dt)
+Area = ∫ y (dx/dt) dt
+Circle: x = a+r cos t, y = b+r sin t
+## Sequences and series
+### Arithmetic
+u_n = a + (n-1)d
+S_n = n/2 (2a + (n-1)d)
+S_n = n/2 (a + l)
+Σ r (r=1..n) = n(n+1)/2
+### Geometric
+u_n = a r^(n-1)
+S_n = a(1-r^n)/(1-r)
+S∞ = a/(1-r), only if |r| < 1
+### Sequences
+Increasing: u_(n+1) > u_n
+Decreasing: u_(n+1) < u_n
+Periodic: repeats with period k
+Recurrence: u_(n+1) = f(u_n)
+Sigma notation: Σ from r=1 to n
+has n terms.
+## Trigonometry
+### Exact values
+θ    sin    cos    tan
+0    0      1      0
+30°  1/2    √3/2   1/√3
+45°  1/√2   1/√2   1
+60°  √3/2   1/2    √3
+90°  1      0      undef
+Radians: 30°=π/6, 45°=π/4,
+60°=π/3, 90°=π/2, 180°=π
+### Triangles
+Sine rule:
+a/sin A = b/sin B = c/sin C
+Cosine rule:
+a^2 = b^2 + c^2 - 2bc cos A
+cos A = (b^2+c^2-a^2)/(2bc)
+Area = (1/2)ab sin C
+Ambiguous case: sin gives two
+angles, θ and 180°-θ.
+### Radians
+π rad = 180°
+Arc length s = rθ
+Sector area A = (1/2)r^2 θ
+Segment = (1/2)r^2(θ - sin θ)
+Small angles (θ in radians):
+sin θ ≈ θ
+tan θ ≈ θ
+cos θ ≈ 1 - θ^2/2
+### Identities
+tan θ = sin θ / cos θ
+sin^2 θ + cos^2 θ = 1
+1 + tan^2 θ = sec^2 θ
+1 + cot^2 θ = cosec^2 θ
+sec θ = 1/cos θ
+cosec θ = 1/sin θ
+cot θ = 1/tan θ
+### Compound angles
+sin(A±B) = sinA cosB ± cosA sinB
+cos(A+B) = cosA cosB - sinA sinB
+cos(A-B) = cosA cosB + sinA sinB
+tan(A+B) = (tanA + tanB)/(1 - tanA tanB)
+tan(A-B) = (tanA - tanB)/(1 + tanA tanB)
+Double angle:
+sin 2A = 2 sinA cosA
+cos 2A = cos^2 A - sin^2 A
+       = 2cos^2 A - 1
+       = 1 - 2sin^2 A
+tan 2A = 2tanA/(1 - tan^2 A)
+### R-form
+a sinθ ± b cosθ = R sin(θ ± α)
+a cosθ + b sinθ = R cos(θ - α)
+a cosθ - b sinθ = R cos(θ + α)
+R = √(a^2+b^2), tan α = b/a
+Max R, min -R.
+### Solving equations
+sin x = k: x = α, 180°-α (+360n)
+cos x = k: x = ±α (+360n)
+tan x = k: x = α (+180n)
+Adjust the interval first for
+sin(2x+30) etc.
+Inverse ranges:
+arcsin, arctan: -π/2 to π/2
+arccos: 0 to π
+## Exponentials
+### Exponentials and ln
+d/dx e^(kx) = k e^(kx)
+y = Ae^(kt): k>0 growth, k<0 decay
+Half-life: t = ln 2 / |k|
+a^x = e^(x ln a)
+d/dx a^x = a^x ln a
+ln y = ln A + kt is linear in t.
+## Differentiation
+### Standard derivatives
+f(x)        f'(x)
+x^n         n x^(n-1)
+e^(kx)      k e^(kx)
+ln x        1/x
+sin kx      k cos kx
+cos kx      -k sin kx
+tan kx      k sec^2 kx
+sec x       sec x tan x
+cosec x     -cosec x cot x
+cot x       -cosec^2 x
+a^x         a^x ln a
+### Rules
+Chain: dy/dx = dy/du × du/dx
+Product: (uv)' = u'v + uv'
+Quotient: (u/v)' = (u'v - uv')/v^2
+dx/dy = 1/(dy/dx)
+Implicit: d/dx(y^n) = n y^(n-1) dy/dx
+d/dx(xy) = y + x dy/dx
+First principles:
+f'(x) = lim(h→0) (f(x+h)-f(x))/h
+### Applications
+Tangent: y - y1 = f'(x1)(x - x1)
+Normal gradient = -1/f'(x1)
+Stationary: f'(x) = 0
+f''>0 min, f''<0 max
+f''=0: check signs either side
+Point of inflection: f'' changes
+sign.
+Convex: f''(x) ≥ 0
+Concave: f''(x) ≤ 0
+Increasing: f'(x) > 0
+Connected rates:
+dV/dt = dV/dr × dr/dt
+## Integration
+### Standard integrals
+∫ x^n dx = x^(n+1)/(n+1) + c, n=/=-1
+∫ 1/x dx = ln|x| + c
+∫ e^(kx) dx = e^(kx)/k + c
+∫ sin kx dx = -cos kx /k + c
+∫ cos kx dx = sin kx /k + c
+∫ sec^2 kx dx = tan kx /k + c
+∫ tan x dx = ln|sec x| + c
+∫ sec x tan x dx = sec x + c
+∫ cosec^2 x dx = -cot x + c
+∫ f'(x)/f(x) dx = ln|f(x)| + c
+∫ f'(x)(f(x))^n dx
+ = (f(x))^(n+1)/(n+1) + c
+### Techniques
+By parts:
+∫ u dv/dx dx = uv - ∫ v du/dx dx
+Pick u by LATE: log, algebraic,
+trig, exponential.
+Substitution: change dx and the
+limits.
+Partial fractions for rational
+functions.
+Use identities: sin^2 x =
+(1-cos 2x)/2, cos^2 x = (1+cos 2x)/2
+### Areas
+Area = ∫ y dx from a to b
+Below the x-axis: negative,
+split at the roots.
+Between curves: ∫ (top-bottom) dx
+Trapezium rule:
+∫ y dx ≈ h/2 (y0 + 2(y1+...+y(n-1)) + yn)
+h = (b-a)/n
+Overestimate if the curve is
+convex, under if concave.
+### Differential equations
+Separate variables:
+dy/dx = f(x)g(y)
+∫ 1/g(y) dy = ∫ f(x) dx
+Use initial conditions for c.
+Rate proportional to amount: dN/dt = kN
+gives N = Ae^(kt).
+## Numerical methods
+### Roots
+Change of sign: f(a), f(b) have opposite signs and f is continuous => root in (a,b).
+Fails at asymptotes and
+repeated roots.
+Iteration x_(n+1) = g(x_n):
+converges if |g'(x)| < 1 near
+the root. Staircase or cobweb.
+Newton-Raphson:
+x_(n+1) = x_n - f(x_n)/f'(x_n)
+Fails if f'(x_n) ≈ 0.
+## Vectors
+### Vectors
+|a| = √(x^2+y^2+z^2)
+Unit vector: a/|a|
+AB = b - a
+Position vector of the point
+dividing AB in ratio λ:μ:
+ (μa + λb)/(λ+μ)
+Parallel: a = k b
+Direction angle: cos θx = x/|a|
+Distance between points:
+|b - a|
+
+# Mechanics
+## Kinematics
+### SUVAT
+Constant acceleration only.
+v = u + at
+s = ut + (1/2)at^2
+s = vt - (1/2)at^2
+s = (1/2)(u + v)t
+v^2 = u^2 + 2as
+Vectors: v = u + at,
+r = r0 + ut + (1/2)at^2
+### Variable acceleration
+v = dr/dt, a = dv/dt = d^2r/dt^2
+r = ∫ v dt, v = ∫ a dt
+Use initial conditions for c.
+Max displacement: v = 0
+### Graphs
+Gradient of s-t = velocity
+Gradient of v-t = acceleration
+Area under v-t = displacement
+### Projectiles
+Horizontal: x = (u cos θ) t
+Vertical: y = (u sin θ) t - (1/2)gt^2
+Time of flight = 2u sin θ / g
+Max height = u^2 sin^2 θ / (2g)
+Range = u^2 sin 2θ / g
+Max range at 45°.
+Trajectory:
+y = x tan θ - gx^2/(2u^2 cos^2 θ)
+g = 9.8 m s^-2 (Edexcel)
+## Forces
+### Newton's laws
+F = ma (resultant force)
+Weight W = mg
+Equilibrium: resultant = 0
+Connected particles: same a,
+equal tension in a light
+inextensible string over a
+smooth pulley.
+Resolve along and perpendicular
+to the slope:
+along: mg sin θ
+perpendicular: mg cos θ
+### Friction
+F ≤ μR
+Limiting/moving: F = μR
+Friction opposes motion or the
+tendency to move.
+On a slope at rest about to
+slip: μ = tan θ (no other force)
+### Moments
+Moment = F × perpendicular distance
+Equilibrium:
+Σ forces = 0 in each direction
+Σ moments about any point = 0
+Uniform rod: weight at the
+centre.
+On the point of tilting: the
+other reaction is 0.
+Ladder: friction at the ground,
+smooth wall gives a normal only.
+## Further mechanics
+### Momentum and impulse
+Momentum p = mv
+Impulse I = Ft = mv - mu
+Conservation:
+m1u1 + m2u2 = m1v1 + m2v2
+Newton's law of restitution:
+e = speed of separation /
+    speed of approach
+0 ≤ e ≤ 1 (1 perfectly elastic)
+Wall: rebound speed = e u
+Oblique impact with a wall:
+parallel component unchanged.
+### Work, energy, power
+Work = F d cos θ
+KE = (1/2)mv^2
+GPE = mgh
+Work-energy: work done by net
+force = change in KE
+Power P = Fv = work/time
+1 W = 1 J s^-1
+Driving force at max speed
+= resistance.
+### Elastic strings and springs
+Hooke: T = λx/l
+EPE = λx^2/(2l)
+λ = modulus of elasticity,
+l = natural length
+### Circular motion
+v = rω
+a = rω^2 = v^2/r (towards centre)
+F = mrω^2 = mv^2/r
+Period T = 2π/ω
+Vertical circle: top of a
+string needs T ≥ 0, so v^2 ≥ gr.
+Conical pendulum: T cos θ = mg,
+T sin θ = mrω^2
+### Centres of mass
+x̅ = Σ m x / Σ m
+Lamina: x̅ = ∫ xy dx / ∫ y dx
+Triangle: 2/3 along median from
+the vertex.
+Semicircular lamina: 4r/(3π)
+from the diameter.
+Hanging freely: centre of mass
+vertically below the pivot.
+
+# Statistics
+## Data
+### Averages and spread
+Mean x̅ = Σx/n = Σfx/Σf
+Variance:
+σ^2 = Σx^2/n - x̅^2
+    = Sxx/n
+Sxx = Σx^2 - (Σx)^2/n
+Std dev σ = √variance
+Median: (n+1)/2 th value
+Q1, Q3: n/4, 3n/4 (Edexcel:
+round up if not whole, average
+if whole)
+IQR = Q3 - Q1
+Interpolation for grouped data:
+ L + (pos - cf below)/f × width
+### Coding
+y = (x - a)/b
+x̅ = a + b y̅
+σx = b σy
+Adding a constant changes the
+mean, not the spread.
+### Outliers and diagrams
+Outlier (common rules):
+ < Q1 - 1.5 IQR or > Q3 + 1.5 IQR
+ or beyond mean ± 2σ (exam says)
+Histogram: area proportional to frequency
+ frequency density = f / width
+Box plot: min, Q1, Q2, Q3, max,
+outliers marked ×.
+Skew: Q3-Q2 > Q2-Q1 positive.
+Mean > median: positive skew.
+### Sampling
+Census: whole population.
+Sample: subset; frame = list.
+Simple random: numbered list,
+random numbers.
+Systematic: every k-th item,
+k = N/n, random start.
+Stratified: proportional to
+group sizes.
+Quota: interviewer fills groups
+(non-random, may be biased).
+Opportunity: whoever is
+available (cheap, biased).
+Cluster: random whole groups.
+## Probability
+### Rules
+P(A') = 1 - P(A)
+P(A or B) = P(A) + P(B) - P(A and B)
+Mutually exclusive: P(A and B) = 0
+Independent:
+ P(A and B) = P(A)P(B)
+Conditional:
+ P(A|B) = P(A and B)/P(B)
+Independent <=> P(A|B) = P(A)
+Bayes:
+P(A|B) = P(B|A)P(A)/P(B)
+### Counting
+n! arrangements of n items
+nPr = n!/(n-r)!
+nCr = n!/(r!(n-r)!)
+Repeated items: n!/(p! q!)
+## Distributions
+### Binomial B(n,p)
+Fixed n trials, independent,
+two outcomes, fixed p.
+P(X=r) = nCr p^r (1-p)^(n-r)
+E(X) = np
+Var(X) = np(1-p)
+Calculator: Distributions app,
+binomial, P(X ≤ x).
+P(X ≥ a) = 1 - P(X ≤ a-1)
+### Normal N(μ,σ^2)
+Z = (X - μ)/σ
+Symmetric about μ.
+68% within μ±σ
+95% within μ±2σ
+99.7% within μ±3σ
+Points of inflection at μ±σ.
+Key z-values:
+P(Z<z)  z
+0.90    1.2816
+0.95    1.6449
+0.975   1.9600
+0.99    2.3263
+0.995   2.5758
+### Normal approximation
+B(n,p) ≈ N(np, np(1-p))
+when n large, p near 0.5
+(np > 5 and n(1-p) > 5).
+Continuity correction:
+P(X ≤ 7) → P(Y < 7.5)
+P(X < 7) → P(Y < 6.5)
+P(X = 7) → P(6.5 < Y < 7.5)
+P(X ≥ 7) → P(Y > 6.5)
+### Poisson Po(λ) (FM)
+Events occur singly, randomly,
+independently, at a constant
+average rate.
+P(X=r) = e^-λ λ^r / r!
+E(X) = Var(X) = λ
+Sum of independent Poissons:
+Po(λ+μ).
+Scale the rate to the interval.
+### Geometric (FM)
+Number of trials to the first
+success:
+P(X=r) = (1-p)^(r-1) p
+P(X > r) = (1-p)^r
+E(X) = 1/p
+Var(X) = (1-p)/p^2
+Negative binomial (r-th success):
+P(X=x) = (x-1)C(r-1) p^r (1-p)^(x-r)
+E(X) = r/p, Var(X) = r(1-p)/p^2
+### Discrete uniform and E, Var
+E(X) = Σ x P(X=x)
+E(X^2) = Σ x^2 P(X=x)
+Var(X) = E(X^2) - (E(X))^2
+E(aX+b) = aE(X) + b
+Var(aX+b) = a^2 Var(X)
+Uniform on 1..n:
+E = (n+1)/2, Var = (n^2-1)/12
+Continuous (FM):
+E(X) = ∫ x f(x) dx
+F(x) = P(X ≤ x) = ∫ f
+### Sample mean (FM)
+X̅ ~ N(μ, σ^2/n)
+Central limit theorem: X̅ is
+approximately normal for large n,
+whatever X's distribution.
+Z = (x̅ - μ)/(σ/√n)
+Unbiased estimate of σ^2:
+s^2 = Sxx/(n-1)
+## Hypothesis testing
+### Method
+1. State H0 and H1 with the
+   parameter (p, μ, ρ, λ).
+2. State the distribution under
+   H0 and the significance level.
+3. Find the p-value or the
+   critical region.
+4. Compare. Conclude in context:
+   "sufficient evidence to
+   suggest..." not "proves".
+One-tailed: H1 p < or p >
+Two-tailed: H1 p =/= k: halve
+the significance level for
+each tail.
+Actual significance level =
+P(in critical region | H0).
+### Binomial test
+X ~ B(n, p) under H0.
+Critical region: P(X ≤ c) ≤ α
+(lower) or P(X ≥ c) ≤ α (upper),
+as close to α as possible.
+### Normal mean test
+X̅ ~ N(μ0, σ^2/n) under H0.
+z = (x̅ - μ0)/(σ/√n)
+Compare with 1.6449 (5% one
+tail) or 1.96 (5% two tail).
+### Correlation test
+H0: ρ = 0
+H1: ρ > 0, ρ < 0 or ρ =/= 0
+Compare |r| with the critical
+value for n.
+Critical values of r:
+n  5%    2.5%  1%    0.5%
+5  .8054 .8783 .9343 .9587
+6  .7293 .8114 .8822 .9172
+7  .6694 .7545 .8329 .8745
+8  .6215 .7067 .7887 .8343
+9  .5822 .6664 .7498 .7977
+10 .5494 .6319 .7155 .7646
+12 .4973 .5760 .6581 .7079
+15 .4409 .5140 .5923 .6411
+20 .3783 .4438 .5155 .5614
+25 .3365 .3961 .4622 .5052
+30 .3061 .3610 .4226 .4629
+40 .2638 .3120 .3665 .4026
+50 .2353 .2787 .3281 .3610
+(one-tail levels; double them
+for two-tailed tests)
+### Chi-squared (FM)
+X^2 = Σ (O - E)^2 / E
+Combine cells so each E ≥ 5.
+Contingency table:
+ E = row total × col total / total
+ df = (rows-1)(cols-1)
+Goodness of fit:
+ df = cells - 1 - parameters
+ estimated
+Critical values:
+df     5%   2.5%     1%
+1   3.841  5.024  6.635
+2   5.991  7.378  9.210
+3   7.815  9.348 11.345
+4   9.488 11.143 13.277
+5  11.070 12.833 15.086
+6  12.592 14.449 16.812
+7  14.067 16.013 18.475
+8  15.507 17.535 20.090
+9  16.919 19.023 21.666
+10 18.307 20.483 23.209
+## Regression
+### Correlation and regression
+Sxx = Σx^2 - (Σx)^2/n
+Syy = Σy^2 - (Σy)^2/n
+Sxy = Σxy - (Σx)(Σy)/n
+PMCC r = Sxy / √(Sxx Syy)
+-1 ≤ r ≤ 1
+Line y = a + bx:
+ b = Sxy/Sxx,  a = y̅ - b x̅
+Only predict y from x, within
+the data range (interpolation).
+Extrapolation is unreliable.
+Correlation is not causation.
+Coding does not change r.
+### Spearman's rank (FM)
+rs = 1 - 6Σd^2 / (n(n^2-1))
+d = difference in ranks
+Use for non-linear but monotonic
+data or for ranked data.
+### Exponential models
+y = ab^x → log y = log a + x log b
+y = ax^n → log y = log a + n log x
+Plot log y against x (or log x):
+gradient and intercept give the
+constants.
+## Large data set
+### Edexcel overview
+Check against your board's copy:
+details change between years.
+Edexcel LDS: Met Office weather
+data, daily, for May to October
+in 1987 and 2015.
+UK stations (5):
+ Camborne, Heathrow, Hurn,
+ Leeming, Leuchars
+Overseas stations (3):
+ Beijing, Jacksonville, Perth
+Overseas stations record fewer
+variables.
+### Stations
+Camborne: Cornwall, SW coast,
+mild, windy, wet.
+Heathrow: London, inland, the
+warmest UK station, low rain.
+Hurn: near Bournemouth, Dorset,
+south coast.
+Leeming: North Yorkshire,
+inland, cooler.
+Leuchars: Fife, east Scotland
+coast, the most northerly.
+Beijing: China, north. Hot summer, rain mostly in July and August (monsoon).
+Jacksonville: Florida, USA. Hot
+and humid, heavy summer storms.
+Perth: Western Australia, southern hemisphere. May to October is autumn and winter, so cooler and wetter.
+### Variables
+Daily mean temperature: °C
+Daily total rainfall: mm,
+ "tr" = trace, under 0.05 mm
+ (often treated as 0)
+Daily total sunshine: hours
+ (UK stations only)
+Daily mean wind direction and
+ windspeed: knots, also as a
+ Beaufort category
+Daily maximum gust: knots
+Daily maximum relative
+ humidity: %
+Daily mean total cloud cover:
+ oktas (eighths of the sky)
+Daily mean visibility:
+ decametres (1 dam = 10 m)
+Daily mean pressure: hPa
+"n/a": data not available.
+### Units and scales
+1 knot ≈ 1.15 mph ≈ 0.514 m/s
+Oktas: 0 clear sky to 8
+ overcast (9 = sky obscured)
+Visibility in dam:
+ 100 dam = 1 km. Fog when
+ visibility < 1 km.
+Beaufort (knots):
+0 calm          <1
+1 light air     1-3
+2 light breeze  4-6
+3 gentle breeze 7-10
+4 moderate      11-16
+5 fresh         17-21
+6 strong        22-27
+7 near gale     28-33
+8 gale          34-40
+9 strong gale   41-47
+10 storm        48-55
+11 violent      56-63
+12 hurricane    64+
+### Exam tips
+Know which stations are coastal
+or inland and north or south.
+Data cleaning: remove "n/a",
+decide what to do with "tr".
+Compare 1987 with 2015 with
+care: only 2 years, a sample.
+Southern-hemisphere seasons are
+reversed (Perth).
+Sampling questions: the dates
+make a natural sampling frame
+(184 days, 1 May to 31 Oct).
+Comment in context: e.g. higher
+humidity often with more cloud
+and rain.
+### Other boards
+These are summaries; check your
+specification.
+AQA (older exams): Family Food survey, average household purchases by region, 2001-2014.
+OCR A: Census data for local authorities in England and Wales (2001 and 2011), e.g. method of travel to work and ages.
+OCR B (MEI): several data sets
+that change; see the OCR site.
+
+# Further maths
+## Complex numbers
+### Basics
+i^2 = -1
+z = x + iy, z* = x - iy
+|z| = √(x^2+y^2)
+arg z = θ, -π < θ ≤ π
+ (check the quadrant)
+z = r(cos θ + i sin θ) = re^(iθ)
+z z* = |z|^2
+1/z = z*/|z|^2
+|z1z2| = |z1||z2|
+arg(z1z2) = arg z1 + arg z2
+arg(z1/z2) = arg z1 - arg z2
+Real polynomials: roots come in
+conjugate pairs.
+### De Moivre
+(r(cos θ + i sin θ))^n
+ = r^n (cos nθ + i sin nθ)
+z^n + z^-n = 2cos nθ
+z^n - z^-n = 2i sin nθ
+n-th roots of w = Re^(iα):
+ z = R^(1/n) e^(i(α+2πk)/n)
+ k = 0, 1, ..., n-1
+Roots of unity sum to 0 and form
+a regular n-gon.
+Euler: e^(iθ) = cos θ + i sin θ
+### Loci
+|z - a| = r: circle centre a
+|z - a| = |z - b|: perpendicular
+ bisector of a and b
+arg(z - a) = θ: half-line from a
+ (a excluded)
+arg((z-a)/(z-b)) = θ: arc
+|z - a| ≤ r: inside the disc
+## Matrices
+### 2×2 matrices
+M = (a b; c d)
+det M = ad - bc
+M^-1 = 1/det (d -b; -c a)
+(AB)^-1 = B^-1 A^-1
+det(AB) = det A det B
+|det| = area scale factor
+det < 0: orientation reversed
+Singular: det = 0
+### Transformations
+Rotation θ anticlockwise:
+ (cos θ  -sin θ)
+ (sin θ   cos θ)
+Reflection in y = x tan θ:
+ (cos 2θ   sin 2θ)
+ (sin 2θ  -cos 2θ)
+Enlargement scale k: (k 0; 0 k)
+Stretch x ×a: (a 0; 0 1)
+Shear x-fixed: (1 0; k 1)
+Columns are the images of the
+unit vectors i and j.
+MN means do N first.
+Invariant points: Mx = x
+Invariant line: image of any
+point lies on the line.
+### 3×3 matrices
+det = a(ei - fh) - b(di - fg)
+      + c(dh - eg)
+Inverse = adj(M)/det
+adj = transpose of cofactors
+3×3 rotations about the x, y or z
+axis keep that axis fixed.
+Three planes: det =/= 0 => unique
+point. det = 0: sheaf, prism,
+or no common point; check
+consistency.
+### Eigenvalues (FP)
+det(M - λI) = 0
+Eigenvector: (M - λI)v = 0
+Diagonalise: M = PDP^-1,
+ M^n = P D^n P^-1
+Symmetric: orthogonal P,
+ P^-1 = P^T
+Cayley-Hamilton: M satisfies
+its characteristic equation.
+## Series
+### Standard sums
+Σ r = n(n+1)/2
+Σ r^2 = n(n+1)(2n+1)/6
+Σ r^3 = n^2 (n+1)^2 / 4
+Σ (from k to n) = Σ(1..n) - Σ(1..k-1)
+Method of differences:
+f(r) - f(r+1) telescopes.
+### Maclaurin series
+f(x) = f(0) + f'(0)x
+ + f''(0)x^2/2! + ...
+e^x = 1 + x + x^2/2! + x^3/3! + ...
+ln(1+x) = x - x^2/2 + x^3/3 - ...
+ (-1 < x ≤ 1)
+sin x = x - x^3/3! + x^5/5! - ...
+cos x = 1 - x^2/2! + x^4/4! - ...
+(1+x)^n = 1 + nx + n(n-1)x^2/2! + ...
+ (|x| < 1)
+arctan x = x - x^3/3 + x^5/5 - ...
+Taylor about a:
+f(x) = f(a) + f'(a)(x-a) + ...
+### Proof by induction
+1. Basis: true for n = 1.
+2. Assume true for n = k.
+3. Show true for n = k+1.
+4. Conclusion: true for n = 1
+   and n=k => n=k+1, so true
+   for all positive integers n.
+Used for sums, divisibility
+(f(k+1) - m f(k) is divisible),
+matrix powers and recurrences.
+## Roots of polynomials
+### Roots
+Quadratic: α+β = -b/a, αβ = c/a
+Cubic ax^3+bx^2+cx+d:
+ Σα = -b/a
+ Σαβ = c/a
+ αβγ = -d/a
+Quartic: Σα = -b/a, Σαβ = c/a,
+ Σαβγ = -d/a, αβγδ = e/a
+α^2+β^2+γ^2 = (Σα)^2 - 2Σαβ
+Transform roots: substitute
+w = f(x), make x the subject,
+substitute back.
+## Hyperbolic functions
+### Definitions
+sinh x = (e^x - e^-x)/2
+cosh x = (e^x + e^-x)/2
+tanh x = sinh x / cosh x
+cosh^2 x - sinh^2 x = 1
+sinh 2x = 2 sinh x cosh x
+cosh 2x = cosh^2 x + sinh^2 x
+Osborn: swap trig to hyperbolic,
+change the sign of each product
+of two sines.
+arsinh x = ln(x + √(x^2+1))
+arcosh x = ln(x + √(x^2-1)), x≥1
+artanh x = (1/2) ln((1+x)/(1-x)),
+ |x| < 1
+### Calculus
+d/dx sinh x = cosh x
+d/dx cosh x = sinh x
+d/dx tanh x = sech^2 x
+d/dx arsinh x = 1/√(x^2+1)
+d/dx arcosh x = 1/√(x^2-1)
+d/dx artanh x = 1/(1-x^2)
+d/dx arcsin x = 1/√(1-x^2)
+d/dx arccos x = -1/√(1-x^2)
+d/dx arctan x = 1/(1+x^2)
+∫ 1/√(a^2-x^2) dx = arcsin(x/a)
+∫ 1/(a^2+x^2) dx = (1/a)arctan(x/a)
+∫ 1/√(x^2+a^2) dx = arsinh(x/a)
+∫ 1/√(x^2-a^2) dx = arcosh(x/a)
+∫ 1/(a^2-x^2) dx
+ = (1/2a) ln|(a+x)/(a-x)|
+## Further calculus
+### Volumes and more
+Volume about x-axis:
+ V = π ∫ y^2 dx
+About y-axis: V = π ∫ x^2 dy
+Parametric: V = π ∫ y^2 (dx/dt) dt
+Mean value = (1/(b-a)) ∫ f(x) dx
+Improper integral: replace the
+infinite limit with t, take the
+limit as t → ∞.
+Arc length (FP):
+ s = ∫ √(1 + (dy/dx)^2) dx
+Surface area (FP):
+ S = 2π ∫ y √(1 + (dy/dx)^2) dx
+Reduction formulae: by parts to
+link I_n with I_(n-1).
+### Polar coordinates
+x = r cos θ, y = r sin θ
+r^2 = x^2 + y^2
+Area = (1/2) ∫ r^2 dθ
+Tangent parallel to initial line:
+ d(r sin θ)/dθ = 0
+Perpendicular: d(r cos θ)/dθ = 0
+r = a: circle
+θ = α: half-line
+r = aθ: spiral
+r = a(1 + cos θ): cardioid
+## Differential equations
+### First order
+Integrating factor for
+dy/dx + P(x)y = Q(x):
+ IF = e^(∫P dx)
+ d/dx(y × IF) = Q × IF
+Separable: separate and
+integrate.
+### Second order
+ay'' + by' + cy = f(x)
+Auxiliary: am^2 + bm + c = 0
+Real distinct: Ae^(m1 x) + Be^(m2 x)
+Repeated: (A + Bx)e^(mx)
+Complex p±qi:
+ e^(px)(A cos qx + B sin qx)
+Particular integral by f(x):
+ k → λ;  ax+b → λx+μ
+ e^(kx) → λe^(kx)
+ sin/cos kx → λ cos kx + μ sin kx
+If the PI is in the CF, multiply
+by x.
+General = CF + PI
+SHM: x'' = -ω^2 x,
+ x = A cos ωt + B sin ωt
+ period 2π/ω
+Damping: b^2 > 4ac heavy,
+= critical, < light.
+## Further vectors
+### Lines and planes
+Line: r = a + λb
+Plane: r·n = a·n
+ or ax + by + cz = d
+ or r = a + λb + μc
+a·b = |a||b| cos θ
+ = a1b1 + a2b2 + a3b3
+Perpendicular <=> a·b = 0
+a × b = (a2b3-a3b2,
+ a3b1-a1b3, a1b2-a2b1)
+|a×b| = |a||b| sin θ
+Angle line-plane: sin θ = |b·n|/(|b||n|)
+Angle between planes: angle
+between normals.
+Point to plane distance:
+ |ax1+by1+cz1-d| / √(a^2+b^2+c^2)
+Skew lines distance:
+ |(a-c)·n| / |n|, n = b × d
+## Conics (FP1)
+### Conics
+Parabola y^2 = 4ax:
+ x = at^2, y = 2at
+ focus (a, 0), directrix x = -a
+Rectangular hyperbola xy = c^2:
+ x = ct, y = c/t
+Ellipse x^2/a^2 + y^2/b^2 = 1:
+ x = a cos t, y = b sin t
+ b^2 = a^2(1 - e^2)
+ foci (±ae, 0), x = ±a/e
+Hyperbola x^2/a^2 - y^2/b^2 = 1:
+ x = a cosh t, y = b sinh t
+ b^2 = a^2(e^2 - 1)
+ asymptotes y = ±bx/a
+## Numerical (FM)
+### Numerical methods
+Euler: y_(n+1) = y_n + h f(x_n, y_n)
+Midpoint:
+ y_(n+1) = y_(n-1) + 2h f(x_n, y_n)
+Simpson's rule (n even):
+∫ y dx ≈ h/3 (y0 + 4(y1+y3+...)
+ + 2(y2+y4+...) + yn)
+Interval bisection, linear
+interpolation:
+ x = a - f(a)(b-a)/(f(b)-f(a))
+
+# Physics
+## Constants
+### Constants
+g = 9.81 m s^-2
+c = 3.00×10^8 m s^-1
+e = 1.60×10^-19 C
+h = 6.63×10^-34 J s
+me = 9.11×10^-31 kg
+mp = 1.67×10^-27 kg
+u = 1.66×10^-27 kg
+NA = 6.02×10^23 mol^-1
+k = 1.38×10^-23 J K^-1
+R = 8.31 J mol^-1 K^-1
+G = 6.67×10^-11 N m^2 kg^-2
+ε0 = 8.85×10^-12 F m^-1
+μ0 = 4π×10^-7 H m^-1
+σ = 5.67×10^-8 W m^-2 K^-4
+1 eV = 1.60×10^-19 J
+Wien b = 2.90×10^-3 m K
+## Mechanics
+### Motion and forces
+SUVAT (constant a):
+ v = u + at, s = ut + (1/2)at^2
+ v^2 = u^2 + 2as, s = (1/2)(u+v)t
+F = ma = Δp/Δt
+p = mv, impulse = FΔt
+W = Fs cos θ
+Ek = (1/2)mv^2, ΔEp = mgΔh
+P = W/t = Fv
+Efficiency = useful / total
+Moment = Fd
+Density ρ = m/V
+Pressure p = F/A
+### Materials
+Hooke: F = kΔL
+Elastic energy = (1/2)FΔL = (1/2)kΔL^2
+Stress = F/A
+Strain = ΔL/L
+Young modulus E = stress/strain
+ = FL/(AΔL)
+Springs in series:
+ 1/k = 1/k1 + 1/k2
+Parallel: k = k1 + k2
+### Circular and SHM
+ω = 2π/T = 2πf = v/r
+a = v^2/r = ω^2 r
+F = mv^2/r
+SHM: a = -ω^2 x
+x = A cos ωt
+v = ±ω√(A^2 - x^2)
+vmax = ωA, amax = ω^2 A
+Spring: T = 2π√(m/k)
+Pendulum: T = 2π√(l/g)
+## Electricity
+### Circuits
+I = ΔQ/Δt
+V = W/Q
+R = V/I
+P = VI = I^2 R = V^2/R
+W = VIt
+ρ = RA/L
+Series: R = R1 + R2 + ...
+Parallel: 1/R = 1/R1 + 1/R2 + ...
+emf: ε = I(R + r)
+ V = ε - Ir
+Potential divider:
+ Vout = Vin × R2/(R1 + R2)
+I = nAvq
+### Capacitors
+C = Q/V
+C = ε0 εr A/d
+E = (1/2)QV = (1/2)CV^2 = (1/2)Q^2/C
+Time constant = RC
+Discharge: Q = Q0 e^(-t/RC)
+Charge: Q = Q0(1 - e^(-t/RC))
+Series: 1/C = 1/C1 + 1/C2
+Parallel: C = C1 + C2
+Time to halve: 0.69 RC
+## Waves
+### Waves and optics
+v = fλ
+T = 1/f
+Refractive index n = c/v
+n1 sin θ1 = n2 sin θ2
+Critical angle: sin C = n2/n1
+Fringe spacing w = λD/s
+Grating: d sin θ = nλ
+Stationary wave on string:
+ f = (1/2l)√(T/μ)
+Intensity I = P/A
+Path difference nλ:
+ constructive
+(n+(1/2))λ: destructive
+## Quantum and nuclear
+### Quantum
+E = hf = hc/λ
+hf = W + Ek(max)
+ W = work function
+de Broglie λ = h/p = h/(mv)
+eV = (1/2)mv^2 (accelerated electron)
+Energy levels:
+ hf = E1 - E2
+1 eV = 1.60×10^-19 J
+### Nuclear
+A = λN
+N = N0 e^(-λt)
+A = A0 e^(-λt)
+t(1/2) = ln 2 / λ
+E = mc^2
+1 u = 931.5 MeV
+Inverse square (γ):
+ I = k/x^2
+Nuclear radius: R = R0 A^(1/3)
+ R0 ≈ 1.2 fm
+Binding energy = mass defect × c^2
+## Fields
+### Gravitational fields
+F = Gm1m2/r^2
+g = F/m = GM/r^2
+V = -GM/r
+ΔW = mΔV
+g = -ΔV/Δr
+Orbits: T^2 = (4π^2/GM) r^3
+v = √(GM/r)
+Escape velocity = √(2GM/r)
+### Electric fields
+F = Q1Q2/(4πε0 r^2)
+E = F/Q = Q/(4πε0 r^2)
+Uniform: E = V/d
+V = Q/(4πε0 r)
+ΔW = QΔV
+E = -ΔV/Δr
+### Magnetic fields
+F = BIl sin θ
+F = BQv
+r = mv/(BQ) (circular path)
+Flux = BA cos θ
+Flux linkage = N × flux
+emf ε = -N Δ(flux)/Δt
+Rotating coil:
+ ε = BANω sin ωt
+Transformer:
+ Ns/Np = Vs/Vp
+ Efficiency = IsVs/(IpVp)
+Vrms = V0/√2, Irms = I0/√2
+## Thermal
+### Thermal physics
+Q = mcΔθ
+Q = mL
+pV = nRT = NkT
+pV = (1/3) N m (crms)^2
+Mean KE = (3/2)kT = 3RT/(2NA)
+T(K) = θ(°C) + 273
+Boyle: pV constant
+Charles: V/T constant
+Pressure law: p/T constant
+Stefan: L = 4πr^2 σT^4
+Wien: λmax T = 2.9×10^-3 m K

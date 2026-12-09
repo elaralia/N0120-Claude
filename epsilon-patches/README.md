@@ -2,7 +2,7 @@
 
 A patch for NumWorks' Epsilon 25.2.0 **userland** (the open-source half of
 the firmware; the kernel is closed and stays the official one). It changes
-six things:
+these things:
 
 1. **Installed apps survive a reset.** Stock Epsilon deletes external apps
    whenever it boots after anything but a crash (reset pin, power loss, the
@@ -44,9 +44,9 @@ six things:
    as if they had been typed; lines Epsilon can't parse or plot are
    skipped. Other apps can use the same block.
 5. **Home screen order for A-level Maths and Further Maths.** Calculation,
-   Claude, Grapher, Equations, Distributions, Statistics, Inference,
-   Regression, Sequences, Photos, xkcd, Python, Finance, Elements, Reboot,
-   then Settings last. External apps are placed by name
+   Grapher, Equations, Distributions, Claude, Algebra, Statistics,
+   Inference, Regression, Sequences, Photos, xkcd, Python, Finance,
+   Elements, Reboot, then Settings last. External apps are placed by name
    (`apps/home/controller.cpp`); an app that isn't installed is left out,
    and any other app goes after the listed ones, before Settings. The **0**
    key still jumps to the last icon (Settings).
@@ -54,6 +54,42 @@ six things:
    the home screen, set to English and United Kingdom
    (`apps_container_launch_on_boarding.cpp`). Both can still be changed in
    Settings, but go back to English / United Kingdom at every restart.
+
+7. **Grapher: any curve in x and y.** Equations such as x²+y²=25,
+   x³+y³=6xy or sin(x)=cos(y) are drawn as implicit curves, not only the
+   conics Epsilon already knew. The curve is found cell by cell on a small
+   pixel grid where the sign of lhs − rhs changes (cells where it jumps
+   across an asymptote are left out). They're drawn but can't be traced or
+   have their intersections calculated.
+8. **Equations: any system.** When Epsilon can't solve a system exactly
+   (anything non-linear, such as x²+y²=25 and y=x+1), it now solves it
+   numerically: up to 3 unknowns, by Gauss-Newton from a grid of starting
+   points with every unknown in −10..10, and lists every solution it finds.
+   The screen says the results are numerical and that more may exist.
+9. **Notes: a formula sheet on Shift then Ans.** In any app, press Shift
+   then Ans to open the notes and the same again (or Back at the top) to
+   close them. Menus cover Pure maths, Mechanics, Statistics (with the
+   Edexcel large data set: stations, variables, units, the Beaufort scale
+   and exam tips, plus notes on the other boards), Further maths and
+   Physics. Up/Down move, OK or Right opens and pages down, Back or Left
+   goes up. The text lives in `notes/notes.txt` (`#` headings make the
+   menus); `build.sh` turns it into `apps/n0120_notes_data.cpp` with
+   `notes/gen_notes.py`, which stops on any character the calculator font
+   doesn't have, so edit it and rebuild.
+   Notes don't open in exam mode.
+10. **Algebra: a CAS app.** Type an expression or an equation and press
+    EXE. Depending on what you type it lists: the simplified and expanded
+    forms; factorised (over the rationals, then with surds); partial
+    fractions and their integral (linear, repeated and one quadratic
+    factor); completed square and turning point; exact roots (or numerical
+    ones); the integral and derivative; prime factors of a number; and, for
+    an equation in several letters, each letter made the subject
+    (v²=u²+2as, F=GMm/r², T=2π√(l/g) and so on). OK on a result copies it
+    back into the input. Every letter is a variable, so units need their
+    `_` prefix here. The polynomial and partial-fraction work is exact
+    rational arithmetic in `apps/algebra/rat_poly.cpp`; the rest uses
+    Poincare. The app is hidden in exam mode, as calculators with a CAS
+    aren't allowed in UK exams.
 
 `epsilon-25.2.0-n0120-claude.patch` is the change, against `d49cc1d1f`
 ("build: version 25.2.0") on the `version-25` branch of
@@ -74,10 +110,10 @@ and python3; the Python packages go in a venv in `.venv/`.
 
 The external-apps flash area matches the official 25.2.0 userland:
 `0x90180000` in slot A, `0x90580000` in slot B. (The first version of this
-patch, with one 12x23 font, put it 64 KiB earlier.) External apps get 3 KB
-less RAM than on the official userland (147 KB), because the userland holds
-the handed-over results; `nwlink` reads the range from the calculator when
-it installs an app.
+patch, with one 12x23 font, put it 64 KiB earlier.) External apps get about
+4 KB less RAM than on the official userland (146 KB instead of 150 KB),
+because the userland holds the handed-over results and the notes screen;
+`nwlink` reads the range from the calculator when it installs an app.
 
 ## Flash
 

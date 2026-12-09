@@ -236,7 +236,8 @@ N0120-Claude/
 ├── shared/                 <- protocol + register map, compiled by both sides
 ├── bootloader-patches/     <- LibreCalc patch: USART1 + MPU regions 8-10, USB handoff
 ├── epsilon-patches/        <- Epsilon 25.2.0 userland: keep apps, bigger text, Distributions,
-│                              Claude results, home order, no language/country screens
+│                              Claude results, home order, no language/country screens,
+│                              implicit curves, any-equation solver, Notes, Algebra (CAS)
 ├── reboot-app/             <- "Reboot" app: crashes on purpose to restart the calculator
 ├── photos-app/             <- "Photos" app: gallery + full-screen viewer for the Stamp's photos
 ├── xkcd-app/               <- "xkcd" app: xkcd comics, downloaded and scaled by the Stamp
@@ -277,8 +278,11 @@ N0120-Claude/
 - **Epsilon deletes installed apps when it restarts** after anything but a
   crash. [epsilon-patches/](epsilon-patches/) has an Epsilon 25.2.0 userland
   that keeps them, draws all text bigger, lets Distributions solve an
-  interval with one bound fixed, and takes Calculator mode's results.
-  Untested on hardware.
+  interval with one bound fixed, and takes Calculator mode's results. It
+  also adds implicit curves in Grapher, a numerical solver for any system
+  in Equations, a formula sheet on **Shift** then **Ans**, and an Algebra
+  (CAS) app; Notes and Algebra are hidden in exam mode. Untested on
+  hardware.
 - **Lost the calculator's TX pad?** There's a single-wire mode that uses the
   RX pad only. It's untested on hardware so far. See
   [docs/single-wire.md](docs/single-wire.md).

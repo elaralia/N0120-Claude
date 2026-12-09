@@ -1,16 +1,2266 @@
+diff --git a/epsilon/apps/algebra/Makefile b/epsilon/apps/algebra/Makefile
+new file mode 100644
+index 000000000..5f93dd128
+--- /dev/null
++++ b/epsilon/apps/algebra/Makefile
+@@ -0,0 +1,11 @@
++SOURCES_apps += $(addprefix $(PATH_apps)/algebra/,$(addsuffix :-test, \
++  app.cpp \
++  cas.cpp \
++  main_controller.cpp \
++  rat_poly.cpp \
++  algebra_icon.png \
++))
++
++$(call depends_on_image,$(PATH_apps)/algebra/app.cpp,$(PATH_apps)/algebra/algebra_icon.png)
++
++$(call i18n_without_universal,algebra/i18n/base)
+diff --git a/epsilon/apps/algebra/algebra_icon.png b/epsilon/apps/algebra/algebra_icon.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..650998717ea35e7712ff16d82c0a3c69790bb4dc
+GIT binary patch
+literal 1588
+zcmV-42Fv-0P)<h;3K|Lk000e1NJLTq001`t001}$1^@s6S&d+m000I1Nkl<Zc%1E;
+zX>ij;7{-6On&zNwT3S*lX-&$Z&;vwNK%fO2U<AbBC=B2MayT9X4vwRsI9?;5G9#mY
+z5Mdal6$C*BtZ0kiFfs)><tS|$#I}?|OAAfgq)p<7PDB4qdL${N$?$y2|JiqU-)G<5
+zeRno1ayT3gf)vt@3|2jzcQ5?#3Loqq-fp?5t;ls}QLWLINU=LIkc2_o{<??@G-1tf
+z=eM{cgFr%S|HW+;1S(qUaJ%M$1!4%Es5PTmPltK#Zb2O(BYAWbgC37W8?Qht5m9yB
+zO5w>W4(+;1&CLd%`|z8%=`TOPfMF2=E;=rh=r}D&qoUZj;vb&{`c2%eN-McpC7eHc
+zlZvbL#Pn5=u`&@&FF9(Bj7KN+B4=B%Pks1J+@3El3%*MV%^dl;jHh0V2OzSS+~+>J
+z)o!Wmac8V6%j$h@uiJ==j#DsVsuloCosHwaUH7@oZXvE$yply94kT15!Pe*?Yh5AL
+zH>^Il>$f%6jNS$n&%ZYSg<493#m@I17f^Vrx=Y&jtGM_F)ht*&0J&0vrPjvQ_b>79
+zh1*@$zTd>@lf#(zR)0c5#nja_vSm#^C57fL?Za>4#?0tVNNCfNSE!{dTR%upZaR0H
+zO>bZDsgG{4q1-KWDsnQpm}Tn*5u;NG_|u0g*zuXs#eTrB2<ETqFW~HU2j8x~$mMfQ
+zYijd57rphl)96&>8Z34)*A`-}w+r}`(NUy~i4t&Xjf`hr)w{Iu`*+1oVfPB1o|e~(
+z>)7*^$%UV?B!P(NrlXQb1T$XKqY4vFi2UPK{Q1*WA6@kv9<904hblOBpj^O(DkaQV
+zu16$-kyEuKriKg3tFBx4aYGUQxE=L)L)rJu6|NT53b=%adNBPJJrm~l74Wu32bpUN
+zsjF%9%}X!gvA9O7oy@fbSZZwoerS46BvO%p`(^VLN(#C*cX<M@QbA>zg<W5`uD_Nz
+zd!&-1`>uKAR9C_4Ja_J|O7gPH-Ii6~u(Eq&`{M5fygs2wL&WF?s@<0Lh?EhlS9a;v
+zKYPwWl9G!6_<a3LDk{P{tmAd$rYw#}o1k>xs9418*9|Ty;a<ZlaYNF2^6>cRc5Qk@
+zhA?x50g<R(v%3n9hc-s1VCvEY0q1Z)<|hSAdO?RK=FZ(mVrn>JXZ7LW4<&Bfnm9R+
+zQBRz8e%owf%ry#3CM~%+L#epoe(LEBrA(cE1g*9bsnkaPMIHP0K8D#GDzNh?av`A-
+z=Dg7lnOs=y@Xk`sAHB(rPmS1Z!fc(M(Fc8U$Lj+?BC!(|ZYCww$l|4YQ7A2L?WRpX
+zg27OVN>z_s-avASk>?g>BasM?haN?4+Di#U#|cNLxWG(KW>aLY<kygsS;B;Qan5p)
+z2xhG?uyMKTJ!JO&;biY0?zEH3t&A9Xj`Z;-P^sz}JlMpsyn!x${C6dWtZnH4WX#Q_
+zudbZf*a}iojhy(qpXcI+PmCdDwD6E@sk5<teW4&)hj*4@NDdQ3OC2F&)(Qh#-p$8u
+zzhfI7ZYFKqNeqc4goV|*jC_Qq#;q^8IYX$fRsrzG!BplydjM#ft}VrNYFhR-sF=Jk
+z-i6=$^<^rr38#+30XsGnQF}{x<kBaFk)F}V`7M>&ShQpx!yd^;qp5Kb2Ds$_r?A$)
+zRVv|iV5cHiYBaNE=CRJ00&u(1%0~-Mv}@B>SB^&0lm|^FE!(rwxP42>;3N|nb939R
+z8y;?^{F=u3yBV!F6u%`RyZz3jX>5>UwaAF-d5bY)Pj^^1ZQMzxxUp%coP3cnR$%8h
+zait|asj5;F5m7_G{>7|bv$fN8b-Hp^zL_Q9%E}@+bJ`%_{C0=Z&>&&!mM1Y9dt<fA
+zuvlaiT#Dnsufsa5yJz=EOhvKO*2=M3Wt=^uXY;0sG&V{Eb|Qzv;Rv=rAED{_Mo`~=
+z-4_?AxGyeHA%>1$zXcka^#p(9Ab6tJQir&$f<Q!T|6QhKpbB*7x7#%rXad{vx6Nn3
+m&FIeOPOslM2LpmS75onfH2>R;H09X<0000<MNUMnLSTaTpAg~z
+
+literal 0
+HcmV?d00001
+
+diff --git a/epsilon/apps/algebra/app.cpp b/epsilon/apps/algebra/app.cpp
+new file mode 100644
+index 000000000..217015cec
+--- /dev/null
++++ b/epsilon/apps/algebra/app.cpp
+@@ -0,0 +1,33 @@
++#include "app.h"
++
++#include <apps/algebra/algebra_icon.h>
++#include <apps/i18n.h>
++
++namespace Algebra {
++
++I18n::Message App::Descriptor::name() const {
++  return I18n::Message::AlgebraApp;
++}
++
++I18n::Message App::Descriptor::upperName() const {
++  return I18n::Message::AlgebraAppCapital;
++}
++
++const Escher::Image* App::Descriptor::icon() const {
++  return ImageStore::AlgebraIcon;
++}
++
++App* App::Snapshot::unpack(Escher::Container* container) {
++  return new (container->currentAppBuffer()) App(this);
++}
++
++const App::Descriptor* App::Snapshot::descriptor() const {
++  constexpr static Descriptor s_descriptor;
++  return &s_descriptor;
++}
++
++App::App(Snapshot* snapshot)
++    : Shared::MathApp(snapshot, &m_mainController),
++      m_mainController(&m_modalViewController) {}
++
++}  // namespace Algebra
+diff --git a/epsilon/apps/algebra/app.h b/epsilon/apps/algebra/app.h
+new file mode 100644
+index 000000000..9aee647c5
+--- /dev/null
++++ b/epsilon/apps/algebra/app.h
+@@ -0,0 +1,37 @@
++#pragma once
++
++#include <apps/shared/math_app.h>
++
++#include "main_controller.h"
++
++/* N0120: Algebra, a CAS front end. Type an expression or an equation; it
++ * lists the simplified, expanded and factorised forms, partial fractions,
++ * the completed square, roots, derivative, integral, and an equation made
++ * the subject of each of its letters. Not available in exam mode. */
++
++namespace Algebra {
++
++class App : public Shared::MathApp {
++ public:
++  class Descriptor : public Escher::App::Descriptor {
++   public:
++    I18n::Message name() const override;
++    I18n::Message upperName() const override;
++    const Escher::Image* icon() const override;
++  };
++
++  class Snapshot : public Shared::SharedApp::Snapshot {
++   public:
++    App* unpack(Escher::Container* container) override;
++    const Descriptor* descriptor() const override;
++  };
++
++  static App* app() { return static_cast<App*>(Escher::App::app()); }
++
++ private:
++  App(Snapshot* snapshot);
++
++  MainController m_mainController;
++};
++
++}  // namespace Algebra
+diff --git a/epsilon/apps/algebra/cas.cpp b/epsilon/apps/algebra/cas.cpp
+new file mode 100644
+index 000000000..c3c7cf9b4
+--- /dev/null
++++ b/epsilon/apps/algebra/cas.cpp
+@@ -0,0 +1,1161 @@
++#include "cas.h"
++
++#include <poincare/src/expression/advanced_reduction.h>
++#include <poincare/src/expression/approximation.h>
++#include <poincare/src/expression/dimension.h>
++#include <poincare/src/expression/integer.h>
++#include <poincare/src/expression/k_tree.h>
++#include <poincare/src/expression/polynomial.h>
++#include <poincare/src/expression/rational.h>
++#include <poincare/src/expression/simplification.h>
++#include <poincare/src/expression/symbol.h>
++#include <poincare/src/expression/variables.h>
++#include <poincare/src/memory/tree_stack.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++
++#include <cmath>
++
++#include <poincare/context_with_parent.h>
++
++#include "rat_poly.h"
++
++using namespace Poincare;
++using namespace Poincare::Internal;
++
++namespace Algebra {
++
++namespace {
++
++constexpr int k_maxVariables = 6;
++constexpr int k_nameSize = 8;
++
++struct Output {
++  Result* results;
++  int max;
++  int count;
++};
++
++bool SameAsPrevious(const Output& out, const UserExpression& e) {
++  for (int i = 0; i < out.count; i++) {
++    if (!out.results[i].expression.isUninitialized() &&
++        out.results[i].expression.tree()->treeIsIdenticalTo(e.tree())) {
++      return true;
++    }
++  }
++  return false;
++}
++
++/* Adds a row; with skipDuplicate, a form identical to an earlier row is not
++ * shown again. */
++void Add(Output* out, const char* label, UserExpression e,
++         bool skipDuplicate = true) {
++  if (out->count >= out->max || e.isUninitialized() || e.isUndefined()) {
++    return;
++  }
++  if (e.tree()->isDep()) {
++    e = UserExpression::Builder(e.tree()->child(0));
++  }
++  if (skipDuplicate && SameAsPrevious(*out, e)) {
++    return;
++  }
++  Result* r = &out->results[out->count++];
++  strlcpy(r->label, label, k_labelSize);
++  r->expression = e;
++}
++
++UserExpression Simplified(const UserExpression& e,
++                          const ProjectionContext& ctx) {
++  bool failure = false;
++  UserExpression s = e.cloneAndSimplify(ctx, &failure);
++  return failure ? UserExpression() : s;
++}
++
++// --- Building user trees ---------------------------------------------------
++
++bool s_tooBig = false;
++
++Tree* PushInteger(int64_t v) {
++  if (v > INT32_MAX || v < INT32_MIN) {
++    s_tooBig = true;
++    v = 0;
++  }
++  return SharedTreeStack->pushInteger(static_cast<int32_t>(v));
++}
++
++// |r| as a user tree: n or n/d.
++Tree* PushAbsRat(Rat r) {
++  int64_t n = r.n < 0 ? -r.n : r.n;
++  if (r.d == 1) {
++    return PushInteger(n);
++  }
++  Tree* t = SharedTreeStack->pushDiv();
++  PushInteger(n);
++  PushInteger(r.d);
++  return t;
++}
++
++Tree* PushSymbol(const char* var) {
++  return SharedTreeStack->pushUserSymbol(var);
++}
++
++Tree* PushPower(const char* var, int power) {
++  if (power == 1) {
++    return PushSymbol(var);
++  }
++  Tree* t = SharedTreeStack->pushPow();
++  PushSymbol(var);
++  PushInteger(power);
++  return t;
++}
++
++/* buffer = prefix + var + suffix (no snprintf on the device's libc). */
++void FormatLabel(char* buffer, const char* prefix, const char* var,
++                 const char* suffix) {
++  buffer[0] = 0;
++  strlcat(buffer, prefix, k_labelSize);
++  strlcat(buffer, var, k_labelSize);
++  strlcat(buffer, suffix, k_labelSize);
++}
++
++UserExpression Expr(Tree* t) {
++  if (s_tooBig) {
++    t->removeTree();
++    return UserExpression();
++  }
++  return UserExpression::Builder(t);
++}
++
++/* A sum t0 ± t1 ± t2 ... of the given terms, negative[i] giving the sign of
++ * term i. Terms are cloned. */
++UserExpression SignedSum(int n, const UserExpression* terms,
++                         const bool* negative) {
++  if (n == 0) {
++    return Expr(PushInteger(0));
++  }
++  if (n == 1 && !negative[0]) {
++    return terms[0];
++  }
++  Tree* root = n > 1 ? SharedTreeStack->pushAdd(n) : nullptr;
++  for (int j = 0; j < n; j++) {
++    Tree* t = negative[j] ? SharedTreeStack->pushOpposite() : nullptr;
++    if (!root) root = t;
++    terms[j].tree()->cloneTree();
++  }
++  return Expr(root);
++}
++
++// |k| x^power
++UserExpression Monomial(Rat k, const char* var, int power) {
++  Rat a = k.n < 0 ? -k : k;
++  if (power == 0) {
++    return Expr(PushAbsRat(a));
++  }
++  if (a == Rat::Make(1)) {
++    return Expr(PushPower(var, power));
++  }
++  Tree* t = SharedTreeStack->pushMult(2);
++  PushAbsRat(a);
++  PushPower(var, power);
++  return Expr(t);
++}
++
++UserExpression PolyExpr(const Poly& p, const char* var) {
++  UserExpression terms[Poly::k_maxDegree + 1];
++  bool negative[Poly::k_maxDegree + 1];
++  int n = 0;
++  for (int i = p.deg; i >= 0; i--) {
++    if (p.c[i].isZero()) continue;
++    terms[n] = Monomial(p.c[i], var, i);
++    negative[n] = p.c[i].n < 0;
++    n++;
++  }
++  return SignedSum(n, terms, negative);
++}
++
++/* (q x - p)^m with integers q > 0. */
++UserExpression LinearFactor(Rat root, const char* var, int m) {
++  Poly lin = Poly::Linear(Rat::Make(root.d), -Rat::Make(root.n));
++  UserExpression base = PolyExpr(lin, var);
++  if (m == 1 || base.isUninitialized()) {
++    return base;
++  }
++  Tree* t = SharedTreeStack->pushPow();
++  base.tree()->cloneTree();
++  PushInteger(m);
++  return Expr(t);
++}
++
++/* coefficient × product of factors: k·f1·f2... as a tidy tree, with a
++ * fractional coefficient written as a fraction a·f1·f2/b and its sign as
++ * a leading minus. */
++UserExpression Product(Rat k, int n, const UserExpression* factors) {
++  bool negative = k.n < 0;
++  int64_t a = negative ? -k.n : k.n;
++  int64_t b = k.d;
++  int count = n + (a != 1 || n == 0 ? 1 : 0);
++  Tree* root = nullptr;
++  if (negative) root = SharedTreeStack->pushOpposite();
++  if (b != 1) {
++    Tree* d = SharedTreeStack->pushDiv();
++    if (!root) root = d;
++  }
++  if (count > 1) {
++    Tree* m = SharedTreeStack->pushMult(count);
++    if (!root) root = m;
++  }
++  if (a != 1 || n == 0) {
++    Tree* c = PushInteger(a);
++    if (!root) root = c;
++  }
++  for (int i = 0; i < n; i++) {
++    Tree* f = factors[i].tree()->cloneTree();
++    if (!root) root = f;
++  }
++  if (b != 1) {
++    PushInteger(b);
++  }
++  return Expr(root);
++}
++
++// --- Reading a reduced tree as a rational function of one variable --------
++
++bool ToRat(const Tree* t, Rat* r) {
++  if (!t->isRational()) return false;
++  IntegerHandler n = Rational::Numerator(t);
++  IntegerHandler d = Rational::Denominator(t);
++  if (!n.is<int>() || !d.is<int>()) return false;
++  *r = Rat::Make(n.to<int>(), d.to<int>());
++  return true;
++}
++
++bool ToRatFunc(const Tree* t, const char* var, RatFunc* out, int depth = 0) {
++  if (depth > 40 || Overflowed()) return false;
++  if (t->isDep()) {
++    return ToRatFunc(t->child(0), var, out, depth + 1);
++  }
++  Rat r;
++  if (ToRat(t, &r)) {
++    out->num = Poly::Constant(r);
++    out->den = Poly::Constant(Rat::Make(1));
++    return true;
++  }
++  if (t->isUserSymbol() && Symbol::IsNamed(t, var)) {
++    out->num = Poly::X();
++    out->den = Poly::Constant(Rat::Make(1));
++    return true;
++  }
++  if (t->isAdd() || t->isMult()) {
++    bool first = true;
++    for (const Tree* c : t->children()) {
++      RatFunc f;
++      if (!ToRatFunc(c, var, &f, depth + 1)) return false;
++      *out = first ? f : (t->isAdd() ? *out + f : *out * f);
++      first = false;
++    }
++    return !Overflowed();
++  }
++  if (t->isPow()) {
++    const Tree* e = t->child(1);
++    if (!e->isInteger()) return false;
++    IntegerHandler h = Rational::Numerator(e);
++    if (!h.is<int>()) return false;
++    int k = h.to<int>();
++    RatFunc base;
++    if (!ToRatFunc(t->child(0), var, &base, depth + 1)) return false;
++    if (k < 0) {
++      if (!Inverse(base, &base)) return false;
++      k = -k;
++    }
++    if (k > Poly::k_maxDegree) return false;
++    RatFunc p;
++    p.num = Poly::Constant(Rat::Make(1));
++    p.den = Poly::Constant(Rat::Make(1));
++    for (int i = 0; i < k; i++) p = p * base;
++    *out = p;
++    return !Overflowed();
++  }
++  return false;
++}
++
++// --- Variables -------------------------------------------------------------
++
++int Variables(const Tree* t, char names[][k_nameSize]) {
++  Tree* set = Variables::GetUserSymbols(t);
++  int n = 0;
++  for (const Tree* c : set->children()) {
++    if (n >= k_maxVariables) {
++      n++;
++      break;
++    }
++    Symbol::CopyName(c, names[n], k_nameSize);
++    n++;
++  }
++  set->removeTree();
++  return n;
++}
++
++// --- Forms of a rational function of one variable --------------------------
++
++UserExpression Factorised(const Poly& p, const char* var,
++                          bool* hasSurdQuadratic, Factorization* fOut) {
++  Factorization f;
++  if (!Factorize(p, &f)) return UserExpression();
++  *fOut = f;
++  UserExpression factors[Factorization::k_maxFactors + 1];
++  int n = 0;
++  for (int i = 0; i < f.numberOfRoots; i++) {
++    Rat root = f.rootNumerator[i] / f.rootDenominator[i];
++    factors[n++] = LinearFactor(root, var, f.multiplicity[i]);
++  }
++  if (f.rest.deg > 0) {
++    factors[n++] = PolyExpr(f.rest, var);
++  }
++  for (int i = 0; i < n; i++) {
++    if (factors[i].isUninitialized()) return UserExpression();
++  }
++  *hasSurdQuadratic = false;
++  if (f.rest.deg == 2) {
++    Rat a = f.rest.c[2], b = f.rest.c[1], c = f.rest.c[0];
++    Rat disc = b * b - Rat::Make(4) * a * c;
++    *hasSurdQuadratic = disc.n > 0;
++  }
++  return Product(f.content, n, factors);
++}
++
++/* The two roots (-b ± √D)/(2a) of a quadratic, simplified. */
++void QuadraticRoots(Rat a, Rat b, Rat c, const ProjectionContext& ctx,
++                    UserExpression* r1, UserExpression* r2) {
++  Rat disc = b * b - Rat::Make(4) * a * c;
++  for (int s = 0; s < 2; s++) {
++    // (-b + sign √disc) / (2a)
++    Tree* t = SharedTreeStack->pushDiv();
++    s == 0 ? SharedTreeStack->pushSub() : SharedTreeStack->pushAdd(2);
++    if ((-b).n < 0) {
++      SharedTreeStack->pushOpposite();
++    }
++    PushAbsRat(-b);
++    SharedTreeStack->pushSqrt();
++    PushAbsRat(disc);
++    PushAbsRat(Rat::Make(2) * a);
++    UserExpression e = Expr(t);
++    UserExpression simplified =
++        e.isUninitialized() ? e : Simplified(e, ctx);
++    (s == 0 ? *r1 : *r2) = simplified;
++  }
++}
++
++/* Real roots of p: exact where possible, else approximate. */
++void AddRoots(Output* out, const Poly& p, const char* var,
++              const ProjectionContext& ctx, const Poly* excluded) {
++  if (p.deg < 1) return;
++  Factorization f;
++  if (!Factorize(p, &f)) return;
++  char label[k_labelSize];
++  FormatLabel(label, "Root: ", var, " =");
++  for (int i = 0; i < f.numberOfRoots; i++) {
++    Rat root = f.rootNumerator[i] / f.rootDenominator[i];
++    if (excluded && excluded->eval(root).isZero()) continue;
++    UserExpression e;
++    if (root.n < 0) {
++      Tree* t = SharedTreeStack->pushOpposite();
++      PushAbsRat(root);
++      e = Expr(t);
++    } else {
++      e = Expr(PushAbsRat(root));
++    }
++    Add(out, label, e);
++  }
++  if (f.rest.deg == 2) {
++    Rat a = f.rest.c[2], b = f.rest.c[1], c = f.rest.c[0];
++    if ((b * b - Rat::Make(4) * a * c).n > 0) {
++      UserExpression r1, r2;
++      QuadraticRoots(a, b, c, ctx, &r1, &r2);
++      Add(out, label, r1);
++      Add(out, label, r2);
++    }
++    return;
++  }
++  if (f.rest.deg < 3) return;
++  // Approximate the remaining real roots, using the square-free part.
++  Poly sq = f.rest;
++  Poly g = Gcd(f.rest, f.rest.derivative());
++  if (g.deg > 0) {
++    Poly q, r;
++    DivMod(f.rest, g, &q, &r);
++    sq = q;
++  }
++  double bound = 1;
++  for (int i = 0; i < sq.deg; i++) {
++    bound = std::max(bound, std::fabs(sq.c[i].toDouble() / sq.lead().toDouble()));
++  }
++  bound += 1;
++  FormatLabel(label, "Root: ", var, " ≈");
++  constexpr int k_steps = 4000;
++  double x0 = -bound, y0 = sq.eval(x0);
++  for (int i = 1; i <= k_steps && out->count < out->max; i++) {
++    double x1 = -bound + 2 * bound * i / k_steps, y1 = sq.eval(x1);
++    if (y0 == 0 || (y0 < 0) != (y1 < 0)) {
++      double a = x0, b = x1, ya = y0;
++      for (int k = 0; k < 200 && ya != 0; k++) {
++        double m = (a + b) / 2, ym = sq.eval(m);
++        if ((ym < 0) == (ya < 0)) {
++          a = m;
++          ya = ym;
++        } else {
++          b = m;
++        }
++      }
++      Add(out, label, UserExpression::Builder<double>((a + b) / 2));
++    }
++    x0 = x1;
++    y0 = y1;
++  }
++}
++
++/* Partial fractions of num/den (den monic), and its integral. Returns false
++ * when den does not split into rational linear factors and at most one
++ * irreducible quadratic. */
++bool PartialFractions(const RatFunc& f, const char* var,
++                      const ProjectionContext& ctx, UserExpression* fractions,
++                      UserExpression* integral) {
++  constexpr int k_maxTerms = 2 * Poly::k_maxDegree + 4;
++  Poly quotient, remainder;
++  DivMod(f.num, f.den, &quotient, &remainder);
++  Factorization fd;
++  if (!Factorize(f.den, &fd) || (fd.rest.deg != 0 && fd.rest.deg != 2)) {
++    return false;
++  }
++  UserExpression terms[k_maxTerms], iterms[k_maxTerms];
++  bool negative[k_maxTerms], inegative[k_maxTerms];
++  int n = 0, in = 0;
++  // Polynomial part.
++  if (!quotient.isZero()) {
++    for (int i = quotient.deg; i >= 0; i--) {
++      if (quotient.c[i].isZero()) continue;
++      terms[n] = Monomial(quotient.c[i], var, i);
++      negative[n++] = quotient.c[i].n < 0;
++      Rat k = quotient.c[i] / Rat::Make(i + 1);
++      iterms[in] = Monomial(k, var, i + 1);
++      inegative[in++] = k.n < 0;
++    }
++  }
++  RatFunc linearSum;
++  linearSum.num = Poly();
++  linearSum.den = Poly::Constant(Rat::Make(1));
++  for (int i = 0; i < fd.numberOfRoots; i++) {
++    Rat r = fd.rootNumerator[i] / fd.rootDenominator[i];
++    int m = fd.multiplicity[i];
++    // g = den / (x - r)^m
++    Poly g = f.den;
++    Poly lin = Poly::Linear(Rat::Make(1), -r);
++    for (int k = 0; k < m; k++) {
++      Poly q, rr;
++      DivMod(g, lin, &q, &rr);
++      g = q;
++    }
++    // Taylor coefficients of remainder/g at r, up to order m-1.
++    Poly rs = Shift(remainder, r), gs = Shift(g, r);
++    Rat c[Poly::k_maxDegree + 1];
++    for (int k = 0; k < m; k++) {
++      Rat s = rs.c[k];
++      for (int j = 0; j < k; j++) s = s - c[j] * gs.c[k - j];
++      c[k] = s / gs.c[0];
++    }
++    for (int k = 0; k < m; k++) {
++      int power = m - k;
++      if (c[k].isZero()) continue;
++      // c / (x - r)^power = c q^power / (q x - p)^power
++      Rat scale = Rat::Make(1);
++      for (int j = 0; j < power; j++) scale = scale * Rat::Make(r.d);
++      Rat coef = c[k] * scale;
++      UserExpression lf = LinearFactor(r, var, power);
++      Rat a = coef.n < 0 ? -coef : coef;
++      // a / (q x - p)^power, a = an/ad: an / (ad (qx-p)^power)
++      UserExpression denFactors[1] = {lf};
++      UserExpression den =
++          Product(Rat::Make(a.d), 1, denFactors);  // ad (qx-p)^power
++      Tree* t = SharedTreeStack->pushDiv();
++      PushInteger(a.n);
++      den.tree()->cloneTree();
++      terms[n] = Expr(t);
++      negative[n++] = coef.n < 0;
++      // Integral of c/(x-r)^power.
++      if (power == 1) {
++        // c ln|q x - p|  (= c ln|x - r| + constant)
++        UserExpression lin1 = LinearFactor(r, var, 1);
++        Tree* ln = SharedTreeStack->pushLnUser();
++        SharedTreeStack->pushAbs();
++        lin1.tree()->cloneTree();
++        UserExpression lnExpr = Expr(ln);
++        UserExpression lnFactors[1] = {lnExpr};
++        Rat ac = c[k].n < 0 ? -c[k] : c[k];
++        iterms[in] = Product(ac, 1, lnFactors);
++        inegative[in++] = c[k].n < 0;
++      } else {
++        // -c / ((power-1)(x-r)^(power-1))
++        Rat ic = -c[k] / Rat::Make(power - 1);
++        Rat iscale = Rat::Make(1);
++        for (int j = 0; j < power - 1; j++) iscale = iscale * Rat::Make(r.d);
++        Rat icoef = ic * iscale;
++        Rat ia = icoef.n < 0 ? -icoef : icoef;
++        UserExpression ilf = LinearFactor(r, var, power - 1);
++        UserExpression iden[1] = {ilf};
++        UserExpression idenExpr = Product(Rat::Make(ia.d), 1, iden);
++        Tree* it = SharedTreeStack->pushDiv();
++        PushInteger(ia.n);
++        idenExpr.tree()->cloneTree();
++        iterms[in] = Expr(it);
++        inegative[in++] = icoef.n < 0;
++      }
++      RatFunc term;
++      term.num = Poly::Constant(c[k]);
++      term.den = Poly::Constant(Rat::Make(1));
++      for (int j = 0; j < power; j++) term.den = term.den * lin;
++      linearSum = linearSum + term;
++    }
++  }
++  bool integralOk = true;
++  if (fd.rest.deg == 2) {
++    // What is left is (A x + B) / (monic quadratic).
++    RatFunc rem;
++    rem.num = remainder;
++    rem.den = f.den;
++    RatFunc negSum = linearSum;
++    negSum.num = Rat::Make(-1) * negSum.num;
++    RatFunc left = rem + negSum;
++    if (left.den.deg != 2 || left.num.deg > 1) return false;
++    if (!left.num.isZero()) {
++      // Scale the quadratic to integer coefficients.
++      Poly qd = left.den;
++      Rat k = qd.makePrimitive();  // left.den = k · qd
++      Poly qn = (Rat::Make(1) / k) * left.num;
++      Rat content = qn.makePrimitive();
++      UserExpression qnExpr = PolyExpr(qn, var);
++      UserExpression qdExpr = PolyExpr(qd, var);
++      UserExpression parts[1] = {qnExpr};
++      bool neg = content.n < 0;
++      Rat ac = neg ? -content : content;
++      // ac · qn / qd, written (an qn) / (ad qd)
++      UserExpression numExpr = Product(Rat::Make(ac.n), 1, parts);
++      UserExpression dparts[1] = {qdExpr};
++      UserExpression denExpr = Product(Rat::Make(ac.d), 1, dparts);
++      Tree* t = SharedTreeStack->pushDiv();
++      numExpr.tree()->cloneTree();
++      denExpr.tree()->cloneTree();
++      terms[n] = Expr(t);
++      negative[n++] = neg;
++      // Integral: (A/2) ln(x^2+bx+c) + (B - A b/2)/√k arctan((x+b/2)/√k)
++      Rat A = left.num.c[1], B = left.num.c[0];
++      Rat b = left.den.c[1], c = left.den.c[0];
++      Rat kk = c - b * b / Rat::Make(4);
++      if (kk.n <= 0) {
++        integralOk = false;
++      } else {
++        if (!A.isZero()) {
++          Tree* ln = SharedTreeStack->pushLnUser();
++          PolyExpr(left.den, var).tree()->cloneTree();
++          UserExpression lnExpr = Expr(ln);
++          UserExpression lf[1] = {lnExpr};
++          Rat ha = A / Rat::Make(2);
++          iterms[in] = Product(ha.n < 0 ? -ha : ha, 1, lf);
++          inegative[in++] = ha.n < 0;
++        }
++        Rat coef = B - A * b / Rat::Make(2);
++        if (!coef.isZero()) {
++          // coef/√kk · arctan((x + b/2)/√kk), simplified by Poincare
++          Tree* t2 = SharedTreeStack->pushMult(2);
++          SharedTreeStack->pushDiv();
++          PushAbsRat(coef);
++          SharedTreeStack->pushSqrt();
++          PushAbsRat(kk);
++          SharedTreeStack->pushATan();
++          SharedTreeStack->pushDiv();
++          PolyExpr(Poly::Linear(Rat::Make(1), b / Rat::Make(2)), var)
++              .tree()
++              ->cloneTree();
++          SharedTreeStack->pushSqrt();
++          PushAbsRat(kk);
++          UserExpression at = Expr(t2);
++          ProjectionContext radians = ctx;
++          radians.m_angleUnit = AngleUnit::Radian;
++          iterms[in] = at.isUninitialized() ? at : Simplified(at, radians);
++          inegative[in++] = coef.n < 0;
++        }
++      }
++    }
++  }
++  for (int i = 0; i < n; i++) {
++    if (terms[i].isUninitialized()) return false;
++  }
++  *fractions = SignedSum(n, terms, negative);
++  *integral = UserExpression();
++  if (integralOk) {
++    for (int i = 0; i < in; i++) {
++      if (iterms[i].isUninitialized()) integralOk = false;
++    }
++    if (integralOk && in > 0) {
++      *integral = SignedSum(in, iterms, inegative);
++    }
++  }
++  return !Overflowed();
++}
++
++UserExpression CompletedSquare(const Poly& p, const char* var,
++                               UserExpression* vertex) {
++  Rat a = p.c[2], b = p.c[1], c = p.c[0];
++  Rat h = b / (Rat::Make(2) * a);
++  Rat k = c - b * b / (Rat::Make(4) * a);
++  // a (x + h)^2 + k
++  Tree* sq = SharedTreeStack->pushPow();
++  PolyExpr(Poly::Linear(Rat::Make(1), h), var).tree()->cloneTree();
++  PushInteger(2);
++  UserExpression square = Expr(sq);
++  if (square.isUninitialized()) return square;
++  UserExpression f[1] = {square};
++  UserExpression first = Product(a, 1, f);
++  UserExpression terms[2];
++  bool negative[2];
++  int n = 0;
++  if (first.tree()->isOpposite()) {
++    terms[n] = UserExpression::Builder(first.tree()->child(0));
++    negative[n++] = true;
++  } else {
++    terms[n] = first;
++    negative[n++] = false;
++  }
++  if (!k.isZero()) {
++    terms[n] = Expr(PushAbsRat(k));
++    negative[n++] = k.n < 0;
++  }
++  // Turning point (-h, k)
++  Tree* pt = SharedTreeStack->pushPoint();
++  if ((-h).n < 0) SharedTreeStack->pushOpposite();
++  PushAbsRat(-h);
++  if (k.n < 0) SharedTreeStack->pushOpposite();
++  PushAbsRat(k);
++  *vertex = Expr(pt);
++  return SignedSum(n, terms, negative);
++}
++
++// --- Numeric roots of any function of one variable -------------------------
++
++void AddNumericRoots(Output* out, const Tree* reduced, const char* var,
++                     const ProjectionContext& ctx) {
++  Tree* t = reduced->cloneTree();
++  Approximation::PrepareFunctionForApproximation(t, var, true);
++  Approximation::Context actx(ctx.m_angleUnit, ComplexFormat::Real);
++  char label[k_labelSize];
++  FormatLabel(label, "", var, " ≈ (in -10..10)");
++  constexpr int k_steps = 2000;
++  constexpr double lo = -10, hi = 10;
++  auto f = [&](double x) {
++    return Approximation::ToLocalContext<double>(t, &actx, x);
++  };
++  double x0 = lo, y0 = f(x0);
++  int found = 0;
++  for (int i = 1; i <= k_steps && out->count < out->max && found < 8; i++) {
++    double x1 = lo + (hi - lo) * i / k_steps, y1 = f(x1);
++    if (std::isfinite(y0) && std::isfinite(y1) &&
++        (y0 == 0 || (y0 < 0) != (y1 < 0))) {
++      double a = x0, b = x1, ya = y0;
++      for (int k = 0; k < 100 && ya != 0; k++) {
++        double m = (a + b) / 2, ym = f(m);
++        if (!std::isfinite(ym)) break;
++        if ((ym < 0) == (ya < 0)) {
++          a = m;
++          ya = ym;
++        } else {
++          b = m;
++        }
++      }
++      double root = (a + b) / 2;
++      double scale = std::max(1.0, std::fabs(y0) + std::fabs(y1));
++      // Skip sign changes across a pole.
++      if (std::fabs(f(root)) < 1e-6 * scale) {
++        if (std::fabs(root - std::round(root)) < 1e-9) {
++          root = std::round(root);
++        }
++        Add(out, label, UserExpression::Builder<double>(root + 0.0));
++        found++;
++      }
++    }
++    x0 = x1;
++    y0 = y1;
++  }
++  t->removeTree();
++}
++
++// --- Rearranging an equation for one variable ------------------------------
++
++UserExpression Beautified(Tree* system, const ProjectionContext& ctx) {
++  ProjectionContext c = ctx;
++  Simplification::BeautifyReduced(system, &c, Internal::Dimension::Scalar());
++  return UserExpression::Builder(system);
++}
++
++UserExpression EqualTo(const char* var, const UserExpression& value) {
++  Tree* t = SharedTreeStack->pushEqual();
++  PushSymbol(var);
++  const Tree* v = value.tree();
++  while (v->isDep()) v = v->child(0);
++  v->cloneTree();
++  return Expr(t);
++}
++
++bool Mentions(const Tree* t, const char* var) {
++  for (const Tree* d : t->selfAndDescendants()) {
++    if (d->isUserSymbol() && Symbol::IsNamed(d, var)) return true;
++  }
++  return false;
++}
++
++/* True if t is a polynomial in var (its other parts may be anything not
++ * involving var). Poincare's coefficient parser needs this. */
++bool RearrangeReduced(Output* out, const Tree* reduced, const char* var,
++                      const ProjectionContext& ctx);
++
++bool IsPolynomialIn(const Tree* t, const char* var, int depth = 0) {
++  if (depth > 40) return false;
++  if (!Mentions(t, var)) return true;
++  if (t->isUserSymbol()) return true;
++  if (t->isDep()) return IsPolynomialIn(t->child(0), var, depth + 1);
++  if (t->isAdd() || t->isMult()) {
++    for (const Tree* c : t->children()) {
++      if (!IsPolynomialIn(c, var, depth + 1)) return false;
++    }
++    return true;
++  }
++  if (t->isPow()) {
++    const Tree* e = t->child(1);
++    if (!e->isInteger() || Mentions(e, var)) return false;
++    IntegerHandler h = Rational::Numerator(e);
++    return h.is<int>() && h.to<int>() >= 0 && h.to<int>() <= 8 &&
++           IsPolynomialIn(t->child(0), var, depth + 1);
++  }
++  return false;
++}
++
++/* Solves reduced = 0 for var when it is a polynomial of degree 1 or 2 in
++ * var. Returns false if it is not. */
++bool RearrangeReduced(Output* out, const Tree* reduced, const char* var,
++                      const ProjectionContext& ctx) {
++  if (reduced->isDep()) reduced = reduced->child(0);
++  if (!Mentions(reduced, var) || !IsPolynomialIn(reduced, var)) return false;
++  Tree* coefs = PolynomialParser::GetReducedCoefficients(reduced, var);
++  if (!coefs) return false;
++  int degree = coefs->numberOfChildren() - 1;
++  bool usesVar = false;
++  for (const Tree* c : coefs->children()) {
++    Tree* s = Variables::GetUserSymbols(c);
++    for (const Tree* v : s->children()) {
++      if (Symbol::IsNamed(v, var)) usesVar = true;
++    }
++    s->removeTree();
++  }
++  if (usesVar || degree < 1 || degree > 2) {
++    coefs->removeTree();
++    return false;
++  }
++  char label[k_labelSize];
++  FormatLabel(label, "Make ", var, " the subject");
++  UserExpression c[3];
++  for (int i = 0; i <= degree; i++) {
++    c[i] = Beautified(coefs->child(i)->cloneTree(), ctx);
++  }
++  coefs->removeTree();
++  if (degree == 1) {
++    // var = -c0/c1
++    Tree* t = SharedTreeStack->pushDiv();
++    SharedTreeStack->pushOpposite();
++    c[0].tree()->cloneTree();
++    c[1].tree()->cloneTree();
++    UserExpression v = Expr(t);
++    if (!v.isUninitialized()) {
++      Add(out, label, EqualTo(var, Simplified(v, ctx)));
++    }
++    return true;
++  }
++  if (c[1].tree()->isZero()) {
++    // var = ±√(-c0/c2)
++    Tree* t = SharedTreeStack->pushSqrt();
++    SharedTreeStack->pushDiv();
++    SharedTreeStack->pushOpposite();
++    c[0].tree()->cloneTree();
++    c[2].tree()->cloneTree();
++    UserExpression root = Expr(t);
++    if (root.isUninitialized()) return true;
++    root = Simplified(root, ctx);
++    if (root.isUninitialized()) return true;
++    Add(out, label, EqualTo(var, root));
++    Tree* m = SharedTreeStack->pushOpposite();
++    root.tree()->cloneTree();
++    Add(out, label, EqualTo(var, Expr(m)));
++    return true;
++  }
++  // var = (-c1 ± √(c1² - 4 c2 c0)) / (2 c2)
++  for (int s = 0; s < 2; s++) {
++    Tree* t = SharedTreeStack->pushDiv();
++    s == 0 ? SharedTreeStack->pushAdd(2) : SharedTreeStack->pushSub();
++    SharedTreeStack->pushOpposite();
++    c[1].tree()->cloneTree();
++    SharedTreeStack->pushSqrt();
++    SharedTreeStack->pushSub();
++    SharedTreeStack->pushPow();
++    c[1].tree()->cloneTree();
++    PushInteger(2);
++    SharedTreeStack->pushMult(3);
++    PushInteger(4);
++    c[2].tree()->cloneTree();
++    c[0].tree()->cloneTree();
++    SharedTreeStack->pushMult(2);
++    PushInteger(2);
++    c[2].tree()->cloneTree();
++    UserExpression v = Expr(t);
++    if (!v.isUninitialized()) {
++      Add(out, label, EqualTo(var, Simplified(v, ctx)));
++    }
++  }
++  return true;
++}
++
++bool IsSubject(const Tree* side, const Tree* other, const char* var) {
++  return side->isUserSymbol() && Symbol::IsNamed(side, var) &&
++         !Mentions(other, var);
++}
++
++/* Makes var the subject of the equation in. Tries lhs - rhs, then clears a
++ * denominator var^k, then squares both sides to remove a root. */
++void Rearrange(Output* out, const Tree* in, const char* var,
++               const ProjectionContext& ctx) {
++  if (IsSubject(in->child(0), in->child(1), var) ||
++      IsSubject(in->child(1), in->child(0), var)) {
++    return;
++  }
++  for (int squared = 0; squared < 2; squared++) {
++    for (int k = 0; k <= 2; k++) {
++      Tree* t = SharedTreeStack->pushMult(2);
++      SharedTreeStack->pushSub();
++      for (int side = 0; side < 2; side++) {
++        if (squared) SharedTreeStack->pushPow();
++        in->child(side)->cloneTree();
++        if (squared) PushInteger(2);
++      }
++      SharedTreeStack->pushPow();
++      PushSymbol(var);
++      PushInteger(k);
++      ProjectionContext pctx = ctx;
++      /* In real mode sqrt(x)^2 stays as it is in case x < 0; squaring is
++       * only a way to find candidates, so allow it. */
++      if (squared) pctx.m_complexFormat = ComplexFormat::Cartesian;
++      Simplification::ProjectAndReduce(t, &pctx);
++      AdvancedReduction::DeepExpandAlgebraic(t);
++      Simplification::ReduceSystem(t, false);
++#if !PLATFORM_DEVICE
++      if (getenv("N0120_ALGEBRA_DEBUG")) {
++        char b[256];
++        Beautified(t->cloneTree(), ctx).serialize(b);
++        printf("  [%s sq=%d k=%d: %s]\n", var, squared, k, b);
++      }
++#endif
++      bool done = RearrangeReduced(out, t, var, ctx);
++      t->removeTree();
++      if (done) return;
++    }
++  }
++}
++
++// --- Derivative ------------------------------------------------------------
++
++UserExpression Derivative(const UserExpression& f, const char* var,
++                          const ProjectionContext& ctx) {
++  // diff(f, var, var)
++  Tree* t = SharedTreeStack->pushDiff();
++  PushSymbol(var);
++  PushSymbol(var);
++  PushInteger(1);
++  f.tree()->cloneTree();
++  UserExpression d = Expr(t);
++  return d.isUninitialized() ? d : Simplified(d, ctx);
++}
++
++/* num/den with integer coefficients and a positive leading coefficient in
++ * the denominator. */
++UserExpression RatFuncExpr(const RatFunc& rf, const char* var,
++                           bool factorDenominator = false) {
++  if (rf.den.deg <= 0) {
++    return PolyExpr((Rat::Make(1) / rf.den.lead()) * rf.num, var);
++  }
++  Poly n = rf.num, d = rf.den;
++  Rat kd = d.makePrimitive();  // rf.den = kd·d
++  n = (Rat::Make(1) / kd) * n;
++  Rat kn = n.makePrimitive();  // = kn·n/d
++  UserExpression ne = PolyExpr(n, var), de;
++  if (factorDenominator) {
++    bool surd;
++    Factorization fo;
++    de = Factorised(d, var, &surd, &fo);
++  }
++  if (de.isUninitialized()) de = PolyExpr(d, var);
++  if (ne.isUninitialized() || de.isUninitialized()) return UserExpression();
++  bool negative = kn.n < 0;
++  Rat a = negative ? -kn : kn;
++  UserExpression nf[1] = {ne}, df[1] = {de};
++  UserExpression top = Product(Rat::Make(a.n), 1, nf);
++  UserExpression bottom = Product(Rat::Make(a.d), 1, df);
++  Tree* t = negative ? SharedTreeStack->pushOpposite() : nullptr;
++  Tree* div = SharedTreeStack->pushDiv();
++  top.tree()->cloneTree();
++  bottom.tree()->cloneTree();
++  return Expr(t ? t : div);
++}
++
++}  // namespace
++
++int Compute(const UserExpression& input, const ProjectionContext& context,
++            Result* results, int maxResults) {
++  Output out{results, maxResults, 0};
++  s_tooBig = false;
++  ClearOverflow();
++  ProjectionContext ctx = context;
++  ctx.m_symbolic = SymbolicComputation::KeepAllSymbols;
++  ctx.m_complexFormat = ComplexFormat::Real;
++
++  const Tree* in = input.tree();
++  bool isEquation = in->isEqual();
++
++  // f: the expression, or lhs - rhs for an equation.
++  UserExpression f;
++  if (isEquation) {
++    Tree* t = SharedTreeStack->pushSub();
++    in->child(0)->cloneTree();
++    in->child(1)->cloneTree();
++    f = UserExpression::Builder(t);
++  } else {
++    f = input;
++  }
++
++  char names[k_maxVariables][k_nameSize];
++  int nv = Variables(f.tree(), names);
++
++  // Reduced form, used by the polynomial and calculus steps.
++  Tree* reduced = f.tree()->cloneTree();
++  ProjectionContext pctx = ctx;
++  Simplification::ProjectAndReduce(reduced, &pctx);
++
++  // A rational function of a single letter gets exact forms of its own.
++  RatFunc rf;
++  bool rational = false;
++  const char* x = nv == 1 ? names[0] : nullptr;
++  if (x) {
++    rational = ToRatFunc(reduced, x, &rf) && !Overflowed();
++    if (rational) {
++      rf.normalize();
++      rational = !Overflowed();
++    }
++    ClearOverflow();
++  }
++
++  UserExpression simplified = Simplified(input, ctx);
++  if (rational && !isEquation) {
++    UserExpression exact = RatFuncExpr(rf, x);
++    Add(&out, "Simplified", exact.isUninitialized() ? simplified : exact,
++        false);
++  } else {
++    Add(&out, isEquation ? "Simplified equation" : "Simplified", simplified,
++        false);
++  }
++
++  if (!isEquation && !(rational && rf.den.deg >= 1)) {
++    // Expanded
++    Tree* e = reduced->cloneTree();
++    AdvancedReduction::DeepExpandAlgebraic(e);
++    Simplification::ReduceSystem(e, false);
++    AdvancedReduction::DeepExpandAlgebraic(e);
++    Add(&out, "Expanded", Beautified(e, ctx));
++  }
++
++  if (nv == 0 && !isEquation) {
++    // A number: decimal value and prime factors.
++    UserExpression approx = input.cloneAndApproximate<double>(ctx);
++    Add(&out, "Decimal", approx);
++    if (!simplified.isUninitialized() && simplified.tree()->isInteger()) {
++      Tree* t = SharedTreeStack->pushFactor();
++      simplified.tree()->cloneTree();
++      UserExpression fac = Simplified(UserExpression::Builder(t), ctx);
++      Add(&out, "Prime factors", fac);
++    }
++  }
++
++  if (x) {
++    if (isEquation) {
++      if (rational && rf.num.deg >= 1) {
++        AddRoots(&out, rf.num, x, ctx, &rf.den);
++      } else if (!rational) {
++        AddNumericRoots(&out, reduced, x, ctx);
++      }
++    } else if (rational) {
++      bool surd = false;
++      Factorization fn, fd;
++      UserExpression num = Factorised(rf.num, x, &surd, &fn);
++      UserExpression factorised = num;
++      bool changed =
++          fn.numberOfRoots > 0 || (fn.content != Rat::Make(1) &&
++                                   fn.content != Rat::Make(-1));
++      if (rf.den.deg >= 1 && !num.isUninitialized()) {
++        bool s2;
++        UserExpression den = Factorised(rf.den, x, &s2, &fd);
++        if (!den.isUninitialized()) {
++          Tree* t = SharedTreeStack->pushDiv();
++          num.tree()->cloneTree();
++          den.tree()->cloneTree();
++          factorised = Expr(t);
++          changed = changed || fd.numberOfRoots > 0;
++        }
++      }
++      if (changed) {
++        Add(&out, "Factorised", factorised);
++      }
++      if (surd && rf.den.deg < 1) {
++        // Over the reals: a (x - r1)(x - r2) for the quadratic part.
++        Rat a = fn.rest.c[2], b = fn.rest.c[1], c = fn.rest.c[0];
++        UserExpression r1, r2;
++        QuadraticRoots(a, b, c, ctx, &r1, &r2);
++        if (!r1.isUninitialized() && !r2.isUninitialized()) {
++          UserExpression factors[Factorization::k_maxFactors + 2];
++          int n = 0;
++          for (int i = 0; i < fn.numberOfRoots; i++) {
++            factors[n++] = LinearFactor(
++                fn.rootNumerator[i] / fn.rootDenominator[i], x,
++                fn.multiplicity[i]);
++          }
++          for (int s = 0; s < 2; s++) {
++            const Tree* root = (s == 0 ? r2 : r1).tree();
++            // x - r, or x + r' when r = -r'
++            Tree* t = root->isOpposite() ? SharedTreeStack->pushAdd(2)
++                                         : SharedTreeStack->pushSub();
++            PushSymbol(x);
++            (root->isOpposite() ? root->child(0) : root)->cloneTree();
++            factors[n++] = Expr(t);
++          }
++          Add(&out, "Factorised (surds)", Product(fn.content * a, n, factors));
++        }
++      }
++      if (rf.den.deg >= 1) {
++        UserExpression fractions, integral;
++        if (PartialFractions(rf, x, ctx, &fractions, &integral)) {
++          Add(&out, "Partial fractions", fractions);
++          char label[k_labelSize];
++          FormatLabel(label, "∫ d", x, "  (+c)");
++          Add(&out, label, integral);
++        }
++      } else {
++        if (rf.num.deg == 2 && !rf.num.c[1].isZero()) {
++          UserExpression vertex;
++          Add(&out, "Completed square", CompletedSquare(rf.num, x, &vertex));
++          Add(&out, "Turning point", vertex);
++        }
++        // Integral of a polynomial.
++        Poly ip;
++        for (int i = rf.num.deg; i >= 0; i--) {
++          ip.c[i + 1] = rf.num.c[i] / Rat::Make(i + 1);
++        }
++        ip.deg = rf.num.deg + 1;
++        ip.trim();
++        if (!Overflowed() && rf.num.deg >= 0) {
++          char label[k_labelSize];
++          FormatLabel(label, "∫ d", x, "  (+c)");
++          Add(&out, label, PolyExpr(ip, x));
++        }
++      }
++      AddRoots(&out, rf.num, x, ctx, &rf.den);
++      // Derivative (N'D - ND')/D^2
++      RatFunc d;
++      d.num = rf.num.derivative() * rf.den - rf.num * rf.den.derivative();
++      d.den = rf.den * rf.den;
++      d.normalize();
++      char label[k_labelSize];
++      FormatLabel(label, "d/d", x, "");
++      if (!Overflowed()) {
++        Add(&out, label, RatFuncExpr(d, x, true), false);
++      }
++      ClearOverflow();
++    } else {
++      char label[k_labelSize];
++      FormatLabel(label, "d/d", x, "");
++      Add(&out, label, Derivative(f, x, ctx), false);
++    }
++  }
++
++#if !PLATFORM_DEVICE
++  if (getenv("N0120_ALGEBRA_DEBUG")) {
++    char b[256];
++    Beautified(reduced->cloneTree(), ctx).serialize(b);
++    printf("  [nv=%d reduced=%s simplified=%d]\n", nv, b,
++           !simplified.isUninitialized());
++  }
++#endif
++  if (isEquation && nv > 1 && nv <= k_maxVariables) {
++    for (int i = 0; i < nv; i++) {
++      Rearrange(&out, in, names[i], ctx);
++    }
++  }
++
++  if (!isEquation && nv > 1 && nv <= k_maxVariables) {
++    for (int i = 0; i < nv && i < 2; i++) {
++      char label[k_labelSize];
++      FormatLabel(label, "d/d", names[i], " (partial)");
++      Add(&out, label, Derivative(f, names[i], ctx), false);
++    }
++  }
++
++  reduced->removeTree();
++  return out.count;
++}
++
++}  // namespace Algebra
++
++#if !PLATFORM_DEVICE
++#include <poincare/exception_checkpoint.h>
++#include <stdlib.h>
++
++namespace Algebra {
++/* Simulator test: N0120_ALGEBRA_TEST names a file with one input per line;
++ * prints every result. */
++void RunTestFile() {
++  const char* path = getenv("N0120_ALGEBRA_TEST");
++  if (!path) return;
++  FILE* file = fopen(path, "r");
++  if (!file) return;
++  char line[256];
++  while (fgets(line, sizeof(line), file)) {
++    line[strcspn(line, "\r\n")] = 0;
++    if (!line[0]) continue;
++    printf("== %s\n", line);
++    ExceptionCheckpoint ecp;
++    if (ExceptionRun(ecp)) {
++      StrictUnitContext strict(&k_emptySymbolContext);
++      UserExpression input = UserExpression::Parse(line, strict);
++      if (input.isUninitialized()) {
++        printf("  (parse error)\n");
++        continue;
++      }
++      ProjectionContext ctx = {.m_angleUnit = AngleUnit::Radian,
++                               .m_context = strict};
++      Result results[k_maxResults];
++      int n = Compute(input, ctx, results, k_maxResults);
++      for (int i = 0; i < n; i++) {
++        char buffer[512];
++        results[i].expression.serialize(buffer);
++        printf("  %-26s %s\n", results[i].label, buffer);
++      }
++    } else {
++      printf("  (exception)\n");
++    }
++  }
++  fclose(file);
++  fflush(stdout);
++}
++}  // namespace Algebra
++#endif
+diff --git a/epsilon/apps/algebra/cas.h b/epsilon/apps/algebra/cas.h
+new file mode 100644
+index 000000000..8ea2d795e
+--- /dev/null
++++ b/epsilon/apps/algebra/cas.h
+@@ -0,0 +1,25 @@
++#pragma once
++
++#include <poincare/projection_context.h>
++#include <poincare/user_expression.h>
++
++/* The Algebra app's engine: from one input, the forms a CAS would give
++ * (simplified, expanded, factorised, partial fractions, completed square,
++ * roots, derivative, integral, rearrangements of an equation). */
++
++namespace Algebra {
++
++constexpr int k_maxResults = 16;
++constexpr int k_labelSize = 40;
++
++struct Result {
++  char label[k_labelSize];
++  Poincare::UserExpression expression;
++};
++
++/* Must run inside an ExceptionCheckpoint. Returns the number of results. */
++int Compute(const Poincare::UserExpression& input,
++            const Poincare::ProjectionContext& context, Result* results,
++            int maxResults);
++
++}  // namespace Algebra
+diff --git a/epsilon/apps/algebra/i18n/base.de.i18n b/epsilon/apps/algebra/i18n/base.de.i18n
+new file mode 100644
+index 000000000..8b4a831f0
+--- /dev/null
++++ b/epsilon/apps/algebra/i18n/base.de.i18n
+@@ -0,0 +1,3 @@
++AlgebraApp = "Algebra"
++AlgebraAppCapital = "ALGEBRA"
++AlgebraHint = "Ausdruck oder Gleichung\neingeben, dann EXE.\nOK auf einem Ergebnis\nübernimmt es."
+diff --git a/epsilon/apps/algebra/i18n/base.en.i18n b/epsilon/apps/algebra/i18n/base.en.i18n
+new file mode 100644
+index 000000000..e13787578
+--- /dev/null
++++ b/epsilon/apps/algebra/i18n/base.en.i18n
+@@ -0,0 +1,3 @@
++AlgebraApp = "Algebra"
++AlgebraAppCapital = "ALGEBRA"
++AlgebraHint = "Type an expression or\nequation, then EXE.\nOK on a result copies\nit into the input."
+diff --git a/epsilon/apps/algebra/i18n/base.es.i18n b/epsilon/apps/algebra/i18n/base.es.i18n
+new file mode 100644
+index 000000000..48dc093a6
+--- /dev/null
++++ b/epsilon/apps/algebra/i18n/base.es.i18n
+@@ -0,0 +1,3 @@
++AlgebraApp = "Álgebra"
++AlgebraAppCapital = "ÁLGEBRA"
++AlgebraHint = "Escriba una expresión\no ecuación y pulse EXE.\nOK sobre un resultado\nlo copia."
+diff --git a/epsilon/apps/algebra/i18n/base.fr.i18n b/epsilon/apps/algebra/i18n/base.fr.i18n
+new file mode 100644
+index 000000000..bfb4612e0
+--- /dev/null
++++ b/epsilon/apps/algebra/i18n/base.fr.i18n
+@@ -0,0 +1,3 @@
++AlgebraApp = "Algèbre"
++AlgebraAppCapital = "ALGÈBRE"
++AlgebraHint = "Tapez une expression\nou une équation, puis\nEXE. OK sur un résultat\nle recopie."
+diff --git a/epsilon/apps/algebra/i18n/base.it.i18n b/epsilon/apps/algebra/i18n/base.it.i18n
+new file mode 100644
+index 000000000..71a02891d
+--- /dev/null
++++ b/epsilon/apps/algebra/i18n/base.it.i18n
+@@ -0,0 +1,3 @@
++AlgebraApp = "Algebra"
++AlgebraAppCapital = "ALGEBRA"
++AlgebraHint = "Scrivi un'espressione\no un'equazione e premi\nEXE. OK su un risultato\nlo copia."
+diff --git a/epsilon/apps/algebra/i18n/base.nl.i18n b/epsilon/apps/algebra/i18n/base.nl.i18n
+new file mode 100644
+index 000000000..f0a7a44ee
+--- /dev/null
++++ b/epsilon/apps/algebra/i18n/base.nl.i18n
+@@ -0,0 +1,3 @@
++AlgebraApp = "Algebra"
++AlgebraAppCapital = "ALGEBRA"
++AlgebraHint = "Typ een uitdrukking of\nvergelijking, dan EXE.\nOK op een resultaat\nkopieert het."
+diff --git a/epsilon/apps/algebra/i18n/base.pt.i18n b/epsilon/apps/algebra/i18n/base.pt.i18n
+new file mode 100644
+index 000000000..c256c0fd6
+--- /dev/null
++++ b/epsilon/apps/algebra/i18n/base.pt.i18n
+@@ -0,0 +1,3 @@
++AlgebraApp = "Álgebra"
++AlgebraAppCapital = "ÁLGEBRA"
++AlgebraHint = "Escreva uma expressão\nou equação e prima EXE.\nOK num resultado\ncopia-o."
+diff --git a/epsilon/apps/algebra/main_controller.cpp b/epsilon/apps/algebra/main_controller.cpp
+new file mode 100644
+index 000000000..daf7bdc0a
+--- /dev/null
++++ b/epsilon/apps/algebra/main_controller.cpp
+@@ -0,0 +1,243 @@
++#include "main_controller.h"
++
++#include <apps/global_preferences.h>
++#include <apps/i18n.h>
++#include <escher/container.h>
++#include <escher/palette.h>
++#include <poincare/context_with_parent.h>
++#include <poincare/exception_checkpoint.h>
++#include <poincare/preferences.h>
++#include <string.h>
++
++#include "app.h"
++
++using namespace Escher;
++using namespace Poincare;
++
++namespace Algebra {
++
++namespace {
++constexpr KDGlyph::Format k_labelFormat = {
++    .style = {.glyphColor = Palette::GrayDark,
++              .backgroundColor = KDColorWhite,
++              .font = KDFont::Size::Small}};
++constexpr KDGlyph::Format k_layoutFormat = {
++    .style = {.glyphColor = KDColorBlack,
++              .backgroundColor = KDColorWhite,
++              .font = KDFont::Size::Small}};
++constexpr KDGlyph::Format k_hintFormat = {
++    .style = {.glyphColor = Palette::GrayDark,
++              .backgroundColor = Palette::WallScreen,
++              .font = KDFont::Size::Small},
++    .horizontalAlignment = KDGlyph::k_alignCenter};
++}  // namespace
++
++// ResultCell
++
++ResultCell::ResultCell() : m_label(k_labelFormat), m_layout(k_layoutFormat) {}
++
++void ResultCell::setHighlighted(bool highlight) {
++  HighlightCell::setHighlighted(highlight);
++  KDColor bg = highlight ? Palette::Select : KDColorWhite;
++  m_label.setBackgroundColor(bg);
++  m_layout.setBackgroundColor(bg);
++}
++
++KDSize ResultCell::minimalSizeForOptimalDisplay() const {
++  KDCoordinate labelHeight = KDFont::GlyphHeight(KDFont::Size::Small);
++  KDSize layoutSize = m_layout.minimalSizeForOptimalDisplay();
++  return KDSize(layoutSize.width() + 2 * k_margin,
++                labelHeight + layoutSize.height() + 3 * k_margin);
++}
++
++View* ResultCell::subviewAtIndex(int index) {
++  return index == 0 ? static_cast<View*>(&m_label)
++                    : static_cast<View*>(&m_layout);
++}
++
++void ResultCell::layoutSubviews(bool force) {
++  KDCoordinate w = bounds().width() - 2 * k_margin;
++  KDCoordinate labelHeight = KDFont::GlyphHeight(KDFont::Size::Small);
++  setChildFrame(&m_label, KDRect(k_margin, k_margin, w, labelHeight), force);
++  KDCoordinate y = k_margin + labelHeight;
++  setChildFrame(&m_layout,
++                KDRect(k_margin, y, w, bounds().height() - y - k_margin),
++                force);
++}
++
++void ResultCell::drawRect(KDContext* ctx, KDRect rect) const {
++  ctx->fillRect(bounds(), defaultBackgroundColor());
++  ctx->fillRect(KDRect(0, bounds().height() - 1, bounds().width(), 1),
++                Palette::GrayMiddle);
++}
++
++// ContentView
++
++MainController::ContentView::ContentView(MainController* controller)
++    : m_list(controller, controller, controller),
++      m_hint(k_hintFormat),
++      m_inputBar(controller, controller) {
++  m_list.resetMargins();
++  m_hint.setText(I18n::translate(I18n::Message::AlgebraHint));
++}
++
++View* MainController::ContentView::subviewAtIndex(int index) {
++  switch (index) {
++    case 0:
++      return &m_list;
++    case 1:
++      return &m_hint;
++    default:
++      return &m_inputBar;
++  }
++}
++
++void MainController::ContentView::layoutSubviews(bool force) {
++  KDCoordinate inputHeight = m_inputBar.minimalSizeForOptimalDisplay().height();
++  KDRect main(0, 0, bounds().width(), bounds().height() - inputHeight);
++  setChildFrame(&m_list, m_showHint ? KDRectZero : main, force);
++  setChildFrame(&m_hint, m_showHint ? main : KDRectZero, force);
++  setChildFrame(&m_inputBar,
++                KDRect(0, bounds().height() - inputHeight, bounds().width(),
++                       inputHeight),
++                force);
++}
++
++void MainController::ContentView::reload() {
++  layoutSubviews();
++  markWholeFrameAsDirty();
++}
++
++// MainController
++
++MainController::MainController(Responder* parentResponder)
++    : ViewController(parentResponder), m_contentView(this) {}
++
++void MainController::viewWillAppear() {
++  m_contentView.reload();
++  m_contentView.list()->reloadData();
++}
++
++void MainController::handleResponderChainEvent(ResponderChainEvent event) {
++  if (event.type == ResponderChainEventType::HasBecomeFirst) {
++    focusField();
++  } else {
++    ViewController::handleResponderChainEvent(event);
++  }
++}
++
++void MainController::focusField() {
++  m_contentView.list()->deselectTable();
++  m_contentView.layoutField()->setEditing(true);
++  App::app()->setFirstResponder(m_contentView.layoutField());
++}
++
++bool MainController::handleEvent(Ion::Events::Event event) {
++  // Events the results list did not use.
++  int row = selectedRow();
++  if ((event == Ion::Events::OK || event == Ion::Events::EXE) && row >= 0 &&
++      row < m_numberOfResults && !m_layouts[row].isUninitialized()) {
++    // Copy this form into the input, to keep working on it.
++    m_contentView.layoutField()->setLayout(m_layouts[row].clone());
++    focusField();
++    m_contentView.reload();
++    return true;
++  }
++  if (event == Ion::Events::Down || event == Ion::Events::Back) {
++    focusField();
++    return true;
++  }
++  return false;
++}
++
++bool MainController::layoutFieldDidReceiveEvent(LayoutField* layoutField,
++                                                Ion::Events::Event event) {
++  if (event == Ion::Events::Up && m_numberOfResults > 0) {
++    layoutField->setEditing(false);
++    m_contentView.list()->selectCell(m_numberOfResults - 1);
++    App::app()->setFirstResponder(m_contentView.list());
++    return true;
++  }
++  return MathLayoutFieldDelegate::layoutFieldDidReceiveEvent(layoutField,
++                                                             event);
++}
++
++bool MainController::layoutFieldDidFinishEditing(LayoutField* layoutField,
++                                                 Ion::Events::Event event) {
++  if (layoutField->isEmpty()) {
++    return false;
++  }
++  if (compute(layoutField->layout())) {
++    // The input is the first result: free its space for the others.
++    layoutField->clearAndSetEditing(true);
++  } else {
++    layoutField->setEditing(true);
++  }
++  return true;
++}
++
++void MainController::layoutFieldDidChangeSize(LayoutField* layoutField) {
++  m_contentView.reload();
++}
++
++KDCoordinate MainController::nonMemoizedRowHeight(int row) {
++  ResultCell tempCell;
++  return protectedNonMemoizedRowHeight(&tempCell, row);
++}
++
++void MainController::fillCellForRow(HighlightCell* cell, int row) {
++  ResultCell* c = static_cast<ResultCell*>(cell);
++  c->setLabel(m_labels[row]);
++  c->setResult(m_layouts[row]);
++}
++
++bool MainController::compute(Layout inputLayout) {
++  for (int i = 0; i < k_maxResults; i++) {
++    m_layouts[i] = Layout();
++  }
++  m_numberOfResults = 0;
++  m_contentView.list()->resetSizeAndOffsetMemoization();
++  /* Every letter is a variable here: units need their '_' prefix. */
++  StrictUnitContext symbolContext(&m_contentView.layoutField()->context());
++  bool failed = false;
++  {
++    ExceptionCheckpoint ecp;
++    if (ExceptionRun(ecp)) {
++      UserExpression input = UserExpression::Parse(inputLayout, symbolContext);
++      if (input.isUninitialized()) {
++        failed = true;
++      } else {
++        ProjectionContext ctx = {
++            .m_angleUnit = GlobalPreferences::SharedGlobalPreferences()->angleUnit(),
++            .m_symbolic = SymbolicComputation::KeepAllSymbols,
++            .m_context = symbolContext};
++        Result results[k_maxResults];
++        int n = Compute(input, ctx, results, k_maxResults);
++        for (int i = 0; i < n; i++) {
++          m_layouts[i] = results[i].expression.createLayout(
++              Preferences::PrintFloatMode::Decimal, 10, symbolContext);
++          strlcpy(m_labels[i], results[i].label, k_labelSize);
++        }
++        m_numberOfResults = n;
++      }
++    } else {
++      for (int i = 0; i < k_maxResults; i++) {
++        m_layouts[i] = Layout();
++      }
++      m_numberOfResults = 0;
++      failed = true;
++    }
++  }
++  m_contentView.setShowHint(m_numberOfResults == 0);
++  m_contentView.list()->reloadData();
++  if (m_numberOfResults > 0) {
++    m_contentView.list()->scrollToCell(0);
++  }
++  m_contentView.reload();
++  if (failed) {
++    App::app()->displayWarning(I18n::Message::SyntaxError);
++  }
++  return m_numberOfResults > 0;
++}
++
++}  // namespace Algebra
+diff --git a/epsilon/apps/algebra/main_controller.h b/epsilon/apps/algebra/main_controller.h
+new file mode 100644
+index 000000000..756051bf6
+--- /dev/null
++++ b/epsilon/apps/algebra/main_controller.h
+@@ -0,0 +1,102 @@
++#pragma once
++
++#include <apps/shared/math_field_delegate.h>
++#include <escher/buffer_text_view.h>
++#include <escher/expression_input_bar.h>
++#include <escher/highlight_cell.h>
++#include <escher/layout_view.h>
++#include <escher/list_view_data_source.h>
++#include <escher/selectable_list_view.h>
++#include <escher/selectable_list_view_data_source.h>
++#include <escher/view_controller.h>
++#include <poincare/layout.h>
++
++#include "cas.h"
++
++namespace Algebra {
++
++class ResultCell : public Escher::HighlightCell {
++ public:
++  ResultCell();
++  void setLabel(const char* label) { m_label.setText(label); }
++  void setResult(Poincare::Layout layout) { m_layout.setLayout(layout); }
++  void setHighlighted(bool highlight) override;
++  Poincare::Layout layout() const override { return m_layout.layout(); }
++  KDSize minimalSizeForOptimalDisplay() const override;
++  void drawRect(KDContext* ctx, KDRect rect) const override;
++
++ private:
++  constexpr static KDCoordinate k_margin = 4;
++  int numberOfSubviews() const override { return 2; }
++  Escher::View* subviewAtIndex(int index) override;
++  void layoutSubviews(bool force = false) override;
++  Escher::BufferTextView<k_labelSize> m_label;
++  Escher::LayoutView m_layout;
++};
++
++class MainController : public Escher::ViewController,
++                       public Shared::MathLayoutFieldDelegate,
++                       public Escher::StandardMemoizedListViewDataSource,
++                       public Escher::SelectableListViewDataSource {
++ public:
++  MainController(Escher::Responder* parentResponder);
++
++  // ViewController
++  Escher::View* view() override { return &m_contentView; }
++  bool handleEvent(Ion::Events::Event event) override;
++  void viewWillAppear() override;
++
++  // MathLayoutFieldDelegate
++  bool layoutFieldDidReceiveEvent(Escher::LayoutField* layoutField,
++                                  Ion::Events::Event event) override;
++  bool layoutFieldDidFinishEditing(Escher::LayoutField* layoutField,
++                                   Ion::Events::Event event) override;
++  void layoutFieldDidChangeSize(Escher::LayoutField* layoutField) override;
++
++  // ListViewDataSource
++  int numberOfRows() const override { return m_numberOfResults; }
++  int reusableCellCount(int type) const override { return k_numberOfCells; }
++  Escher::HighlightCell* reusableCell(int index, int type) override {
++    return &m_cells[index];
++  }
++  int typeAtRow(int row) const override { return 0; }
++  KDCoordinate nonMemoizedRowHeight(int row) override;
++  void fillCellForRow(Escher::HighlightCell* cell, int row) override;
++
++ protected:
++  void handleResponderChainEvent(ResponderChainEvent event) override;
++
++ private:
++  constexpr static int k_numberOfCells = 6;
++
++  class ContentView : public Escher::View {
++   public:
++    ContentView(MainController* controller);
++    Escher::SelectableListView* list() { return &m_list; }
++    Escher::LayoutField* layoutField() {
++      return m_inputBar.layoutField();
++    }
++    void setShowHint(bool show) { m_showHint = show; }
++    void reload();
++
++   private:
++    int numberOfSubviews() const override { return 3; }
++    Escher::View* subviewAtIndex(int index) override;
++    void layoutSubviews(bool force = false) override;
++    Escher::SelectableListView m_list;
++    Escher::BufferTextView<160> m_hint;
++    Escher::ExpressionInputBar m_inputBar;
++    bool m_showHint = true;
++  };
++
++  bool compute(Poincare::Layout input);
++  void focusField();
++
++  ContentView m_contentView;
++  ResultCell m_cells[k_numberOfCells];
++  Poincare::Layout m_layouts[k_maxResults];
++  char m_labels[k_maxResults][k_labelSize];
++  int m_numberOfResults = 0;
++};
++
++}  // namespace Algebra
+diff --git a/epsilon/apps/algebra/rat_poly.cpp b/epsilon/apps/algebra/rat_poly.cpp
+new file mode 100644
+index 000000000..3e8a11952
+--- /dev/null
++++ b/epsilon/apps/algebra/rat_poly.cpp
+@@ -0,0 +1,371 @@
++#include "rat_poly.h"
++
++#include <cmath>
++
++namespace Algebra {
++
++namespace {
++constexpr int64_t k_int64Min = -0x7fffffffffffffffLL - 1;
++bool s_overflow = false;
++
++int64_t Add(int64_t a, int64_t b) {
++  int64_t r;
++  if (__builtin_add_overflow(a, b, &r)) {
++    s_overflow = true;
++    return 0;
++  }
++  return r;
++}
++int64_t Mul(int64_t a, int64_t b) {
++  int64_t r;
++  if (__builtin_mul_overflow(a, b, &r)) {
++    s_overflow = true;
++    return 0;
++  }
++  return r;
++}
++int64_t Abs(int64_t a) { return a < 0 ? -a : a; }
++}  // namespace
++
++bool Overflowed() { return s_overflow; }
++void ClearOverflow() { s_overflow = false; }
++
++int64_t Gcd(int64_t a, int64_t b) {
++  a = Abs(a);
++  b = Abs(b);
++  while (b != 0) {
++    int64_t t = a % b;
++    a = b;
++    b = t;
++  }
++  return a;
++}
++
++Rat Rat::Make(int64_t n, int64_t d) {
++  Rat r;
++  if (d == 0 || s_overflow || n == k_int64Min || d == k_int64Min) {
++    s_overflow = true;
++    return r;
++  }
++  if (d < 0) {
++    n = -n;
++    d = -d;
++  }
++  int64_t g = Gcd(n, d);
++  if (g > 1) {
++    n /= g;
++    d /= g;
++  }
++  r.n = n;
++  r.d = n == 0 ? 1 : d;
++  return r;
++}
++
++Rat operator+(Rat a, Rat b) {
++  int64_t g = Gcd(a.d, b.d);
++  int64_t da = a.d / g, db = b.d / g;
++  return Rat::Make(Add(Mul(a.n, db), Mul(b.n, da)), Mul(a.d, db));
++}
++Rat operator-(Rat a) { return Rat::Make(-a.n, a.d); }
++Rat operator-(Rat a, Rat b) { return a + (-b); }
++Rat operator*(Rat a, Rat b) {
++  int64_t g1 = Gcd(a.n, b.d), g2 = Gcd(b.n, a.d);
++  if (g1 == 0) g1 = 1;
++  if (g2 == 0) g2 = 1;
++  return Rat::Make(Mul(a.n / g1, b.n / g2), Mul(a.d / g2, b.d / g1));
++}
++Rat operator/(Rat a, Rat b) {
++  if (b.n == 0) {
++    s_overflow = true;
++    return Rat();
++  }
++  return a * Rat::Make(b.d, b.n);
++}
++int Compare(Rat a, Rat b) {
++  Rat d = a - b;
++  return d.n > 0 ? 1 : (d.n < 0 ? -1 : 0);
++}
++
++static bool IntegerSqrt(int64_t v, int64_t* root) {
++  if (v < 0) return false;
++  int64_t r = static_cast<int64_t>(std::sqrt(static_cast<double>(v)));
++  while (r > 0 && r * r > v) r--;
++  while ((r + 1) * (r + 1) <= v) r++;
++  *root = r;
++  return r * r == v;
++}
++
++bool IsSquare(Rat r, Rat* root) {
++  int64_t a, b;
++  if (!IntegerSqrt(r.n, &a) || !IntegerSqrt(r.d, &b)) return false;
++  *root = Rat::Make(a, b);
++  return true;
++}
++
++// Poly
++
++Poly Poly::Constant(Rat r) {
++  Poly p;
++  p.c[0] = r;
++  p.deg = 0;
++  p.trim();
++  return p;
++}
++Poly Poly::X() {
++  Poly p;
++  p.c[1] = Rat::Make(1);
++  p.deg = 1;
++  return p;
++}
++Poly Poly::Linear(Rat a, Rat b) {
++  Poly p;
++  p.c[1] = a;
++  p.c[0] = b;
++  p.deg = 1;
++  p.trim();
++  return p;
++}
++void Poly::trim() {
++  while (deg >= 0 && c[deg].isZero()) deg--;
++  for (int i = deg + 1; i <= k_maxDegree; i++) c[i] = Rat();
++}
++Rat Poly::eval(Rat x) const {
++  Rat r;
++  for (int i = deg; i >= 0; i--) r = r * x + c[i];
++  return r;
++}
++double Poly::eval(double x) const {
++  double r = 0;
++  for (int i = deg; i >= 0; i--) r = r * x + c[i].toDouble();
++  return r;
++}
++Poly Poly::derivative() const {
++  Poly p;
++  for (int i = 1; i <= deg; i++) p.c[i - 1] = Rat::Make(i) * c[i];
++  p.deg = deg - 1;
++  p.trim();
++  return p;
++}
++Rat Poly::makePrimitive() {
++  if (deg < 0) return Rat::Make(1);
++  int64_t l = 1;
++  for (int i = 0; i <= deg; i++) l = Mul(l / Gcd(l, c[i].d), c[i].d);
++  int64_t g = 0;
++  for (int i = 0; i <= deg; i++) g = Gcd(g, (c[i] * Rat::Make(l)).n);
++  if (g == 0) g = 1;
++  Rat k = Rat::Make(g, l);
++  if (c[deg].n < 0) k = -k;
++  for (int i = 0; i <= deg; i++) c[i] = c[i] / k;
++  return k;
++}
++Poly Poly::monic() const {
++  if (deg < 0) return *this;
++  return (Rat::Make(1) / lead()) * (*this);
++}
++
++Poly operator+(const Poly& a, const Poly& b) {
++  Poly r;
++  r.deg = a.deg > b.deg ? a.deg : b.deg;
++  for (int i = 0; i <= r.deg; i++) r.c[i] = a.c[i] + b.c[i];
++  r.trim();
++  return r;
++}
++Poly operator-(const Poly& a, const Poly& b) {
++  return a + (Rat::Make(-1) * b);
++}
++Poly operator*(Rat k, const Poly& a) {
++  Poly r = a;
++  for (int i = 0; i <= r.deg; i++) r.c[i] = k * a.c[i];
++  r.trim();
++  return r;
++}
++Poly operator*(const Poly& a, const Poly& b) {
++  Poly r;
++  if (a.deg < 0 || b.deg < 0) return r;
++  if (a.deg + b.deg > Poly::k_maxDegree) {
++    s_overflow = true;
++    return r;
++  }
++  r.deg = a.deg + b.deg;
++  for (int i = 0; i <= a.deg; i++)
++    for (int j = 0; j <= b.deg; j++) r.c[i + j] = r.c[i + j] + a.c[i] * b.c[j];
++  r.trim();
++  return r;
++}
++void DivMod(const Poly& a, const Poly& b, Poly* q, Poly* r) {
++  *q = Poly();
++  *r = a;
++  if (b.deg < 0) {
++    s_overflow = true;
++    return;
++  }
++  while (r->deg >= b.deg && !s_overflow) {
++    int shift = r->deg - b.deg;
++    Rat k = r->lead() / b.lead();
++    q->c[shift] = k;
++    if (q->deg < shift) q->deg = shift;
++    for (int i = 0; i <= b.deg; i++) r->c[i + shift] = r->c[i + shift] - k * b.c[i];
++    r->c[r->deg] = Rat();  // exact cancellation of the leading term
++    r->trim();
++  }
++  q->trim();
++}
++Poly Gcd(Poly a, Poly b) {
++  while (!b.isZero() && !s_overflow) {
++    Poly q, r;
++    DivMod(a, b, &q, &r);
++    a = b;
++    b = r;
++  }
++  return a.monic();
++}
++Poly Shift(const Poly& p, Rat h) {
++  // Horner with polynomials: p(x+h) = (...(c_n (x+h) + c_{n-1})(x+h) ...)
++  Poly xh = Poly::Linear(Rat::Make(1), h);
++  Poly r;
++  for (int i = p.deg; i >= 0; i--) r = r * xh + Poly::Constant(p.c[i]);
++  return r;
++}
++
++// RatFunc
++
++void RatFunc::normalize() {
++  if (num.isZero()) {
++    den = Poly::Constant(Rat::Make(1));
++    return;
++  }
++  Poly g = Gcd(num, den);
++  if (g.deg > 0) {
++    Poly q, r;
++    DivMod(num, g, &q, &r);
++    num = q;
++    DivMod(den, g, &q, &r);
++    den = q;
++  }
++  Rat k = den.lead();
++  num = (Rat::Make(1) / k) * num;
++  den = (Rat::Make(1) / k) * den;
++}
++
++RatFunc operator+(const RatFunc& a, const RatFunc& b) {
++  RatFunc r;
++  r.num = a.num * b.den + b.num * a.den;
++  r.den = a.den * b.den;
++  r.normalize();
++  return r;
++}
++RatFunc operator*(const RatFunc& a, const RatFunc& b) {
++  RatFunc r;
++  r.num = a.num * b.num;
++  r.den = a.den * b.den;
++  r.normalize();
++  return r;
++}
++bool Inverse(const RatFunc& a, RatFunc* result) {
++  if (a.num.isZero()) return false;
++  RatFunc r;
++  r.num = a.den;
++  r.den = a.num;
++  *result = r;
++  result->normalize();
++  return true;
++}
++
++// Factorisation
++
++static int Divisors(int64_t n, int64_t* out, int max) {
++  n = Abs(n);
++  int k = 0;
++  for (int64_t i = 1; i * i <= n && k < max; i++) {
++    if (n % i == 0) {
++      out[k++] = i;
++      if (i != n / i && k < max) out[k++] = n / i;
++    }
++    if (i > 2000000) break;  // keep it quick on the calculator
++  }
++  return k;
++}
++
++bool Factorize(const Poly& p, Factorization* f) {
++  f->numberOfRoots = 0;
++  if (p.deg < 0) return false;
++  Poly rest = p;
++  f->content = rest.makePrimitive();
++  // Zero roots.
++  int zeros = 0;
++  while (rest.deg > 0 && rest.c[0].isZero()) {
++    for (int i = 0; i < rest.deg; i++) rest.c[i] = rest.c[i + 1];
++    rest.c[rest.deg] = Rat();
++    rest.deg--;
++    zeros++;
++  }
++  if (zeros > 0) {
++    f->rootNumerator[0] = Rat::Make(0);
++    f->rootDenominator[0] = Rat::Make(1);
++    f->multiplicity[0] = zeros;
++    f->numberOfRoots = 1;
++  }
++  constexpr int k_maxDivisors = 128;
++  int64_t ps[k_maxDivisors], qs[k_maxDivisors];
++  bool found = true;
++  while (rest.deg >= 1 && found && !s_overflow) {
++    found = false;
++    int np = Divisors(rest.c[0].n, ps, k_maxDivisors);
++    int nq = Divisors(rest.lead().n, qs, k_maxDivisors);
++    for (int i = 0; i < np && !found; i++) {
++      for (int j = 0; j < nq && !found; j++) {
++        for (int s = 1; s >= -1 && !found; s -= 2) {
++          Rat root = Rat::Make(s * ps[i], qs[j]);
++          if (root.d != qs[j]) continue;  // not in lowest terms: seen already
++          // Cheap floating check first.
++          double v = rest.eval(root.toDouble());
++          double scale = 0;
++          for (int k = 0; k <= rest.deg; k++)
++            scale += std::fabs(rest.c[k].toDouble()) *
++                     std::pow(std::fabs(root.toDouble()), k);
++          if (std::fabs(v) > 1e-9 * (scale + 1)) continue;
++          if (!rest.eval(root).isZero()) continue;
++          // Divide out (q x - p) as many times as it goes.
++          Poly lin = Poly::Linear(Rat::Make(root.d), -Rat::Make(root.n));
++          int m = 0;
++          while (rest.deg >= 1 && rest.eval(root).isZero() && !s_overflow) {
++            Poly q, r;
++            DivMod(rest, lin, &q, &r);
++            rest = q;
++            m++;
++          }
++          int k = f->numberOfRoots;
++          if (k >= Factorization::k_maxFactors) return false;
++          f->rootNumerator[k] = Rat::Make(root.n);
++          f->rootDenominator[k] = Rat::Make(root.d);
++          f->multiplicity[k] = m;
++          f->numberOfRoots++;
++          found = true;
++        }
++      }
++    }
++  }
++  /* rest stays primitive up to a constant: fold that into the content. */
++  Rat k = rest.makePrimitive();
++  f->content = f->content * k;
++  f->rest = rest;
++  // Sort roots in increasing order.
++  for (int i = 1; i < f->numberOfRoots; i++) {
++    for (int j = i; j > 0; j--) {
++      Rat a = f->rootNumerator[j - 1] / f->rootDenominator[j - 1];
++      Rat b = f->rootNumerator[j] / f->rootDenominator[j];
++      if (Compare(a, b) <= 0) break;
++      Rat t1 = f->rootNumerator[j], t2 = f->rootDenominator[j];
++      int t3 = f->multiplicity[j];
++      f->rootNumerator[j] = f->rootNumerator[j - 1];
++      f->rootDenominator[j] = f->rootDenominator[j - 1];
++      f->multiplicity[j] = f->multiplicity[j - 1];
++      f->rootNumerator[j - 1] = t1;
++      f->rootDenominator[j - 1] = t2;
++      f->multiplicity[j - 1] = t3;
++    }
++  }
++  return !s_overflow;
++}
++
++}  // namespace Algebra
+diff --git a/epsilon/apps/algebra/rat_poly.h b/epsilon/apps/algebra/rat_poly.h
+new file mode 100644
+index 000000000..774f27152
+--- /dev/null
++++ b/epsilon/apps/algebra/rat_poly.h
+@@ -0,0 +1,91 @@
++#pragma once
++
++#include <stdint.h>
++
++/* Exact arithmetic on rational numbers and on polynomials in one variable
++ * with rational coefficients, for the Algebra app's factorising, partial
++ * fractions and completing the square. Numbers are int64 fractions; any
++ * overflow sets Overflowed(), and the caller then drops that result. */
++
++namespace Algebra {
++
++bool Overflowed();
++void ClearOverflow();
++
++struct Rat {
++  int64_t n = 0;
++  int64_t d = 1;
++  static Rat Make(int64_t n, int64_t d = 1);
++  bool isZero() const { return n == 0; }
++  bool isInteger() const { return d == 1; }
++  bool operator==(const Rat& o) const { return n == o.n && d == o.d; }
++  bool operator!=(const Rat& o) const { return !(*this == o); }
++  double toDouble() const { return static_cast<double>(n) / d; }
++};
++
++Rat operator+(Rat a, Rat b);
++Rat operator-(Rat a, Rat b);
++Rat operator-(Rat a);
++Rat operator*(Rat a, Rat b);
++Rat operator/(Rat a, Rat b);
++int Compare(Rat a, Rat b);
++int64_t Gcd(int64_t a, int64_t b);
++/* If r is the square of a rational, sets *root to its non-negative root. */
++bool IsSquare(Rat r, Rat* root);
++
++struct Poly {
++  constexpr static int k_maxDegree = 16;
++  Rat c[k_maxDegree + 1];
++  int deg = -1;  // -1 for the zero polynomial
++
++  static Poly Constant(Rat r);
++  static Poly X();
++  static Poly Linear(Rat a, Rat b);  // a x + b
++  bool isZero() const { return deg < 0; }
++  Rat lead() const { return deg < 0 ? Rat::Make(0) : c[deg]; }
++  void trim();
++  Rat eval(Rat x) const;
++  double eval(double x) const;
++  Poly derivative() const;
++  /* Scale to integer coefficients with no common factor and a positive
++   * leading coefficient; returns the factor removed (this = factor * prim). */
++  Rat makePrimitive();
++  Poly monic() const;
++};
++
++Poly operator+(const Poly& a, const Poly& b);
++Poly operator-(const Poly& a, const Poly& b);
++Poly operator*(const Poly& a, const Poly& b);
++Poly operator*(Rat k, const Poly& a);
++// Euclidean division; b must be non-zero.
++void DivMod(const Poly& a, const Poly& b, Poly* q, Poly* r);
++Poly Gcd(Poly a, Poly b);  // monic, or zero
++// p(x + h)
++Poly Shift(const Poly& p, Rat h);
++
++struct RatFunc {
++  Poly num;
++  Poly den;
++  // Cancels common factors and makes den monic.
++  void normalize();
++};
++
++RatFunc operator+(const RatFunc& a, const RatFunc& b);
++RatFunc operator*(const RatFunc& a, const RatFunc& b);
++bool Inverse(const RatFunc& a, RatFunc* result);  // false if a == 0
++
++/* Factorisation over the rationals: p = content * prod(linear^mult) * rest,
++ * linear factors as (q x - p) with integers, rest primitive with no rational
++ * roots. */
++struct Factorization {
++  constexpr static int k_maxFactors = Poly::k_maxDegree;
++  Rat content;
++  Rat rootNumerator[k_maxFactors];    // root = p / q
++  Rat rootDenominator[k_maxFactors];
++  int multiplicity[k_maxFactors];
++  int numberOfRoots = 0;
++  Poly rest;  // primitive, degree 0 means 1
++};
++bool Factorize(const Poly& p, Factorization* f);
++
++}  // namespace Algebra
 diff --git a/epsilon/apps/apps_container.cpp b/epsilon/apps/apps_container.cpp
-index 6769057c9..af99093a3 100644
+index 6769057c9..c27cf61c1 100644
 --- a/epsilon/apps/apps_container.cpp
 +++ b/epsilon/apps/apps_container.cpp
-@@ -10,6 +10,7 @@
+@@ -10,6 +10,13 @@
  #include "apps_container_storage.h"
  #include "exam_mode_manager.h"
  #include "global_preferences.h"
 +#include "n0120_handoff.h"
++#include "n0120_notes.h"
++#if !PLATFORM_DEVICE
++namespace Algebra {
++void RunTestFile();
++}
++#endif
  #include "on_boarding/startup_prompt_controller.h"
  #include "shared/global_store.h"
  #include "shared/record_restrictive_extensions_helper.h"
-@@ -252,9 +253,13 @@ void AppsContainer::switchToExternalApp(Ion::ExternalApps::App app) {
+@@ -147,6 +154,12 @@ bool AppsContainer::dispatchEvent(Ion::Events::Event event) {
+     Ion::LED::updateColorWithPlugAndCharge();
+   }
+ 
++  // N0120: Shift then Ans opens or closes the formula notes.
++  if (N0120Notes::InterceptEvent(event)) {
++    window()->redraw();
++    return true;
++  }
++
+   bool didProcessEvent = Container::dispatchEvent(event);
+ 
+   if (!didProcessEvent) {
+@@ -252,9 +265,13 @@ void AppsContainer::switchToExternalApp(Ion::ExternalApps::App app) {
    if (appStart) {
      appStart();
    }
@@ -24,7 +2274,7 @@ index 6769057c9..af99093a3 100644
    switchToBuiltinApp(homeAppSnapshot());
    assert(activeApp());
    if (!appStart) {
-@@ -312,6 +317,9 @@ void AppsContainer::run() {
+@@ -312,6 +329,9 @@ void AppsContainer::run() {
    ExceptionCheckpoint exceptionCheckpoint;
    if (ExceptionRun(exceptionCheckpoint)) {
      if (homeInterruptOcurred) {
@@ -34,13 +2284,14 @@ index 6769057c9..af99093a3 100644
        /* Reset backlight and suspend timers here, because a keyboard event has
         * loaded the checkpoint and did not call AppsContainer::dispatchEvent. */
        m_backlightDimmingTimer.reset();
-@@ -330,6 +338,10 @@ void AppsContainer::run() {
+@@ -330,6 +350,11 @@ void AppsContainer::run() {
        /* Normal execution. The exception checkpoint must be created before
         * switching to the first app, because the first app might create objects
         * on the pool. */
 +#if !PLATFORM_DEVICE
 +      N0120Handoff::Collect();  // N0120_HANDOFF test file
 +      N0120Handoff::ImportGraphs();
++      Algebra::RunTestFile();  // N0120_ALGEBRA_TEST file
 +#endif
        switchToBuiltinApp(initialAppSnapshot());
      }
@@ -273,8 +2524,154 @@ index a705f65a5..fd4b48f3b 100644
  };
  
  }  // namespace Distributions
+diff --git a/epsilon/apps/graph/graph/graph_view.cpp b/epsilon/apps/graph/graph/graph_view.cpp
+index f981af10c..04c58349e 100644
+--- a/epsilon/apps/graph/graph/graph_view.cpp
++++ b/epsilon/apps/graph/graph/graph_view.cpp
+@@ -1,6 +1,8 @@
+ #include "graph_view.h"
+ 
+ #include <apps/global_preferences.h>
++#include <algorithm>
++#include <cmath>
+ #include <poincare/trigonometry.h>
+ 
+ #include "../app.h"
+@@ -67,6 +69,11 @@ void GraphView::drawRecord(Ion::Storage::Record record, int index,
+       functionStore()->modelForRecord(record);
+ 
+   assert(context());
++  if (f->properties().isImplicit()) {
++    drawImplicit(ctx, rect, f.operator->());
++    return;
++  }
++
+   PreparedFunction e = f->expressionApproximated();
+   ContinuousFunctionProperties::AreaType area = f->properties().areaType();
+   assert(f->numberOfSubCurves() <= 2);
+@@ -146,6 +153,106 @@ void GraphView::drawRecord(Ion::Storage::Record record, int index,
+   drawTangent(ctx, rect, record);
+ }
+ 
++/* N0120: implicit curves. f(x,y) is sampled on a grid of k_cell pixels
++ * (aligned on the view, so that redrawing part of it gives the same curve)
++ * and each cell where f changes sign gets a segment between the points
++ * where the sign changes, found by linear interpolation. A segment where f is
++ * not small half-way is dropped: there f jumps across an asymptote. */
++void GraphView::drawImplicit(KDContext* ctx, KDRect rect,
++                             ContinuousFunction* f) const {
++  constexpr KDCoordinate k_cell = 3;
++  constexpr int k_maxColumns = 160;
++  KDRect area = rect.intersectedWith(boundsWithoutBanner());
++  if (area.isEmpty()) {
++    return;
++  }
++  KDCoordinate left = (area.left() / k_cell) * k_cell - k_cell;
++  KDCoordinate top = (area.top() / k_cell) * k_cell - k_cell;
++  KDCoordinate right = area.right() + 2 * k_cell;
++  KDCoordinate bottom = area.bottom() + 2 * k_cell;
++  int columns = (right - left) / k_cell + 1;
++  if (columns > k_maxColumns) {
++    columns = k_maxColumns;
++  }
++  int rows = (bottom - top) / k_cell + 1;
++  float xs[k_maxColumns];
++  float previous[k_maxColumns], current[k_maxColumns];
++  for (int i = 0; i < columns; i++) {
++    xs[i] = pixelToFloat(OMG::Axis::Horizontal, left + i * k_cell);
++  }
++  KDColor color = f->color();
++  float yPrevious = NAN;
++  for (int j = 0; j < rows; j++) {
++    float y = pixelToFloat(OMG::Axis::Vertical, top + j * k_cell);
++    for (int i = 0; i < columns; i++) {
++      current[i] = f->implicitValue(xs[i], y);
++    }
++    if (j > 0) {
++      for (int i = 0; i + 1 < columns; i++) {
++        /* Corners: a top left, b top right, c bottom right, d bottom left
++         * (top is the previous row, at yPrevious). */
++        float a = previous[i], b = previous[i + 1], c = current[i + 1],
++              d = current[i];
++        if (!std::isfinite(a) || !std::isfinite(b) || !std::isfinite(c) ||
++            !std::isfinite(d)) {
++          continue;
++        }
++        bool sa = a > 0, sb = b > 0, sc = c > 0, sd = d > 0;
++        if (sa == sb && sb == sc && sc == sd) {
++          continue;
++        }
++        float x0 = xs[i], x1 = xs[i + 1];
++        auto cut = [](float u, float v) {
++          return u == v ? 0.5f : u / (u - v);
++        };
++        // Crossing points on each edge, if any.
++        Coordinate2D<float> top(x0 + (x1 - x0) * cut(a, b), yPrevious);
++        Coordinate2D<float> rightEdge(x1, yPrevious + (y - yPrevious) * cut(b, c));
++        Coordinate2D<float> bottomEdge(x0 + (x1 - x0) * cut(d, c), y);
++        Coordinate2D<float> leftEdge(x0, yPrevious + (y - yPrevious) * cut(a, d));
++        Coordinate2D<float> points[4];
++        int n = 0;
++        if (sa != sb) points[n++] = top;
++        if (sb != sc) points[n++] = rightEdge;
++        if (sd != sc) points[n++] = bottomEdge;
++        if (sa != sd) points[n++] = leftEdge;
++        Coordinate2D<float> segments[4];
++        int m = 0;
++        if (n == 2) {
++          segments[0] = points[0];
++          segments[1] = points[1];
++          m = 2;
++        } else if (n == 4) {
++          // Saddle: the centre's sign decides which corners are joined.
++          bool centre = (a + b + c + d) > 0;
++          if (centre == sa) {
++            segments[0] = top; segments[1] = rightEdge;
++            segments[2] = bottomEdge; segments[3] = leftEdge;
++          } else {
++            segments[0] = top; segments[1] = leftEdge;
++            segments[2] = rightEdge; segments[3] = bottomEdge;
++          }
++          m = 4;
++        }
++        float scale = std::max(std::max(std::fabs(a), std::fabs(b)),
++                               std::max(std::fabs(c), std::fabs(d)));
++        for (int k = 0; k < m; k += 2) {
++          Coordinate2D<float> p = segments[k], q = segments[k + 1];
++          float mid = f->implicitValue((p.x() + q.x()) / 2, (p.y() + q.y()) / 2);
++          if (!std::isfinite(mid) || std::fabs(mid) > 0.5f * scale) {
++            continue;
++          }
++          drawSegment(ctx, rect, p, q, color, true);
++        }
++      }
++    }
++    for (int i = 0; i < columns; i++) {
++      previous[i] = current[i];
++    }
++    yPrevious = y;
++  }
++}
++
+ // Return true if (x,y) is in the region defined by f
+ bool IsInRegion(const ContinuousFunction* f, float x, float y) {
+   ContinuousFunctionProperties::AreaType area = f->properties().areaType();
+diff --git a/epsilon/apps/graph/graph/graph_view.h b/epsilon/apps/graph/graph/graph_view.h
+index 3b08a6a96..4601c88ea 100644
+--- a/epsilon/apps/graph/graph/graph_view.h
++++ b/epsilon/apps/graph/graph/graph_view.h
+@@ -65,6 +65,9 @@ class GraphView : public Shared::FunctionGraphView,
+                      Ion::Storage::Record record, float tMin, float tMax,
+                      float tStep, DiscontinuityTest discontinuity,
+                      OMG::Axis axis) const;
++  // N0120: f(x,y)=0 by marching squares
++  void drawImplicit(KDContext* ctx, KDRect rect,
++                    Shared::ContinuousFunction* f) const;
+   void drawPolar(KDContext* ctx, KDRect rect, Shared::ContinuousFunction* f,
+                  float tMin, float tMax, float tStep,
+                  DiscontinuityTest discontinuity) const;
 diff --git a/epsilon/apps/home/controller.cpp b/epsilon/apps/home/controller.cpp
-index 8dc01efaf..26e4a3337 100644
+index 8dc01efaf..8b4721ecc 100644
 --- a/epsilon/apps/home/controller.cpp
 +++ b/epsilon/apps/home/controller.cpp
 @@ -10,6 +10,7 @@
@@ -297,7 +2694,7 @@ index 8dc01efaf..26e4a3337 100644
      } else {
        iconIndex = eventText[0] - '1';
      }
-@@ -137,6 +137,95 @@ HighlightCell* Controller::reusableCell(int index) {
+@@ -137,6 +137,96 @@ HighlightCell* Controller::reusableCell(int index) {
    return &m_reusableCells[index];
  }
  
@@ -314,10 +2711,11 @@ index 8dc01efaf..26e4a3337 100644
 +};
 +constexpr N0120HomeEntry k_n0120HomeOrder[] = {
 +    {I18n::Message::CalculApp, nullptr},
-+    {I18n::Message::Default, "Claude"},
 +    {I18n::Message::FunctionApp, nullptr},
 +    {I18n::Message::SolverApp, nullptr},
 +    {I18n::Message::DistributionsApp, nullptr},
++    {I18n::Message::Default, "Claude"},
++    {I18n::Message::AlgebraApp, nullptr},
 +    {I18n::Message::StatsApp, nullptr},
 +    {I18n::Message::InferenceApp, nullptr},
 +    {I18n::Message::RegressionApp, nullptr},
@@ -393,7 +2791,7 @@ index 8dc01efaf..26e4a3337 100644
  void Controller::fillCellForLocation(HighlightCell* cell, int column, int row) {
    AppCell* appCell = static_cast<AppCell*>(cell);
    AppsContainer* container = AppsContainer::sharedAppsContainer();
-@@ -145,10 +234,10 @@ void Controller::fillCellForLocation(HighlightCell* cell, int column, int row) {
+@@ -145,10 +235,10 @@ void Controller::fillCellForLocation(HighlightCell* cell, int column, int row) {
      appCell->setVisible(false);
    } else {
      appCell->setVisible(true);
@@ -406,7 +2804,7 @@ index 8dc01efaf..26e4a3337 100644
        appCell->setBuiltinAppDescriptor(descriptor);
      } else {
        Ion::ExternalApps::App a = container->externalAppAtIndex(
-@@ -185,11 +274,15 @@ SelectableTableViewDataSource* Controller::selectionDataSource() const {
+@@ -185,11 +275,15 @@ SelectableTableViewDataSource* Controller::selectionDataSource() const {
  
  void Controller::switchToSelectedApp() {
    AppsContainer* container = AppsContainer::sharedAppsContainer();
@@ -425,6 +2823,17 @@ index 8dc01efaf..26e4a3337 100644
      if (appIsForbidden(selectedSnapshot->descriptor()->name())) {
        App::app()->displayWarning(forbiddenAppMessage());
      } else {
+@@ -209,7 +303,9 @@ bool Controller::appIsForbidden(I18n::Message appName) const {
+   return (appName == I18n::Message::CodeApp && examMode.forbidCodeApp()) ||
+          (appName == I18n::Message::ElementsApp &&
+           examMode.forbidElementsApp()) ||
+-         (appName == I18n::Message::SolverApp && examMode.forbidSolverApp());
++         (appName == I18n::Message::SolverApp && examMode.forbidSolverApp()) ||
++         // N0120: Algebra is a CAS, which exams do not allow.
++         (appName == I18n::Message::AlgebraApp && examMode.isActive());
+ }
+ 
+ I18n::Message Controller::forbiddenAppMessage() const {
 diff --git a/epsilon/apps/home/controller.h b/epsilon/apps/home/controller.h
 index 9b3aa8360..0c2013487 100644
 --- a/epsilon/apps/home/controller.h
@@ -457,17 +2866,28 @@ index 9b3aa8360..0c2013487 100644
    AppCell m_reusableCells[k_numberOfReusableCells];
  };
 diff --git a/epsilon/apps/module.mak b/epsilon/apps/module.mak
-index e21c79582..1571ae980 100644
+index e21c79582..0f9e05a45 100644
 --- a/epsilon/apps/module.mak
 +++ b/epsilon/apps/module.mak
-@@ -7,6 +7,7 @@ $(call create_module,apps,1, \
+@@ -7,6 +7,9 @@ $(call create_module,apps,1, \
    apps_container_prompt_none.cpp:-beta:-update:-test \
    apps_container_prompt_update.cpp:+update:-test \
    apps_container_storage.cpp:-test \
 +  n0120_handoff.cpp \
++  n0120_notes.cpp:-test \
++  n0120_notes_data.cpp:-test \
    apps_window.cpp:-test \
    backlight_dimming_timer.cpp \
    battery_timer.cpp:-test \
+@@ -32,7 +35,7 @@ $(call depends_on_image,$(PATH_apps)/title_bar_view.cpp,$(PATH_apps)/exam_icon.p
+ 
+ # Include the specific apps
+ # FIXME Use flavors instead of EPSILON_APPS?
+-EPSILON_APPS ?= calculation graph code statistics distributions inference solver sequence regression elements finance settings
++EPSILON_APPS ?= calculation graph code statistics distributions inference solver sequence regression elements finance algebra settings
+ 
+ _apps_classes := $(foreach a,$(EPSILON_APPS),$(call capitalize,$a)::App)
+ _apps_snapshots_declaration := $(foreach a,$(_apps_classes),$a::Snapshot m_snapshot$(subst :,,$a)Snapshot;)
 diff --git a/epsilon/apps/n0120_handoff.cpp b/epsilon/apps/n0120_handoff.cpp
 new file mode 100644
 index 000000000..6f189ae8a
@@ -711,6 +3131,861 @@ index 000000000..4b196e47b
 +}
 +
 +#endif /* N0120_HANDOFF_H */
+diff --git a/epsilon/apps/n0120_notes.cpp b/epsilon/apps/n0120_notes.cpp
+new file mode 100644
+index 000000000..6743fc6ea
+--- /dev/null
++++ b/epsilon/apps/n0120_notes.cpp
+@@ -0,0 +1,328 @@
++#include "n0120_notes.h"
++
++#include <escher/app.h>
++#include <escher/container.h>
++#include <escher/palette.h>
++#include <ion/events.h>
++#include <kandinsky/font.h>
++
++#include <algorithm>
++#include <new>
++
++#include "exam_mode_manager.h"
++
++using namespace Escher;
++
++namespace N0120Notes {
++
++namespace {
++
++constexpr KDFont::Size k_font = KDFont::Size::Small;
++constexpr KDColor k_headerColor = KDColor::RGB24(0x41484F);
++constexpr KDCoordinate k_margin = 4;
++
++KDCoordinate RowHeight() { return KDFont::GlyphHeight(k_font) + 2; }
++KDCoordinate HeaderHeight() { return KDFont::GlyphHeight(k_font) + 6; }
++KDCoordinate GlyphWidth() { return KDFont::GlyphMaxWidth(k_font); }
++
++bool IsContinuationByte(char c) { return (static_cast<uint8_t>(c) & 0xC0) == 0x80; }
++
++/* Combining marks (U+0300..U+036F, UTF-8 CC 80 .. CD AF) take no column. */
++bool IsCombiningStart(const char* s) {
++  uint8_t a = s[0], b = s[1];
++  return (a == 0xCC && b >= 0x80) || (a == 0xCD && b <= 0xAF);
++}
++
++/* Number of display columns of s[0..length). */
++int Columns(const char* s, int length) {
++  int n = 0;
++  for (int i = 0; i < length; i++) {
++    if (!IsContinuationByte(s[i]) && !IsCombiningStart(s + i)) {
++      n++;
++    }
++  }
++  return n;
++}
++
++/* The device build allows no static constructors, so the controller is
++ * built in place the first time the notes open. */
++alignas(Controller) char s_controllerStorage[sizeof(Controller)];
++Controller* s_controller = nullptr;
++bool s_shiftArmed = false;
++
++Controller* SharedController() {
++  if (!s_controller) {
++    s_controller = new (s_controllerStorage) Controller();
++  }
++  return s_controller;
++}
++
++}  // namespace
++
++bool InterceptEvent(Ion::Events::Event event) {
++  if (!event.isKeyboardEvent()) {
++    return false;
++  }
++  if (event == Ion::Events::Shift) {
++#if PLATFORM_DEVICE
++    s_shiftArmed = Ion::Events::shiftAlphaStatus().shiftIsActive();
++#else
++    // Replayed simulator events do not update the modifier state.
++    s_shiftArmed = !s_shiftArmed;
++#endif
++    return false;
++  }
++  if (event == Ion::Events::Alpha || event == Ion::Events::AlphaCaps) {
++    s_shiftArmed = false;
++    return false;
++  }
++  bool shifted = s_shiftArmed;
++  s_shiftArmed = false;
++  if (event != Ion::Events::Ans || !shifted) {
++    return false;
++  }
++  if (s_controller && s_controller->isOpen()) {
++    s_controller->close();
++    return true;
++  }
++  if (ExamModeManager::ExamMode().isActive() || App::app() == nullptr) {
++    // No formula sheet in exam mode.
++    return false;
++  }
++  SharedController()->open();
++  return true;
++}
++
++bool Controller::isOpen() const {
++  App* app = App::app();
++  return app && app->modalViewController()->isDisplayingModal() &&
++         app->modalViewController()->currentModalViewController() == this;
++}
++
++void Controller::open() {
++  if (m_depth > k_maxDepth || m_path[0] != &k_root) {
++    m_path[0] = &k_root;
++    m_depth = 0;
++    m_selection[0] = 0;
++    m_scroll = 0;
++  }
++  if (isLeaf()) {
++    wrapText();
++  }
++  App::app()->displayModalViewController(this, 0.f, 0.f);
++  redraw();
++}
++
++void Controller::close() {
++  App::app()->modalViewController()->dismissModal();
++}
++
++void Controller::enter(const Node* node) {
++  if (m_depth >= k_maxDepth) {
++    return;
++  }
++  m_depth++;
++  m_path[m_depth] = node;
++  m_selection[m_depth] = 0;
++  m_scroll = 0;
++  if (isLeaf()) {
++    wrapText();
++  }
++  redraw();
++}
++
++void Controller::goUp() {
++  m_depth--;
++  m_scroll = 0;
++  scrollToSelection();
++  redraw();
++}
++
++void Controller::wrapText() {
++  int columns = std::max(8, (m_view.bounds().width() - 2 * k_margin) / GlyphWidth());
++  const char* text = current()->text;
++  m_numberOfLines = 0;
++  const char* line = text;
++  while (m_numberOfLines < k_maxLines) {
++    const char* end = line;
++    while (*end != 0 && *end != '\n') {
++      end++;
++    }
++    // Split [line, end) into pieces of at most `columns` columns.
++    const char* p = line;
++    bool continues = false;
++    do {
++      int width = continues ? columns - 1 : columns;
++      const char* cut = end;
++      if (Columns(p, end - p) > width) {
++        // Last space that keeps the piece within width, else a hard cut.
++        const char* q = p;
++        const char* lastSpace = nullptr;
++        int n = 0;
++        while (q < end) {
++          if (!IsContinuationByte(*q) && !IsCombiningStart(q)) {
++            if (n == width) {
++              break;
++            }
++            n++;
++          }
++          if (*q == ' ' && q > p) {
++            lastSpace = q;
++          }
++          q++;
++        }
++        cut = lastSpace ? lastSpace : q;
++      }
++      if (m_numberOfLines >= k_maxLines) {
++        break;
++      }
++      m_lineStart[m_numberOfLines] = p - text;
++      m_lineLength[m_numberOfLines] = std::min<int>(cut - p, 255);
++      m_lineContinues[m_numberOfLines] = continues;
++      m_numberOfLines++;
++      p = cut;
++      while (p < end && *p == ' ') {
++        p++;
++      }
++      continues = true;
++    } while (p < end);
++    if (*end == 0) {
++      break;
++    }
++    line = end + 1;
++  }
++}
++
++void Controller::scrollToSelection() {
++  int rows = m_view.numberOfVisibleRows();
++  int s = m_selection[m_depth];
++  if (s < m_scroll) {
++    m_scroll = s;
++  } else if (s >= m_scroll + rows) {
++    m_scroll = s - rows + 1;
++  }
++}
++
++bool Controller::handleEvent(Ion::Events::Event event) {
++  if (event == Ion::Events::Home || event == Ion::Events::OnOff ||
++      !event.isKeyboardEvent()) {
++    return false;
++  }
++  int rows = m_view.numberOfVisibleRows();
++  if (event == Ion::Events::Back || event == Ion::Events::Left) {
++    if (m_depth == 0) {
++      if (event == Ion::Events::Back) {
++        close();
++      }
++    } else {
++      goUp();
++    }
++    return true;
++  }
++  if (isLeaf()) {
++    int maxScroll = std::max(0, m_numberOfLines - rows);
++    int scroll = m_scroll;
++    if (event == Ion::Events::Up) {
++      scroll--;
++    } else if (event == Ion::Events::Down) {
++      scroll++;
++    } else if (event == Ion::Events::OK || event == Ion::Events::EXE ||
++               event == Ion::Events::Right) {
++      scroll += rows - 1;
++    }
++    scroll = std::clamp(scroll, 0, maxScroll);
++    if (scroll != m_scroll) {
++      m_scroll = scroll;
++      redraw();
++    }
++    return true;
++  }
++  int n = current()->numberOfChildren;
++  uint8_t& s = m_selection[m_depth];
++  if (event == Ion::Events::Up || event == Ion::Events::Down) {
++    s = (s + (event == Ion::Events::Up ? n - 1 : 1)) % n;
++    scrollToSelection();
++    redraw();
++  } else if (event == Ion::Events::OK || event == Ion::Events::EXE ||
++             event == Ion::Events::Right) {
++    enter(&current()->children[s]);
++  }
++  return true;
++}
++
++int Controller::ContentView::numberOfVisibleRows() const {
++  return std::max(1, (bounds().height() - HeaderHeight()) / RowHeight());
++}
++
++void Controller::ContentView::drawRect(KDContext* ctx, KDRect rect) const {
++  const Controller* c = m_controller;
++  KDCoordinate w = bounds().width();
++  KDCoordinate h = bounds().height();
++  KDCoordinate gw = GlyphWidth();
++  KDCoordinate rowH = RowHeight();
++  KDCoordinate headerH = HeaderHeight();
++  int rows = numberOfVisibleRows();
++
++  // Header: the current title, and where we are.
++  ctx->fillRect(KDRect(0, 0, w, headerH), k_headerColor);
++  const char* title = c->m_depth == 0 ? "Notes  (Shift Ans closes)"
++                                      : c->current()->title;
++  ctx->drawString(title, KDPoint(k_margin, 3),
++                  {.glyphColor = KDColorWhite,
++                   .backgroundColor = k_headerColor,
++                   .font = k_font},
++                  -1);
++  ctx->fillRect(KDRect(0, headerH, w, h - headerH), KDColorWhite);
++
++  int total, first = c->m_scroll;
++  if (c->isLeaf()) {
++    total = c->m_numberOfLines;
++    const char* text = c->current()->text;
++    for (int i = 0; i < rows && first + i < total; i++) {
++      int l = first + i;
++      KDCoordinate x = k_margin + (c->m_lineContinues[l] ? gw : 0);
++      ctx->drawString(text + c->m_lineStart[l],
++                      KDPoint(x, headerH + 1 + i * rowH),
++                      {.glyphColor = KDColorBlack,
++                       .backgroundColor = KDColorWhite,
++                       .font = k_font},
++                      c->m_lineLength[l]);
++    }
++  } else {
++    const Node* node = c->current();
++    total = node->numberOfChildren;
++    int selected = c->m_selection[c->m_depth];
++    for (int i = 0; i < rows && first + i < total; i++) {
++      int r = first + i;
++      const Node* child = &node->children[r];
++      KDColor bg = r == selected ? Palette::Select : KDColorWhite;
++      KDCoordinate y = headerH + i * rowH;
++      ctx->fillRect(KDRect(0, y, w, rowH), bg);
++      ctx->drawString(child->title, KDPoint(k_margin, y + 1),
++                      {.glyphColor = KDColorBlack,
++                       .backgroundColor = bg,
++                       .font = k_font},
++                      -1);
++      if (child->text == nullptr) {
++        ctx->drawString(">", KDPoint(w - k_margin - gw - 4, y + 1),
++                        {.glyphColor = Palette::GrayDark,
++                         .backgroundColor = bg,
++                         .font = k_font},
++                        -1);
++      }
++      ctx->fillRect(KDRect(0, y + rowH - 1, w, 1), Palette::GrayWhite);
++    }
++  }
++
++  // Scroll bar.
++  if (total > rows) {
++    KDCoordinate barH = h - headerH;
++    KDCoordinate thumbH = std::max<KDCoordinate>(8, barH * rows / total);
++    KDCoordinate thumbY =
++        headerH + (barH - thumbH) * first / std::max(1, total - rows);
++    ctx->fillRect(KDRect(w - 4, headerH, 4, barH), Palette::GrayWhite);
++    ctx->fillRect(KDRect(w - 4, thumbY, 4, thumbH), Palette::GrayDark);
++  }
++}
++
++}  // namespace N0120Notes
+diff --git a/epsilon/apps/n0120_notes.h b/epsilon/apps/n0120_notes.h
+new file mode 100644
+index 000000000..f785fbb6a
+--- /dev/null
++++ b/epsilon/apps/n0120_notes.h
+@@ -0,0 +1,72 @@
++#pragma once
++
++#include <escher/view.h>
++#include <escher/view_controller.h>
++#include <ion/events.h>
++#include <stdint.h>
++
++/* N0120: a formula sheet opened over any app with Shift then Ans.
++ * The content is generated from epsilon-patches/notes/notes.txt into
++ * n0120_notes_data.cpp. */
++
++namespace N0120Notes {
++
++struct Node {
++  const char* title;
++  const char* text;  // Leaf text, or nullptr for a menu.
++  const Node* children;
++  uint8_t numberOfChildren;
++};
++
++extern const Node k_root;
++
++/* Called by AppsContainer for every event before the app sees it. Returns
++ * true when it opened or closed the notes and the event must go no further. */
++bool InterceptEvent(Ion::Events::Event event);
++
++class Controller : public Escher::ViewController {
++ public:
++  Controller() : Escher::ViewController(nullptr), m_view(this) {}
++  Escher::View* view() override { return &m_view; }
++  bool handleEvent(Ion::Events::Event event) override;
++  void open();
++  void close();
++  bool isOpen() const;
++
++  constexpr static int k_maxDepth = 4;
++  constexpr static int k_maxLines = 160;
++
++ private:
++  class ContentView : public Escher::View {
++   public:
++    ContentView(Controller* c) : m_controller(c) {}
++    void drawRect(KDContext* ctx, KDRect rect) const override;
++    int numberOfVisibleRows() const;
++    void reload() { markWholeFrameAsDirty(); }
++
++   private:
++    Controller* m_controller;
++  };
++
++  const Node* current() const { return m_path[m_depth]; }
++  bool isLeaf() const { return current()->text != nullptr; }
++  void enter(const Node* node);
++  void goUp();
++  void wrapText();
++  void scrollToSelection();
++  void redraw() { m_view.reload(); }
++
++  ContentView m_view;
++  const Node* m_path[k_maxDepth + 1];
++  uint8_t m_selection[k_maxDepth + 1];
++  uint8_t m_depth = 0;
++  int m_scroll = 0;
++  /* Wrapped lines of the current leaf: byte offset, byte length, and whether
++   * the line continues the previous one. */
++  uint16_t m_lineStart[k_maxLines];
++  uint8_t m_lineLength[k_maxLines];
++  bool m_lineContinues[k_maxLines];
++  int m_numberOfLines = 0;
++};
++
++}  // namespace N0120Notes
+diff --git a/epsilon/apps/n0120_notes_data.cpp b/epsilon/apps/n0120_notes_data.cpp
+new file mode 100644
+index 000000000..9b69a4644
+--- /dev/null
++++ b/epsilon/apps/n0120_notes_data.cpp
+@@ -0,0 +1,279 @@
++// Generated by epsilon-patches/notes/gen_notes.py from notes.txt.
++// Edit notes.txt and regenerate; do not edit by hand.
++
++#include "n0120_notes.h"
++
++namespace N0120Notes {
++
++constexpr Node k_nodes1[] = {
++  {"Quadratics", "ax^2+bx+c=0\nx = (-b ± √(b^2-4ac))/(2a)\nDiscriminant b^2-4ac:\n >0  two real roots\n =0  one repeated root\n <0  no real roots\nComplete the square:\nax^2+bx+c\n = a(x+b/2a)^2 + c - b^2/4a\nTurning point (-b/2a, c-b^2/4a)\nRoots α, β:\n α+β = -b/a,  αβ = c/a", nullptr, 0},
++  {"Indices and logs", "a^m × a^n = a^(m+n)\na^m ÷ a^n = a^(m-n)\n(a^m)^n = a^(mn)\na^-n = 1/a^n\na^(m/n) = (n-th root of a)^m\na^x = b  <=>  x = log_a(b)\nlog(xy) = log x + log y\nlog(x/y) = log x - log y\nlog(x^k) = k log x\nlog_a(a) = 1, log_a(1) = 0\nlog_a(x) = log_b(x)/log_b(a)\ne^(ln x) = x,  ln(e^x) = x\nModelling:\ny = ax^n → log y = n log x + log a\ny = kb^x → log y = x log b + log k", nullptr, 0},
++  {"Surds", "√a × √b = √(ab)\n√a / √b = √(a/b)\nRationalise:\n1/√a = √a/a\n1/(a+√b) = (a-√b)/(a^2-b)", nullptr, 0},
++  {"Polynomials", "Factor theorem:\nf(a)=0 <=> (x-a) is a factor\nf(b/a)=0 <=> (ax-b) is a factor\nRemainder of f(x)÷(x-a) is f(a)\nDivide by long division or by comparing coefficients.", nullptr, 0},
++  {"Partial fractions", "(px+q)/((x-a)(x-b))\n = A/(x-a) + B/(x-b)\nRepeated factor:\n A/(x-a) + B/(x-a)^2 + C/(x-b)\nIrreducible quadratic (FM):\n (Ax+B)/(x^2+c)\nImproper fraction: divide first.\nCover-up: A = value of the rest at x=a.", nullptr, 0},
++  {"Binomial expansion", "(a+b)^n = Σ nCr a^(n-r) b^r\nnCr = n!/(r!(n-r)!)\nAny n:\n(1+x)^n = 1 + nx + n(n-1)x^2/2!\n + n(n-1)(n-2)x^3/3! + ...\nValid for |x| < 1 (n not a positive integer).\n(a+bx)^n = a^n(1+bx/a)^n,\nvalid for |x| < |a/b|.", nullptr, 0},
++  {"Inequalities", "Quadratic: find roots, sketch, read off the region.\nMultiplying by a negative flips the sign.\nSet notation:\n {x: x<2} or {x: x>5}\nGraphs: dotted line for < or >, solid line for ≤ or ≥.", nullptr, 0},
++  {"Functions", "Domain: allowed inputs.\nRange: resulting outputs.\nfg(x) = f(g(x)), do g first.\nInverse f^-1: swap x and y, make y the subject.\nDomain of f^-1 = range of f.\ny=f^-1(x) is the reflection of\ny=f(x) in y=x.\nf must be one-to-one.", nullptr, 0},
++  {"Modulus", "|x| = x if x≥0, -x if x<0\ny = |f(x)|: reflect parts below\nthe x-axis upwards.\ny = f(|x|): reflect the right\nhalf in the y-axis.\n|x-a| < b <=> a-b < x < a+b", nullptr, 0},
++  {"Transformations", "y = f(x)+a: up a\ny = f(x+a): left a\ny = af(x): stretch ×a in y\ny = f(ax): stretch ×1/a\n in x\ny = -f(x): reflect in the\n x-axis\ny = f(-x): reflect in the\n y-axis", nullptr, 0},
++  {"Proof", "Deduction: general algebra.\nExhaustion: check every case.\nCounter-example: one case is enough to disprove.\nContradiction: assume the opposite, reach a contradiction.\nClassic: √2 irrational, infinitely many primes.\nEven 2n, odd 2n+1, consecutive n, n+1.", nullptr, 0},
++};
++
++constexpr Node k_nodes2[] = {
++  {"Straight lines", "m = (y2-y1)/(x2-x1)\ny - y1 = m(x - x1)\ny = mx + c\nax + by + c = 0\nParallel: equal gradients\nPerpendicular: m1 × m2 = -1\nMidpoint ((x1+x2)/2, (y1+y2)/2)\nDistance √((x2-x1)^2+(y2-y1)^2)", nullptr, 0},
++  {"Circles", "(x-a)^2 + (y-b)^2 = r^2\ncentre (a,b), radius r\nx^2+y^2+2fx+2gy+c=0:\n centre (-f,-g), r = √(f^2+g^2-c)\nTangent is perpendicular to the radius.\nAngle in a semicircle = 90°.\nPerpendicular bisector of a chord passes through the centre.\nLine meets circle: substitute, use the discriminant.", nullptr, 0},
++  {"Parametric equations", "x = f(t), y = g(t)\nCartesian: eliminate t.\ndy/dx = (dy/dt)/(dx/dt)\nArea = ∫ y (dx/dt) dt\nCircle: x = a+r cos t, y = b+r sin t", nullptr, 0},
++};
++
++constexpr Node k_nodes3[] = {
++  {"Arithmetic", "u_n = a + (n-1)d\nS_n = n/2 (2a + (n-1)d)\nS_n = n/2 (a + l)\nΣ r (r=1..n) = n(n+1)/2", nullptr, 0},
++  {"Geometric", "u_n = a r^(n-1)\nS_n = a(1-r^n)/(1-r)\nS∞ = a/(1-r), only if |r| < 1", nullptr, 0},
++  {"Sequences", "Increasing: u_(n+1) > u_n\nDecreasing: u_(n+1) < u_n\nPeriodic: repeats with period k\nRecurrence: u_(n+1) = f(u_n)\nSigma notation: Σ from r=1 to n\nhas n terms.", nullptr, 0},
++};
++
++constexpr Node k_nodes4[] = {
++  {"Exact values", "θ    sin    cos    tan\n0    0      1      0\n30°  1/2    √3/2   1/√3\n45°  1/√2   1/√2   1\n60°  √3/2   1/2    √3\n90°  1      0      undef\nRadians: 30°=π/6, 45°=π/4,\n60°=π/3, 90°=π/2, 180°=π", nullptr, 0},
++  {"Triangles", "Sine rule:\na/sin A = b/sin B = c/sin C\nCosine rule:\na^2 = b^2 + c^2 - 2bc cos A\ncos A = (b^2+c^2-a^2)/(2bc)\nArea = (1/2)ab sin C\nAmbiguous case: sin gives two angles, θ and 180°-θ.", nullptr, 0},
++  {"Radians", "π rad = 180°\nArc length s = rθ\nSector area A = (1/2)r^2 θ\nSegment = (1/2)r^2(θ - sin θ)\nSmall angles (θ in radians):\nsin θ ≈ θ\ntan θ ≈ θ\ncos θ ≈ 1 - θ^2/2", nullptr, 0},
++  {"Identities", "tan θ = sin θ / cos θ\nsin^2 θ + cos^2 θ = 1\n1 + tan^2 θ = sec^2 θ\n1 + cot^2 θ = cosec^2 θ\nsec θ = 1/cos θ\ncosec θ = 1/sin θ\ncot θ = 1/tan θ", nullptr, 0},
++  {"Compound angles", "sin(A±B) = sinA cosB ± cosA sinB\ncos(A+B) = cosA cosB - sinA sinB\ncos(A-B) = cosA cosB + sinA sinB\ntan(A+B) = (tanA + tanB)/(1 - tanA tanB)\ntan(A-B) = (tanA - tanB)/(1 + tanA tanB)\nDouble angle:\nsin 2A = 2 sinA cosA\ncos 2A = cos^2 A - sin^2 A\n       = 2cos^2 A - 1\n       = 1 - 2sin^2 A\ntan 2A = 2tanA/(1 - tan^2 A)", nullptr, 0},
++  {"R-form", "a sinθ ± b cosθ = R sin(θ ± α)\na cosθ + b sinθ = R cos(θ - α)\na cosθ - b sinθ = R cos(θ + α)\nR = √(a^2+b^2), tan α = b/a\nMax R, min -R.", nullptr, 0},
++  {"Solving equations", "sin x = k: x = α, 180°-α (+360n)\ncos x = k: x = ±α (+360n)\ntan x = k: x = α (+180n)\nAdjust the interval first for sin(2x+30) etc.\nInverse ranges:\narcsin, arctan: -π/2 to π/2\narccos: 0 to π", nullptr, 0},
++};
++
++constexpr Node k_nodes5[] = {
++  {"Exponentials and ln", "d/dx e^(kx) = k e^(kx)\ny = Ae^(kt): k>0 growth, k<0 decay\nHalf-life: t = ln 2 / |k|\na^x = e^(x ln a)\nd/dx a^x = a^x ln a\nln y = ln A + kt is linear in t.", nullptr, 0},
++};
++
++constexpr Node k_nodes6[] = {
++  {"Standard derivatives", "f(x)        f'(x)\nx^n         n x^(n-1)\ne^(kx)      k e^(kx)\nln x        1/x\nsin kx      k cos kx\ncos kx      -k sin kx\ntan kx      k sec^2 kx\nsec x       sec x tan x\ncosec x     -cosec x cot x\ncot x       -cosec^2 x\na^x         a^x ln a", nullptr, 0},
++  {"Rules", "Chain: dy/dx = dy/du × du/dx\nProduct: (uv)' = u'v + uv'\nQuotient: (u/v)' = (u'v - uv')/v^2\ndx/dy = 1/(dy/dx)\nImplicit: d/dx(y^n) = n y^(n-1) dy/dx\nd/dx(xy) = y + x dy/dx\nFirst principles:\nf'(x) = lim(h→0) (f(x+h)-f(x))/h", nullptr, 0},
++  {"Applications", "Tangent: y - y1 = f'(x1)(x - x1)\nNormal gradient = -1/f'(x1)\nStationary: f'(x) = 0\nf''>0 min, f''<0 max\nf''=0: check signs either side\nPoint of inflection: f'' changes sign.\nConvex: f''(x) ≥ 0\nConcave: f''(x) ≤ 0\nIncreasing: f'(x) > 0\nConnected rates:\ndV/dt = dV/dr × dr/dt", nullptr, 0},
++};
++
++constexpr Node k_nodes7[] = {
++  {"Standard integrals", "∫ x^n dx = x^(n+1)/(n+1) + c, n=/=-1\n∫ 1/x dx = ln|x| + c\n∫ e^(kx) dx = e^(kx)/k + c\n∫ sin kx dx = -cos kx /k + c\n∫ cos kx dx = sin kx /k + c\n∫ sec^2 kx dx = tan kx /k + c\n∫ tan x dx = ln|sec x| + c\n∫ sec x tan x dx = sec x + c\n∫ cosec^2 x dx = -cot x + c\n∫ f'(x)/f(x) dx = ln|f(x)| + c\n∫ f'(x)(f(x))^n dx\n = (f(x))^(n+1)/(n+1) + c", nullptr, 0},
++  {"Techniques", "By parts:\n∫ u dv/dx dx = uv - ∫ v du/dx dx\nPick u by LATE: log, algebraic, trig, exponential.\nSubstitution: change dx and the limits.\nPartial fractions for rational functions.\nUse identities: sin^2 x =\n(1-cos 2x)/2, cos^2 x = (1+cos 2x)/2", nullptr, 0},
++  {"Areas", "Area = ∫ y dx from a to b\nBelow the x-axis: negative, split at the roots.\nBetween curves: ∫ (top-bottom) dx\nTrapezium rule:\n∫ y dx ≈ h/2 (y0 + 2(y1+...+y(n-1)) + yn)\nh = (b-a)/n\nOverestimate if the curve is convex, under if concave.", nullptr, 0},
++  {"Differential equations", "Separate variables:\ndy/dx = f(x)g(y)\n∫ 1/g(y) dy = ∫ f(x) dx\nUse initial conditions for c.\nRate proportional to amount: dN/dt = kN\ngives N = Ae^(kt).", nullptr, 0},
++};
++
++constexpr Node k_nodes8[] = {
++  {"Roots", "Change of sign: f(a), f(b) have opposite signs and f is continuous => root in (a,b).\nFails at asymptotes and repeated roots.\nIteration x_(n+1) = g(x_n):\nconverges if |g'(x)| < 1 near the root. Staircase or cobweb.\nNewton-Raphson:\nx_(n+1) = x_n - f(x_n)/f'(x_n)\nFails if f'(x_n) ≈ 0.", nullptr, 0},
++};
++
++constexpr Node k_nodes9[] = {
++  {"Vectors", "|a| = √(x^2+y^2+z^2)\nUnit vector: a/|a|\nAB = b - a\nPosition vector of the point dividing AB in ratio λ:μ:\n (μa + λb)/(λ+μ)\nParallel: a = k b\nDirection angle: cos θx = x/|a|\nDistance between points:\n|b - a|", nullptr, 0},
++};
++
++constexpr Node k_nodes10[] = {
++  {"Algebra", nullptr, k_nodes1, 11},
++  {"Coordinate geometry", nullptr, k_nodes2, 3},
++  {"Sequences and series", nullptr, k_nodes3, 3},
++  {"Trigonometry", nullptr, k_nodes4, 7},
++  {"Exponentials", nullptr, k_nodes5, 1},
++  {"Differentiation", nullptr, k_nodes6, 3},
++  {"Integration", nullptr, k_nodes7, 4},
++  {"Numerical methods", nullptr, k_nodes8, 1},
++  {"Vectors", nullptr, k_nodes9, 1},
++};
++
++constexpr Node k_nodes11[] = {
++  {"SUVAT", "Constant acceleration only.\nv = u + at\ns = ut + (1/2)at^2\ns = vt - (1/2)at^2\ns = (1/2)(u + v)t\nv^2 = u^2 + 2as\nVectors: v = u + at,\nr = r0 + ut + (1/2)at^2", nullptr, 0},
++  {"Variable acceleration", "v = dr/dt, a = dv/dt = d^2r/dt^2\nr = ∫ v dt, v = ∫ a dt\nUse initial conditions for c.\nMax displacement: v = 0", nullptr, 0},
++  {"Graphs", "Gradient of s-t = velocity\nGradient of v-t = acceleration\nArea under v-t = displacement", nullptr, 0},
++  {"Projectiles", "Horizontal: x = (u cos θ) t\nVertical: y = (u sin θ) t - (1/2)gt^2\nTime of flight = 2u sin θ / g\nMax height = u^2 sin^2 θ / (2g)\nRange = u^2 sin 2θ / g\nMax range at 45°.\nTrajectory:\ny = x tan θ - gx^2/(2u^2 cos^2 θ)\ng = 9.8 m s^-2 (Edexcel)", nullptr, 0},
++};
++
++constexpr Node k_nodes12[] = {
++  {"Newton's laws", "F = ma (resultant force)\nWeight W = mg\nEquilibrium: resultant = 0\nConnected particles: same a, equal tension in a light inextensible string over a smooth pulley.\nResolve along and perpendicular to the slope:\nalong: mg sin θ\nperpendicular: mg cos θ", nullptr, 0},
++  {"Friction", "F ≤ μR\nLimiting/moving: F = μR\nFriction opposes motion or the tendency to move.\nOn a slope at rest about to\nslip: μ = tan θ (no other force)", nullptr, 0},
++  {"Moments", "Moment = F × perpendicular distance\nEquilibrium:\nΣ forces = 0 in each direction\nΣ moments about any point = 0\nUniform rod: weight at the centre.\nOn the point of tilting: the other reaction is 0.\nLadder: friction at the ground, smooth wall gives a normal only.", nullptr, 0},
++};
++
++constexpr Node k_nodes13[] = {
++  {"Momentum and impulse", "Momentum p = mv\nImpulse I = Ft = mv - mu\nConservation:\nm1u1 + m2u2 = m1v1 + m2v2\nNewton's law of restitution:\ne = speed of separation /\n    speed of approach\n0 ≤ e ≤ 1 (1 perfectly elastic)\nWall: rebound speed = e u\nOblique impact with a wall:\nparallel component unchanged.", nullptr, 0},
++  {"Work, energy, power", "Work = F d cos θ\nKE = (1/2)mv^2\nGPE = mgh\nWork-energy: work done by net\nforce = change in KE\nPower P = Fv = work/time\n1 W = 1 J s^-1\nDriving force at max speed\n= resistance.", nullptr, 0},
++  {"Elastic strings and springs", "Hooke: T = λx/l\nEPE = λx^2/(2l)\nλ = modulus of elasticity,\nl = natural length", nullptr, 0},
++  {"Circular motion", "v = rω\na = rω^2 = v^2/r (towards centre)\nF = mrω^2 = mv^2/r\nPeriod T = 2π/ω\nVertical circle: top of a string needs T ≥ 0, so v^2 ≥ gr.\nConical pendulum: T cos θ = mg,\nT sin θ = mrω^2", nullptr, 0},
++  {"Centres of mass", "x̅ = Σ m x / Σ m\nLamina: x̅ = ∫ xy dx / ∫ y dx\nTriangle: 2/3 along median from the vertex.\nSemicircular lamina: 4r/(3π) from the diameter.\nHanging freely: centre of mass vertically below the pivot.", nullptr, 0},
++};
++
++constexpr Node k_nodes14[] = {
++  {"Kinematics", nullptr, k_nodes11, 4},
++  {"Forces", nullptr, k_nodes12, 3},
++  {"Further mechanics", nullptr, k_nodes13, 5},
++};
++
++constexpr Node k_nodes15[] = {
++  {"Averages and spread", "Mean x̅ = Σx/n = Σfx/Σf\nVariance:\nσ^2 = Σx^2/n - x̅^2\n    = Sxx/n\nSxx = Σx^2 - (Σx)^2/n\nStd dev σ = √variance\nMedian: (n+1)/2 th value\nQ1, Q3: n/4, 3n/4 (Edexcel:\nround up if not whole, average if whole)\nIQR = Q3 - Q1\nInterpolation for grouped data:\n L + (pos - cf below)/f × width", nullptr, 0},
++  {"Coding", "y = (x - a)/b\nx̅ = a + b y̅\nσx = b σy\nAdding a constant changes the mean, not the spread.", nullptr, 0},
++  {"Outliers and diagrams", "Outlier (common rules):\n < Q1 - 1.5 IQR or > Q3 + 1.5 IQR\n or beyond mean ± 2σ (exam says)\nHistogram: area proportional to frequency\n frequency density = f / width\nBox plot: min, Q1, Q2, Q3, max, outliers marked ×.\nSkew: Q3-Q2 > Q2-Q1 positive.\nMean > median: positive skew.", nullptr, 0},
++  {"Sampling", "Census: whole population.\nSample: subset; frame = list.\nSimple random: numbered list, random numbers.\nSystematic: every k-th item,\nk = N/n, random start.\nStratified: proportional to group sizes.\nQuota: interviewer fills groups (non-random, may be biased).\nOpportunity: whoever is available (cheap, biased).\nCluster: random whole groups.", nullptr, 0},
++};
++
++constexpr Node k_nodes16[] = {
++  {"Rules", "P(A') = 1 - P(A)\nP(A or B) = P(A) + P(B) - P(A and B)\nMutually exclusive: P(A and B) = 0\nIndependent:\n P(A and B) = P(A)P(B)\nConditional:\n P(A|B) = P(A and B)/P(B)\nIndependent <=> P(A|B) = P(A)\nBayes:\nP(A|B) = P(B|A)P(A)/P(B)", nullptr, 0},
++  {"Counting", "n! arrangements of n items\nnPr = n!/(n-r)!\nnCr = n!/(r!(n-r)!)\nRepeated items: n!/(p! q!)", nullptr, 0},
++};
++
++constexpr Node k_nodes17[] = {
++  {"Binomial B(n,p)", "Fixed n trials, independent, two outcomes, fixed p.\nP(X=r) = nCr p^r (1-p)^(n-r)\nE(X) = np\nVar(X) = np(1-p)\nCalculator: Distributions app, binomial, P(X ≤ x).\nP(X ≥ a) = 1 - P(X ≤ a-1)", nullptr, 0},
++  {"Normal N(μ,σ^2)", "Z = (X - μ)/σ\nSymmetric about μ.\n68% within μ±σ\n95% within μ±2σ\n99.7% within μ±3σ\nPoints of inflection at μ±σ.\nKey z-values:\nP(Z<z)  z\n0.90    1.2816\n0.95    1.6449\n0.975   1.9600\n0.99    2.3263\n0.995   2.5758", nullptr, 0},
++  {"Normal approximation", "B(n,p) ≈ N(np, np(1-p))\nwhen n large, p near 0.5\n(np > 5 and n(1-p) > 5).\nContinuity correction:\nP(X ≤ 7) → P(Y < 7.5)\nP(X < 7) → P(Y < 6.5)\nP(X = 7) → P(6.5 < Y < 7.5)\nP(X ≥ 7) → P(Y > 6.5)", nullptr, 0},
++  {"Poisson Po(λ) (FM)", "Events occur singly, randomly, independently, at a constant average rate.\nP(X=r) = e^-λ λ^r / r!\nE(X) = Var(X) = λ\nSum of independent Poissons:\nPo(λ+μ).\nScale the rate to the interval.", nullptr, 0},
++  {"Geometric (FM)", "Number of trials to the first\nsuccess:\nP(X=r) = (1-p)^(r-1) p\nP(X > r) = (1-p)^r\nE(X) = 1/p\nVar(X) = (1-p)/p^2\nNegative binomial (r-th success):\nP(X=x) = (x-1)C(r-1) p^r (1-p)^(x-r)\nE(X) = r/p, Var(X) = r(1-p)/p^2", nullptr, 0},
++  {"Discrete uniform and E, Var", "E(X) = Σ x P(X=x)\nE(X^2) = Σ x^2 P(X=x)\nVar(X) = E(X^2) - (E(X))^2\nE(aX+b) = aE(X) + b\nVar(aX+b) = a^2 Var(X)\nUniform on 1..n:\nE = (n+1)/2, Var = (n^2-1)/12\nContinuous (FM):\nE(X) = ∫ x f(x) dx\nF(x) = P(X ≤ x) = ∫ f", nullptr, 0},
++  {"Sample mean (FM)", "X̅ ~ N(μ, σ^2/n)\nCentral limit theorem: X̅ is approximately normal for large n, whatever X's distribution.\nZ = (x̅ - μ)/(σ/√n)\nUnbiased estimate of σ^2:\ns^2 = Sxx/(n-1)", nullptr, 0},
++};
++
++constexpr Node k_nodes18[] = {
++  {"Method", "1. State H0 and H1 with the\n   parameter (p, μ, ρ, λ).\n2. State the distribution under\n   H0 and the significance level.\n3. Find the p-value or the\n   critical region.\n4. Compare. Conclude in context:\n   \"sufficient evidence to\n   suggest...\" not \"proves\".\nOne-tailed: H1 p < or p >\nTwo-tailed: H1 p =/= k: halve\nthe significance level for each tail.\nActual significance level =\nP(in critical region | H0).", nullptr, 0},
++  {"Binomial test", "X ~ B(n, p) under H0.\nCritical region: P(X ≤ c) ≤ α (lower) or P(X ≥ c) ≤ α (upper), as close to α as possible.", nullptr, 0},
++  {"Normal mean test", "X̅ ~ N(μ0, σ^2/n) under H0.\nz = (x̅ - μ0)/(σ/√n)\nCompare with 1.6449 (5% one tail) or 1.96 (5% two tail).", nullptr, 0},
++  {"Correlation test", "H0: ρ = 0\nH1: ρ > 0, ρ < 0 or ρ =/= 0\nCompare |r| with the critical value for n.\nCritical values of r:\nn  5%    2.5%  1%    0.5%\n5  .8054 .8783 .9343 .9587\n6  .7293 .8114 .8822 .9172\n7  .6694 .7545 .8329 .8745\n8  .6215 .7067 .7887 .8343\n9  .5822 .6664 .7498 .7977\n10 .5494 .6319 .7155 .7646\n12 .4973 .5760 .6581 .7079\n15 .4409 .5140 .5923 .6411\n20 .3783 .4438 .5155 .5614\n25 .3365 .3961 .4622 .5052\n30 .3061 .3610 .4226 .4629\n40 .2638 .3120 .3665 .4026\n50 .2353 .2787 .3281 .3610\n(one-tail levels; double them for two-tailed tests)", nullptr, 0},
++  {"Chi-squared (FM)", "X^2 = Σ (O - E)^2 / E\nCombine cells so each E ≥ 5.\nContingency table:\n E = row total × col total / total\n df = (rows-1)(cols-1)\nGoodness of fit:\n df = cells - 1 - parameters\n estimated\nCritical values:\ndf     5%   2.5%     1%\n1   3.841  5.024  6.635\n2   5.991  7.378  9.210\n3   7.815  9.348 11.345\n4   9.488 11.143 13.277\n5  11.070 12.833 15.086\n6  12.592 14.449 16.812\n7  14.067 16.013 18.475\n8  15.507 17.535 20.090\n9  16.919 19.023 21.666\n10 18.307 20.483 23.209", nullptr, 0},
++};
++
++constexpr Node k_nodes19[] = {
++  {"Correlation and regression", "Sxx = Σx^2 - (Σx)^2/n\nSyy = Σy^2 - (Σy)^2/n\nSxy = Σxy - (Σx)(Σy)/n\nPMCC r = Sxy / √(Sxx Syy)\n-1 ≤ r ≤ 1\nLine y = a + bx:\n b = Sxy/Sxx,  a = y̅ - b x̅\nOnly predict y from x, within the data range (interpolation).\nExtrapolation is unreliable.\nCorrelation is not causation.\nCoding does not change r.", nullptr, 0},
++  {"Spearman's rank (FM)", "rs = 1 - 6Σd^2 / (n(n^2-1))\nd = difference in ranks\nUse for non-linear but monotonic data or for ranked data.", nullptr, 0},
++  {"Exponential models", "y = ab^x → log y = log a + x log b\ny = ax^n → log y = log a + n log x\nPlot log y against x (or log x):\ngradient and intercept give the constants.", nullptr, 0},
++};
++
++constexpr Node k_nodes20[] = {
++  {"Edexcel overview", "Check against your board's copy:\ndetails change between years.\nEdexcel LDS: Met Office weather data, daily, for May to October in 1987 and 2015.\nUK stations (5):\n Camborne, Heathrow, Hurn,\n Leeming, Leuchars\nOverseas stations (3):\n Beijing, Jacksonville, Perth\nOverseas stations record fewer variables.", nullptr, 0},
++  {"Stations", "Camborne: Cornwall, SW coast, mild, windy, wet.\nHeathrow: London, inland, the warmest UK station, low rain.\nHurn: near Bournemouth, Dorset, south coast.\nLeeming: North Yorkshire, inland, cooler.\nLeuchars: Fife, east Scotland coast, the most northerly.\nBeijing: China, north. Hot summer, rain mostly in July and August (monsoon).\nJacksonville: Florida, USA. Hot and humid, heavy summer storms.\nPerth: Western Australia, southern hemisphere. May to October is autumn and winter, so cooler and wetter.", nullptr, 0},
++  {"Variables", "Daily mean temperature: °C\nDaily total rainfall: mm,\n \"tr\" = trace, under 0.05 mm\n (often treated as 0)\nDaily total sunshine: hours\n (UK stations only)\nDaily mean wind direction and\n windspeed: knots, also as a\n Beaufort category\nDaily maximum gust: knots\nDaily maximum relative\n humidity: %\nDaily mean total cloud cover:\n oktas (eighths of the sky)\nDaily mean visibility:\n decametres (1 dam = 10 m)\nDaily mean pressure: hPa\n\"n/a\": data not available.", nullptr, 0},
++  {"Units and scales", "1 knot ≈ 1.15 mph ≈ 0.514 m/s\nOktas: 0 clear sky to 8\n overcast (9 = sky obscured)\nVisibility in dam:\n 100 dam = 1 km. Fog when\n visibility < 1 km.\nBeaufort (knots):\n0 calm          <1\n1 light air     1-3\n2 light breeze  4-6\n3 gentle breeze 7-10\n4 moderate      11-16\n5 fresh         17-21\n6 strong        22-27\n7 near gale     28-33\n8 gale          34-40\n9 strong gale   41-47\n10 storm        48-55\n11 violent      56-63\n12 hurricane    64+", nullptr, 0},
++  {"Exam tips", "Know which stations are coastal or inland and north or south.\nData cleaning: remove \"n/a\", decide what to do with \"tr\".\nCompare 1987 with 2015 with\ncare: only 2 years, a sample.\nSouthern-hemisphere seasons are reversed (Perth).\nSampling questions: the dates make a natural sampling frame (184 days, 1 May to 31 Oct).\nComment in context: e.g. higher humidity often with more cloud and rain.", nullptr, 0},
++  {"Other boards", "These are summaries; check your specification.\nAQA (older exams): Family Food survey, average household purchases by region, 2001-2014.\nOCR A: Census data for local authorities in England and Wales (2001 and 2011), e.g. method of travel to work and ages.\nOCR B (MEI): several data sets that change; see the OCR site.", nullptr, 0},
++};
++
++constexpr Node k_nodes21[] = {
++  {"Data", nullptr, k_nodes15, 4},
++  {"Probability", nullptr, k_nodes16, 2},
++  {"Distributions", nullptr, k_nodes17, 7},
++  {"Hypothesis testing", nullptr, k_nodes18, 5},
++  {"Regression", nullptr, k_nodes19, 3},
++  {"Large data set", nullptr, k_nodes20, 6},
++};
++
++constexpr Node k_nodes22[] = {
++  {"Basics", "i^2 = -1\nz = x + iy, z* = x - iy\n|z| = √(x^2+y^2)\narg z = θ, -π < θ ≤ π\n (check the quadrant)\nz = r(cos θ + i sin θ) = re^(iθ)\nz z* = |z|^2\n1/z = z*/|z|^2\n|z1z2| = |z1||z2|\narg(z1z2) = arg z1 + arg z2\narg(z1/z2) = arg z1 - arg z2\nReal polynomials: roots come in conjugate pairs.", nullptr, 0},
++  {"De Moivre", "(r(cos θ + i sin θ))^n\n = r^n (cos nθ + i sin nθ)\nz^n + z^-n = 2cos nθ\nz^n - z^-n = 2i sin nθ\nn-th roots of w = Re^(iα):\n z = R^(1/n) e^(i(α+2πk)/n)\n k = 0, 1, ..., n-1\nRoots of unity sum to 0 and form a regular n-gon.\nEuler: e^(iθ) = cos θ + i sin θ", nullptr, 0},
++  {"Loci", "|z - a| = r: circle centre a\n|z - a| = |z - b|: perpendicular\n bisector of a and b\narg(z - a) = θ: half-line from a\n (a excluded)\narg((z-a)/(z-b)) = θ: arc\n|z - a| ≤ r: inside the disc", nullptr, 0},
++};
++
++constexpr Node k_nodes23[] = {
++  {"2×2 matrices", "M = (a b; c d)\ndet M = ad - bc\nM^-1 = 1/det (d -b; -c a)\n(AB)^-1 = B^-1 A^-1\ndet(AB) = det A det B\n|det| = area scale factor\ndet < 0: orientation reversed\nSingular: det = 0", nullptr, 0},
++  {"Transformations", "Rotation θ anticlockwise:\n (cos θ  -sin θ)\n (sin θ   cos θ)\nReflection in y = x tan θ:\n (cos 2θ   sin 2θ)\n (sin 2θ  -cos 2θ)\nEnlargement scale k: (k 0; 0 k)\nStretch x ×a: (a 0; 0 1)\nShear x-fixed: (1 0; k 1)\nColumns are the images of the unit vectors i and j.\nMN means do N first.\nInvariant points: Mx = x\nInvariant line: image of any point lies on the line.", nullptr, 0},
++  {"3×3 matrices", "det = a(ei - fh) - b(di - fg)\n      + c(dh - eg)\nInverse = adj(M)/det\nadj = transpose of cofactors\n3×3 rotations about the x, y or z axis keep that axis fixed.\nThree planes: det =/= 0 => unique\npoint. det = 0: sheaf, prism,\nor no common point; check consistency.", nullptr, 0},
++  {"Eigenvalues (FP)", "det(M - λI) = 0\nEigenvector: (M - λI)v = 0\nDiagonalise: M = PDP^-1,\n M^n = P D^n P^-1\nSymmetric: orthogonal P,\n P^-1 = P^T\nCayley-Hamilton: M satisfies its characteristic equation.", nullptr, 0},
++};
++
++constexpr Node k_nodes24[] = {
++  {"Standard sums", "Σ r = n(n+1)/2\nΣ r^2 = n(n+1)(2n+1)/6\nΣ r^3 = n^2 (n+1)^2 / 4\nΣ (from k to n) = Σ(1..n) - Σ(1..k-1)\nMethod of differences:\nf(r) - f(r+1) telescopes.", nullptr, 0},
++  {"Maclaurin series", "f(x) = f(0) + f'(0)x\n + f''(0)x^2/2! + ...\ne^x = 1 + x + x^2/2! + x^3/3! + ...\nln(1+x) = x - x^2/2 + x^3/3 - ...\n (-1 < x ≤ 1)\nsin x = x - x^3/3! + x^5/5! - ...\ncos x = 1 - x^2/2! + x^4/4! - ...\n(1+x)^n = 1 + nx + n(n-1)x^2/2! + ...\n (|x| < 1)\narctan x = x - x^3/3 + x^5/5 - ...\nTaylor about a:\nf(x) = f(a) + f'(a)(x-a) + ...", nullptr, 0},
++  {"Proof by induction", "1. Basis: true for n = 1.\n2. Assume true for n = k.\n3. Show true for n = k+1.\n4. Conclusion: true for n = 1\n   and n=k => n=k+1, so true\n   for all positive integers n.\nUsed for sums, divisibility (f(k+1) - m f(k) is divisible), matrix powers and recurrences.", nullptr, 0},
++};
++
++constexpr Node k_nodes25[] = {
++  {"Roots", "Quadratic: α+β = -b/a, αβ = c/a\nCubic ax^3+bx^2+cx+d:\n Σα = -b/a\n Σαβ = c/a\n αβγ = -d/a\nQuartic: Σα = -b/a, Σαβ = c/a,\n Σαβγ = -d/a, αβγδ = e/a\nα^2+β^2+γ^2 = (Σα)^2 - 2Σαβ\nTransform roots: substitute\nw = f(x), make x the subject,\nsubstitute back.", nullptr, 0},
++};
++
++constexpr Node k_nodes26[] = {
++  {"Definitions", "sinh x = (e^x - e^-x)/2\ncosh x = (e^x + e^-x)/2\ntanh x = sinh x / cosh x\ncosh^2 x - sinh^2 x = 1\nsinh 2x = 2 sinh x cosh x\ncosh 2x = cosh^2 x + sinh^2 x\nOsborn: swap trig to hyperbolic, change the sign of each product of two sines.\narsinh x = ln(x + √(x^2+1))\narcosh x = ln(x + √(x^2-1)), x≥1\nartanh x = (1/2) ln((1+x)/(1-x)),\n |x| < 1", nullptr, 0},
++  {"Calculus", "d/dx sinh x = cosh x\nd/dx cosh x = sinh x\nd/dx tanh x = sech^2 x\nd/dx arsinh x = 1/√(x^2+1)\nd/dx arcosh x = 1/√(x^2-1)\nd/dx artanh x = 1/(1-x^2)\nd/dx arcsin x = 1/√(1-x^2)\nd/dx arccos x = -1/√(1-x^2)\nd/dx arctan x = 1/(1+x^2)\n∫ 1/√(a^2-x^2) dx = arcsin(x/a)\n∫ 1/(a^2+x^2) dx = (1/a)arctan(x/a)\n∫ 1/√(x^2+a^2) dx = arsinh(x/a)\n∫ 1/√(x^2-a^2) dx = arcosh(x/a)\n∫ 1/(a^2-x^2) dx\n = (1/2a) ln|(a+x)/(a-x)|", nullptr, 0},
++};
++
++constexpr Node k_nodes27[] = {
++  {"Volumes and more", "Volume about x-axis:\n V = π ∫ y^2 dx\nAbout y-axis: V = π ∫ x^2 dy\nParametric: V = π ∫ y^2 (dx/dt) dt\nMean value = (1/(b-a)) ∫ f(x) dx\nImproper integral: replace the infinite limit with t, take the\nlimit as t → ∞.\nArc length (FP):\n s = ∫ √(1 + (dy/dx)^2) dx\nSurface area (FP):\n S = 2π ∫ y √(1 + (dy/dx)^2) dx\nReduction formulae: by parts to link I_n with I_(n-1).", nullptr, 0},
++  {"Polar coordinates", "x = r cos θ, y = r sin θ\nr^2 = x^2 + y^2\nArea = (1/2) ∫ r^2 dθ\nTangent parallel to initial line:\n d(r sin θ)/dθ = 0\nPerpendicular: d(r cos θ)/dθ = 0\nr = a: circle\nθ = α: half-line\nr = aθ: spiral\nr = a(1 + cos θ): cardioid", nullptr, 0},
++};
++
++constexpr Node k_nodes28[] = {
++  {"First order", "Integrating factor for\ndy/dx + P(x)y = Q(x):\n IF = e^(∫P dx)\n d/dx(y × IF) = Q × IF\nSeparable: separate and integrate.", nullptr, 0},
++  {"Second order", "ay'' + by' + cy = f(x)\nAuxiliary: am^2 + bm + c = 0\nReal distinct: Ae^(m1 x) + Be^(m2 x)\nRepeated: (A + Bx)e^(mx)\nComplex p±qi:\n e^(px)(A cos qx + B sin qx)\nParticular integral by f(x):\n k → λ;  ax+b → λx+μ\n e^(kx) → λe^(kx)\n sin/cos kx → λ cos kx + μ sin kx\nIf the PI is in the CF, multiply by x.\nGeneral = CF + PI\nSHM: x'' = -ω^2 x,\n x = A cos ωt + B sin ωt\n period 2π/ω\nDamping: b^2 > 4ac heavy,\n= critical, < light.", nullptr, 0},
++};
++
++constexpr Node k_nodes29[] = {
++  {"Lines and planes", "Line: r = a + λb\nPlane: r·n = a·n\n or ax + by + cz = d\n or r = a + λb + μc\na·b = |a||b| cos θ\n = a1b1 + a2b2 + a3b3\nPerpendicular <=> a·b = 0\na × b = (a2b3-a3b2,\n a3b1-a1b3, a1b2-a2b1)\n|a×b| = |a||b| sin θ\nAngle line-plane: sin θ = |b·n|/(|b||n|)\nAngle between planes: angle between normals.\nPoint to plane distance:\n |ax1+by1+cz1-d| / √(a^2+b^2+c^2)\nSkew lines distance:\n |(a-c)·n| / |n|, n = b × d", nullptr, 0},
++};
++
++constexpr Node k_nodes30[] = {
++  {"Conics", "Parabola y^2 = 4ax:\n x = at^2, y = 2at\n focus (a, 0), directrix x = -a\nRectangular hyperbola xy = c^2:\n x = ct, y = c/t\nEllipse x^2/a^2 + y^2/b^2 = 1:\n x = a cos t, y = b sin t\n b^2 = a^2(1 - e^2)\n foci (±ae, 0), x = ±a/e\nHyperbola x^2/a^2 - y^2/b^2 = 1:\n x = a cosh t, y = b sinh t\n b^2 = a^2(e^2 - 1)\n asymptotes y = ±bx/a", nullptr, 0},
++};
++
++constexpr Node k_nodes31[] = {
++  {"Numerical methods", "Euler: y_(n+1) = y_n + h f(x_n, y_n)\nMidpoint:\n y_(n+1) = y_(n-1) + 2h f(x_n, y_n)\nSimpson's rule (n even):\n∫ y dx ≈ h/3 (y0 + 4(y1+y3+...)\n + 2(y2+y4+...) + yn)\nInterval bisection, linear\ninterpolation:\n x = a - f(a)(b-a)/(f(b)-f(a))", nullptr, 0},
++};
++
++constexpr Node k_nodes32[] = {
++  {"Complex numbers", nullptr, k_nodes22, 3},
++  {"Matrices", nullptr, k_nodes23, 4},
++  {"Series", nullptr, k_nodes24, 3},
++  {"Roots of polynomials", nullptr, k_nodes25, 1},
++  {"Hyperbolic functions", nullptr, k_nodes26, 2},
++  {"Further calculus", nullptr, k_nodes27, 2},
++  {"Differential equations", nullptr, k_nodes28, 2},
++  {"Further vectors", nullptr, k_nodes29, 1},
++  {"Conics (FP1)", nullptr, k_nodes30, 1},
++  {"Numerical (FM)", nullptr, k_nodes31, 1},
++};
++
++constexpr Node k_nodes33[] = {
++  {"Constants", "g = 9.81 m s^-2\nc = 3.00×10^8 m s^-1\ne = 1.60×10^-19 C\nh = 6.63×10^-34 J s\nme = 9.11×10^-31 kg\nmp = 1.67×10^-27 kg\nu = 1.66×10^-27 kg\nNA = 6.02×10^23 mol^-1\nk = 1.38×10^-23 J K^-1\nR = 8.31 J mol^-1 K^-1\nG = 6.67×10^-11 N m^2 kg^-2\nε0 = 8.85×10^-12 F m^-1\nμ0 = 4π×10^-7 H m^-1\nσ = 5.67×10^-8 W m^-2 K^-4\n1 eV = 1.60×10^-19 J\nWien b = 2.90×10^-3 m K", nullptr, 0},
++};
++
++constexpr Node k_nodes34[] = {
++  {"Motion and forces", "SUVAT (constant a):\n v = u + at, s = ut + (1/2)at^2\n v^2 = u^2 + 2as, s = (1/2)(u+v)t\nF = ma = Δp/Δt\np = mv, impulse = FΔt\nW = Fs cos θ\nEk = (1/2)mv^2, ΔEp = mgΔh\nP = W/t = Fv\nEfficiency = useful / total\nMoment = Fd\nDensity ρ = m/V\nPressure p = F/A", nullptr, 0},
++  {"Materials", "Hooke: F = kΔL\nElastic energy = (1/2)FΔL = (1/2)kΔL^2\nStress = F/A\nStrain = ΔL/L\nYoung modulus E = stress/strain\n = FL/(AΔL)\nSprings in series:\n 1/k = 1/k1 + 1/k2\nParallel: k = k1 + k2", nullptr, 0},
++  {"Circular and SHM", "ω = 2π/T = 2πf = v/r\na = v^2/r = ω^2 r\nF = mv^2/r\nSHM: a = -ω^2 x\nx = A cos ωt\nv = ±ω√(A^2 - x^2)\nvmax = ωA, amax = ω^2 A\nSpring: T = 2π√(m/k)\nPendulum: T = 2π√(l/g)", nullptr, 0},
++};
++
++constexpr Node k_nodes35[] = {
++  {"Circuits", "I = ΔQ/Δt\nV = W/Q\nR = V/I\nP = VI = I^2 R = V^2/R\nW = VIt\nρ = RA/L\nSeries: R = R1 + R2 + ...\nParallel: 1/R = 1/R1 + 1/R2 + ...\nemf: ε = I(R + r)\n V = ε - Ir\nPotential divider:\n Vout = Vin × R2/(R1 + R2)\nI = nAvq", nullptr, 0},
++  {"Capacitors", "C = Q/V\nC = ε0 εr A/d\nE = (1/2)QV = (1/2)CV^2 = (1/2)Q^2/C\nTime constant = RC\nDischarge: Q = Q0 e^(-t/RC)\nCharge: Q = Q0(1 - e^(-t/RC))\nSeries: 1/C = 1/C1 + 1/C2\nParallel: C = C1 + C2\nTime to halve: 0.69 RC", nullptr, 0},
++};
++
++constexpr Node k_nodes36[] = {
++  {"Waves and optics", "v = fλ\nT = 1/f\nRefractive index n = c/v\nn1 sin θ1 = n2 sin θ2\nCritical angle: sin C = n2/n1\nFringe spacing w = λD/s\nGrating: d sin θ = nλ\nStationary wave on string:\n f = (1/2l)√(T/μ)\nIntensity I = P/A\nPath difference nλ:\n constructive\n(n+(1/2))λ: destructive", nullptr, 0},
++};
++
++constexpr Node k_nodes37[] = {
++  {"Quantum", "E = hf = hc/λ\nhf = W + Ek(max)\n W = work function\nde Broglie λ = h/p = h/(mv)\neV = (1/2)mv^2 (accelerated electron)\nEnergy levels:\n hf = E1 - E2\n1 eV = 1.60×10^-19 J", nullptr, 0},
++  {"Nuclear", "A = λN\nN = N0 e^(-λt)\nA = A0 e^(-λt)\nt(1/2) = ln 2 / λ\nE = mc^2\n1 u = 931.5 MeV\nInverse square (γ):\n I = k/x^2\nNuclear radius: R = R0 A^(1/3)\n R0 ≈ 1.2 fm\nBinding energy = mass defect × c^2", nullptr, 0},
++};
++
++constexpr Node k_nodes38[] = {
++  {"Gravitational fields", "F = Gm1m2/r^2\ng = F/m = GM/r^2\nV = -GM/r\nΔW = mΔV\ng = -ΔV/Δr\nOrbits: T^2 = (4π^2/GM) r^3\nv = √(GM/r)\nEscape velocity = √(2GM/r)", nullptr, 0},
++  {"Electric fields", "F = Q1Q2/(4πε0 r^2)\nE = F/Q = Q/(4πε0 r^2)\nUniform: E = V/d\nV = Q/(4πε0 r)\nΔW = QΔV\nE = -ΔV/Δr", nullptr, 0},
++  {"Magnetic fields", "F = BIl sin θ\nF = BQv\nr = mv/(BQ) (circular path)\nFlux = BA cos θ\nFlux linkage = N × flux\nemf ε = -N Δ(flux)/Δt\nRotating coil:\n ε = BANω sin ωt\nTransformer:\n Ns/Np = Vs/Vp\n Efficiency = IsVs/(IpVp)\nVrms = V0/√2, Irms = I0/√2", nullptr, 0},
++};
++
++constexpr Node k_nodes39[] = {
++  {"Thermal physics", "Q = mcΔθ\nQ = mL\npV = nRT = NkT\npV = (1/3) N m (crms)^2\nMean KE = (3/2)kT = 3RT/(2NA)\nT(K) = θ(°C) + 273\nBoyle: pV constant\nCharles: V/T constant\nPressure law: p/T constant\nStefan: L = 4πr^2 σT^4\nWien: λmax T = 2.9×10^-3 m K", nullptr, 0},
++};
++
++constexpr Node k_nodes40[] = {
++  {"Constants", nullptr, k_nodes33, 1},
++  {"Mechanics", nullptr, k_nodes34, 3},
++  {"Electricity", nullptr, k_nodes35, 2},
++  {"Waves", nullptr, k_nodes36, 1},
++  {"Quantum and nuclear", nullptr, k_nodes37, 2},
++  {"Fields", nullptr, k_nodes38, 3},
++  {"Thermal", nullptr, k_nodes39, 1},
++};
++
++constexpr Node k_nodes41[] = {
++  {"Pure maths", nullptr, k_nodes10, 9},
++  {"Mechanics", nullptr, k_nodes14, 3},
++  {"Statistics", nullptr, k_nodes21, 6},
++  {"Further maths", nullptr, k_nodes32, 10},
++  {"Physics", nullptr, k_nodes40, 7},
++};
++
++const Node k_root = {"Notes", nullptr, k_nodes41, 5};
++
++}  // namespace N0120Notes
+diff --git a/epsilon/apps/shared/continuous_function.cpp b/epsilon/apps/shared/continuous_function.cpp
+index 29c44f06f..357e65b14 100644
+--- a/epsilon/apps/shared/continuous_function.cpp
++++ b/epsilon/apps/shared/continuous_function.cpp
+@@ -12,7 +12,9 @@
+ #include <poincare/layout.h>
+ #include <poincare/numeric_solver/roots.h>
+ #include <poincare/print.h>
++#include <poincare/src/expression/approximation.h>
+ #include <poincare/src/expression/derivation.h>
++#include <poincare/src/expression/variables.h>
+ #include <poincare/symbol_context.h>
+ #include <poincare/trigonometry.h>
+ 
+@@ -521,6 +523,19 @@ Coordinate2D<T> ContinuousFunction::templatedApproximateAtParameter(
+   return e.approximateToPointOrRealScalarWithValue<T>(t).toPoint();
+ }
+ 
++float ContinuousFunction::implicitValue(float x, float y) const {
++  assert(properties().isImplicit());
++  PreparedFunction e = expressionApproximated(0);
++  if (e.isUninitialized() || e.isUndefined()) {
++    return NAN;
++  }
++  using namespace Internal::Approximation;
++  Private::LocalContext yContext(y);
++  Context context(AngleUnit::None, ComplexFormat::Real);
++  context.m_localContext = &yContext;
++  return ToLocalContext<float>(e.tree(), &context, x);
++}
++
+ ContinuousFunction::RecordDataBuffer::RecordDataBuffer(KDColor color)
+     : Shared::Function::RecordDataBuffer(color),
+       m_domain(-INFINITY, INFINITY),
+@@ -625,6 +640,10 @@ SystemExpression ContinuousFunction::Model::expressionReduced(
+      * cartesian equations are processed. */
+     /* Function isn't named, m_expression currently is an expression in y or x
+      * such as y = x. We extract the solution by solving in y or x. */
++    if (thisProperties.isImplicit()) {
++      // N0120: kept as f(x,y), drawn by GraphView::drawImplicit.
++      return m_expression;
++    }
+     int yDegree = m_expression.polynomialDegree(
+         ContinuousFunctionProperties::k_ordinateName);
+     bool willBeAlongX = true;
+@@ -711,6 +730,21 @@ Poincare::PreparedFunction ContinuousFunction::Model::expressionApproximated(
+       approximated = &m_expressionSecondDerivateApproximated;
+       break;
+   }
++  if (approximated->isUninitialized() && derivationOrder == 0 &&
++      properties(record).isImplicit()) {
++    /* N0120: f(x,y) with x as the local variable of index 0 and y as the one
++     * of index 1, for ImplicitValue. Evaluated with x alone (the cursor, the
++     * values table), it is undefined. */
++    SystemExpression e = expressionReduced(record);
++    Internal::Tree* t = e.tree()->cloneTree();
++    Internal::Variables::ReplaceSymbol(
++        t, ContinuousFunctionProperties::k_ordinateName, 1,
++        ComplexProperties::Real());
++    Internal::Approximation::PrepareFunctionForApproximation(t, k_unknownName,
++                                                             true);
++    *approximated = PreparedFunction::Builder(t);
++    return *approximated;
++  }
+   if (approximated->isUninitialized()) {
+     SystemExpression e = derivationOrder == 0 ? expressionReduced(record)
+                                               : expressionDerivateReduced(
+diff --git a/epsilon/apps/shared/continuous_function.h b/epsilon/apps/shared/continuous_function.h
+index e66e46528..58abf47d7 100644
+--- a/epsilon/apps/shared/continuous_function.h
++++ b/epsilon/apps/shared/continuous_function.h
+@@ -141,6 +141,8 @@ class ContinuousFunction : public Function {
+       double t, int curveIndex = 0) const override {
+     return privateEvaluateXYAtParameter<double>(t, curveIndex);
+   }
++  // N0120: f(x,y) of an implicit equation f(x,y)=0
++  float implicitValue(float x, float y) const;
+   template <typename T>
+   Poincare::Coordinate2D<T> evaluateXYDerivativeAtParameter(
+       T t, int derivationOrder) const {
+diff --git a/epsilon/apps/shared/continuous_function_properties.cpp b/epsilon/apps/shared/continuous_function_properties.cpp
+index cc6e804ad..355305189 100644
+--- a/epsilon/apps/shared/continuous_function_properties.cpp
++++ b/epsilon/apps/shared/continuous_function_properties.cpp
+@@ -114,6 +114,8 @@ void ContinuousFunctionProperties::reset() {
+   setConicShape(k_defaultConicShape);
+   setIsOfDegreeTwo(k_defaultIsOfDegreeTwo);
+   setIsAlongY(k_defaultIsAlongY);
++  setHideDetails(false);
++  setIsImplicit(false);
+ }
+ 
+ void ContinuousFunctionProperties::setErrorStatusAndUpdateCaption(
+@@ -256,6 +258,16 @@ void ContinuousFunctionProperties::update(
+   bool willBeAlongX = (yDeg == 1) || (yDeg == 2);
+   bool willBeAlongY = !willBeAlongX && ((xDeg == 1) || (xDeg == 2));
+   if (!willBeAlongX && !willBeAlongY) {
++    /* N0120: neither x nor y can be solved for. An equation is still drawn,
++     * as an implicit curve; inequations are not handled. */
++    if (precomputedOperatorType == Comparison::Operator::Equal &&
++        !(xDeg == 0 && yDeg == 0) &&
++        !ExamModeManager::ExamMode().forbidImplicitPlots()) {
++      setIsImplicit(true);
++      setCurveParameterType(CurveParameterType::Default);
++      setCaption(I18n::Message::Equation);
++      return;
++    }
+     // Any equation with such a y and x degree won't be handled anyway.
+     setErrorStatusAndUpdateCaption(Status::Unhandled);
+     return;
+diff --git a/epsilon/apps/shared/continuous_function_properties.h b/epsilon/apps/shared/continuous_function_properties.h
+index fa7fe320f..c87bef512 100644
+--- a/epsilon/apps/shared/continuous_function_properties.h
++++ b/epsilon/apps/shared/continuous_function_properties.h
+@@ -119,6 +119,12 @@ class ContinuousFunctionProperties {
+     assert(m_isInitialized);
+     return m_propertiesBitField.m_hideDetails;
+   }
++  /* N0120: a cartesian equation f(x,y)=0 that can't be solved for x or y
++   * (such as sin(x)+cos(y)=1). It is drawn by sampling f on a grid. */
++  bool isImplicit() const {
++    assert(m_isInitialized);
++    return m_propertiesBitField.m_isImplicit;
++  }
+ 
+   // Update
+   void reset();
+@@ -147,10 +153,10 @@ class ContinuousFunctionProperties {
+ 
+   bool canBeActiveInTable() const {
+     return !isAlongY() && !isOfDegreeTwo() && isEquality() &&
+-           !isScatterPlot() && isEnabled();
++           !isScatterPlot() && isEnabled() && !isImplicit();
+   }
+   bool canHaveCustomDomain() const {
+-    return !isAlongY() && isEquality() && !isScatterPlot();
++    return !isAlongY() && isEquality() && !isScatterPlot() && !isImplicit();
+   }
+   bool canDisplayDerivative() const {
+     return canBeActiveInTable() && !isInversePolar();
+@@ -281,6 +287,9 @@ class ContinuousFunctionProperties {
+   void setHideDetails(bool hideDetails) {
+     m_propertiesBitField.m_hideDetails = hideDetails;
+   }
++  void setIsImplicit(bool isImplicit) {
++    m_propertiesBitField.m_isImplicit = isImplicit;
++  }
+ 
+   constexpr static size_t k_numberOfBitsForStatus =
+       OMG::BitHelper::numberOfBitsToCountUpTo(k_numberOfStatuses);
+@@ -308,6 +317,7 @@ class ContinuousFunctionProperties {
+     bool m_isOfDegreeTwo : 1;
+     bool m_isAlongY : 1;
+     bool m_hideDetails : 1;
++    bool m_isImplicit : 1;
+   };
+ 
+   I18n::Message m_caption;
 diff --git a/epsilon/apps/shift_alpha_lock_view.cpp b/epsilon/apps/shift_alpha_lock_view.cpp
 index 31c34fb75..163c75952 100644
 --- a/epsilon/apps/shift_alpha_lock_view.cpp
@@ -725,6 +4000,115 @@ index 31c34fb75..163c75952 100644
    ctx->fillRect(bounds(), TitleBarView::k_backgroundColor);
  }
  
+diff --git a/epsilon/apps/solver/i18n/base.de.i18n b/epsilon/apps/solver/i18n/base.de.i18n
+index 0a8b7e42f..11b42b6d1 100644
+--- a/epsilon/apps/solver/i18n/base.de.i18n
++++ b/epsilon/apps/solver/i18n/base.de.i18n
+@@ -24,3 +24,5 @@ PredefinedVariablesUsedLeft = "Verwendete"
+ PredefinedVariablesUsedRight = " vordefinierte Variablen"
+ PredefinedVariablesIgnoredLeft = "Ignoriert"
+ PredefinedVariablesIgnoredRight = " vordefinierte Variablen"
++NumericSystemSolutions = "Numerisch gefunden, alle\nUnbekannten in -10..10.\nWeitere Lösungen möglich."
++NoNumericSystemSolution = "Keine Lösung mit allen\nUnbekannten in -10..10."
+diff --git a/epsilon/apps/solver/i18n/base.en.i18n b/epsilon/apps/solver/i18n/base.en.i18n
+index c51fe0958..fd0c177a1 100644
+--- a/epsilon/apps/solver/i18n/base.en.i18n
++++ b/epsilon/apps/solver/i18n/base.en.i18n
+@@ -24,3 +24,5 @@ PredefinedVariablesUsedLeft = "Used "
+ PredefinedVariablesUsedRight = "predefined variables"
+ PredefinedVariablesIgnoredLeft = "Ignored"
+ PredefinedVariablesIgnoredRight = " predefined variables"
++NumericSystemSolutions = "Found numerically with\nall unknowns in -10..10.\nMore solutions may exist."
++NoNumericSystemSolution = "No solution found with\nall unknowns in -10..10."
+diff --git a/epsilon/apps/solver/i18n/base.es.i18n b/epsilon/apps/solver/i18n/base.es.i18n
+index 8af315656..afdb9343e 100644
+--- a/epsilon/apps/solver/i18n/base.es.i18n
++++ b/epsilon/apps/solver/i18n/base.es.i18n
+@@ -24,3 +24,5 @@ PredefinedVariablesUsedLeft = "Variables"
+ PredefinedVariablesUsedRight = " predefinidas utilizadas"
+ PredefinedVariablesIgnoredLeft = "Variables"
+ PredefinedVariablesIgnoredRight = " predefinidas ignoradas"
++NumericSystemSolutions = "Halladas numéricamente,\nincógnitas en -10..10.\nPuede haber otras."
++NoNumericSystemSolution = "Sin solución con las\nincógnitas en -10..10."
+diff --git a/epsilon/apps/solver/i18n/base.fr.i18n b/epsilon/apps/solver/i18n/base.fr.i18n
+index a54f900a9..a25447d2d 100644
+--- a/epsilon/apps/solver/i18n/base.fr.i18n
++++ b/epsilon/apps/solver/i18n/base.fr.i18n
+@@ -24,3 +24,5 @@ PredefinedVariablesUsedLeft = "Variable"
+ PredefinedVariablesUsedRight = "s prédéfinies utilisées"
+ PredefinedVariablesIgnoredLeft = "Variable"
+ PredefinedVariablesIgnoredRight = "s prédéfinies ignorées"
++NumericSystemSolutions = "Trouvées numériquement,\ninconnues dans -10..10.\nD'autres peuvent exister."
++NoNumericSystemSolution = "Aucune solution avec les\ninconnues dans -10..10."
+diff --git a/epsilon/apps/solver/i18n/base.it.i18n b/epsilon/apps/solver/i18n/base.it.i18n
+index 8291af3ff..6eeb344da 100644
+--- a/epsilon/apps/solver/i18n/base.it.i18n
++++ b/epsilon/apps/solver/i18n/base.it.i18n
+@@ -24,3 +24,5 @@ PredefinedVariablesUsedLeft = "Variabili"
+ PredefinedVariablesUsedRight = " predefinite utilizzate"
+ PredefinedVariablesIgnoredLeft = "Variabil"
+ PredefinedVariablesIgnoredRight = "i predefinite ignorate"
++NumericSystemSolutions = "Trovate numericamente,\nincognite in -10..10.\nPossono essercene altre."
++NoNumericSystemSolution = "Nessuna soluzione con le\nincognite in -10..10."
+diff --git a/epsilon/apps/solver/i18n/base.nl.i18n b/epsilon/apps/solver/i18n/base.nl.i18n
+index f7f614c82..c02b65101 100644
+--- a/epsilon/apps/solver/i18n/base.nl.i18n
++++ b/epsilon/apps/solver/i18n/base.nl.i18n
+@@ -24,3 +24,5 @@ PredefinedVariablesUsedLeft = "Gebruikte "
+ PredefinedVariablesUsedRight = "opgeslagen variabelen"
+ PredefinedVariablesIgnoredLeft = "Genegeerde"
+ PredefinedVariablesIgnoredRight = " opgeslagen variabelen"
++NumericSystemSolutions = "Numeriek gevonden, alle\nonbekenden in -10..10.\nEr kunnen er meer zijn."
++NoNumericSystemSolution = "Geen oplossing met alle\nonbekenden in -10..10."
+diff --git a/epsilon/apps/solver/i18n/base.pt.i18n b/epsilon/apps/solver/i18n/base.pt.i18n
+index 818c01cae..8f0fc558b 100644
+--- a/epsilon/apps/solver/i18n/base.pt.i18n
++++ b/epsilon/apps/solver/i18n/base.pt.i18n
+@@ -24,3 +24,5 @@ PredefinedVariablesUsedLeft = "Variáveis "
+ PredefinedVariablesUsedRight = "pré-definidas utilizadas"
+ PredefinedVariablesIgnoredLeft = "Variáveis"
+ PredefinedVariablesIgnoredRight = " pré-definidas ignoradas"
++NumericSystemSolutions = "Achadas numericamente,\nincógnitas em -10..10.\nPodem existir outras."
++NoNumericSystemSolution = "Nenhuma solução com as\nincógnitas em -10..10."
+diff --git a/epsilon/apps/solver/solutions_controller.cpp b/epsilon/apps/solver/solutions_controller.cpp
+index 107cfe9b7..42128c18d 100644
+--- a/epsilon/apps/solver/solutions_controller.cpp
++++ b/epsilon/apps/solver/solutions_controller.cpp
+@@ -216,7 +216,12 @@ void SolutionsController::viewWillAppear() {
+   bool requireWarning = true;
+   SystemOfEquations* system = App::app()->system();
+ 
+-  if (system->numberOfSolutions() == 0 && !system->wasInterrupted()) {
++  if (system->numericSetSize() > 0) {
++    // N0120: a non-linear system solved numerically
++    m_contentView.setWarningMessage(system->numberOfSolutions() == 0
++                                        ? I18n::Message::NoNumericSystemSolution
++                                        : I18n::Message::NumericSystemSolutions);
++  } else if (system->numberOfSolutions() == 0 && !system->wasInterrupted()) {
+     // There are no solutions
+     m_contentView.setWarningMessage(noSolutionMessage());
+   } else if (system->solutionType() ==
+@@ -366,7 +371,19 @@ void SolutionsController::fillCellForLocation(HighlightCell* cell, int column,
+     char bufferSymbol[bufferSize];
+     if (definedVariablesRow < 0 || row < definedVariablesRow - 1) {
+       // It's a solution row, get symbol name
+-      if (system->solvingMethod() ==
++      if (system->numericSetSize() > 0) {
++        /* N0120: numerical solutions of a non-linear system: x1, y1, x2,
++         * y2... (just x, y when there is one solution) */
++        int n = system->numericSetSize();
++        const char* varName = system->unknownVariable(row % n);
++        size_t length = SymbolHelper::NameWithoutQuotationMarks(
++            bufferSymbol, bufferSize, varName, strlen(varName));
++        if (static_cast<int>(system->numberOfSolutions()) > n) {
++          length += OMG::Print::IntLeft(row / n + 1, bufferSymbol + length,
++                                        bufferSize - length);
++        }
++        bufferSymbol[length] = 0;
++      } else if (system->solvingMethod() ==
+           SystemOfEquations::SolvingMethod::LinearSystem) {
+         /* The system has more than one variable: the cell text is the
+          * variable name */
 diff --git a/epsilon/apps/solver/solutions_controller.h b/epsilon/apps/solver/solutions_controller.h
 index 49ae7e5bf..03518801c 100644
 --- a/epsilon/apps/solver/solutions_controller.h
@@ -738,6 +4122,100 @@ index 49ae7e5bf..03518801c 100644
                  "k_maxNumberOfVisibleCells has changed");
    static_assert(
        k_maxNumberOfVisibleCells <=
+diff --git a/epsilon/apps/solver/system_of_equations.cpp b/epsilon/apps/solver/system_of_equations.cpp
+index 6fb4e5e13..3f6bb342b 100644
+--- a/epsilon/apps/solver/system_of_equations.cpp
++++ b/epsilon/apps/solver/system_of_equations.cpp
+@@ -38,6 +38,7 @@ UserExpression equationList(const EquationStore* store) {
+ SystemOfEquations::Error SystemOfEquations::exactSolve(
+     const Poincare::SymbolContext& symbolContext) {
+   m_wasInterrupted = false;
++  m_numericSetSize = 0;
+   m_equationMetadata.unknownVariables.clear();
+   m_equationMetadata.definedVariables.clear();
+ 
+@@ -57,6 +58,11 @@ SystemOfEquations::Error SystemOfEquations::exactSolve(
+   m_equationMetadata = result.equationMetadata;
+   Error error = result.error;
+ 
++  if (error == Error::NonLinearSystem) {
++    // N0120: solve it numerically instead.
++    return numericallySolveSystem(eqList, symbolContext);
++  }
++
+   if (error == Error::NoError) {
+     assert(!exactSolutionList.isUninitialized() && exactSolutionList.isList());
+     m_numberOfSolutions = 0;  // Reset number of solutions
+@@ -83,6 +89,37 @@ SystemOfEquations::Error SystemOfEquations::exactSolve(
+   return error;
+ }
+ 
++SystemOfEquations::Error SystemOfEquations::numericallySolveSystem(
++    UserExpression equationList, const SymbolContext& symbolContext) {
++  EquationSolver::SolverResult result = EquationSolver::ApproximateSolveSystem(
++      equationList,
++      {
++          .m_complexFormat =
++              GlobalPreferences::SharedGlobalPreferences()->complexFormat(),
++          .m_angleUnit =
++              GlobalPreferences::SharedGlobalPreferences()->angleUnit(),
++          .m_context = symbolContext,
++      },
++      k_fallbackRange, k_maxNumberOfSolutions);
++  if (result.error != Error::NoError) {
++    return result.error;
++  }
++  m_solutionMetadata = result.solutionMetadata;
++  m_equationMetadata = result.equationMetadata;
++  m_numericSetSize = m_equationMetadata.unknownVariables.size();
++  m_numberOfSolutions = 0;
++  UserExpression values = result.approximateSolutionList;
++  int n = values.numberOfChildren();
++  for (int i = 0; i < n && m_numberOfSolutions < k_maxNumberOfSolutions;
++       i++) {
++    UserExpression value = values.cloneChildAtIndex(i);
++    m_solutions[m_numberOfSolutions++] =
++        Solution(Layout(), PoincareHelpers::CreateLayout(value, symbolContext),
++                 value.approximateToRealScalar<double>(), false);
++  }
++  return Error::NoError;
++}
++
+ void SystemOfEquations::setApproximateSolvingRange(
+     Poincare::Range1D<double> approximateSolvingRange) {
+   m_isUsingAutoSolvingRange = false;
+diff --git a/epsilon/apps/solver/system_of_equations.h b/epsilon/apps/solver/system_of_equations.h
+index e2b6a52ee..3edcb9f37 100644
+--- a/epsilon/apps/solver/system_of_equations.h
++++ b/epsilon/apps/solver/system_of_equations.h
+@@ -98,6 +98,10 @@ class SystemOfEquations {
+   SolutionType solutionType() const { return m_solutionMetadata.solutionType; }
+ 
+   bool wasInterrupted() const { return m_wasInterrupted; }
++  /* N0120: for a non-linear system solved numerically, the number of
++   * unknowns in each solution (the solutions hold their values in turn); 0
++   * otherwise. */
++  int numericSetSize() const { return m_numericSetSize; }
+   void tidy(Poincare::PoolObject* treePoolCursor = nullptr);
+ 
+  private:
+@@ -105,6 +109,8 @@ class SystemOfEquations {
+   constexpr static Poincare::Range1D<double> k_fallbackRange =
+       Poincare::Range1D<double>(-10.0, 10.0);
+ 
++  Error numericallySolveSystem(Poincare::UserExpression equationList,
++                               const Poincare::SymbolContext& symbolContext);
+   Error registerExactSolution(Poincare::UserExpression exact,
+                               Poincare::UserExpression approximate,
+                               const Poincare::SymbolContext& symbolContext);
+@@ -118,6 +124,7 @@ class SystemOfEquations {
+   Poincare::Range1D<double> m_memoizedAutoSolvingRange;
+   bool m_isUsingAutoSolvingRange;
+   bool m_wasInterrupted;
++  uint8_t m_numericSetSize = 0;
+ };
+ 
+ }  // namespace Solver
 diff --git a/epsilon/escher/include/escher/metric.h b/epsilon/escher/include/escher/metric.h
 index 8713902c8..edc45445a 100644
 --- a/epsilon/escher/include/escher/metric.h
@@ -782,6 +4260,380 @@ index 3fa2b93f1..87c78e588 100644
  
    static_assert(k_maxLines * KDFont::GlyphHeight(KDFont::Size::Large) <
                  KDCOORDINATE_MAX);
+diff --git a/poincare/include/poincare/equation_solver/equation_solver_pool.h b/poincare/include/poincare/equation_solver/equation_solver_pool.h
+index 19b1323f4..8f894eb13 100644
+--- a/poincare/include/poincare/equation_solver/equation_solver_pool.h
++++ b/poincare/include/poincare/equation_solver/equation_solver_pool.h
+@@ -30,6 +30,14 @@ SolverResult ExactSolve(const UserExpression& equationList,
+                         ProjectionContext projectionContext,
+                         bool overrideDefinedVariables = false);
+ 
++/* N0120: numerical solutions of a non-linear system, as a flat list of the
++ * unknowns' values for each solution in turn.
++ * See Poincare::Internal::EquationSolver::ApproximateSolveSystem */
++SolverResult ApproximateSolveSystem(const UserExpression& equationList,
++                                    ProjectionContext projectionContext,
++                                    Range1D<double> range,
++                                    size_t maxNumberOfValues);
++
+ /* If the range is (NaN, NaN), it will be automatically computed.
+  * See Poincare::Internal::EquationSolver::ApproximateSolve */
+ SolverResult ApproximateSolve(const UserExpression& equationList,
+diff --git a/poincare/src/equation_solver/equation_solver.cpp b/poincare/src/equation_solver/equation_solver.cpp
+index 8047d55a3..aab809bc3 100644
+--- a/poincare/src/equation_solver/equation_solver.cpp
++++ b/poincare/src/equation_solver/equation_solver.cpp
+@@ -996,4 +996,311 @@ SolverResult ApproximateSolve(const Tree* equationList,
+           .solutionMetadata = solutionMetadata};
+ }
+ 
++
++/* N0120: numerical solutions of a non-linear system of m equations in n
++ * unknowns (n <= 3, m >= n), by Gauss-Newton started from a grid of points
++ * across the range in every unknown. */
++namespace {
++
++constexpr int k_maxSystemUnknowns = 3;
++constexpr int k_maxSystemEquations = 6;
++
++struct NumericSystem {
++  const Tree* equations[k_maxSystemEquations];
++  int m;
++  int n;
++  Approximation::Context context;
++
++  // Residuals at v; false if any is not a finite real.
++  bool evaluate(const double* v, double* r) const {
++    using Approximation::Private::LocalContext;
++    LocalContext c2(n > 2 ? v[2] : 0.0);
++    LocalContext c1(n > 1 ? v[1] : 0.0, n > 2 ? &c2 : nullptr);
++    LocalContext c0(v[0], n > 1 ? &c1 : nullptr);
++    Approximation::Context ctx = context;
++    ctx.m_localContext = &c0;
++    for (int i = 0; i < m; i++) {
++      r[i] = Approximation::Private::PrivateTo<double>(equations[i], &ctx);
++      if (!std::isfinite(r[i])) {
++        return false;
++      }
++    }
++    return true;
++  }
++};
++
++double Norm2(const double* r, int m) {
++  double s = 0;
++  for (int i = 0; i < m; i++) {
++    s += r[i] * r[i];
++  }
++  return s;
++}
++
++// Solve A x = b (n x n, row-major) in place; false if singular.
++bool SolveSmall(double* A, double* b, int n) {
++  for (int c = 0; c < n; c++) {
++    int pivot = c;
++    for (int r = c + 1; r < n; r++) {
++      if (std::fabs(A[r * n + c]) > std::fabs(A[pivot * n + c])) {
++        pivot = r;
++      }
++    }
++    if (!(std::fabs(A[pivot * n + c]) > 1e-300)) {
++      return false;
++    }
++    if (pivot != c) {
++      for (int k = 0; k < n; k++) {
++        std::swap(A[c * n + k], A[pivot * n + k]);
++      }
++      std::swap(b[c], b[pivot]);
++    }
++    for (int r = c + 1; r < n; r++) {
++      double f = A[r * n + c] / A[c * n + c];
++      for (int k = c; k < n; k++) {
++        A[r * n + k] -= f * A[c * n + k];
++      }
++      b[r] -= f * b[c];
++    }
++  }
++  for (int c = n - 1; c >= 0; c--) {
++    for (int k = c + 1; k < n; k++) {
++      b[c] -= A[c * n + k] * b[k];
++    }
++    b[c] /= A[c * n + c];
++  }
++  return true;
++}
++
++// Gauss-Newton from v; true if it converged to a root (v holds it).
++bool Converge(const NumericSystem& s, double* v) {
++  const int m = s.m, n = s.n;
++  double r[k_maxSystemEquations], rTry[k_maxSystemEquations];
++  double J[k_maxSystemEquations * k_maxSystemUnknowns];
++  if (!s.evaluate(v, r)) {
++    return false;
++  }
++  double norm = Norm2(r, m);
++  for (int iteration = 0; iteration < 60; iteration++) {
++    if (norm < 1e-26) {
++      return true;
++    }
++    // Jacobian by forward differences
++    for (int j = 0; j < n; j++) {
++      double h = 1e-7 * std::max(1.0, std::fabs(v[j]));
++      double saved = v[j];
++      v[j] = saved + h;
++      bool ok = s.evaluate(v, rTry);
++      v[j] = saved;
++      if (!ok) {
++        return false;
++      }
++      for (int i = 0; i < m; i++) {
++        J[i * n + j] = (rTry[i] - r[i]) / h;
++      }
++    }
++    // Normal equations: (JᵀJ + λI) d = -Jᵀr
++    double A[k_maxSystemUnknowns * k_maxSystemUnknowns],
++        b[k_maxSystemUnknowns];
++    double trace = 0;
++    for (int a = 0; a < n; a++) {
++      for (int c = 0; c < n; c++) {
++        double sum = 0;
++        for (int i = 0; i < m; i++) {
++          sum += J[i * n + a] * J[i * n + c];
++        }
++        A[a * n + c] = sum;
++      }
++      trace += A[a * n + a];
++      double sum = 0;
++      for (int i = 0; i < m; i++) {
++        sum += J[i * n + a] * r[i];
++      }
++      b[a] = -sum;
++    }
++    for (int a = 0; a < n; a++) {
++      A[a * n + a] += 1e-14 * trace + 1e-300;
++    }
++    if (!SolveSmall(A, b, n)) {
++      return false;
++    }
++    // Damped step: halve until the residual decreases.
++    double t = 1.0;
++    double vTry[k_maxSystemUnknowns];
++    bool improved = false;
++    for (int k = 0; k < 12; k++) {
++      for (int j = 0; j < n; j++) {
++        vTry[j] = v[j] + t * b[j];
++      }
++      if (s.evaluate(vTry, rTry) && Norm2(rTry, m) < norm) {
++        improved = true;
++        break;
++      }
++      t /= 2;
++    }
++    if (!improved) {
++      break;
++    }
++    double move = 0, size = 0;
++    for (int j = 0; j < n; j++) {
++      move += (vTry[j] - v[j]) * (vTry[j] - v[j]);
++      size += vTry[j] * vTry[j];
++      v[j] = vTry[j];
++    }
++    for (int i = 0; i < m; i++) {
++      r[i] = rTry[i];
++    }
++    norm = Norm2(r, m);
++    if (move < 1e-30 * (1 + size)) {
++      break;
++    }
++  }
++  return norm < 1e-18;
++}
++
++}  // namespace
++
++SolverResult ApproximateSolveSystem(const Tree* equationList,
++                                    ProjectionContext projectionContext,
++                                    Range1D<double> range,
++                                    size_t maxNumberOfValues) {
++  assert(equationList->isList());
++  PreprocessingResult preprocessingResult =
++      PreprocessEquationList(equationList, &projectionContext,
++                             UnknownSelectionStrategy::OnlyUndefinedSymbols);
++  Tree* reducedEquationList = preprocessingResult.reducedEquationList;
++  EquationMetadata equationMetadata = preprocessingResult.equationMetadata;
++  if (preprocessingResult.error != Error::NoError) {
++    return {.error = preprocessingResult.error,
++            .equationMetadata = equationMetadata};
++  }
++  int n = equationMetadata.unknownVariables.size();
++  int m = reducedEquationList->numberOfChildren();
++  if (n < 1 || n > k_maxSystemUnknowns || m < n || m > k_maxSystemEquations) {
++    reducedEquationList->removeTree();
++    return {.error = Error::NonLinearSystem,
++            .equationMetadata = equationMetadata};
++  }
++  // Prepare every equation for repeated approximation.
++  for (Tree* equation : reducedEquationList->children()) {
++    equation->moveTreeOverTree(Approximation::ToTree<double>(
++        equation,
++        Approximation::Parameters{
++            .isRootAndCanHaveRandom = true, .prepare = true, .optimize = true},
++        Approximation::Context(projectionContext.m_angleUnit,
++                               ComplexFormat::Real)));
++  }
++  NumericSystem system{.m = m,
++                       .n = n,
++                       .context = Approximation::Context(
++                           projectionContext.m_angleUnit, ComplexFormat::Real)};
++  {
++    int i = 0;
++    for (const Tree* equation : reducedEquationList->children()) {
++      system.equations[i++] = equation;
++    }
++  }
++
++  if (!range.isValid() || range.isNan()) {
++    range = Range1D<double>(-10.0, 10.0);
++  }
++  const int perAxis = n == 1 ? 41 : (n == 2 ? 11 : 6);
++  int totalStarts = 1;
++  for (int j = 0; j < n; j++) {
++    totalStarts *= perAxis;
++  }
++  const int maxSets = std::min<int>(maxNumberOfValues / n, 10);
++  double found[10][k_maxSystemUnknowns];
++  int nFound = 0;
++  bool incomplete = false;
++  for (int start = 0; start < totalStarts; start++) {
++    double v[k_maxSystemUnknowns];
++    int code = start;
++    for (int j = 0; j < n; j++) {
++      int k = code % perAxis;
++      code /= perAxis;
++      /* Offsets that are not round numbers keep the start points off the
++       * symmetric places where the Jacobian is often singular. */
++      v[j] = range.min() + (range.max() - range.min()) *
++                               (k + 0.5 + 0.137 * (j + 1)) / perAxis;
++    }
++    if (!Converge(system, v)) {
++      continue;
++    }
++    bool inside = true;
++    for (int j = 0; j < n; j++) {
++      double margin = 1e-9 * std::max(1.0, std::fabs(v[j]));
++      if (v[j] < range.min() - margin || v[j] > range.max() + margin) {
++        inside = false;
++      }
++      // Tidy values that are integers up to rounding errors.
++      double rounded = std::round(v[j]);
++      if (std::fabs(v[j] - rounded) < 1e-9 * std::max(1.0, std::fabs(v[j]))) {
++        v[j] = rounded == 0 ? 0.0 : rounded;
++      }
++    }
++    if (!inside) {
++      continue;
++    }
++    bool duplicate = false;
++    for (int f = 0; f < nFound && !duplicate; f++) {
++      bool same = true;
++      for (int j = 0; j < n; j++) {
++        if (std::fabs(found[f][j] - v[j]) >
++            1e-6 * std::max(1.0, std::fabs(v[j]))) {
++          same = false;
++        }
++      }
++      duplicate = same;
++    }
++    if (duplicate) {
++      continue;
++    }
++    if (nFound == maxSets) {
++      incomplete = true;
++      break;
++    }
++    for (int j = 0; j < n; j++) {
++      found[nFound][j] = v[j];
++    }
++    nFound++;
++  }
++  reducedEquationList->removeTree();
++
++  // Sort the sets by their first unknown, then the next ones.
++  for (int a = 1; a < nFound; a++) {
++    for (int b = a; b > 0; b--) {
++      bool swap = false;
++      for (int j = 0; j < n; j++) {
++        if (found[b][j] != found[b - 1][j]) {
++          swap = found[b][j] < found[b - 1][j];
++          break;
++        }
++      }
++      if (!swap) {
++        break;
++      }
++      for (int j = 0; j < n; j++) {
++        std::swap(found[b][j], found[b - 1][j]);
++      }
++    }
++  }
++
++  TreeRef resultList = List::PushEmpty();
++  for (int f = 0; f < nFound; f++) {
++    for (int j = 0; j < n; j++) {
++      NAry::AddChild(resultList, SharedTreeStack->pushFloat(found[f][j]));
++    }
++  }
++  SolutionMetadata solutionMetadata{
++      .solvingMethod = SolvingMethod::LinearSystem,
++      .solutionType = SolutionType::Approximate,
++      .solvingRange = range,
++      .incompleteSolutions = incomplete,
++  };
++  return {.approximateSolutionList = resultList,
++          .equationMetadata = equationMetadata,
++          .solutionMetadata = solutionMetadata};
++}
++
+ }  // namespace Poincare::Internal::EquationSolver
+diff --git a/poincare/src/equation_solver/equation_solver.h b/poincare/src/equation_solver/equation_solver.h
+index 9a60f59f8..4d010ec21 100644
+--- a/poincare/src/equation_solver/equation_solver.h
++++ b/poincare/src/equation_solver/equation_solver.h
+@@ -27,6 +27,13 @@ SolverResult ExactSolve(const Tree* equationList,
+ SolverResult ExactSolveAdaptive(const Tree* equationList,
+                                 ProjectionContext projectionContext);
+ 
++/* N0120: numerical solutions of a non-linear system, as a flat list: the
++ * values of every unknown for the first solution, then the second... */
++SolverResult ApproximateSolveSystem(const Tree* equationList,
++                                    ProjectionContext projectionContext,
++                                    Range1D<double> range,
++                                    size_t maxNumberOfValues);
++
+ /* If the range is (NaN, NaN), it will be automatically computed. */
+ SolverResult ApproximateSolve(const Tree* equationList,
+                               ProjectionContext projectionContext,
+diff --git a/poincare/src/equation_solver/equation_solver_pool.cpp b/poincare/src/equation_solver/equation_solver_pool.cpp
+index 131ce1fb7..1bbff29e1 100644
+--- a/poincare/src/equation_solver/equation_solver_pool.cpp
++++ b/poincare/src/equation_solver/equation_solver_pool.cpp
+@@ -46,6 +46,16 @@ SolverResult ExactSolve(const UserExpression& equationList,
+   return ConvertInternalResult(result);
+ }
+ 
++SolverResult ApproximateSolveSystem(const UserExpression& equationList,
++                                    ProjectionContext projectionContext,
++                                    Range1D<double> range,
++                                    size_t maxNumberOfValues) {
++  Internal::EquationSolver::SolverResult result =
++      Internal::EquationSolver::ApproximateSolveSystem(
++          equationList.tree(), projectionContext, range, maxNumberOfValues);
++  return ConvertInternalResult(result);
++}
++
+ SolverResult ApproximateSolve(const UserExpression& equationList,
+                               ProjectionContext projectionContext,
+                               Range1D<double> range,
 diff --git a/poincare/src/pool/pool_checkpoint.cpp b/poincare/src/pool/pool_checkpoint.cpp
 index c95d14209..9cbabfcd6 100644
 --- a/poincare/src/pool/pool_checkpoint.cpp
