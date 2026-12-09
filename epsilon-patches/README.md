@@ -55,12 +55,28 @@ these things:
    (`apps_container_launch_on_boarding.cpp`). Both can still be changed in
    Settings, but go back to English / United Kingdom at every restart.
 
-7. **Grapher: any curve in x and y.** Equations such as x²+y²=25,
-   x³+y³=6xy or sin(x)=cos(y) are drawn as implicit curves, not only the
-   conics Epsilon already knew. The curve is found cell by cell on a small
-   pixel grid where the sign of lhs − rhs changes (cells where it jumps
-   across an asymptote are left out). They're drawn but can't be traced or
-   have their intersections calculated.
+7. **Grapher: any curve in x and y, and Argand diagrams.**
+   - Equations such as x³+y³=6xy or sin(x)=cos(y) are drawn as implicit
+     curves, not only the conics Epsilon already knew. The curve is found
+     cell by cell on a small pixel grid where the sign of lhs − rhs
+     changes (cells where it jumps across an asymptote are left out).
+   - Inequations such as x²+y³<4 or sin(x)>cos(y) shade their region, with
+     a dashed edge for < and >.
+   - **Argand diagrams.** An equation or inequation in z alone (no x or
+     y) is a locus in the complex plane, drawn with the real part across
+     and the imaginary part up, labelled Re and Im: |z−2−i|=3,
+     arg(z−1)=π/4, |z−i|=|z+1|, |z|<2, im(z)≥1, re(z)+im(z)=1... Where
+     the equation isn't real-valued, such as z³=8 or z²+2z+5=0, its
+     solutions are drawn as dots. z is always the variable here, even if
+     a value is stored in z.
+   - **Trace:** the cursor follows an implicit curve with Left and Right,
+     going on round closed curves; Up and Down move between curves.
+   - **Find > Intersection** works between an implicit curve and any other
+     curve (or another implicit curve), found numerically in the visible
+     window. The other calculations (zeros, extrema, integral...) aren't
+     offered for implicit curves.
+   - The automatic zoom fits implicit curves and Argand roots in
+     −6..6 or so.
 8. **Equations: any system.** When Epsilon can't solve a system exactly
    (anything non-linear, such as x²+y²=25 and y=x+1), it now solves it
    numerically: up to 3 unknowns, by Gauss-Newton from a grid of starting
@@ -90,6 +106,12 @@ these things:
     rational arithmetic in `apps/algebra/rat_poly.cpp`; the rest uses
     Poincare. The app is hidden in exam mode, as calculators with a CAS
     aren't allowed in UK exams.
+
+11. **Distributions: negative binomial.** X is the number of trials
+    needed for r successes, each with probability p: x = r, r+1, ... and
+    P(X = x) = C(x−1, r−1) pʳ (1−p)ˣ⁻ʳ (with r = 1 it is the geometric
+    distribution). It is last in the list. The list now uses small text
+    so that names such as Hypergeometric fit with the bigger font.
 
 `epsilon-25.2.0-n0120-claude.patch` is the change, against `d49cc1d1f`
 ("build: version 25.2.0") on the `version-25` branch of

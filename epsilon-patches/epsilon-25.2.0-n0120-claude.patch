@@ -2374,6 +2374,26 @@ index ec28b11ca..71d7d3508 100644
    m_editExpressionController.restoreInput();
    m_historyController.recomputeHistoryCellHeightsIfNeeded();
    Shared::SharedApp::didBecomeActive(window);
+diff --git a/epsilon/apps/distributions/Makefile b/epsilon/apps/distributions/Makefile
+index 7109b058e..953544fbc 100644
+--- a/epsilon/apps/distributions/Makefile
++++ b/epsilon/apps/distributions/Makefile
+@@ -13,6 +13,7 @@ SOURCES_apps += $(addprefix $(PATH_apps)/distributions/,$(addsuffix :-test, \
+   images/fisher_icon.png \
+   images/geometric_icon.png \
+   images/hypergeometric_icon.png \
++  images/negative_binomial_icon.png \
+   images/normal_icon.png \
+   images/poisson_icon.png \
+   images/student_icon.png \
+@@ -52,6 +53,7 @@ $(addprefix $(PATH_apps)/distributions/images/,\
+   fisher_icon.png \
+   geometric_icon.png \
+   hypergeometric_icon.png \
++  negative_binomial_icon.png \
+   normal_icon.png \
+   poisson_icon.png \
+   student_icon.png \
 diff --git a/epsilon/apps/distributions/controllers/calculation_controller.cpp b/epsilon/apps/distributions/controllers/calculation_controller.cpp
 index 710e73221..a546ec617 100644
 --- a/epsilon/apps/distributions/controllers/calculation_controller.cpp
@@ -2392,6 +2412,209 @@ index 710e73221..a546ec617 100644
          (m_calculation->type() == Calculation::Type::Discrete && i == 1);
      m_calculationCells[i].setEditable(!notEditable);
    }
+diff --git a/epsilon/apps/distributions/controllers/distribution_controller.cpp b/epsilon/apps/distributions/controllers/distribution_controller.cpp
+index 5f8d050a7..ad1615cf2 100644
+--- a/epsilon/apps/distributions/controllers/distribution_controller.cpp
++++ b/epsilon/apps/distributions/controllers/distribution_controller.cpp
+@@ -11,6 +11,7 @@
+ #include "../images/fisher_icon.h"
+ #include "../images/geometric_icon.h"
+ #include "../images/hypergeometric_icon.h"
++#include "../images/negative_binomial_icon.h"
+ #include "../images/normal_icon.h"
+ #include "../images/poisson_icon.h"
+ #include "../images/student_icon.h"
+@@ -32,6 +33,8 @@ DistributionController::DistributionController(
+   for (int i = 0; i < k_numberOfCells; ++i) {
+     m_cells[i].subLabel()->setGlyphFormat(
+         GlyphsView::FormatForWidgetType(CellWidget::Type::Label));
++    // N0120: small text, so that every name fits with the bigger fonts.
++    m_cells[i].subLabel()->setFont(KDFont::Size::Small);
+   }
+   // Init selection
+   selectRow(0);
+@@ -65,6 +68,7 @@ constexpr I18n::Message sMessages[] = {
+     I18n::Message::ChiSquare,   I18n::Message::Student,
+     I18n::Message::Geometric,   I18n::Message::Hypergeometric,
+     I18n::Message::Poisson,     I18n::Message::Fisher,
++    I18n::Message::NegativeBinomial,
+ };
+ 
+ void DistributionController::fillCellForRow(HighlightCell* cell, int row) {
+@@ -76,6 +80,7 @@ void DistributionController::fillCellForRow(HighlightCell* cell, int row) {
+       ImageStore::ChiSquaredIcon,  ImageStore::StudentIcon,
+       ImageStore::GeometricIcon,   ImageStore::HypergeometricIcon,
+       ImageStore::PoissonIcon,     ImageStore::FisherIcon,
++      ImageStore::NegativeBinomialIcon,
+   };
+   myCell->label()->setImage(images[row]);
+   myCell->reloadCell();
+diff --git a/epsilon/apps/distributions/controllers/distribution_controller.h b/epsilon/apps/distributions/controllers/distribution_controller.h
+index d2c6aa9ad..f04c96403 100644
+--- a/epsilon/apps/distributions/controllers/distribution_controller.h
++++ b/epsilon/apps/distributions/controllers/distribution_controller.h
+@@ -31,7 +31,7 @@ class DistributionController : public Escher::SelectableListViewController<
+   KDCoordinate defaultRowHeight() override;
+ 
+  private:
+-  constexpr static int k_totalNumberOfModels = 10;
++  constexpr static int k_totalNumberOfModels = 11;
+   constexpr static int k_numberOfCells =
+       Escher::Metric::MinimalNumberOfScrollableRowsToFillDisplayHeight(
+           Escher::AbstractMenuCell::k_minimalLargeFontCellHeight,
+diff --git a/epsilon/apps/distributions/i18n/base.de.i18n b/epsilon/apps/distributions/i18n/base.de.i18n
+index f4127e78b..6f69d2d82 100644
+--- a/epsilon/apps/distributions/i18n/base.de.i18n
++++ b/epsilon/apps/distributions/i18n/base.de.i18n
+@@ -10,6 +10,7 @@ ExponentialDistribution = "Exponentialverteilung"
+ Fisher = "Fisher"
+ FisherDistribution = "F-Verteilung"
+ GeometricDistribution = "Geometrische Verteilung"
++NegativeBinomialDistribution = "Negative Binomial"
+ HypergeometricDistribution = "Hypergeometrische Verteilung"
+ IntervalADescr = "Lower bound"
+ IntervalBDescr = "Upper bound"
+@@ -22,6 +23,7 @@ PoissonDistribution = "Poisson-Verteilung"
+ PopulationSize = "Größe der Bevölkerung"
+ RepetitionNumber = "Anzahl der Versuche"
+ StudentDistribution = "Student-Verteilung"
++SuccessNumber = "Anzahl der Erfolge"
+ SuccessProbability = "Erfolgswahrscheinlichkeit"
+ TotalItemsWithFeature = "Elemente mit dem Merkmal"
+ UniformDistribution = "Uniformverteilung"
+diff --git a/epsilon/apps/distributions/i18n/base.en.i18n b/epsilon/apps/distributions/i18n/base.en.i18n
+index 18faa79d9..1098c3bf9 100644
+--- a/epsilon/apps/distributions/i18n/base.en.i18n
++++ b/epsilon/apps/distributions/i18n/base.en.i18n
+@@ -10,6 +10,7 @@ ExponentialDistribution = "Exponential distribution"
+ Fisher = "Fisher's F"
+ FisherDistribution = "F distribution"
+ GeometricDistribution = "Geometric distribution"
++NegativeBinomialDistribution = "Negative binomial"
+ HypergeometricDistribution = "Hypergeometric distribution"
+ IntervalADescr = "Lower bound"
+ IntervalBDescr = "Upper bound"
+@@ -22,6 +23,7 @@ PoissonDistribution = "Poisson distribution"
+ PopulationSize = "Population size"
+ RepetitionNumber = "Number of trials"
+ StudentDistribution = "Student's t-distribution"
++SuccessNumber = "Number of successes"
+ SuccessProbability = "Probability of success"
+ TotalItemsWithFeature = "Total of items with feature"
+ UniformDistribution = "Uniform distribution"
+diff --git a/epsilon/apps/distributions/i18n/base.es.i18n b/epsilon/apps/distributions/i18n/base.es.i18n
+index 5df800bdd..6c9da66d5 100644
+--- a/epsilon/apps/distributions/i18n/base.es.i18n
++++ b/epsilon/apps/distributions/i18n/base.es.i18n
+@@ -10,6 +10,7 @@ ExponentialDistribution = "Distribución exponencial"
+ Fisher = "Fisher"
+ FisherDistribution = "Distribución F"
+ GeometricDistribution = "Distribución geométrica"
++NegativeBinomialDistribution = "Binomial negativa"
+ HypergeometricDistribution = "Distribución hipergeométrica"
+ IntervalADescr = "Valor mínimo"
+ IntervalBDescr = "Valor máximo"
+@@ -22,6 +23,7 @@ PoissonDistribution = "Distribución de Poisson"
+ PopulationSize = "Tamaño de la población"
+ RepetitionNumber = "Número de ensayos"
+ StudentDistribution = "Distribución de Student"
++SuccessNumber = "Número de éxitos"
+ SuccessProbability = "Probabilidad de éxito"
+ TotalItemsWithFeature = "Elementos con la característica"
+ UniformDistribution = "Distribución uniforme"
+diff --git a/epsilon/apps/distributions/i18n/base.fr.i18n b/epsilon/apps/distributions/i18n/base.fr.i18n
+index d6fafc666..065208e56 100644
+--- a/epsilon/apps/distributions/i18n/base.fr.i18n
++++ b/epsilon/apps/distributions/i18n/base.fr.i18n
+@@ -10,6 +10,7 @@ ExponentialDistribution = "Loi exponentielle"
+ Fisher = "Fisher"
+ FisherDistribution = "Loi de Fisher"
+ GeometricDistribution = "Loi géométrique"
++NegativeBinomialDistribution = "Binomiale négative"
+ HypergeometricDistribution = "Loi hypergéométrique"
+ IntervalADescr = "Borne inférieure"
+ IntervalBDescr = "Borne supérieure"
+@@ -22,6 +23,7 @@ PoissonDistribution = "Loi de Poisson"
+ PopulationSize = "Population totale"
+ RepetitionNumber = "Nombre de répétitions"
+ StudentDistribution = "Loi de Student"
++SuccessNumber = "Nombre de succès"
+ SuccessProbability = "Probabilité de succès"
+ TotalItemsWithFeature = "Éléments ayant la caractéristique"
+ UniformDistribution = "Loi uniforme"
+diff --git a/epsilon/apps/distributions/i18n/base.it.i18n b/epsilon/apps/distributions/i18n/base.it.i18n
+index 3962ddf06..2660381d3 100644
+--- a/epsilon/apps/distributions/i18n/base.it.i18n
++++ b/epsilon/apps/distributions/i18n/base.it.i18n
+@@ -10,6 +10,7 @@ ExponentialDistribution = "Distribuzione esponenziale"
+ Fisher = "Fisher"
+ FisherDistribution = "Distribuzione di Fisher"
+ GeometricDistribution = "Distribuzione geometrica"
++NegativeBinomialDistribution = "Binomiale negativa"
+ HypergeometricDistribution = "Distribuzione ipergeometrica"
+ IntervalADescr = "Valore minimo"
+ IntervalBDescr = "Valore massimo"
+@@ -22,6 +23,7 @@ PoissonDistribution = "Distribuzione di Poisson"
+ PopulationSize = "Dimensione della popolazione"
+ RepetitionNumber = "Numero di prove"
+ StudentDistribution = "Distribuzione Student"
++SuccessNumber = "Numero di successi"
+ SuccessProbability = "Probabilità di successo"
+ TotalItemsWithFeature = "Elementi con la caratteristica"
+ UniformDistribution = "Distribuzione uniforme"
+diff --git a/epsilon/apps/distributions/i18n/base.nl.i18n b/epsilon/apps/distributions/i18n/base.nl.i18n
+index af2b2c5bc..39c62336c 100644
+--- a/epsilon/apps/distributions/i18n/base.nl.i18n
++++ b/epsilon/apps/distributions/i18n/base.nl.i18n
+@@ -10,6 +10,7 @@ ExponentialDistribution = "Exponentiële verdeling"
+ Fisher = "Fisher"
+ FisherDistribution = "F-verdeling"
+ GeometricDistribution = "Geometrische verdeling"
++NegativeBinomialDistribution = "Negatief binomiaal"
+ HypergeometricDistribution = "Hypergeometrische verdeling"
+ IntervalADescr = "Ondergrens"
+ IntervalBDescr = "Bovengrens"
+@@ -22,6 +23,7 @@ PoissonDistribution = "Poissonverdeling"
+ PopulationSize = "Totale populatie"
+ RepetitionNumber = "Aantal proeven"
+ StudentDistribution = "Studentverdeling"
++SuccessNumber = "Aantal successen"
+ SuccessProbability = "Kans op succes"
+ TotalItemsWithFeature = "Aantal elementen met de eigenschap"
+ UniformDistribution = "Uniforme verdeling"
+diff --git a/epsilon/apps/distributions/i18n/base.pt.i18n b/epsilon/apps/distributions/i18n/base.pt.i18n
+index 7de7c6fbe..752be75d4 100644
+--- a/epsilon/apps/distributions/i18n/base.pt.i18n
++++ b/epsilon/apps/distributions/i18n/base.pt.i18n
+@@ -10,6 +10,7 @@ ExponentialDistribution = "Distribuição exponencial"
+ Fisher = "Fisher"
+ FisherDistribution = "Distribuição F"
+ GeometricDistribution = "Distribuição geométrica"
++NegativeBinomialDistribution = "Binomial negativa"
+ HypergeometricDistribution = "Distribuição hipergeométrica"
+ IntervalADescr = "Limite inferior"
+ IntervalBDescr = "Limite superior"
+@@ -22,6 +23,7 @@ PoissonDistribution = "Distribuição de Poisson"
+ PopulationSize = "Tamanho da população"
+ RepetitionNumber = "Número de ensaios"
+ StudentDistribution = "Distribuição de Student"
++SuccessNumber = "Número de sucessos"
+ SuccessProbability = "Probabilidade de sucesso"
+ TotalItemsWithFeature = "Elementos com a característica"
+ UniformDistribution = "Distribuição uniforme"
+diff --git a/epsilon/apps/distributions/images/negative_binomial_icon.png b/epsilon/apps/distributions/images/negative_binomial_icon.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..41a718840c001d4ed86bb42ce310d0db3d350e7b
+GIT binary patch
+literal 155
+zcmeAS@N?(olHy`uVBq!ia0vp^%0Mj4!3HFy7H|0iq>?;c978JR+@0je#~{GN^6~%q
+ziuugqzDop6GN;e-?pNEKbn>C(rQF7eGksd4OTtng1T8+ZRq4p*`Zi|mXX|))I(vS`
+zaDF_YnU}6~#%q_p^9u1x8jIDwp7oh?YMsPsqnNyE>EF7-2a>jDy#w0D;OXk;vd$@?
+F2>?&jIqd)d
+
+literal 0
+HcmV?d00001
+
 diff --git a/epsilon/apps/distributions/models/calculation/calculation.cpp b/epsilon/apps/distributions/models/calculation/calculation.cpp
 index 1e4fb5e75..9be638e8b 100644
 --- a/epsilon/apps/distributions/models/calculation/calculation.cpp
@@ -2524,32 +2747,314 @@ index a705f65a5..fd4b48f3b 100644
  };
  
  }  // namespace Distributions
+diff --git a/epsilon/apps/distributions/models/distribution/distribution.cpp b/epsilon/apps/distributions/models/distribution/distribution.cpp
+index 3bfce45dd..47363ccdb 100644
+--- a/epsilon/apps/distributions/models/distribution/distribution.cpp
++++ b/epsilon/apps/distributions/models/distribution/distribution.cpp
+@@ -11,6 +11,7 @@
+ #include "fisher_distribution.h"
+ #include "geometric_distribution.h"
+ #include "hypergeometric_distribution.h"
++#include "negative_binomial_distribution.h"
+ #include "normal_distribution.h"
+ #include "poisson_distribution.h"
+ #include "student_distribution.h"
+@@ -55,6 +56,9 @@ bool Distribution::Initialize(Distribution* distribution,
+     case Poincare::Distribution::Type::Fisher:
+       new (distribution) FisherDistribution();
+       break;
++    case Poincare::Distribution::Type::NegativeBinomial:
++      new (distribution) NegativeBinomialDistribution();
++      break;
+     default:
+       assert(false);
+   }
+diff --git a/epsilon/apps/distributions/models/distribution/negative_binomial_distribution.h b/epsilon/apps/distributions/models/distribution/negative_binomial_distribution.h
+new file mode 100644
+index 000000000..b8ed2b44a
+--- /dev/null
++++ b/epsilon/apps/distributions/models/distribution/negative_binomial_distribution.h
+@@ -0,0 +1,39 @@
++#pragma once
++
++#include <omg/unreachable.h>
++#include <poincare/statistics/distribution.h>
++
++#include "two_parameters_distribution.h"
++
++namespace Distributions {
++
++/* N0120: X is the number of trials needed to get r successes, each with
++ * probability p, so X takes the values r, r+1, r+2, ...
++ * P(X = x) = C(x-1, r-1) p^r (1-p)^(x-r). With r = 1 it is the geometric
++ * distribution. */
++class NegativeBinomialDistribution final : public TwoParametersDistribution {
++ public:
++  NegativeBinomialDistribution()
++      : TwoParametersDistribution(
++            Poincare::Distribution::Type::NegativeBinomial) {
++    computeCurveViewRange();
++  }
++  I18n::Message title() const override {
++    return I18n::Message::NegativeBinomialDistribution;
++  }
++  double defaultComputedValue() const override { return m_parameters[0]; }
++
++ protected:
++  I18n::Message messageForParameterAtIndex(int index) const override {
++    switch (index) {
++      case Poincare::Distribution::Params::NegativeBinomial::R:
++        return I18n::Message::SuccessNumber;
++      case Poincare::Distribution::Params::NegativeBinomial::P:
++        return I18n::Message::SuccessProbability;
++      default:
++        OMG_UNREACHABLE;
++    }
++  }
++};
++
++}  // namespace Distributions
+diff --git a/epsilon/apps/distributions/models/distribution_buffer.h b/epsilon/apps/distributions/models/distribution_buffer.h
+index 55b7b1e62..5197c938f 100644
+--- a/epsilon/apps/distributions/models/distribution_buffer.h
++++ b/epsilon/apps/distributions/models/distribution_buffer.h
+@@ -8,6 +8,7 @@
+ #include "distribution/fisher_distribution.h"
+ #include "distribution/geometric_distribution.h"
+ #include "distribution/hypergeometric_distribution.h"
++#include "distribution/negative_binomial_distribution.h"
+ #include "distribution/normal_distribution.h"
+ #include "distribution/poisson_distribution.h"
+ #include "distribution/student_distribution.h"
+@@ -40,6 +41,7 @@ union DistributionBuffer {
+   ChiSquaredDistribution m_chiSquaredDistribution;
+   StudentDistribution m_studentDistribution;
+   GeometricDistribution m_geometricDistribution;
++  NegativeBinomialDistribution m_negativeBinomialDistribution;
+   HypergeometricDistribution m_hypergeometricDistribution;
+   PoissonDistribution m_poissonDistribution;
+   FisherDistribution m_fisherDistribution;
+diff --git a/epsilon/apps/graph/graph/calculation_graph_controller.cpp b/epsilon/apps/graph/graph/calculation_graph_controller.cpp
+index d9a040a5d..fabc0103b 100644
+--- a/epsilon/apps/graph/graph/calculation_graph_controller.cpp
++++ b/epsilon/apps/graph/graph/calculation_graph_controller.cpp
+@@ -47,6 +47,8 @@ bool CalculationGraphController::handleEnter() {
+   /* When leaving calculation, the displayed precision might get better than the
+    * calculation one, highlighting precision errors. To prevent that, cursor is
+    * moved to the value displayed on the banner. */
++  // N0120: on an implicit curve, stay on the branch the cursor is on.
++  ContinuousFunction::s_implicitView.yHint = m_cursor->y();
+   double t = m_cursor->t();
+   t = FunctionBannerDelegate::GetValueDisplayedOnBanner(
+       t, App::app()->localContext(), numberOfSignificantDigits(),
+diff --git a/epsilon/apps/graph/graph/calculation_parameter_controller.cpp b/epsilon/apps/graph/graph/calculation_parameter_controller.cpp
+index 912fbf5c1..d3b2b9ae6 100644
+--- a/epsilon/apps/graph/graph/calculation_parameter_controller.cpp
++++ b/epsilon/apps/graph/graph/calculation_parameter_controller.cpp
+@@ -186,8 +186,11 @@ void CalculationParameterController::setRecord(Ion::Storage::Record record) {
+   selectRow(0);
+   bool isCartesian = properties.isCartesian();
+   bool isOfDegreeTwo = properties.isOfDegreeTwo();
+-  bool isSimpleCartesianEquality = isCartesian && isEquality && !isOfDegreeTwo;
+-  bool isAlongY = properties.isAlongY();
++  // N0120: an implicit curve only has intersections.
++  bool isImplicit = properties.isImplicit();
++  bool isSimpleCartesianEquality =
++      isCartesian && isEquality && !isOfDegreeTwo && !isImplicit;
++  bool isAlongY = properties.isAlongY() || isImplicit;
+   assert(isCartesian || properties.isPolar() || properties.isParametric());
+   m_tangentCell.setVisible(isEquality && !isOfDegreeTwo && !isAlongY);
+   m_preimageCell.setVisible(isSimpleCartesianEquality && !isAlongY);
+@@ -231,6 +234,7 @@ bool CalculationParameterController::shouldDisplayAreaCell() const {
+    * functions. */
+   return function()->properties().isCartesian() &&
+          !function()->properties().isOfDegreeTwo() &&
++         !function()->properties().isImplicit() &&
+          store->numberOfAreaCompatibleFunctions() > 1;
+ }
+ 
+diff --git a/epsilon/apps/graph/graph/graph_controller.cpp b/epsilon/apps/graph/graph/graph_controller.cpp
+index 41ab349ee..1b4871e04 100644
+--- a/epsilon/apps/graph/graph/graph_controller.cpp
++++ b/epsilon/apps/graph/graph/graph_controller.cpp
+@@ -299,7 +299,22 @@ bool GraphController::moveCursorVertically(OMG::VerticalDirection direction) {
+     }
+   }
+ 
++  // N0120: on an implicit curve, start from the point nearest the cursor.
++  double previousX = m_cursor->x(), previousY = m_cursor->y();
++  bool nextIsImplicit = nextF->properties().isImplicit();
++  if (nextIsImplicit) {
++    ContinuousFunction::s_implicitView.yHint = previousY;
++  }
+   moveCursorVerticallyToPosition(curveCursor);
++  if (nextIsImplicit && std::isfinite(previousX)) {
++    Coordinate2D<double> p =
++        functionOrSequenceContext()
++            .modelForRecord(recordAtCurveIndex(curveCursor.curveIndex))
++            ->implicitPointNear(previousX, previousY);
++    if (std::isfinite(p.y())) {
++      m_cursor->moveTo(p.x(), p.x(), p.y());
++    }
++  }
+   return true;
+ }
+ 
+diff --git a/epsilon/apps/graph/graph/graph_controller_helper.cpp b/epsilon/apps/graph/graph/graph_controller_helper.cpp
+index 46a11a3a1..ed55b45be 100644
+--- a/epsilon/apps/graph/graph/graph_controller_helper.cpp
++++ b/epsilon/apps/graph/graph/graph_controller_helper.cpp
+@@ -15,6 +15,85 @@ using namespace Poincare;
+ 
+ namespace Graph {
+ 
++/* N0120: tracing an implicit curve f(x,y)=0. The cursor steps a few pixels
++ * along the tangent (-df/dy, df/dx), then Newton's method along the gradient
++ * brings it back onto the curve. Right and left keep going the way the
++ * previous step went, so the cursor goes round closed curves. Work is done in
++ * pixels, so that steps look the same whatever the zoom. */
++namespace {
++struct TraceMemory {
++  uint32_t record;
++  float x, y, dx, dy;
++  bool right;
++};
++TraceMemory s_trace = {0, NAN, NAN, 0, 0, true};
++}  // namespace
++
++bool GraphControllerHelper::MoveCursorAlongImplicitCurve(
++    CurveViewCursor* cursor, OMG::HorizontalDirection direction,
++    const ContinuousFunction* f, uint32_t record, double stepInPixels) {
++  const float pw = ContinuousFunction::s_implicitView.pixelWidth;
++  const float ph = ContinuousFunction::s_implicitView.pixelHeight;
++  float x = cursor->x(), y = cursor->y();
++  if (!std::isfinite(x) || !std::isfinite(y) || !(pw > 0) || !(ph > 0)) {
++    return false;
++  }
++  // Gradient in value per pixel.
++  auto gradient = [&](float px, float py, float* gx, float* gy) {
++    *gx = f->implicitValue(px + pw / 2, py) - f->implicitValue(px - pw / 2, py);
++    *gy = f->implicitValue(px, py + ph / 2) - f->implicitValue(px, py - ph / 2);
++    return std::isfinite(*gx) && std::isfinite(*gy) && (*gx != 0 || *gy != 0);
++  };
++  float gx, gy;
++  if (!gradient(x, y, &gx, &gy)) {
++    return false;
++  }
++  float norm = std::sqrt(gx * gx + gy * gy);
++  float tx = -gy / norm, ty = gx / norm;
++  bool right = direction.isRight();
++  bool continues = s_trace.record == record && s_trace.x == x &&
++                   s_trace.y == y && (s_trace.dx != 0 || s_trace.dy != 0);
++  float sign;
++  if (continues) {
++    float wanted = right == s_trace.right ? 1.f : -1.f;
++    sign = (tx * s_trace.dx + ty * s_trace.dy) * wanted >= 0 ? 1.f : -1.f;
++  } else {
++    float along = std::fabs(tx) > 1e-3f ? tx : ty;
++    sign = (along > 0) == right ? 1.f : -1.f;
++  }
++  float length = std::clamp(static_cast<float>(stepInPixels), 2.f, 40.f);
++  for (int attempt = 0; attempt < 5; attempt++, length /= 2) {
++    float nx = x + sign * tx * length * pw;
++    float ny = y + sign * ty * length * ph;
++    bool converged = false;
++    for (int k = 0; k < 8; k++) {
++      float v = f->implicitValue(nx, ny), hx, hy;
++      if (!std::isfinite(v) || !gradient(nx, ny, &hx, &hy)) {
++        break;
++      }
++      float n2 = hx * hx + hy * hy;
++      float cx = v * hx / n2, cy = v * hy / n2;  // in pixels
++      nx -= cx * pw;
++      ny -= cy * ph;
++      if (std::fabs(cx) < 0.01f && std::fabs(cy) < 0.01f) {
++        converged = true;
++        break;
++      }
++    }
++    // The new point must be about one step away: not another branch.
++    float mx = (nx - x) / pw, my = (ny - y) / ph;
++    float moved = std::sqrt(mx * mx + my * my);
++    if (!converged || moved > 1.6f * length || moved < 0.3f * length) {
++      continue;
++    }
++    s_trace = {record, nx, ny, mx / moved, my / moved, right};
++    ContinuousFunction::s_implicitView.yHint = ny;
++    cursor->moveTo(nx, nx, ny);
++    return true;
++  }
++  return false;
++}
++
+ bool GraphControllerHelper::privateMoveCursorHorizontally(
+     CurveViewCursor* cursor, OMG::HorizontalDirection direction,
+     InteractiveCurveViewRange* range, int numberOfStepsInGradUnit,
+@@ -35,6 +114,13 @@ bool GraphControllerHelper::privateMoveCursorHorizontally(
+     jumpToLeftRightCurve(tCursor, direction, functionsCount, record);
+     return true;
+   }
++  if (function->properties().isImplicit()) {
++    double step = PoincareHelpers::ToFloat<double>(range->xGridUnit()) /
++                  numberOfStepsInGradUnit * scrollSpeed;
++    return MoveCursorAlongImplicitCurve(cursor, direction, function.operator->(),
++                                        static_cast<uint32_t>(record),
++                                        step / pixelWidth);
++  }
+   const SymbolContext& symbolContext = App::app()->localContext();
+   // Reload the expiring pointer
+   function = App::app()->functionStore().modelForRecord(record);
+diff --git a/epsilon/apps/graph/graph/graph_controller_helper.h b/epsilon/apps/graph/graph/graph_controller_helper.h
+index de3040f68..bdd0f7114 100644
+--- a/epsilon/apps/graph/graph/graph_controller_helper.h
++++ b/epsilon/apps/graph/graph/graph_controller_helper.h
+@@ -1,5 +1,6 @@
+ #pragma once
+ 
++#include <apps/shared/continuous_function.h>
+ #include <apps/shared/curve_view_cursor.h>
+ #include <apps/shared/function_banner_delegate.h>
+ #include <apps/shared/interactive_curve_view_range.h>
+@@ -19,6 +20,12 @@ class GraphControllerHelper {
+                                      Ion::Storage::Record record,
+                                      float pixelWidth, int scrollSpeed = 1,
+                                      int* subCurveIndex = nullptr);
++  // N0120: one step along an implicit curve
++  static bool MoveCursorAlongImplicitCurve(Shared::CurveViewCursor* cursor,
++                                           OMG::HorizontalDirection direction,
++                                           const Shared::ContinuousFunction* f,
++                                           uint32_t record,
++                                           double stepInPixels);
+   bool snapToInterestAndUpdateCursor(Shared::CurveViewCursor* cursor,
+                                      double start, double end,
+                                      int subCurveIndex, bool forceRing = false);
 diff --git a/epsilon/apps/graph/graph/graph_view.cpp b/epsilon/apps/graph/graph/graph_view.cpp
-index f981af10c..04c58349e 100644
+index f981af10c..717b0d33f 100644
 --- a/epsilon/apps/graph/graph/graph_view.cpp
 +++ b/epsilon/apps/graph/graph/graph_view.cpp
-@@ -1,6 +1,8 @@
+@@ -1,6 +1,9 @@
  #include "graph_view.h"
  
  #include <apps/global_preferences.h>
 +#include <algorithm>
 +#include <cmath>
++#include <complex>
  #include <poincare/trigonometry.h>
  
  #include "../app.h"
-@@ -67,6 +69,11 @@ void GraphView::drawRecord(Ion::Storage::Record record, int index,
+@@ -67,6 +70,11 @@ void GraphView::drawRecord(Ion::Storage::Record record, int index,
        functionStore()->modelForRecord(record);
  
    assert(context());
 +  if (f->properties().isImplicit()) {
-+    drawImplicit(ctx, rect, f.operator->());
++    drawImplicit(ctx, rect, f.operator->(), index);
 +    return;
 +  }
 +
    PreparedFunction e = f->expressionApproximated();
    ContinuousFunctionProperties::AreaType area = f->properties().areaType();
    assert(f->numberOfSubCurves() <= 2);
-@@ -146,6 +153,106 @@ void GraphView::drawRecord(Ion::Storage::Record record, int index,
+@@ -146,8 +154,262 @@ void GraphView::drawRecord(Ion::Storage::Record record, int index,
    drawTangent(ctx, rect, record);
  }
  
@@ -2557,26 +3062,108 @@ index f981af10c..04c58349e 100644
 + * (aligned on the view, so that redrawing part of it gives the same curve)
 + * and each cell where f changes sign gets a segment between the points
 + * where the sign changes, found by linear interpolation. A segment where f is
-+ * not small half-way is dropped: there f jumps across an asymptote. */
++ * not small half-way is dropped: there f jumps across an asymptote.
++ * - An inequation also shades its region with 1 pixel in 4, as Epsilon's
++ *   own inequations do, and a strict one has a dashed boundary.
++ * - An Argand locus f(z) evaluates f at z = x+iy. If f(z) is real (|z-a|,
++ *   arg, Re, Im) it is drawn as above. If not (z^3=8), its solutions are
++ *   points: cells where both the real and imaginary parts change sign are
++ *   refined with Newton's method in 2D and drawn as dots. */
++namespace {
++constexpr KDCoordinate k_cell = 3;
++constexpr int k_maxColumns = 160;
++
++bool Satisfies(float v, Comparison::Operator op) {
++  switch (op) {
++    case Comparison::Operator::Inferior:
++    case Comparison::Operator::InferiorEqual:
++      return v < 0;
++    case Comparison::Operator::Superior:
++    case Comparison::Operator::SuperiorEqual:
++      return v > 0;
++    default:
++      return false;
++  }
++}
++}  // namespace
++
++bool GraphView::ArgandIsComplexValued(const ContinuousFunction* f) {
++  // Sampled on the whole window, so that every redrawn part agrees.
++  const ContinuousFunction::ImplicitView& view =
++      ContinuousFunction::s_implicitView;
++  float x0 = view.xMin, x1 = view.xMax, y0 = view.yMin, y1 = view.yMax;
++  for (int i = 0; i < 7; i++) {
++    for (int j = 0; j < 5; j++) {
++      std::complex<float> v = f->argandValue(x0 + (x1 - x0) * (i + 0.37f) / 7,
++                                             y0 + (y1 - y0) * (j + 0.41f) / 5);
++      if (std::isfinite(v.real()) && std::isfinite(v.imag()) &&
++          std::fabs(v.imag()) > 1e-3f * std::max(1.0f, std::fabs(v.real()))) {
++        return true;
++      }
++    }
++  }
++  return false;
++}
++
++/* Newton's method on (Re f, Im f) = 0 from (x,y). True if it converges. */
++static bool RefineArgandRoot(const ContinuousFunction* f, float* x, float* y,
++                             float h) {
++  for (int k = 0; k < 16; k++) {
++    std::complex<float> v = f->argandValue(*x, *y);
++    std::complex<float> vx = (f->argandValue(*x + h, *y) - v) / h;
++    std::complex<float> vy = (f->argandValue(*x, *y + h) - v) / h;
++    float det = vx.real() * vy.imag() - vy.real() * vx.imag();
++    if (!std::isfinite(det) || det == 0) {
++      return false;
++    }
++    float dx = (v.real() * vy.imag() - vy.real() * v.imag()) / det;
++    float dy = (vx.real() * v.imag() - v.real() * vx.imag()) / det;
++    *x -= dx;
++    *y -= dy;
++    if (std::fabs(dx) < h * 1e-2f && std::fabs(dy) < h * 1e-2f) {
++      std::complex<float> r = f->argandValue(*x, *y);
++      float scale = std::max(1.0f, std::abs(vx) * h * 100);
++      return std::abs(r) < 1e-3f * scale;
++    }
++  }
++  return false;
++}
++
 +void GraphView::drawImplicit(KDContext* ctx, KDRect rect,
-+                             ContinuousFunction* f) const {
-+  constexpr KDCoordinate k_cell = 3;
-+  constexpr int k_maxColumns = 160;
++                             ContinuousFunction* f, int index) const {
++  // The window, for the cursor (ContinuousFunction::implicitPointNear).
++  ContinuousFunction::s_implicitView.xMin =
++      pixelToFloat(OMG::Axis::Horizontal, 0);
++  ContinuousFunction::s_implicitView.xMax =
++      pixelToFloat(OMG::Axis::Horizontal, bounds().width());
++  ContinuousFunction::s_implicitView.yMin =
++      pixelToFloat(OMG::Axis::Vertical, bounds().height());
++  ContinuousFunction::s_implicitView.yMax =
++      pixelToFloat(OMG::Axis::Vertical, 0);
++  ContinuousFunction::s_implicitView.pixelWidth = pixelWidth();
++  ContinuousFunction::s_implicitView.pixelHeight = pixelHeight();
 +  KDRect area = rect.intersectedWith(boundsWithoutBanner());
 +  if (area.isEmpty()) {
 +    return;
 +  }
++  const ContinuousFunctionProperties properties = f->properties();
++  Comparison::Operator op = properties.equationType();
++  bool equality = properties.isEquality();
++  bool dashed = properties.plotIsDotted();
++  bool shade = !equality && !m_intersectionRegion;
++  int section = index % 4;
++  bool points =
++      properties.isArgand() && equality && ArgandIsComplexValued(f);
++
 +  KDCoordinate left = (area.left() / k_cell) * k_cell - k_cell;
 +  KDCoordinate top = (area.top() / k_cell) * k_cell - k_cell;
 +  KDCoordinate right = area.right() + 2 * k_cell;
 +  KDCoordinate bottom = area.bottom() + 2 * k_cell;
-+  int columns = (right - left) / k_cell + 1;
-+  if (columns > k_maxColumns) {
-+    columns = k_maxColumns;
-+  }
++  int columns = std::min((right - left) / k_cell + 1, k_maxColumns);
 +  int rows = (bottom - top) / k_cell + 1;
 +  float xs[k_maxColumns];
 +  float previous[k_maxColumns], current[k_maxColumns];
++  float previousIm[k_maxColumns], currentIm[k_maxColumns];
 +  for (int i = 0; i < columns; i++) {
 +    xs[i] = pixelToFloat(OMG::Axis::Horizontal, left + i * k_cell);
 +  }
@@ -2585,7 +3172,13 @@ index f981af10c..04c58349e 100644
 +  for (int j = 0; j < rows; j++) {
 +    float y = pixelToFloat(OMG::Axis::Vertical, top + j * k_cell);
 +    for (int i = 0; i < columns; i++) {
-+      current[i] = f->implicitValue(xs[i], y);
++      if (points) {
++        std::complex<float> v = f->argandValue(xs[i], y);
++        current[i] = v.real();
++        currentIm[i] = v.imag();
++      } else {
++        current[i] = f->implicitValue(xs[i], y);
++      }
 +    }
 +    if (j > 0) {
 +      for (int i = 0; i + 1 < columns; i++) {
@@ -2597,11 +3190,61 @@ index f981af10c..04c58349e 100644
 +            !std::isfinite(d)) {
 +          continue;
 +        }
++        float x0 = xs[i], x1 = xs[i + 1];
++        if (points) {
++          float ia = previousIm[i], ib = previousIm[i + 1],
++                ic = currentIm[i + 1], id = currentIm[i];
++          bool reChanges = !((a > 0) == (b > 0) && (b > 0) == (c > 0) &&
++                             (c > 0) == (d > 0));
++          bool imChanges = !((ia > 0) == (ib > 0) && (ib > 0) == (ic > 0) &&
++                             (ic > 0) == (id > 0));
++          if (!reChanges || !imChanges) {
++            continue;
++          }
++          float rx = (x0 + x1) / 2, ry = (y + yPrevious) / 2;
++          if (RefineArgandRoot(f, &rx, &ry, (x1 - x0) / 4) &&
++              rx >= std::min(x0, x1) && rx < std::max(x0, x1) &&
++              ry >= std::min(y, yPrevious) && ry < std::max(y, yPrevious)) {
++            drawDot(ctx, rect, Dots::Size::Medium, Coordinate2D<float>(rx, ry),
++                    color);
++          }
++          continue;
++        }
 +        bool sa = a > 0, sb = b > 0, sc = c > 0, sd = d > 0;
++        if (shade) {
++          KDCoordinate px0 = left + i * k_cell, py0 = top + (j - 1) * k_cell;
++          bool ta = Satisfies(a, op), tb = Satisfies(b, op),
++               tc = Satisfies(c, op), td = Satisfies(d, op);
++          if (ta || tb || tc || td) {
++            for (int u = 0; u < k_cell; u++) {
++              KDCoordinate px = px0 + u;
++              for (int w = 0; w < k_cell; w++) {
++                KDCoordinate py = py0 + w;
++                if ((px & 1) != (section & 1) || (py & 1) != (section >> 1) ||
++                    !area.contains(KDPoint(px, py))) {
++                  continue;
++                }
++                bool inside = ta && tb && tc && td;
++                if (!inside) {
++                  // Bilinear value at this pixel.
++                  float s = float(u) / k_cell, t = float(w) / k_cell;
++                  float v = (1 - t) * ((1 - s) * a + s * b) +
++                            t * ((1 - s) * d + s * c);
++                  inside = Satisfies(v, op);
++                }
++                if (inside) {
++                  ctx->setPixel(KDPoint(px, py), color);
++                }
++              }
++            }
++          }
++        }
 +        if (sa == sb && sb == sc && sc == sd) {
 +          continue;
 +        }
-+        float x0 = xs[i], x1 = xs[i + 1];
++        if (dashed && ((left / k_cell + i + top / k_cell + j + 64) / 2) % 2) {
++          continue;
++        }
 +        auto cut = [](float u, float v) {
 +          return u == v ? 0.5f : u / (u - v);
 +        };
@@ -2610,17 +3253,17 @@ index f981af10c..04c58349e 100644
 +        Coordinate2D<float> rightEdge(x1, yPrevious + (y - yPrevious) * cut(b, c));
 +        Coordinate2D<float> bottomEdge(x0 + (x1 - x0) * cut(d, c), y);
 +        Coordinate2D<float> leftEdge(x0, yPrevious + (y - yPrevious) * cut(a, d));
-+        Coordinate2D<float> points[4];
++        Coordinate2D<float> pts[4];
 +        int n = 0;
-+        if (sa != sb) points[n++] = top;
-+        if (sb != sc) points[n++] = rightEdge;
-+        if (sd != sc) points[n++] = bottomEdge;
-+        if (sa != sd) points[n++] = leftEdge;
++        if (sa != sb) pts[n++] = top;
++        if (sb != sc) pts[n++] = rightEdge;
++        if (sd != sc) pts[n++] = bottomEdge;
++        if (sa != sd) pts[n++] = leftEdge;
 +        Coordinate2D<float> segments[4];
 +        int m = 0;
 +        if (n == 2) {
-+          segments[0] = points[0];
-+          segments[1] = points[1];
++          segments[0] = pts[0];
++          segments[1] = pts[1];
 +          m = 2;
 +        } else if (n == 4) {
 +          // Saddle: the centre's sign decides which corners are joined.
@@ -2648,28 +3291,325 @@ index f981af10c..04c58349e 100644
 +    }
 +    for (int i = 0; i < columns; i++) {
 +      previous[i] = current[i];
++      previousIm[i] = currentIm[i];
 +    }
 +    yPrevious = y;
++  }
++  if (properties.isArgand()) {
++    // Real part along x, imaginary part along y.
++    drawLabel(ctx, rect, "Re",
++              Coordinate2D<float>(
++                  pixelToFloat(OMG::Axis::Horizontal, bounds().width() - 4), 0),
++              RelativePosition::Before, RelativePosition::Before,
++              Escher::Palette::GrayDark);
++    drawLabel(ctx, rect, "Im",
++              Coordinate2D<float>(0, pixelToFloat(OMG::Axis::Vertical, 4)),
++              RelativePosition::After, RelativePosition::After,
++              Escher::Palette::GrayDark);
 +  }
 +}
 +
  // Return true if (x,y) is in the region defined by f
  bool IsInRegion(const ContinuousFunction* f, float x, float y) {
++  if (f->properties().isImplicit()) {
++    return Satisfies(f->implicitValue(x, y), f->properties().equationType());
++  }
    ContinuousFunctionProperties::AreaType area = f->properties().areaType();
+   assert(area != ContinuousFunctionProperties::AreaType::None);
+   // Use tIn, tOut and fOut to generalize for f along x or y
 diff --git a/epsilon/apps/graph/graph/graph_view.h b/epsilon/apps/graph/graph/graph_view.h
-index 3b08a6a96..4601c88ea 100644
+index 3b08a6a96..96233861e 100644
 --- a/epsilon/apps/graph/graph/graph_view.h
 +++ b/epsilon/apps/graph/graph/graph_view.h
-@@ -65,6 +65,9 @@ class GraphView : public Shared::FunctionGraphView,
+@@ -14,6 +14,8 @@ class GraphView : public Shared::FunctionGraphView,
+   friend class InterestView;
+ 
+  public:
++  // N0120: an Argand locus whose f(z) is not real: drawn as points
++  static bool ArgandIsComplexValued(const Shared::ContinuousFunction* f);
+   constexpr static int k_maxNumberOfInequalitiesInIntersectionRegion = 8;
+   GraphView(Shared::InteractiveCurveViewRange* graphRange,
+             Shared::CurveViewCursor* cursor, Shared::BannerView* bannerView,
+@@ -65,6 +67,9 @@ class GraphView : public Shared::FunctionGraphView,
                       Ion::Storage::Record record, float tMin, float tMax,
                       float tStep, DiscontinuityTest discontinuity,
                       OMG::Axis axis) const;
 +  // N0120: f(x,y)=0 by marching squares
-+  void drawImplicit(KDContext* ctx, KDRect rect,
-+                    Shared::ContinuousFunction* f) const;
++  void drawImplicit(KDContext* ctx, KDRect rect, Shared::ContinuousFunction* f,
++                    int index) const;
    void drawPolar(KDContext* ctx, KDRect rect, Shared::ContinuousFunction* f,
                   float tMin, float tMax, float tStep,
                   DiscontinuityTest discontinuity) const;
+diff --git a/epsilon/apps/graph/graph/optimal_range.cpp b/epsilon/apps/graph/graph/optimal_range.cpp
+index 17cebe60c..165e17d70 100644
+--- a/epsilon/apps/graph/graph/optimal_range.cpp
++++ b/epsilon/apps/graph/graph/optimal_range.cpp
+@@ -1,5 +1,8 @@
+ #include "optimal_range.h"
+ 
++#include <cmath>
++#include <complex>
++
+ #include <apps/shared/continuous_function.h>
+ #include <apps/shared/continuous_function_store.h>
+ #include <apps/shared/function.h>
+@@ -93,6 +96,64 @@ Range2D<float> OptimalRange(bool computeX, bool computeY,
+       onlyLines = false;
+       continue;
+     }
++    if (f->properties().isImplicit()) {
++      /* N0120: fit where the curve (or an Argand root) is, sampled on a grid
++       * over -10..10 in x and y. */
++      onlyLines = false;
++      tryNormalizedRange = true;
++      constexpr int k_n = 40;
++      constexpr float k_half = 6.0f;
++      bool argand = f->properties().isArgand();
++      bool found = false;
++      float previous[k_n + 1], previousIm[k_n + 1];
++      for (int j = 0; j <= k_n; j++) {
++        float y = -k_half + 2 * k_half * j / k_n;
++        float current[k_n + 1], currentIm[k_n + 1];
++        for (int i = 0; i <= k_n; i++) {
++          float x = -k_half + 2 * k_half * i / k_n;
++          if (argand) {
++            std::complex<float> v = f->argandValue(x, y);
++            current[i] = v.real();
++            currentIm[i] = v.imag();
++          } else {
++            current[i] = f->implicitValue(x, y);
++            currentIm[i] = 0;
++          }
++        }
++        for (int i = 0; j > 0 && i < k_n; i++) {
++          float v[4] = {previous[i], previous[i + 1], current[i],
++                        current[i + 1]};
++          float w[4] = {previousIm[i], previousIm[i + 1], currentIm[i],
++                        currentIm[i + 1]};
++          bool finite = true, rePos = false, reNeg = false, imPos = false,
++               imNeg = false, imZero = true;
++          for (int k = 0; k < 4; k++) {
++            finite &= std::isfinite(v[k]);
++            rePos |= v[k] > 0;
++            reNeg |= v[k] <= 0;
++            imPos |= w[k] > 0;
++            imNeg |= w[k] <= 0;
++            imZero &= std::isnan(w[k]) || std::fabs(w[k]) < 1e-4f;
++          }
++          if (finite && rePos && reNeg && (imZero || (imPos && imNeg))) {
++            float x = -k_half + 2 * k_half * (i + 0.5f) / k_n;
++            float yc = y - k_half / k_n;
++            zoom.fitPoint(Coordinate2D<float>(x, yc));
++            found = true;
++          }
++        }
++        for (int i = 0; i <= k_n; i++) {
++          previous[i] = current[i];
++          previousIm[i] = currentIm[i];
++        }
++      }
++      zoom.fitPoint(Coordinate2D<float>(0, 0));
++      if (!found) {
++        zoom.fitPoint(Coordinate2D<float>(-k_half, -k_half));
++        zoom.fitPoint(Coordinate2D<float>(k_half, k_half));
++      }
++      continue;
++    }
+     if (f->properties().isPolar() || f->properties().isInversePolar() ||
+         f->properties().isParametric()) {
+       assert(std::isfinite(f->tMin()) && std::isfinite(f->tMax()));
+@@ -221,7 +282,7 @@ Range2D<float> OptimalRange(bool computeX, bool computeY,
+       OMG::ExpiringPointer<const ContinuousFunction> f =
+           store->modelForRecord(store->activeRecordAtIndex(i));
+       if (f->approximationBasedOnCostlyAlgorithms() ||
+-          !f->properties().isCartesian()) {
++          !f->properties().isCartesian() || f->properties().isImplicit()) {
+         continue;
+       }
+       bool alongY = f->isAlongY();
+diff --git a/epsilon/apps/graph/graph/points_of_interest_cache.cpp b/epsilon/apps/graph/graph/points_of_interest_cache.cpp
+index 9ff18ae9f..50a1f8e0a 100644
+--- a/epsilon/apps/graph/graph/points_of_interest_cache.cpp
++++ b/epsilon/apps/graph/graph/points_of_interest_cache.cpp
+@@ -8,6 +8,7 @@
+ #include <array>
+ 
+ #include "../app.h"
++#include "graph_view.h"
+ #include "shared/global_store.h"
+ 
+ using namespace Poincare;
+@@ -239,6 +240,9 @@ struct PointSearchContext {
+  * could be done earlier to limit risks of miss-interpretation.*/
+ PointOfInterest findYIntercept(void* searchContext) {
+   PointSearchContext* ctx = static_cast<PointSearchContext*>(searchContext);
++  if (ctx->model()->properties().isImplicit()) {
++    return PointOfInterest{};
++  }
+   if (ctx->start < 0.f && 0.f < ctx->end) {
+     OMG::ExpiringPointer<ContinuousFunction> f = ctx->model();
+     int n = f->numberOfSubCurves();
+@@ -268,7 +272,7 @@ PointOfInterest findRootOrExtremum(void* searchContext) {
+   PointSearchContext* ctx = static_cast<PointSearchContext*>(searchContext);
+ 
+   OMG::ExpiringPointer<ContinuousFunction> f = ctx->model();
+-  if (f->numberOfSubCurves() != 1) {
++  if (f->numberOfSubCurves() != 1 || f->properties().isImplicit()) {
+     // Only y-intercept
+     return PointOfInterest{};
+   }
+@@ -342,6 +346,110 @@ PointOfInterest findIntersectionsAux(PointSearchContext* ctx,
+   return PointOfInterest{};
+ }
+ 
++/* N0120: intersections involving an implicit curve, by sampling both
++ * curves as h(x,y) = 0 on a grid of the slab start <= x < end across the
++ * visible window and refining cells where both change sign with Newton's
++ * method in 2D. An explicit curve y = g(x) is h = y - g(x) (x - g(y) along
++ * y), one sub-curve at a time. */
++struct ImplicitCurve {
++  const ContinuousFunction* f;
++  int subCurve;
++  float value(float x, float y) const {
++    if (f->properties().isImplicit()) {
++      return f->implicitValue(x, y);
++    }
++    if (f->isAlongY()) {
++      return x - f->evaluateXYAtParameter(y, subCurve).x();
++    }
++    return y - f->evaluateXYAtParameter(x, subCurve).y();
++  }
++};
++
++int ImplicitIntersections(ImplicitCurve a, ImplicitCurve b, float start,
++                          float end, Coordinate2D<double>* points, int max) {
++  const ContinuousFunction::ImplicitView& view =
++      ContinuousFunction::s_implicitView;
++  float y0 = view.yMin, y1 = view.yMax;
++  if (!(end > start) || !(y1 > y0) || !(view.pixelWidth > 0)) {
++    return 0;
++  }
++  float cell = 4 * view.pixelWidth;
++  int nx = std::clamp(static_cast<int>((end - start) / cell) + 1, 2, 200);
++  constexpr int ny = 60;
++  float dx = (end - start) / nx, dy = (y1 - y0) / ny;
++  float pa[ny + 1], pb[ny + 1], ca[ny + 1], cb[ny + 1];
++  int n = 0;
++  for (int i = 0; i <= nx; i++) {
++    float x = start + i * dx;
++    for (int j = 0; j <= ny; j++) {
++      float y = y0 + j * dy;
++      ca[j] = a.value(x, y);
++      cb[j] = b.value(x, y);
++    }
++    for (int j = 0; i > 0 && j < ny && n < max; j++) {
++      float va[4] = {pa[j], pa[j + 1], ca[j], ca[j + 1]};
++      float vb[4] = {pb[j], pb[j + 1], cb[j], cb[j + 1]};
++      bool aPos = false, aNeg = false, bPos = false, bNeg = false,
++           finite = true;
++      for (int k = 0; k < 4; k++) {
++        finite &= std::isfinite(va[k]) && std::isfinite(vb[k]);
++        aPos |= va[k] > 0;
++        aNeg |= va[k] <= 0;
++        bPos |= vb[k] > 0;
++        bNeg |= vb[k] <= 0;
++      }
++      if (!finite || !(aPos && aNeg && bPos && bNeg)) {
++        continue;
++      }
++      double px = x - dx / 2, py = y0 + (j + 0.5) * dy;
++      double hx = dx / 8, hy = dy / 8;
++      bool converged = false;
++      for (int k = 0; k < 20 && !converged; k++) {
++        double fa = a.value(px, py), fb = b.value(px, py);
++        double ax = (a.value(px + hx, py) - fa) / hx;
++        double ay = (a.value(px, py + hy) - fa) / hy;
++        double bx = (b.value(px + hx, py) - fb) / hx;
++        double by = (b.value(px, py + hy) - fb) / hy;
++        double det = ax * by - ay * bx;
++        if (!std::isfinite(det) || det == 0) {
++          break;
++        }
++        double sx = (fa * by - ay * fb) / det, sy = (ax * fb - fa * bx) / det;
++        px -= sx;
++        py -= sy;
++        converged = std::fabs(sx) < dx * 1e-4 && std::fabs(sy) < dy * 1e-4;
++      }
++      // Keep it once: in this cell (with a little margin) and in the slab.
++      if (!converged || px < x - dx * 1.05 || px > x + dx * 0.05 ||
++          py < y0 + j * dy - dy * 0.05 || py > y0 + (j + 1) * dy + dy * 0.05 ||
++          px < start || px >= end) {
++        continue;
++      }
++      bool duplicate = false;
++      for (int k = 0; k < n; k++) {
++        duplicate |= std::fabs(points[k].x() - px) < dx &&
++                     std::fabs(points[k].y() - py) < dy;
++      }
++      if (!duplicate) {
++        points[n++] = Coordinate2D<double>(px, py);
++      }
++    }
++    for (int j = 0; j <= ny; j++) {
++      pa[j] = ca[j];
++      pb[j] = cb[j];
++    }
++  }
++  // In order of x, as the cache lists them.
++  for (int i = 1; i < n; i++) {
++    for (int k = i; k > 0 && points[k].x() < points[k - 1].x(); k--) {
++      Coordinate2D<double> t = points[k];
++      points[k] = points[k - 1];
++      points[k - 1] = t;
++    }
++  }
++  return n;
++}
++
+ PointOfInterest findIntersections(void* searchContext) {
+   PointSearchContext* ctx = static_cast<PointSearchContext*>(searchContext);
+   /* Do not compute intersections if store is full because re-creating a
+@@ -370,6 +478,40 @@ PointOfInterest findIntersections(void* searchContext) {
+     if (!g->shouldDisplayIntersections()) {
+       continue;
+     }
++    if (f->properties().isImplicit() || g->properties().isImplicit()) {
++      // N0120: subCounter1 is the index of the next point to return.
++      if ((f->properties().isArgand() &&
++           GraphView::ArgandIsComplexValued(f.operator->())) ||
++          (g->properties().isArgand() &&
++           GraphView::ArgandIsComplexValued(g.operator->()))) {
++        continue;
++      }
++      constexpr int k_max = 16;
++      Coordinate2D<double> points[k_max];
++      int found = 0;
++      int fSubCurves = f->properties().isImplicit() ? 1 : f->numberOfSubCurves();
++      int gSubCurves = g->properties().isImplicit() ? 1 : g->numberOfSubCurves();
++      for (int fs = 0; fs < fSubCurves; fs++) {
++        for (int gs = 0; gs < gSubCurves; gs++) {
++          found += ImplicitIntersections(
++              {f.operator->(), fs}, {g.operator->(), gs}, ctx->start, ctx->end,
++              points + found, k_max - found);
++        }
++      }
++      if (ctx->subCounter1 < found) {
++        Coordinate2D<double> p = points[ctx->subCounter1++];
++        return {p.x(),
++                p.y(),
++                static_cast<uint32_t>(ctx->otherRecord),
++                fIsStrict || gIsStrict
++                    ? Solver<double>::Interest::UnreachedIntersection
++                    : Solver<double>::Interest::Intersection,
++                false,
++                0};
++      }
++      ctx->subCounter1 = 0;
++      continue;
++    }
+     PreparedFunction gExpr = g->expressionApproximated();
+     ctx->solver.setGrowthSpeed(Solver<double>::GrowthSpeed::Precise);
+     int gNumberOfSubCurves = gExpr.isList() ? gExpr.numberOfChildren() : 1;
 diff --git a/epsilon/apps/home/controller.cpp b/epsilon/apps/home/controller.cpp
 index 8dc01efaf..8b4721ecc 100644
 --- a/epsilon/apps/home/controller.cpp
@@ -3828,8 +4768,92 @@ index 000000000..9b69a4644
 +const Node k_root = {"Notes", nullptr, k_nodes41, 5};
 +
 +}  // namespace N0120Notes
+diff --git a/epsilon/apps/shared.de.i18n b/epsilon/apps/shared.de.i18n
+index e0ff54a0f..becc06f92 100644
+--- a/epsilon/apps/shared.de.i18n
++++ b/epsilon/apps/shared.de.i18n
+@@ -192,6 +192,7 @@ SampleSize = "Sample size"
+ SampleSizeShort = "Sample size"
+ ElementsApp = "Elemente"
+ Area = "Flächen"
++NegativeBinomial = "Neg. Binomial"
+ Hypergeometric = "Hypergeometrische"
+ MixedFraction = "Gemischte Zahl"
+ Type = "Typ"
+diff --git a/epsilon/apps/shared.en.i18n b/epsilon/apps/shared.en.i18n
+index 89671216c..ac0b9569b 100644
+--- a/epsilon/apps/shared.en.i18n
++++ b/epsilon/apps/shared.en.i18n
+@@ -192,6 +192,7 @@ SampleSize = "Sample size"
+ SampleSizeShort = "Sample size"
+ ElementsApp = "Elements"
+ Area = "Area"
++NegativeBinomial = "Neg. binomial"
+ Hypergeometric = "Hypergeometric"
+ MixedFraction = "Mixed fraction"
+ Type = "Type"
+diff --git a/epsilon/apps/shared.es.i18n b/epsilon/apps/shared.es.i18n
+index 3eb55fef6..ffa913d7a 100644
+--- a/epsilon/apps/shared.es.i18n
++++ b/epsilon/apps/shared.es.i18n
+@@ -192,6 +192,7 @@ SampleSize = "Tamaño de la muestra"
+ SampleSizeShort = "Tamaño muestral"
+ ElementsApp = "Elementos"
+ Area = "Área"
++NegativeBinomial = "Binom. negativa"
+ Hypergeometric = "Hipergeométrica"
+ MixedFraction = "Fracción mixta"
+ Type = "Tipo"
+diff --git a/epsilon/apps/shared.fr.i18n b/epsilon/apps/shared.fr.i18n
+index 18f46c1bc..1064392b2 100644
+--- a/epsilon/apps/shared.fr.i18n
++++ b/epsilon/apps/shared.fr.i18n
+@@ -192,6 +192,7 @@ SampleSize = "Taille de l'échantillon"
+ SampleSizeShort = "Taille échantillon"
+ ElementsApp = "Eléments"
+ Area = "Aire"
++NegativeBinomial = "Binom. négative"
+ Hypergeometric = "Hypergéométrique"
+ MixedFraction = "Fraction mixte"
+ Type = "Type"
+diff --git a/epsilon/apps/shared.it.i18n b/epsilon/apps/shared.it.i18n
+index ebe280176..0e97c25e7 100644
+--- a/epsilon/apps/shared.it.i18n
++++ b/epsilon/apps/shared.it.i18n
+@@ -192,6 +192,7 @@ SampleSize = "Dimensione del campione"
+ SampleSizeShort = "Dimensione campionaria"
+ ElementsApp = "Elementi"
+ Area = "Area"
++NegativeBinomial = "Binom. negativa"
+ Hypergeometric = "Ipergeometrica"
+ MixedFraction = "Frazione mista"
+ Type = "Tipo"
+diff --git a/epsilon/apps/shared.nl.i18n b/epsilon/apps/shared.nl.i18n
+index ddf06b34f..5bc6b792b 100644
+--- a/epsilon/apps/shared.nl.i18n
++++ b/epsilon/apps/shared.nl.i18n
+@@ -192,6 +192,7 @@ SampleSize = "Steekproefomvang"
+ SampleSizeShort = "Steekproefomvang"
+ ElementsApp = "Elementen"
+ Area = "Oppervlakte"
++NegativeBinomial = "Neg. binomiaal"
+ Hypergeometric = "Hypergeometrisch"
+ MixedFraction = "Gemengde breuk"
+ Type = "Type"
+diff --git a/epsilon/apps/shared.pt.i18n b/epsilon/apps/shared.pt.i18n
+index 48ef2cf94..9b2daae7d 100644
+--- a/epsilon/apps/shared.pt.i18n
++++ b/epsilon/apps/shared.pt.i18n
+@@ -192,6 +192,7 @@ SampleSize = "Tamanho da amostra"
+ SampleSizeShort = "Tamanho amostral"
+ ElementsApp = "Elementos"
+ Area = "Área"
++NegativeBinomial = "Binom. negativa"
+ Hypergeometric = "Hipergeométrica"
+ MixedFraction = "Fração mista"
+ Type = "Tipo"
 diff --git a/epsilon/apps/shared/continuous_function.cpp b/epsilon/apps/shared/continuous_function.cpp
-index 29c44f06f..357e65b14 100644
+index 29c44f06f..44b461484 100644
 --- a/epsilon/apps/shared/continuous_function.cpp
 +++ b/epsilon/apps/shared/continuous_function.cpp
 @@ -12,7 +12,9 @@
@@ -3842,7 +4866,19 @@ index 29c44f06f..357e65b14 100644
  #include <poincare/symbol_context.h>
  #include <poincare/trigonometry.h>
  
-@@ -521,6 +523,19 @@ Coordinate2D<T> ContinuousFunction::templatedApproximateAtParameter(
+@@ -472,6 +474,11 @@ Coordinate2D<T> ContinuousFunction::templatedApproximateAtParameter(
+   if (t < tMin() || t > tMax()) {
+     return Coordinate2D<T>(properties().isCartesian() ? t : NAN, NAN);
+   }
++  if (properties().isImplicit()) {
++    // N0120: the point of the curve at x = t closest to the cursor.
++    Coordinate2D<double> p = implicitPointNear(t, s_implicitView.yHint);
++    return Coordinate2D<T>(t, static_cast<T>(p.y()));
++  }
+   int derivationOrder = derivationOrderFromSubCurveIndex(subCurveIndex);
+   PreparedFunction e = expressionApproximated(derivationOrder);
+ 
+@@ -521,6 +528,86 @@ Coordinate2D<T> ContinuousFunction::templatedApproximateAtParameter(
    return e.approximateToPointOrRealScalarWithValue<T>(t).toPoint();
  }
  
@@ -3852,6 +4888,12 @@ index 29c44f06f..357e65b14 100644
 +  if (e.isUninitialized() || e.isUndefined()) {
 +    return NAN;
 +  }
++  if (properties().isArgand()) {
++    // Real where f(z) is real (|z-a|, arg, Re, Im...), undefined elsewhere.
++    std::complex<float> v = argandValue(x, y);
++    float tolerance = 1e-4f * std::max(1.0f, std::fabs(v.real()));
++    return std::fabs(v.imag()) <= tolerance ? v.real() : NAN;
++  }
 +  using namespace Internal::Approximation;
 +  Private::LocalContext yContext(y);
 +  Context context(AngleUnit::None, ComplexFormat::Real);
@@ -3859,10 +4901,71 @@ index 29c44f06f..357e65b14 100644
 +  return ToLocalContext<float>(e.tree(), &context, x);
 +}
 +
++ContinuousFunction::ImplicitView ContinuousFunction::s_implicitView = {
++    -10.f, 10.f, -10.f, 10.f, 0.1f, 0.1f, NAN};
++
++Coordinate2D<double> ContinuousFunction::implicitPointNear(
++    double x, double yHint) const {
++  constexpr int k_steps = 200;
++  float yMin = s_implicitView.yMin, yMax = s_implicitView.yMax;
++  if (std::isnan(yHint)) {
++    yHint = (yMin + yMax) / 2;
++  }
++  double best = NAN;
++  float yPrevious = yMin, vPrevious = implicitValue(x, yMin);
++  for (int i = 1; i <= k_steps; i++) {
++    float y = yMin + (yMax - yMin) * i / k_steps;
++    float v = implicitValue(x, y);
++    if (std::isfinite(v) && std::isfinite(vPrevious) &&
++        ((v > 0) != (vPrevious > 0))) {
++      // Bisection, then check it is not a jump across an asymptote.
++      float a = yPrevious, b = y, va = vPrevious;
++      for (int k = 0; k < 40; k++) {
++        float m = (a + b) / 2, vm = implicitValue(x, m);
++        if (!std::isfinite(vm)) {
++          break;
++        }
++        if ((vm > 0) == (va > 0)) {
++          a = m;
++          va = vm;
++        } else {
++          b = m;
++        }
++      }
++      float root = (a + b) / 2;
++      float vr = implicitValue(x, root);
++      if (std::isfinite(vr) &&
++          std::fabs(vr) <= std::max(std::fabs(v), std::fabs(vPrevious)) &&
++          (std::isnan(best) || std::fabs(root - yHint) < std::fabs(best - yHint))) {
++        best = root;
++      }
++    }
++    yPrevious = y;
++    vPrevious = v;
++  }
++  return Coordinate2D<double>(x, best);
++}
++
++std::complex<float> ContinuousFunction::argandValue(float x, float y) const {
++  assert(properties().isArgand());
++  PreparedFunction e = expressionApproximated(0);
++  if (e.isUninitialized() || e.isUndefined()) {
++    return NAN;
++  }
++  /* f(x+iy), with z already replaced by x+iy, x and y real: x is the local
++   * variable of index 0 and y the one of index 1. */
++  using namespace Internal::Approximation;
++  Private::LocalContext yContext(y);
++  Private::LocalContext xContext(x, &yContext);
++  Context context(AngleUnit::None, ComplexFormat::Cartesian);
++  context.m_localContext = &xContext;
++  return Private::PrivateToComplex<float>(e.tree(), &context);
++}
++
  ContinuousFunction::RecordDataBuffer::RecordDataBuffer(KDColor color)
      : Shared::Function::RecordDataBuffer(color),
        m_domain(-INFINITY, INFINITY),
-@@ -625,6 +640,10 @@ SystemExpression ContinuousFunction::Model::expressionReduced(
+@@ -625,6 +712,10 @@ SystemExpression ContinuousFunction::Model::expressionReduced(
       * cartesian equations are processed. */
      /* Function isn't named, m_expression currently is an expression in y or x
       * such as y = x. We extract the solution by solving in y or x. */
@@ -3873,7 +4976,7 @@ index 29c44f06f..357e65b14 100644
      int yDegree = m_expression.polynomialDegree(
          ContinuousFunctionProperties::k_ordinateName);
      bool willBeAlongX = true;
-@@ -711,6 +730,21 @@ Poincare::PreparedFunction ContinuousFunction::Model::expressionApproximated(
+@@ -711,6 +802,21 @@ Poincare::PreparedFunction ContinuousFunction::Model::expressionApproximated(
        approximated = &m_expressionSecondDerivateApproximated;
        break;
    }
@@ -3895,54 +4998,200 @@ index 29c44f06f..357e65b14 100644
    if (approximated->isUninitialized()) {
      SystemExpression e = derivationOrder == 0 ? expressionReduced(record)
                                                : expressionDerivateReduced(
+@@ -795,6 +901,12 @@ UserExpression ContinuousFunction::Model::originalEquation(
+   return unknownSymbolEquation.cloneAndReplaceUnknownWithSymbol(symbol);
+ }
+ 
++bool ContinuousFunction::Model::needsComplexFormat(
++    const Ion::Storage::Record* record) const {
++  return ContinuousFunctionProperties::IsArgandEquation(
++      ExpressionModel::expressionClone(record));
++}
++
+ bool ContinuousFunction::IsFunctionAssignment(const UserExpression e) {
+   if (!e.isEquality()) {
+     return false;
+@@ -887,6 +999,12 @@ UserExpression ContinuousFunction::Model::expressionEquation(
+   if (isCartesianEquation) {
+     *isCartesianEquation = isUnnamedFunction;
+   }
++  /* N0120: in a locus in z, z is the variable: protect it, as y is below,
++   * from a value stored in z. */
++  bool isArgand = isUnnamedFunction &&
++                  ContinuousFunctionProperties::IsArgandEquation(result);
++  CodePoint protectedSymbol =
++      isArgand ? CodePoint('z') : CodePoint(k_ordinateSymbol);
+   if (isUnnamedFunction) {
+     result = UserExpression::Create(
+         KSub(KA, KB),
+@@ -897,7 +1015,7 @@ UserExpression ContinuousFunction::Model::expressionEquation(
+      * TODO: Make a consistent behavior calculation/additional_results using a
+      *       VariableContext to temporary disable y's predefinition. */
+     result = result.cloneAndReplaceSymbolWithExpression(
+-        SymbolHelper::BuildSymbol(k_ordinateSymbol),
++        SymbolHelper::BuildSymbol(protectedSymbol),
+         SymbolHelper::BuildSymbol(UCodePointTemporaryUnknown));
+   }
+   // Replace all defined symbols and functions to extract symbols
+@@ -910,7 +1028,16 @@ UserExpression ContinuousFunction::Model::expressionEquation(
+   if (isUnnamedFunction) {
+     result = result.cloneAndReplaceSymbolWithExpression(
+         SymbolHelper::BuildSymbol(UCodePointTemporaryUnknown),
+-        SymbolHelper::BuildSymbol(k_ordinateSymbol));
++        SymbolHelper::BuildSymbol(protectedSymbol));
++  }
++  if (isArgand) {
++    /* z = x+iy with x and y real, so that Re(z), Im(z), conj(z) and |z|
++     * reduce (a lone symbol z would be taken for a real). */
++    result = result.cloneAndReplaceSymbolWithExpression(
++        SymbolHelper::BuildSymbol('z'),
++        UserExpression::Create(KAdd(KUnknownSymbol, KMult(i_e, KA)),
++                               {.KA = SymbolHelper::BuildSymbol(
++                                    k_ordinateSymbol)}));
+   }
+   assert(!result.isUninitialized());
+   return result;
 diff --git a/epsilon/apps/shared/continuous_function.h b/epsilon/apps/shared/continuous_function.h
-index e66e46528..58abf47d7 100644
+index e66e46528..dc74cdb88 100644
 --- a/epsilon/apps/shared/continuous_function.h
 +++ b/epsilon/apps/shared/continuous_function.h
-@@ -141,6 +141,8 @@ class ContinuousFunction : public Function {
+@@ -8,6 +8,7 @@
+  * it is the base class of ContinuousFunction and Sequence.
+  */
+ 
++#include <complex>
+ #include <apps/i18n.h>
+ #include <poincare/function_properties/conic.h>
+ #include <poincare/helpers/scatter_plot_iterable.h>
+@@ -141,6 +142,20 @@ class ContinuousFunction : public Function {
        double t, int curveIndex = 0) const override {
      return privateEvaluateXYAtParameter<double>(t, curveIndex);
    }
 +  // N0120: f(x,y) of an implicit equation f(x,y)=0
 +  float implicitValue(float x, float y) const;
++  // N0120: f(z) at z = x+iy, for an Argand locus
++  std::complex<float> argandValue(float x, float y) const;
++  /* N0120: the visible window, for the cursor on implicit curves (set by
++   * the graph view when it draws one), and where the cursor last was. */
++  struct ImplicitView {
++    float xMin, xMax, yMin, yMax, pixelWidth, pixelHeight, yHint;
++  };
++  static ImplicitView s_implicitView;
++  /* The point of the implicit curve on the vertical line at x closest to
++   * yHint in the visible window, (x, NAN) if there is none. */
++  Poincare::Coordinate2D<double> implicitPointNear(double x,
++                                                   double yHint) const;
    template <typename T>
    Poincare::Coordinate2D<T> evaluateXYDerivativeAtParameter(
        T t, int derivationOrder) const {
+@@ -392,6 +407,9 @@ class ContinuousFunction : public Function {
+         ContinuousFunctionProperties::SymbolType* computedFunctionSymbol =
+             nullptr,
+         bool* isCartesianEquation = nullptr) const;
++    // N0120: an Argand locus in z is computed in complex mode.
++    bool needsComplexFormat(
++        const Ion::Storage::Record* record) const override;
+     // Return the derivative of the expression to plot.
+     Poincare::SystemExpression expressionDerivateReduced(
+         const Ion::Storage::Record* record, int derivationOrder) const;
 diff --git a/epsilon/apps/shared/continuous_function_properties.cpp b/epsilon/apps/shared/continuous_function_properties.cpp
-index cc6e804ad..355305189 100644
+index cc6e804ad..6e8767bda 100644
 --- a/epsilon/apps/shared/continuous_function_properties.cpp
 +++ b/epsilon/apps/shared/continuous_function_properties.cpp
-@@ -114,6 +114,8 @@ void ContinuousFunctionProperties::reset() {
+@@ -10,6 +10,8 @@
+ 
+ #include "continuous_function.h"
+ 
++#include <poincare/src/expression/symbol.h>
++
+ using namespace Poincare;
+ using namespace Poincare::CodePoints;
+ 
+@@ -114,6 +116,9 @@ void ContinuousFunctionProperties::reset() {
    setConicShape(k_defaultConicShape);
    setIsOfDegreeTwo(k_defaultIsOfDegreeTwo);
    setIsAlongY(k_defaultIsAlongY);
 +  setHideDetails(false);
 +  setIsImplicit(false);
++  setIsArgand(false);
  }
  
  void ContinuousFunctionProperties::setErrorStatusAndUpdateCaption(
-@@ -256,6 +258,16 @@ void ContinuousFunctionProperties::update(
+@@ -134,6 +139,28 @@ void ContinuousFunctionProperties::setErrorStatusAndUpdateCaption(
+   }
+ }
+ 
++bool ContinuousFunctionProperties::IsArgandEquation(
++    const UserExpression& e) {
++  if (e.isUninitialized() || !e.isComparison()) {
++    return false;
++  }
++  namespace Symbol = Poincare::Internal::Symbol;
++  bool hasZ = false;
++  for (const Poincare::Internal::Tree* d : e.tree()->selfAndDescendants()) {
++    if (!d->isUserSymbol()) {
++      continue;
++    }
++    if (Symbol::IsNamed(d, k_argandName)) {
++      hasZ = true;
++    } else if (Symbol::IsNamed(d, k_ordinateName) ||
++               Symbol::IsNamed(d, Function::k_unknownName) ||
++               Symbol::IsNamed(d, "x")) {
++      return false;
++    }
++  }
++  return hasZ;
++}
++
+ void ContinuousFunctionProperties::update(
+     const Poincare::SystemExpression reducedEquation,
+     const Poincare::UserExpression inputEquation,
+@@ -180,6 +207,22 @@ void ContinuousFunctionProperties::update(
+     return;
+   }
+ 
++  if (isCartesianEquation && IsArgandEquation(inputEquation)) {
++    /* N0120: a locus in z = x+iy, drawn by GraphView::drawImplicit with z as
++     * a complex variable. */
++    if (ExamModeManager::ExamMode().forbidImplicitPlots()) {
++      setErrorStatusAndUpdateCaption(Status::Banned);
++      return;
++    }
++    setIsImplicit(true);
++    setIsArgand(true);
++    setCurveParameterType(CurveParameterType::Default);
++    setCaption(precomputedOperatorType == Comparison::Operator::Equal
++                   ? I18n::Message::Equation
++                   : I18n::Message::InequalityType);
++    return;
++  }
++
+   // Compute equation's degree regarding y.
+   int yDeg = analyzedExpression.polynomialDegree(k_ordinateName);
+   if (!isCartesianEquation) {
+@@ -256,6 +299,17 @@ void ContinuousFunctionProperties::update(
    bool willBeAlongX = (yDeg == 1) || (yDeg == 2);
    bool willBeAlongY = !willBeAlongX && ((xDeg == 1) || (xDeg == 2));
    if (!willBeAlongX && !willBeAlongY) {
-+    /* N0120: neither x nor y can be solved for. An equation is still drawn,
-+     * as an implicit curve; inequations are not handled. */
-+    if (precomputedOperatorType == Comparison::Operator::Equal &&
-+        !(xDeg == 0 && yDeg == 0) &&
++    /* N0120: neither x nor y can be solved for. It is still drawn, as an
++     * implicit curve (and the region it bounds, for an inequation). */
++    if (!(xDeg == 0 && yDeg == 0) &&
 +        !ExamModeManager::ExamMode().forbidImplicitPlots()) {
 +      setIsImplicit(true);
 +      setCurveParameterType(CurveParameterType::Default);
-+      setCaption(I18n::Message::Equation);
++      setCaption(precomputedOperatorType == Comparison::Operator::Equal
++                     ? I18n::Message::Equation
++                     : I18n::Message::InequalityType);
 +      return;
 +    }
      // Any equation with such a y and x degree won't be handled anyway.
      setErrorStatusAndUpdateCaption(Status::Unhandled);
      return;
 diff --git a/epsilon/apps/shared/continuous_function_properties.h b/epsilon/apps/shared/continuous_function_properties.h
-index fa7fe320f..c87bef512 100644
+index fa7fe320f..211583b3e 100644
 --- a/epsilon/apps/shared/continuous_function_properties.h
 +++ b/epsilon/apps/shared/continuous_function_properties.h
-@@ -119,6 +119,12 @@ class ContinuousFunctionProperties {
+@@ -119,6 +119,22 @@ class ContinuousFunctionProperties {
      assert(m_isInitialized);
      return m_propertiesBitField.m_hideDetails;
    }
@@ -3952,10 +5201,20 @@ index fa7fe320f..c87bef512 100644
 +    assert(m_isInitialized);
 +    return m_propertiesBitField.m_isImplicit;
 +  }
++  /* N0120: an implicit locus in the complex variable z, drawn on an Argand
++   * diagram (real part along x, imaginary part along y). */
++  bool isArgand() const {
++    assert(m_isInitialized);
++    return m_propertiesBitField.m_isArgand;
++  }
++  /* An equation or inequation in z, with no x or y: |z-2|=3, arg(z)<pi/4,
++   * z^3=8... */
++  static bool IsArgandEquation(const Poincare::UserExpression& e);
++  constexpr static char k_argandName[2] = {'z', 0};
  
    // Update
    void reset();
-@@ -147,10 +153,10 @@ class ContinuousFunctionProperties {
+@@ -147,10 +163,10 @@ class ContinuousFunctionProperties {
  
    bool canBeActiveInTable() const {
      return !isAlongY() && !isOfDegreeTwo() && isEquality() &&
@@ -3968,24 +5227,60 @@ index fa7fe320f..c87bef512 100644
    }
    bool canDisplayDerivative() const {
      return canBeActiveInTable() && !isInversePolar();
-@@ -281,6 +287,9 @@ class ContinuousFunctionProperties {
+@@ -281,6 +297,12 @@ class ContinuousFunctionProperties {
    void setHideDetails(bool hideDetails) {
      m_propertiesBitField.m_hideDetails = hideDetails;
    }
 +  void setIsImplicit(bool isImplicit) {
 +    m_propertiesBitField.m_isImplicit = isImplicit;
 +  }
++  void setIsArgand(bool isArgand) {
++    m_propertiesBitField.m_isArgand = isArgand;
++  }
  
    constexpr static size_t k_numberOfBitsForStatus =
        OMG::BitHelper::numberOfBitsToCountUpTo(k_numberOfStatuses);
-@@ -308,6 +317,7 @@ class ContinuousFunctionProperties {
+@@ -308,6 +330,8 @@ class ContinuousFunctionProperties {
      bool m_isOfDegreeTwo : 1;
      bool m_isAlongY : 1;
      bool m_hideDetails : 1;
 +    bool m_isImplicit : 1;
++    bool m_isArgand : 1;
    };
  
    I18n::Message m_caption;
+diff --git a/epsilon/apps/shared/expression_model.cpp b/epsilon/apps/shared/expression_model.cpp
+index 779543ef8..b603469f5 100644
+--- a/epsilon/apps/shared/expression_model.cpp
++++ b/epsilon/apps/shared/expression_model.cpp
+@@ -59,9 +59,10 @@ ComplexFormat ExpressionModel::complexFormat(
+   if (m_expressionComplexFormat == MemoizedComplexFormat::NotMemoized) {
+     UserExpression expression = ExpressionModel::expressionClone(record);
+     if (!expression.isUninitialized() &&
+-        (expression.preferedComplexFormat(ComplexFormat::Real,
++        (needsComplexFormat(record) ||
++         expression.preferedComplexFormat(ComplexFormat::Real,
+                                           GlobalContextAccessor::Context()) !=
+-         ComplexFormat::Real)) {
++             ComplexFormat::Real)) {
+       m_expressionComplexFormat = MemoizedComplexFormat::Complex;
+     } else {
+       m_expressionComplexFormat = MemoizedComplexFormat::Any;
+diff --git a/epsilon/apps/shared/expression_model.h b/epsilon/apps/shared/expression_model.h
+index d1bb6f006..ee7376717 100644
+--- a/epsilon/apps/shared/expression_model.h
++++ b/epsilon/apps/shared/expression_model.h
+@@ -39,6 +39,10 @@ class ExpressionModel {
+ 
+   Poincare::ComplexFormat complexFormat(
+       const Ion::Storage::Record* record) const;
++  // N0120: true if the expression needs complex numbers whatever it holds.
++  virtual bool needsComplexFormat(const Ion::Storage::Record* record) const {
++    return false;
++  }
+ 
+  protected:
+   // Setters helper
 diff --git a/epsilon/apps/shift_alpha_lock_view.cpp b/epsilon/apps/shift_alpha_lock_view.cpp
 index 31c34fb75..163c75952 100644
 --- a/epsilon/apps/shift_alpha_lock_view.cpp
@@ -4279,6 +5574,37 @@ index 19b1323f4..8f894eb13 100644
  /* If the range is (NaN, NaN), it will be automatically computed.
   * See Poincare::Internal::EquationSolver::ApproximateSolve */
  SolverResult ApproximateSolve(const UserExpression& equationList,
+diff --git a/poincare/include/poincare/statistics/distribution.h b/poincare/include/poincare/statistics/distribution.h
+index 8b06d2131..d50e9674c 100644
+--- a/poincare/include/poincare/statistics/distribution.h
++++ b/poincare/include/poincare/statistics/distribution.h
+@@ -26,6 +26,8 @@ enum class Type : uint8_t {
+   Hypergeometric,
+   Poisson,
+   Fisher,
++  // N0120: trials needed for r successes, x = r, r+1, ...
++  NegativeBinomial,
+ };
+ 
+ namespace Params {
+@@ -63,6 +65,9 @@ struct Poisson {
+ struct Fisher {
+   enum { D1, D2 };
+ };
++struct NegativeBinomial {
++  enum { R, P };
++};
+ };  // namespace Params
+ 
+ constexpr int k_maxNumberOfParameters = 3;
+@@ -92,6 +97,7 @@ constexpr TypeDescription k_typeDescriptions[] = {
+     {Type::Hypergeometric, 3, {"N", "K", "n"}, {100., 60., 50.}, false, false, true},
+     {Type::Poisson, 1, {"λ"}, {4.}, false, false, true},
+     {Type::Fisher, 2, {"d1", "d2"}, {1., 1.}, true, false, true},
++    {Type::NegativeBinomial, 2, {"r", "p"}, {3., 0.5}, false, false, true},
+     // clang-format on
+ };
+ 
 diff --git a/poincare/src/equation_solver/equation_solver.cpp b/poincare/src/equation_solver/equation_solver.cpp
 index 8047d55a3..aab809bc3 100644
 --- a/poincare/src/equation_solver/equation_solver.cpp
@@ -4659,6 +5985,150 @@ index c95d14209..9cbabfcd6 100644
      Internal::SharedTreeStack.init();
    }
    if (Pool::sharedPool.isInitialized()) {
+diff --git a/poincare/src/statistics/distributions/distribution.cpp b/poincare/src/statistics/distributions/distribution.cpp
+index 4345da259..66987c075 100644
+--- a/poincare/src/statistics/distributions/distribution.cpp
++++ b/poincare/src/statistics/distributions/distribution.cpp
+@@ -79,6 +79,7 @@ T ComputeXMin(Type type, const ParametersArray<T>& parameters) {
+     case Type::Hypergeometric:
+     case Type::Poisson:
+     case Type::Fisher:
++    case Type::NegativeBinomial:
+       return 0.0f;
+     default:
+       OMG_UNREACHABLE;
+@@ -120,6 +121,12 @@ T ComputeXMax(Type type, const ParametersArray<T>& parameters) {
+       return std::min(parameters[1], parameters[2]);
+     case Type::Fisher:
+       return 5.0f;
++    case Type::NegativeBinomial: {
++      // Mean + 5 standard deviations: r/p + 5 sqrt(r(1-p))/p
++      const T r = parameters[0], p = parameters[1];
++      assert(p != 0.0f);
++      return (r + 5.0f * std::sqrt(r * (1.0f - p))) / p;
++    }
+     default:
+       OMG_UNREACHABLE;
+   }
+@@ -196,6 +203,18 @@ T ComputeYMax(Type type, const ParametersArray<T>& parameters) {
+       }
+       return result;
+     }
++    case Type::NegativeBinomial: {
++      // The mode is r + floor((r-1)(1-p)/p)
++      const T r = parameters[0], p = parameters[1];
++      float mode = r + std::floor((r - 1.0f) * (1.0f - p) / p);
++      float result =
++          std::max(EvaluateAtAbscissa<T>(type, mode, parameters),
++                   EvaluateAtAbscissa<T>(type, mode + 1.0f, parameters));
++      if (std::isnan(result) || result <= 0.0f) {
++        result = 1.0f;
++      }
++      return result;
++    }
+     case Type::Fisher: {
+       const float m = GetFisherMode(type, parameters);
+       float max = std::isnan(m) ? k_fisherDefaultMax
+diff --git a/poincare/src/statistics/distributions/distribution_cumulative_inverse.cpp b/poincare/src/statistics/distributions/distribution_cumulative_inverse.cpp
+index dcb94de87..d73924d24 100644
+--- a/poincare/src/statistics/distributions/distribution_cumulative_inverse.cpp
++++ b/poincare/src/statistics/distributions/distribution_cumulative_inverse.cpp
+@@ -327,6 +327,32 @@ T uniformCumulativeDistributiveInverse(T probability,
+   return a * (1 - probability) + probability * b;
+ }
+ 
++template <typename T>
++T negativeBinomialCumulativeDistributiveInverse(
++    T probability, const ParametersArray<T>& params) {
++  constexpr T precision = OMG::Float::Epsilon<T>();
++  if (std::abs(probability) < precision) {
++    return NAN;
++  }
++  const T p = params[Params::NegativeBinomial::P];
++  if (std::abs(probability - static_cast<T>(1.0)) < precision) {
++    if (std::abs(p - static_cast<T>(1.0)) < precision) {
++      return params[Params::NegativeBinomial::R];
++    }
++    return INFINITY;
++  }
++  T proba = probability;
++  // P(X = k) is 0 for k < r, so searching from 0 is fine.
++  return SolverAlgorithms::CumulativeDistributiveInverseForNDefinedFunction<T>(
++      &proba,
++      [](T x, const void* auxiliary) {
++        const ParametersArray<T> params =
++            *static_cast<const ParametersArray<T>*>(auxiliary);
++        return EvaluateAtAbscissa(Type::NegativeBinomial, x, params);
++      },
++      &params);
++}
++
+ template <typename T>
+ T CumulativeDistributiveInverseForProbability(
+     Type type, T probability, const ParametersArray<T>& parameters) {
+@@ -356,6 +382,9 @@ T CumulativeDistributiveInverseForProbability(
+       return poissonCumulativeDistributiveInverse(probability, parameters);
+     case Type::Fisher:
+       return fisherCumulativeDistributiveInverse(probability, parameters);
++    case Type::NegativeBinomial:
++      return negativeBinomialCumulativeDistributiveInverse(probability,
++                                                           parameters);
+     default:
+       OMG_UNREACHABLE;
+   }
+diff --git a/poincare/src/statistics/distributions/distribution_evaluate.cpp b/poincare/src/statistics/distributions/distribution_evaluate.cpp
+index e85c10c61..02291afc3 100644
+--- a/poincare/src/statistics/distributions/distribution_evaluate.cpp
++++ b/poincare/src/statistics/distributions/distribution_evaluate.cpp
+@@ -166,6 +166,24 @@ T evaluateUniform(T x, const ParametersArray<T>& params) {
+   return 0.0;
+ }
+ 
++// N0120: P(X = k) = C(k-1, r-1) p^r (1-p)^(k-r) for k >= r
++template <typename T>
++T evalNegativeBinomial(T x, const ParametersArray<T>& params) {
++  constexpr T one = static_cast<T>(1.0);
++  const T r = params[Params::NegativeBinomial::R];
++  const T p = params[Params::NegativeBinomial::P];
++  const T k = std::floor(x);
++  if (k < r) {
++    return static_cast<T>(0.0);
++  }
++  if (p == one) {
++    return k == r ? one : static_cast<T>(0.0);
++  }
++  T lResult = std::lgamma(k) - std::lgamma(r) - std::lgamma(k - r + one) +
++              r * std::log(p) + (k - r) * std::log(one - p);
++  return std::exp(lResult);
++}
++
+ template <typename T>
+ T EvaluateAtAbscissa(Type type, T x, const ParametersArray<T>& parameters) {
+   if (std::isnan(x) ||
+@@ -197,6 +215,8 @@ T EvaluateAtAbscissa(Type type, T x, const ParametersArray<T>& parameters) {
+       return evalPoisson(x, parameters);
+     case Type::Fisher:
+       return evalFisher(x, parameters);
++    case Type::NegativeBinomial:
++      return evalNegativeBinomial(x, parameters);
+     default:
+       OMG_UNREACHABLE;
+   }
+diff --git a/poincare/src/statistics/distributions/distribution_parameters.cpp b/poincare/src/statistics/distributions/distribution_parameters.cpp
+index e57a38800..73f6f2195 100644
+--- a/poincare/src/statistics/distributions/distribution_parameters.cpp
++++ b/poincare/src/statistics/distributions/distribution_parameters.cpp
+@@ -59,6 +59,10 @@ OMG::Troolean IsParameterValid(Type type, U val, int index,
+       return Domain::Contains(val, Domain::Type::RPlusStar);
+     case Type::Fisher:
+       return Domain::Contains(val, Domain::Type::RPlusStar);
++    case Type::NegativeBinomial:
++      return index == Params::NegativeBinomial::R
++                 ? Domain::Contains(val, Domain::Type::NStar)
++                 : Domain::Contains(val, Domain::Type::ZeroExcludedToOne);
+     default:
+       OMG_UNREACHABLE;
+   }
 diff --git a/shared/ion/src/device/userland/boot/rt0.cpp b/shared/ion/src/device/userland/boot/rt0.cpp
 index c6adfdcd0..afcea5a28 100644
 --- a/shared/ion/src/device/userland/boot/rt0.cpp
