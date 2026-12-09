@@ -8,6 +8,7 @@
 | `stamp-s3/partition-table.bin` | Stamp-S3Bat, offset `0x8000` | Partition table with the 6 MB Photos gallery. Write it with the app when updating from a build before the gallery. |
 | `stamp-s3/claude_esp32_1wire.bin`, `stamp-s3/claude_esp32_1wire_merged.bin` | Stamp-S3Bat, `0x10000` / `0x0` | Single-wire builds (G7 only), for a calculator with a damaged TX pad. Need the single-wire bootloader; see [docs/single-wire.md](../docs/single-wire.md). |
 | `stamp-s3/SHA256SUMS` | | Checksums for the Stamp images. |
+| `epsilon/epsilon-userland-A.dfu`, `epsilon/epsilon-userland-B.dfu` | calculator external flash, both slots | The patched Epsilon 25.2.0 userland from [epsilon-patches/](../epsilon-patches/) (keeps apps, bigger text, Algebra, Notes, implicit and Argand graphs...). In LibreCalc DFU mode, `dfu-util -a 0 -D` each file in turn, then reinstall the apps. Checksums in `epsilon/SHA256SUMS`. |
 
 The calculator app isn't prebuilt, because a build can contain your own
 baked-in key. Build it with `make` in `numworks-app/`. Build `reboot-app/`,
