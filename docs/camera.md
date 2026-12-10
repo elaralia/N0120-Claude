@@ -213,3 +213,19 @@ All camera failures arrive as `CLE_CAMERA` (12) with a message:
 | `no camera on SPI0 ...` / `unknown sensor id ...` | probe failed (see step 1) |
 | `camera busy ...` / `capture timed out` | the Mega stopped answering mid-sequence |
 | `JPEG too large at every resolution` | even 640×480 was over 224 KB (shouldn't happen) |
+
+On the Stamp-S3Bat (Cam3660), a failed capture is retried before an error
+is shown: once more after powering the sensor off and on, then at an 8 MHz
+clock, then at 800×600. The error names the first failure, the last one and
+the battery voltage:
+
+| Message | Meaning |
+|---|---|
+| `camera init failed ... check the BTB connector` | no sensor answered: reseat the camera |
+| `no frame N` | the sensor answers but sends no complete frames: VSYNC, HREF or data lines not arriving (connector), or a sagging supply |
+| `JPEG cut short` / `preview decode failed` | frames arrive but are corrupted: the same causes, less severe |
+
+Intermittent corruption that gets worse, ending in `no frame 0`, is a
+hardware fault: reseat the BTB connector and charge the battery. If it still
+fails, run [tools/camtest](../tools/camtest/README.md) to see which sizes
+and clocks still work.

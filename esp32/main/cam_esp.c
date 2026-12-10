@@ -41,6 +41,7 @@
 #include "soc/gpio_sig_map.h"
 #include "esp_rom_gpio.h"
 #include "bridge_config.h"
+#include "pm1.h"
 
 #define ESP_JPEG_CAP     (1024u * 1024u)   /* PSRAM hold buffer for the JPEG */
 #define JPEG_W           1600u             /* FRAMESIZE_UXGA: ~Claude's max useful size */
@@ -48,6 +49,7 @@
 #define DEC_W            (JPEG_W / 8u)     /* 200 */
 #define DEC_H            (JPEG_H / 8u)     /* 150 -> scaled to 160x120 */
 #define CAM_XCLK_HZ      10000000          /* also the pixel clock, see above */
+#define CAM_XCLK_SLOW_HZ 8000000           /* retry: more timing margin */
 #define SETTLE_FRAMES    4                 /* let auto-exposure/white-balance settle */
 
 _Static_assert(DEC_W >= CAM_PREVIEW_W && DEC_H >= CAM_PREVIEW_H, "preview geometry");
@@ -101,7 +103,7 @@ int camera_hold_jpeg(const uint8_t *jpeg, size_t len) {
   return 0;
 }
 
-static camera_config_t make_config(void) {
+static camera_config_t make_config(int xclk_hz, framesize_t size) {
   camera_config_t c = {
     .pin_pwdn = BOARD_CAM_PIN_PWDN,
     .pin_reset = BOARD_CAM_PIN_RESET,
@@ -115,11 +117,11 @@ static camera_config_t make_config(void) {
     .pin_vsync = BOARD_CAM_PIN_VSYNC,
     .pin_href = BOARD_CAM_PIN_HREF,
     .pin_pclk = BOARD_CAM_PIN_XCLK,      /* XCLK looped back; GPIO13 is shorted */
-    .xclk_freq_hz = CAM_XCLK_HZ,
+    .xclk_freq_hz = xclk_hz,
     .ledc_timer = LEDC_TIMER_0,
     .ledc_channel = LEDC_CHANNEL_0,
     .pixel_format = PIXFORMAT_JPEG,
-    .frame_size = FRAMESIZE_UXGA,
+    .frame_size = size,
     .jpeg_quality = 12,                   /* 0-63, lower = better */
     .fb_count = 2,                        /* GRAB_LATEST needs >= 2 buffers */
     .fb_location = CAMERA_FB_IN_PSRAM,
@@ -129,8 +131,8 @@ static camera_config_t make_config(void) {
   return c;
 }
 
-static int power_up(void) {
-  camera_config_t c = make_config();
+static int power_up_with(int xclk_hz, framesize_t size) {
+  camera_config_t c = make_config(xclk_hz, size);
   esp_err_t e = esp_camera_init(&c);
   if (e != ESP_OK) return camera_fail("camera init failed (%s) - check the BTB connector", esp_err_to_name(e));
   sensor_t *s = esp_camera_sensor_get();
@@ -151,6 +153,8 @@ static int power_up(void) {
   g_info.rgb565_big_endian = BRIDGE_PREVIEW_RGB565_BE;
   return 0;
 }
+
+static int power_up(void) { return power_up_with(CAM_XCLK_HZ, FRAMESIZE_UXGA); }
 
 static void power_down(void) {
   esp_camera_deinit();
@@ -177,9 +181,12 @@ int camera_selftest(void) {
   return rc;
 }
 
-/* JPEG -> 1/8-scale RGB565 -> centre-cropped 160x120 preview in wire format. */
+/* JPEG -> 1/8-scale (1/4 for the 800x600 fallback) RGB565 -> centre-cropped
+ * 160x120 preview in wire format. */
 static int make_preview(camera_photo *out) {
-  if (!jpg2rgb565_bounded(g_jpeg, g_jpeg_len, g_dec, DEC_W * DEC_H * 2u, JPG_SCALE_8X))
+  const bool small = out->jpeg_w < JPEG_W;
+  if (!jpg2rgb565_bounded(g_jpeg, g_jpeg_len, g_dec, DEC_W * DEC_H * 2u,
+                          small ? JPG_SCALE_4X : JPG_SCALE_8X))
     return camera_fail("preview decode failed");
   const uint8_t fmt = CAM_PREVIEW_FORMAT;
   const size_t out_row = (size_t)CAM_PREVIEW_W * claude_cam_fmt_bpp(fmt);
@@ -200,18 +207,22 @@ static int make_preview(camera_photo *out) {
   return 0;
 }
 
-int camera_take_photo(bool want_autofocus, camera_photo *out) {
-  (void)want_autofocus;                  /* fixed-focus module */
-  memset(out, 0, sizeof(*out));
-  out->focus = -2;
-  g_jpeg_len = 0;                        /* a new capture always replaces the held image */
-  if (!g_jpeg && camera_init() != 0) return -1;
+/* The JPEG must end with its EOI marker (FF D9), allowing for padding. */
+static bool jpeg_complete(const uint8_t *b, size_t n) {
+  size_t stop = n > 64 ? n - 64 : 2;
+  for (size_t i = n; i-- > stop;) {
+    if (b[i - 1] == 0xFF && b[i] == 0xD9) return true;
+  }
+  return false;
+}
 
-  logf_("camera: capturing %ux%u", JPEG_W, JPEG_H);
-  if (power_up() != 0) { g_ready = false; return -1; }
+/* One capture at the given clock and size into g_jpeg, plus its preview. */
+static int capture_once(int xclk_hz, framesize_t size, unsigned w, unsigned h,
+                        camera_photo *out) {
+  g_jpeg_len = 0;
+  if (power_up_with(xclk_hz, size) != 0) { g_ready = false; return -1; }
 
-  /* Fail on the first missing frame: five full driver timeouts outlast the
-   * calculator's wait, and the error would never reach it. */
+  /* Give up on the first missing frame: each one is a 4 s driver timeout. */
   for (int i = 0; i < SETTLE_FRAMES; i++) {
     camera_fb_t *fb = esp_camera_fb_get();
     if (!fb) { power_down(); return camera_fail("no frame %d", i); }
@@ -224,16 +235,21 @@ int camera_take_photo(bool want_autofocus, camera_photo *out) {
     power_down();
     return camera_fail("not a JPEG");
   }
+  if (!jpeg_complete(fb->buf, fb->len)) {
+    esp_camera_fb_return(fb);
+    power_down();
+    return camera_fail("JPEG cut short");
+  }
   if (fb->len > ESP_JPEG_CAP) {
     esp_camera_fb_return(fb);
     power_down();
     return camera_fail("JPEG too large (%u KB)", (unsigned)(fb->len / 1024u));
   }
-  if (fb->width != JPEG_W || fb->height != JPEG_H) {
-    unsigned w = (unsigned)fb->width, h = (unsigned)fb->height;
+  if (fb->width != w || fb->height != h) {
+    unsigned fw = (unsigned)fb->width, fh = (unsigned)fb->height;
     esp_camera_fb_return(fb);
     power_down();
-    return camera_fail("unexpected frame size %ux%u", w, h);
+    return camera_fail("unexpected frame size %ux%u", fw, fh);
   }
   memcpy(g_jpeg, fb->buf, fb->len);
   g_jpeg_len = fb->len;
@@ -246,4 +262,45 @@ int camera_take_photo(bool want_autofocus, camera_photo *out) {
   logf_("camera: JPEG %u bytes", (unsigned)g_jpeg_len);
   if (make_preview(out) != 0) { g_jpeg_len = 0; return -1; }
   return 0;
+}
+
+int camera_take_photo(bool want_autofocus, camera_photo *out) {
+  (void)want_autofocus;                  /* fixed-focus module */
+  memset(out, 0, sizeof(*out));
+  out->focus = -2;
+  g_jpeg_len = 0;                        /* a new capture always replaces the held image */
+  if (!g_jpeg && camera_init() != 0) return -1;
+
+  /* Corrupt or missing frames come and go with a marginal connection or a
+   * sagging supply, so retry: same settings after a full power cycle, then
+   * a slower clock, then 800x600 (a smaller JPEG: fewer bytes to get
+   * wrong). Each attempt logs, which also keeps the calculator waiting. */
+  static const struct { int xclk; framesize_t size; unsigned w, h; } k_tries[] = {
+    { CAM_XCLK_HZ,      FRAMESIZE_UXGA, JPEG_W, JPEG_H },
+    { CAM_XCLK_HZ,      FRAMESIZE_UXGA, JPEG_W, JPEG_H },
+    { CAM_XCLK_SLOW_HZ, FRAMESIZE_UXGA, JPEG_W, JPEG_H },
+    { CAM_XCLK_SLOW_HZ, FRAMESIZE_SVGA, 800, 600 },
+  };
+  char first[96] = "";
+  for (unsigned t = 0; t < sizeof(k_tries) / sizeof(k_tries[0]); t++) {
+    if (t == 0) logf_("camera: capturing %ux%u", k_tries[t].w, k_tries[t].h);
+    else logf_("camera: %s; retry %u (%ux%u, %u MHz)", g_err, t, k_tries[t].w,
+               k_tries[t].h, (unsigned)(k_tries[t].xclk / 1000000));
+    memset(out, 0, sizeof(*out));
+    out->focus = -2;
+    if (capture_once(k_tries[t].xclk, k_tries[t].size, k_tries[t].w, k_tries[t].h, out) == 0) {
+      if (t > 0) logf_("camera: OK on retry %u", t);
+      return 0;
+    }
+    if (t == 0) snprintf(first, sizeof(first), "%s", g_err);
+    if (!g_ready) break;                 /* sensor gone: retrying won't help */
+    vTaskDelay(pdMS_TO_TICKS(300));      /* sensor fully off before the next try */
+  }
+  /* Say what failed first, and the battery, which is the usual suspect. */
+  uint16_t mv = pm1_vbat_mv();
+  char last[96];
+  snprintf(last, sizeof(last), "%s", g_err);
+  if (mv) camera_fail("%s (then %s), battery %u.%02u V", first, last, mv / 1000u, (mv % 1000u) / 10u);
+  else camera_fail("%s (then %s)", first, last);
+  return -1;
 }
