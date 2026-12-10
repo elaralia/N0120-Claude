@@ -139,10 +139,10 @@ index 000000000..9aee647c5
 +}  // namespace Algebra
 diff --git a/epsilon/apps/algebra/cas.cpp b/epsilon/apps/algebra/cas.cpp
 new file mode 100644
-index 000000000..c3c7cf9b4
+index 000000000..96568bbe2
 --- /dev/null
 +++ b/epsilon/apps/algebra/cas.cpp
-@@ -0,0 +1,1161 @@
+@@ -0,0 +1,2441 @@
 +#include "cas.h"
 +
 +#include <poincare/src/expression/advanced_reduction.h>
@@ -156,6 +156,12 @@ index 000000000..c3c7cf9b4
 +#include <poincare/src/expression/symbol.h>
 +#include <poincare/src/expression/variables.h>
 +#include <poincare/src/memory/tree_stack.h>
++#include <poincare/src/memory/tree_stack_checkpoint.h>
++#include <algorithm>
++#include <poincare/src/memory/tree_ref.h>
++#include <poincare/src/memory/pattern_matching.h>
++#include <poincare/src/memory/n_ary.h>
++#include <poincare/src/expression/systematic_reduction.h>
 +#include <stdio.h>
 +#include <stdlib.h>
 +#include <string.h>
@@ -1056,6 +1062,1278 @@ index 000000000..c3c7cf9b4
 +  return Expr(t ? t : div);
 +}
 +
++// --- Integration -------------------------------------------------------------
++/* A small heuristic integrator on reduced (system) trees: linearity, a table
++ * of standard integrals of a linear argument (ax+b), rational functions
++ * (partial fractions), e^(ax)·sin/cos(bx), 1/√(quadratic) and √(quadratic),
++ * reverse chain rule (substitution u = g(x) when f = h(u)·u'), integration
++ * by parts (polynomial × e/sin/cos, and ln / inverse trig), and the
++ * substitution t = tan(x/2) for rational functions of sin x and cos x.
++ * Every result is checked by differentiating it numerically, so a wrong
++ * guess is never shown. */
++
++void Dump(const Tree* t);
++namespace Integ {
++
++const ProjectionContext* s_ctx = nullptr;
++int s_calls = 0;
++constexpr int k_maxCalls = 400;
++constexpr int k_maxDepth = 7;
++
++/* Does t depend on x? Dependency lists (domain conditions added by the
++ * reduction) don't count. */
++bool Has(const Tree* t, const Tree* x) {
++  if (t->isDepList()) return false;
++  if (t->treeIsIdenticalTo(x)) return true;
++  for (const Tree* c : t->children()) {
++    if (Has(c, x)) return true;
++  }
++  return false;
++}
++
++bool IntOf(const Tree* t, int* v) {
++  if (!t->isInteger()) return false;
++  IntegerHandler h = Rational::Numerator(t);
++  if (!h.is<int>()) return false;
++  *v = h.to<int>();
++  return true;
++}
++
++const Tree* Strip(const Tree* t) {
++  while (t->isDep()) t = t->child(0);
++  return t;
++}
++
++Tree* Reduce(Tree* t) {
++  Simplification::ReduceSystem(t, false);
++  while (t->isDep()) t->moveTreeOverTree(t->child(0));
++  return t;
++}
++
++// --- derivative (pushes nothing on failure) ---
++
++bool CanDerive(const Tree* f, const Tree* x) {
++  f = Strip(f);
++  if (!Has(f, x) || f->treeIsIdenticalTo(x)) return true;
++  if (f->isAdd() || f->isMult()) {
++    for (const Tree* c : f->children()) {
++      if (!CanDerive(c, x)) return false;
++    }
++    return true;
++  }
++  if (f->isPow() || f->isPowReal()) {
++    return !Has(f->child(1), x) && CanDerive(f->child(0), x);
++  }
++  if (f->isExp() || f->isLn() || f->isATanRad() || f->isAbs()) {
++    return CanDerive(f->child(0), x);
++  }
++  if (f->isTrig() || f->isATrig()) {
++    return !Has(f->child(1), x) && CanDerive(f->child(0), x) &&
++           (f->child(1)->isZero() || f->child(1)->isOne());
++  }
++  return false;
++}
++
++void PushDerivative(const Tree* f, const Tree* x) {
++  f = Strip(f);
++  if (!Has(f, x)) {
++    (0_e)->cloneTree();
++    return;
++  }
++  if (f->treeIsIdenticalTo(x)) {
++    (1_e)->cloneTree();
++    return;
++  }
++  if (f->isAdd()) {
++    SharedTreeStack->pushAdd(f->numberOfChildren());
++    for (const Tree* c : f->children()) PushDerivative(c, x);
++    return;
++  }
++  if (f->isMult()) {
++    int n = f->numberOfChildren();
++    SharedTreeStack->pushAdd(n);
++    for (int i = 0; i < n; i++) {
++      SharedTreeStack->pushMult(n);
++      int j = 0;
++      for (const Tree* c : f->children()) {
++        if (i == j) {
++          PushDerivative(c, x);
++        } else {
++          c->cloneTree();
++        }
++        j++;
++      }
++    }
++    return;
++  }
++  const Tree* u = f->child(0);
++  if (f->isPow() || f->isPowReal()) {
++    // r·u^(r-1)·u'
++    SharedTreeStack->pushMult(3);
++    f->child(1)->cloneTree();
++    f->isPow() ? SharedTreeStack->pushPow() : SharedTreeStack->pushPowReal();
++    u->cloneTree();
++    SharedTreeStack->pushAdd(2);
++    f->child(1)->cloneTree();
++    (-1_e)->cloneTree();
++  } else if (f->isExp()) {
++    SharedTreeStack->pushMult(2);
++    f->cloneTree();
++  } else if (f->isLn()) {
++    SharedTreeStack->pushMult(2);
++    SharedTreeStack->pushPow();
++    u->cloneTree();
++    (-1_e)->cloneTree();
++  } else if (f->isAbs()) {
++    SharedTreeStack->pushMult(3);
++    u->cloneTree();
++    SharedTreeStack->pushPow();
++    f->cloneTree();
++    (-1_e)->cloneTree();
++  } else if (f->isATanRad()) {
++    // u'/(1+u²)
++    SharedTreeStack->pushMult(2);
++    SharedTreeStack->pushPow();
++    SharedTreeStack->pushAdd(2);
++    (1_e)->cloneTree();
++    SharedTreeStack->pushPow();
++    u->cloneTree();
++    (2_e)->cloneTree();
++    (-1_e)->cloneTree();
++  } else if (f->isATrig()) {
++    // ±u'/√(1-u²): asin (1) positive, acos (0) negative
++    SharedTreeStack->pushMult(3);
++    if (f->child(1)->isOne()) {
++      (1_e)->cloneTree();
++    } else {
++      (-1_e)->cloneTree();
++    }
++    SharedTreeStack->pushPowReal();
++    SharedTreeStack->pushAdd(2);
++    (1_e)->cloneTree();
++    SharedTreeStack->pushMult(2);
++    (-1_e)->cloneTree();
++    SharedTreeStack->pushPow();
++    u->cloneTree();
++    (2_e)->cloneTree();
++    (-1_e / 2_e)->cloneTree();
++  } else {
++    assert(f->isTrig());
++    if (f->child(1)->isZero()) {
++      // cos' = -sin
++      SharedTreeStack->pushMult(3);
++      (-1_e)->cloneTree();
++      Tree* s = f->cloneTree();
++      s->child(1)->cloneTreeOverTree(1_e);
++    } else {
++      SharedTreeStack->pushMult(2);
++      Tree* c = f->cloneTree();
++      c->child(1)->cloneTreeOverTree(0_e);
++    }
++  }
++  PushDerivative(u, x);
++}
++
++// Pushes the reduced derivative, or nothing (nullptr).
++Tree* Derivative(const Tree* f, const Tree* x) {
++  if (!CanDerive(f, x)) return nullptr;
++  Tree* d = SharedTreeStack->pushAdd(1);  // placeholder parent
++  PushDerivative(f, x);
++  d->moveTreeOverTree(d->child(0));
++  return Reduce(d);
++}
++
++/* u = a·x + b: pushes a then b (reduced), or nothing. */
++bool Linear(const Tree* u, const Tree* x, TreeRef* a, TreeRef* b) {
++  Tree* da = Derivative(u, x);
++  if (!da) return false;
++  if (Has(da, x) || da->isZero()) {
++    da->removeTree();
++    return false;
++  }
++  Tree* db = PatternMatching::CreateReduce(
++      KAdd(KA, KMult(-1_e, KB, KC)), {.KA = u, .KB = da, .KC = x});
++  if (Has(db, x)) {
++    db->removeTree();
++    da->removeTree();
++    return false;
++  }
++  *a = da;
++  *b = db;
++  return true;
++}
++
++Tree* PushRat(Rat r) {
++  Tree* t = SharedTreeStack->pushMult(2);
++  PushInteger(r.n);
++  SharedTreeStack->pushPow();
++  PushInteger(r.d);
++  (-1_e)->cloneTree();
++  return t;
++}
++
++Tree* PolyTree(const Poly& p, const Tree* x) {
++  Tree* t = SharedTreeStack->pushAdd(p.deg + 1);
++  for (int i = 0; i <= p.deg; i++) {
++    SharedTreeStack->pushMult(2);
++    PushRat(p.c[i]);
++    SharedTreeStack->pushPow();
++    x->cloneTree();
++    PushInteger(i);
++  }
++  return Reduce(t);
++}
++
++char s_nameBuffer[k_nameSize];
++const char* Name(const Tree* x) {
++  Symbol::CopyName(x, s_nameBuffer, k_nameSize);
++  return s_nameBuffer;
++}
++
++Tree* Integrate(const Tree* f, const Tree* x, int depth);
++
++// --- rational functions ---
++
++Tree* IntegrateRational(const Tree* f, const Tree* x) {
++  char name[k_nameSize];
++  Symbol::CopyName(x, name, k_nameSize);
++  ClearOverflow();
++  RatFunc rf;
++  if (!ToRatFunc(f, name, &rf) || Overflowed()) {
++    ClearOverflow();
++    return nullptr;
++  }
++  rf.normalize();
++  if (Overflowed()) {
++    ClearOverflow();
++    return nullptr;
++  }
++  if (rf.den.deg <= 0) {
++    Poly ip;
++    Rat k = Rat::Make(1) / rf.den.lead();
++    for (int i = rf.num.deg; i >= 0; i--) {
++      ip.c[i + 1] = k * rf.num.c[i] / Rat::Make(i + 1);
++    }
++    ip.deg = rf.num.deg + 1;
++    ip.trim();
++    if (Overflowed() || rf.num.deg + 1 > Poly::k_maxDegree) {
++      ClearOverflow();
++      return nullptr;
++    }
++    return PolyTree(ip, x);
++  }
++  UserExpression fractions, integral;
++  if (!PartialFractions(rf, name, *s_ctx, &fractions, &integral) ||
++      integral.isUninitialized()) {
++    ClearOverflow();
++    return nullptr;
++  }
++  Tree* t = integral.tree()->cloneTree();
++  ProjectionContext c = *s_ctx;
++  /* The arctan in it is of a number, not an angle in the user's unit. */
++  c.m_angleUnit = AngleUnit::Radian;
++  Simplification::ProjectAndReduce(t, &c);
++  while (t->isDep()) t->moveTreeOverTree(t->child(0));
++  return t;
++}
++
++// --- table of integrals of g(ax+b) ---
++
++/* ∫ f with f = g(u), u = ax+b. Returns the pushed result or nullptr. */
++Tree* TableLinear(const Tree* f, const Tree* x, int depth) {
++  // Find the inner argument u.
++  const Tree* u = nullptr;
++  const Tree* n = nullptr;  // exponent for powers
++  enum {
++    None, Power, PowerReal, ExpU, CExp, Sin, Cos, LnU, ATan, ASin, ACos,
++    Sec, Csc, Sec2, Csc2, Tan, Cot, SecTan, CscCot, Tan2, SinN, CosN
++  } kind = None;
++  if ((f->isPow() || f->isPowReal()) && !Has(f->child(1), x)) {
++    const Tree* base = f->child(0);
++    if (base->isTrig() && f->isPow()) {
++      u = base->child(0);
++      bool isCos = base->child(1)->isZero();
++      int e = 0;
++      if (f->child(1)->isMinusOne()) {
++        kind = isCos ? Sec : Csc;
++      } else if (IntOf(f->child(1), &e) && e == -2) {
++        kind = isCos ? Sec2 : Csc2;
++      } else if (IntOf(f->child(1), &e) && e >= 2 && e <= 12) {
++        kind = isCos ? CosN : SinN;
++        n = f->child(1);
++      }
++    } else if (Has(base, x)) {
++      u = base;
++      n = f->child(1);
++      kind = f->isPow() ? Power : PowerReal;
++    }
++  } else if (f->isPowReal() && !Has(f->child(0), x)) {
++    u = f->child(1);
++    kind = CExp;
++  } else if (f->isExp()) {
++    u = f->child(0);
++    kind = ExpU;
++  } else if (f->isTrig()) {
++    u = f->child(0);
++    kind = f->child(1)->isZero() ? Cos : Sin;
++  } else if (f->isLn()) {
++    u = f->child(0);
++    kind = LnU;
++  } else if (f->isATanRad()) {
++    u = f->child(0);
++    kind = ATan;
++  } else if (f->isATrig()) {
++    u = f->child(0);
++    kind = f->child(1)->isZero() ? ACos : ASin;
++  } else if (f->isMult() && f->numberOfChildren() == 2) {
++    // sin^p·cos^q with (p,q) in (1,-1) (-1,1) (1,-2) (-2,1) (2,-2)
++    int p = 0, q = 0;
++    const Tree* arg = nullptr;
++    bool ok = true;
++    for (const Tree* c : f->children()) {
++      const Tree* b = c;
++      int e = 1;
++      if (c->isPow() && IntOf(c->child(1), &e)) {
++        b = c->child(0);
++      }
++      if (!b->isTrig() || (arg && !arg->treeIsIdenticalTo(b->child(0)))) {
++        ok = false;
++        break;
++      }
++      arg = b->child(0);
++      (b->child(1)->isZero() ? q : p) = e;
++    }
++    if (ok && arg) {
++      u = arg;
++      if (p == 1 && q == -1) kind = Tan;
++      else if (p == -1 && q == 1) kind = Cot;
++      else if (p == 1 && q == -2) kind = SecTan;
++      else if (p == -2 && q == 1) kind = CscCot;
++      else if (p == 2 && q == -2) kind = Tan2;
++    }
++  }
++  if (kind == None || !u) return nullptr;
++  TreeRef a, b;
++  if (!Linear(u, x, &a, &b)) return nullptr;
++  ContextTrees ct = {.KA = a, .KB = u, .KC = n, .KD = x};
++  Tree* r = nullptr;
++  switch (kind) {
++    case Power:
++    case PowerReal:
++      if (n->isMinusOne()) {
++        r = PatternMatching::CreateReduce(
++            KMult(KPow(KA, -1_e), KLn(KAbs(KB))), ct);
++      } else if (kind == Power) {
++        r = PatternMatching::CreateReduce(
++            KMult(KPow(KA, -1_e), KPow(KAdd(KC, 1_e), -1_e),
++                  KPow(KB, KAdd(KC, 1_e))),
++            ct);
++      } else {
++        r = PatternMatching::CreateReduce(
++            KMult(KPow(KA, -1_e), KPow(KAdd(KC, 1_e), -1_e),
++                  KPowReal(KB, KAdd(KC, 1_e))),
++            ct);
++      }
++      break;
++    case CExp:
++      ct.KC = f->child(0);
++      r = PatternMatching::CreateReduce(
++          KMult(KPow(KA, -1_e), KPow(KLn(KC), -1_e), KPowReal(KC, KB)), ct);
++      break;
++    case ExpU:
++      r = PatternMatching::CreateReduce(KMult(KPow(KA, -1_e), KExp(KB)), ct);
++      break;
++    case Sin:
++      r = PatternMatching::CreateReduce(
++          KMult(-1_e, KPow(KA, -1_e), KTrig(KB, 0_e)), ct);
++      break;
++    case Cos:
++      r = PatternMatching::CreateReduce(
++          KMult(KPow(KA, -1_e), KTrig(KB, 1_e)), ct);
++      break;
++    case LnU:
++      r = PatternMatching::CreateReduce(
++          KMult(KPow(KA, -1_e),
++                KAdd(KMult(KB, KLn(KAbs(KB))), KMult(-1_e, KB))),
++          ct);
++      break;
++    case ATan:
++      r = PatternMatching::CreateReduce(
++          KMult(KPow(KA, -1_e),
++                KAdd(KMult(KB, KATanRad(KB)),
++                     KMult(-1_e / 2_e, KLn(KAdd(1_e, KPow(KB, 2_e)))))),
++          ct);
++      break;
++    case ASin:
++      r = PatternMatching::CreateReduce(
++          KMult(KPow(KA, -1_e),
++                KAdd(KMult(KB, KATrig(KB, 1_e)),
++                     KPowReal(KAdd(1_e, KMult(-1_e, KPow(KB, 2_e))),
++                              1_e / 2_e))),
++          ct);
++      break;
++    case ACos:
++      r = PatternMatching::CreateReduce(
++          KMult(KPow(KA, -1_e),
++                KAdd(KMult(KB, KATrig(KB, 0_e)),
++                     KMult(-1_e,
++                           KPowReal(KAdd(1_e, KMult(-1_e, KPow(KB, 2_e))),
++                                    1_e / 2_e)))),
++          ct);
++      break;
++    case Sec:
++      r = PatternMatching::CreateReduce(
++          KMult(KPow(KA, -1_e),
++                KLn(KAbs(KMult(KAdd(1_e, KTrig(KB, 1_e)),
++                               KPow(KTrig(KB, 0_e), -1_e))))),
++          ct);
++      break;
++    case Csc:
++      r = PatternMatching::CreateReduce(
++          KMult(KPow(KA, -1_e),
++                KLn(KAbs(KMult(KAdd(1_e, KMult(-1_e, KTrig(KB, 0_e))),
++                               KPow(KTrig(KB, 1_e), -1_e))))),
++          ct);
++      break;
++    case Sec2:
++      r = PatternMatching::CreateReduce(
++          KMult(KPow(KA, -1_e), KTrig(KB, 1_e), KPow(KTrig(KB, 0_e), -1_e)),
++          ct);
++      break;
++    case Csc2:
++      r = PatternMatching::CreateReduce(
++          KMult(-1_e, KPow(KA, -1_e), KTrig(KB, 0_e),
++                KPow(KTrig(KB, 1_e), -1_e)),
++          ct);
++      break;
++    case Tan:
++      r = PatternMatching::CreateReduce(
++          KMult(-1_e, KPow(KA, -1_e), KLn(KAbs(KTrig(KB, 0_e)))), ct);
++      break;
++    case Cot:
++      r = PatternMatching::CreateReduce(
++          KMult(KPow(KA, -1_e), KLn(KAbs(KTrig(KB, 1_e)))), ct);
++      break;
++    case SecTan:
++      r = PatternMatching::CreateReduce(
++          KMult(KPow(KA, -1_e), KPow(KTrig(KB, 0_e), -1_e)), ct);
++      break;
++    case CscCot:
++      r = PatternMatching::CreateReduce(
++          KMult(-1_e, KPow(KA, -1_e), KPow(KTrig(KB, 1_e), -1_e)), ct);
++      break;
++    case Tan2:
++      r = PatternMatching::CreateReduce(
++          KAdd(KMult(KPow(KA, -1_e), KTrig(KB, 1_e),
++                     KPow(KTrig(KB, 0_e), -1_e)),
++               KMult(-1_e, KD)),
++          ct);
++      break;
++    case SinN:
++    case CosN: {
++      // Reduction formula; ∫ sin^(n-2) / cos^(n-2) first.
++      int k = 0;
++      IntOf(n, &k);
++      Tree* lower;
++      if (k == 2) {
++        lower = x->cloneTree();
++      } else {
++        Tree* p = kind == SinN
++                      ? PatternMatching::CreateReduce(
++                            KPow(KTrig(KB, 1_e), KAdd(KC, -2_e)), ct)
++                      : PatternMatching::CreateReduce(
++                            KPow(KTrig(KB, 0_e), KAdd(KC, -2_e)), ct);
++        lower = Integrate(p, x, depth + 1);
++        if (!lower) {
++          p->removeTree();
++          break;
++        }
++        p->moveTreeOverTree(lower);
++        lower = p;
++      }
++      TreeRef low = lower;
++      ct.KE = low;
++      if (kind == SinN) {
++        r = PatternMatching::CreateReduce(
++            KAdd(KMult(-1_e, KPow(KA, -1_e), KPow(KC, -1_e),
++                       KPow(KTrig(KB, 1_e), KAdd(KC, -1_e)), KTrig(KB, 0_e)),
++                 KMult(KAdd(KC, -1_e), KPow(KC, -1_e), KE)),
++            ct);
++      } else {
++        r = PatternMatching::CreateReduce(
++            KAdd(KMult(KPow(KA, -1_e), KPow(KC, -1_e),
++                       KPow(KTrig(KB, 0_e), KAdd(KC, -1_e)), KTrig(KB, 1_e)),
++                 KMult(KAdd(KC, -1_e), KPow(KC, -1_e), KE)),
++            ct);
++      }
++      TreeRef rr = r;
++      low->removeTree();
++      r = rr;
++      break;
++    }
++    default:
++      break;
++  }
++  if (!r) {
++    b->removeTree();
++    a->removeTree();
++    return nullptr;
++  }
++  TreeRef result = r;
++  b->removeTree();
++  a->removeTree();
++  return result;
++}
++
++// --- e^(ax+b)·sin/cos(cx+d) ---
++
++Tree* ExpTrig(const Tree* f, const Tree* x) {
++  if (!f->isMult() || f->numberOfChildren() != 2) return nullptr;
++  const Tree* e = nullptr;
++  const Tree* s = nullptr;
++  for (const Tree* c : f->children()) {
++    if (c->isExp()) e = c;
++    if (c->isTrig()) s = c;
++  }
++  if (!e || !s) return nullptr;
++  TreeRef a, b, c, d;
++  if (!Linear(e->child(0), x, &a, &b)) return nullptr;
++  if (!Linear(s->child(0), x, &c, &d)) {
++    b->removeTree();
++    a->removeTree();
++    return nullptr;
++  }
++  ContextTrees ct = {.KA = a, .KB = e->child(0), .KC = c, .KD = s->child(0)};
++  Tree* r =
++      s->child(1)->isOne()
++          ? PatternMatching::CreateReduce(
++                KMult(KExp(KB), KPow(KAdd(KPow(KA, 2_e), KPow(KC, 2_e)), -1_e),
++                      KAdd(KMult(KA, KTrig(KD, 1_e)),
++                           KMult(-1_e, KC, KTrig(KD, 0_e)))),
++                ct)
++          : PatternMatching::CreateReduce(
++                KMult(KExp(KB), KPow(KAdd(KPow(KA, 2_e), KPow(KC, 2_e)), -1_e),
++                      KAdd(KMult(KA, KTrig(KD, 0_e)),
++                           KMult(KC, KTrig(KD, 1_e)))),
++                ct);
++  TreeRef result = r;
++  d->removeTree();
++  c->removeTree();
++  b->removeTree();
++  a->removeTree();
++  return result;
++}
++
++// --- (Ax²+Bx+C)^(±1/2) ---
++
++Tree* QuadraticRoot(const Tree* f, const Tree* x) {
++  if (!(f->isPow() || f->isPowReal())) return nullptr;
++  const Tree* e = f->child(1);
++  bool minusHalf = e->treeIsIdenticalTo(-1_e / 2_e);
++  bool plusHalf = e->isHalf();
++  if (!minusHalf && !plusHalf) return nullptr;
++  char name[k_nameSize];
++  Symbol::CopyName(x, name, k_nameSize);
++  ClearOverflow();
++  RatFunc q;
++  if (!ToRatFunc(f->child(0), name, &q) || Overflowed()) {
++    ClearOverflow();
++    return nullptr;
++  }
++  q.normalize();
++  if (Overflowed() || q.den.deg != 0 || q.num.deg != 2) {
++    ClearOverflow();
++    return nullptr;
++  }
++  Rat k = Rat::Make(1) / q.den.lead();
++  Rat A = k * q.num.c[2], B = k * q.num.c[1], C = k * q.num.c[0];
++  Rat D = B * B - Rat::Make(4) * A * C;
++  if (Overflowed()) {
++    ClearOverflow();
++    return nullptr;
++  }
++  // Pushed in order: A, B, D, then the result.
++  TreeRef tA = Reduce(PushRat(A));
++  TreeRef tB = Reduce(PushRat(B));
++  TreeRef tD = Reduce(PushRat(D));
++  ContextTrees ct = {
++      .KA = tA, .KB = tB, .KC = f->child(0), .KD = x, .KE = tD};
++  Tree* inv = nullptr;  // ∫ Q^(-1/2)
++  if (A.n < 0) {
++    if (D.n <= 0) {
++      tD->removeTree();
++      tB->removeTree();
++      tA->removeTree();
++      return nullptr;
++    }
++    // 1/√(-A) · arcsin(-(2Ax+B)/√D)
++    inv = PatternMatching::CreateReduce(
++        KMult(KPowReal(KMult(-1_e, KA), -1_e / 2_e),
++              KATrig(KMult(-1_e, KAdd(KMult(2_e, KA, KD), KB),
++                           KPowReal(KE, -1_e / 2_e)),
++                     1_e)),
++        ct);
++  } else {
++    // 1/√A · ln|2√A·√Q + 2Ax + B|
++    inv = PatternMatching::CreateReduce(
++        KMult(KPowReal(KA, -1_e / 2_e),
++              KLn(KAbs(KAdd(KMult(2_e, KPowReal(KA, 1_e / 2_e),
++                                  KPowReal(KC, 1_e / 2_e)),
++                            KMult(2_e, KA, KD), KB)))),
++        ct);
++  }
++  TreeRef r = inv;
++  if (plusHalf) {
++    // (2Ax+B)√Q/(4A) + (4AC-B²)/(8A) ∫Q^(-1/2), and 4AC-B² = -D
++    ct.KF = r;
++    Tree* s = PatternMatching::CreateReduce(
++        KAdd(KMult(KAdd(KMult(2_e, KA, KD), KB), KPowReal(KC, 1_e / 2_e),
++                   KPow(KMult(4_e, KA), -1_e)),
++             KMult(-1_e, KE, KPow(KMult(8_e, KA), -1_e), KF)),
++        ct);
++    TreeRef ss = s;
++    r->removeTree();
++    r = ss;
++  }
++  tD->removeTree();
++  tB->removeTree();
++  tA->removeTree();
++  return r;
++}
++
++void Normalize(Tree* t, const Tree* x);
++
++// --- substitution u = g(x) ---
++
++int s_symbolCounter = 0;
++
++/* For u = cos(v), sin(v)^2k becomes (1-t²)^k (and the other way round). */
++void ReplaceSquares(Tree* q, const Tree* u, const Tree* t) {
++  if (!u->isTrig()) return;
++  for (int guard = 0; guard < 16; guard++) {
++    Tree* found = nullptr;
++    int k = 0;
++    for (Tree* d : q->selfAndDescendants()) {
++      if (d->isPow() && d->child(0)->isTrig() &&
++          d->child(0)->child(0)->treeIsIdenticalTo(u->child(0)) &&
++          !d->child(0)->child(1)->treeIsIdenticalTo(u->child(1)) &&
++          d->child(1)->isInteger()) {
++        int e = 0;
++        IntOf(d->child(1), &e);
++        if (e != 0 && e % 2 == 0) {
++          found = d;
++          k = e / 2;
++          break;
++        }
++      }
++    }
++    if (!found) return;
++    Tree* rep = SharedTreeStack->pushPow();
++    SharedTreeStack->pushAdd(2);
++    (1_e)->cloneTree();
++    SharedTreeStack->pushMult(2);
++    (-1_e)->cloneTree();
++    SharedTreeStack->pushPow();
++    t->cloneTree();
++    (2_e)->cloneTree();
++    PushInteger(k);
++    found->moveTreeOverTree(rep);
++  }
++}
++
++/* With u = L^(1/k): L^c, for c·k an integer, becomes t^(c·k). */
++void ReplaceRootPowers(Tree* q, const Tree* L, int k, const Tree* t) {
++  for (int guard = 0; guard < 16; guard++) {
++    Tree* found = nullptr;
++    int e = 0;
++    for (Tree* d : q->selfAndDescendants()) {
++      if ((d->isPowReal() || d->isPow()) &&
++          d->child(0)->treeIsIdenticalTo(L) && d->child(1)->isRational()) {
++        IntegerHandler n = Rational::Numerator(d->child(1));
++        IntegerHandler m = Rational::Denominator(d->child(1));
++        if (n.is<int>() && m.is<int>() && (n.to<int>() * k) % m.to<int>() == 0) {
++          found = d;
++          e = n.to<int>() * k / m.to<int>();
++          break;
++        }
++      }
++    }
++    if (!found) return;
++    Tree* rep = SharedTreeStack->pushPow();
++    t->cloneTree();
++    PushInteger(e);
++    found->moveTreeOverTree(rep);
++  }
++}
++
++/* u = L^(1/k) with k ≥ 2 an integer: returns k, else 0. */
++int RootIndex(const Tree* u) {
++  if (!u->isPowReal() || !u->child(1)->isRational()) return 0;
++  IntegerHandler n = Rational::Numerator(u->child(1));
++  IntegerHandler m = Rational::Denominator(u->child(1));
++  if (!n.is<int>() || !m.is<int>() || n.to<int>() != 1 || m.to<int>() < 2) {
++    return 0;
++  }
++  return m.to<int>();
++}
++
++Tree* Substitution(const Tree* f, const Tree* x, int depth) {
++  constexpr int k_maxCandidates = 12;
++  const Tree* candidates[k_maxCandidates];
++  int nc = 0;
++  for (const Tree* d : f->selfAndDescendants()) {
++    if (nc >= k_maxCandidates - 1) break;
++    if (d->isDepList() || !Has(d, x) || d->treeIsIdenticalTo(x)) continue;
++    bool isFunction = d->isExp() || d->isLn() || d->isTrig() ||
++                      d->isATrig() || d->isATanRad();
++    if (isFunction) {
++      if (d != f) candidates[nc++] = d;
++      if (!d->child(0)->treeIsIdenticalTo(x)) {
++        candidates[nc++] = d->child(0);
++      }
++    } else if (d->isPow() || d->isPowReal()) {
++      if (d != f && RootIndex(d) > 0) candidates[nc++] = d;
++      if (nc < k_maxCandidates && !d->child(0)->treeIsIdenticalTo(x) &&
++          Has(d->child(0), x)) {
++        candidates[nc++] = d->child(0);
++      }
++    }
++  }
++  char tname[8] = "_s0";
++  tname[2] = static_cast<char>('0' + (s_symbolCounter++ % 10));
++  TreeRef t = SharedTreeStack->pushUserSymbol(tname);
++  for (int i = 0; i < nc; i++) {
++    const Tree* u = candidates[i];
++    bool duplicate = false;
++    for (int j = 0; j < i; j++) {
++      duplicate = duplicate || candidates[j]->treeIsIdenticalTo(u);
++    }
++    if (duplicate) continue;
++    /* x in terms of t, for u = e^L, ln(L) or L^(1/k) with L = ax+b; pushed
++     * first so that it can replace x in q. */
++    int rootK = RootIndex(u);
++    TreeRef xt;
++    if (u->isExp() || u->isLn() || rootK > 0) {
++      TreeRef a, b;
++      if (Linear(u->child(0), x, &a, &b)) {
++        Tree* k = PushInteger(rootK);
++        TreeRef kr = k;
++        ContextTrees ct = {.KA = t, .KB = b, .KC = a, .KD = kr};
++        Tree* r =
++            u->isExp()
++                ? PatternMatching::CreateReduce(
++                      KMult(KAdd(KLn(KA), KMult(-1_e, KB)), KPow(KC, -1_e)),
++                      ct)
++            : u->isLn()
++                ? PatternMatching::CreateReduce(
++                      KMult(KAdd(KExp(KA), KMult(-1_e, KB)), KPow(KC, -1_e)),
++                      ct)
++                : PatternMatching::CreateReduce(
++                      KMult(KAdd(KPow(KA, KD), KMult(-1_e, KB)),
++                            KPow(KC, -1_e)),
++                      ct);
++        TreeRef rr = r;
++        kr->removeTree();
++        b->removeTree();
++        a->removeTree();
++        xt = rr;
++      }
++    }
++    Tree* du = Derivative(u, x);
++    if (!du || !Has(du, x) || du->isZero()) {
++      if (du) du->removeTree();
++      if (xt) xt->removeTree();
++      continue;
++    }
++    TreeRef dur = du;
++    Tree* q = PatternMatching::Create(KMult(KA, KPow(KB, -1_e)),
++                                      {.KA = f, .KB = dur});
++    TreeRef qr = q;
++    dur->removeTree();
++    Normalize(qr, x);
++    qr->deepReplaceWith(u, t);
++    Reduce(qr);
++    Normalize(qr, x);
++    ReplaceSquares(qr, u, t);
++    qr->deepReplaceWith(u, t);
++    if (rootK > 0) ReplaceRootPowers(qr, u->child(0), rootK, t);
++    Reduce(qr);
++    if (Has(qr, x) && xt) {
++      qr->deepReplaceWith(x, xt);
++      Reduce(qr);
++    }
++#if !PLATFORM_DEVICE
++    if (getenv("N0120_INTEG_DEBUG")) { printf("  [sub u="); Dump(u); printf(" q="); Dump(qr); printf("]\n"); }
++#endif
++    Tree* g = Has(qr, x) ? nullptr : Integrate(qr, t, depth + 1);
++    if (!g) {
++      qr->removeTree();
++      if (xt) xt->removeTree();
++      continue;
++    }
++    TreeRef gr = g;
++    qr->removeTree();
++    if (xt) xt->removeTree();
++    gr->deepReplaceWith(t, u);
++    Reduce(gr);
++    t->removeTree();
++    return gr;
++  }
++  t->removeTree();
++  return nullptr;
++}
++
++/* sin^(2m)·cos^(2n) of the same argument: written with cos(2u) and
++ * expanded. */
++Tree* EvenTrig(const Tree* f, const Tree* x, int depth) {
++  if (!f->isMult() || f->numberOfChildren() != 2) return nullptr;
++  const Tree* u = nullptr;
++  int p[2] = {0, 0};  // exponents of cos, sin
++  for (const Tree* c : f->children()) {
++    int e = 0;
++    if (!c->isPow() || !c->child(0)->isTrig() || !IntOf(c->child(1), &e) ||
++        e < 2 || e % 2 != 0 ||
++        (u && !u->treeIsIdenticalTo(c->child(0)->child(0)))) {
++      return nullptr;
++    }
++    u = c->child(0)->child(0);
++    p[c->child(0)->child(1)->isOne() ? 1 : 0] = e / 2;
++  }
++  if (p[0] == 0 || p[1] == 0) return nullptr;
++  Tree* e = SharedTreeStack->pushMult(2);
++  for (int k = 0; k < 2; k++) {
++    // ((1 ± cos 2u)/2)^p: sin² = (1 - cos 2u)/2, cos² = (1 + cos 2u)/2
++    SharedTreeStack->pushPow();
++    SharedTreeStack->pushMult(2);
++    (1_e / 2_e)->cloneTree();
++    SharedTreeStack->pushAdd(2);
++    (1_e)->cloneTree();
++    SharedTreeStack->pushMult(2);
++    if (k == 1) {
++      (-1_e)->cloneTree();
++    } else {
++      (1_e)->cloneTree();
++    }
++    SharedTreeStack->pushTrig();
++    SharedTreeStack->pushMult(2);
++    (2_e)->cloneTree();
++    u->cloneTree();
++    (0_e)->cloneTree();
++    PushInteger(p[k]);
++  }
++  AdvancedReduction::DeepExpandAlgebraic(e);
++  Reduce(e);
++  AdvancedReduction::DeepExpandAlgebraic(e);
++  Reduce(e);
++  TreeRef er = e;
++  Tree* r = Integrate(er, x, depth + 1);
++  if (!r) {
++    er->removeTree();
++    return nullptr;
++  }
++  TreeRef rr = r;
++  er->removeTree();
++  return rr;
++}
++
++// --- integration by parts ---
++
++bool IsLogLike(const Tree* c, const Tree* x) {
++  int e = 0;
++  if (c->isPow() && IntOf(c->child(1), &e) && e > 0) {
++    c = c->child(0);
++  }
++  return Has(c, x) && (c->isLn() || c->isATanRad() || c->isATrig());
++}
++
++bool IsPolynomial(const Tree* c, const Tree* x) {
++  char name[k_nameSize];
++  Symbol::CopyName(x, name, k_nameSize);
++  ClearOverflow();
++  RatFunc rf;
++  bool ok = ToRatFunc(c, name, &rf) && !Overflowed() && rf.den.deg <= 0 &&
++            rf.num.deg >= 1;
++  ClearOverflow();
++  return ok;
++}
++
++Tree* ByParts(const Tree* f, const Tree* x, int depth) {
++  // Choose U: a log-like factor, else a polynomial factor.
++  const Tree* U = nullptr;
++  int index = -1;
++  if (IsLogLike(f, x)) {
++    U = f;
++  } else if (f->isMult()) {
++    int i = 0;
++    for (const Tree* c : f->children()) {
++      if (IsLogLike(c, x)) {
++        U = c;
++        index = i;
++        break;
++      }
++      i++;
++    }
++    if (!U) {
++      i = 0;
++      for (const Tree* c : f->children()) {
++        if (IsPolynomial(c, x)) {
++          U = c;
++          index = i;
++          break;
++        }
++        i++;
++      }
++    }
++  }
++  if (!U) return nullptr;
++  // dV: f without U (1 when f = U).
++  Tree* dv;
++  if (index < 0) {
++    dv = (1_e)->cloneTree();
++  } else {
++    int n = f->numberOfChildren();
++    dv = SharedTreeStack->pushMult(n - 1);
++    int i = 0;
++    for (const Tree* c : f->children()) {
++      if (i++ != index) c->cloneTree();
++    }
++    Reduce(dv);
++  }
++  TreeRef dvr = dv;
++  Tree* v = Integrate(dv, x, depth + 1);
++  if (!v) {
++    dvr->removeTree();
++    return nullptr;
++  }
++  TreeRef vr = v;
++  Tree* du = Derivative(U, x);
++  if (!du) {
++    vr->removeTree();
++    dvr->removeTree();
++    return nullptr;
++  }
++  TreeRef dur = du;
++  Tree* w = PatternMatching::CreateReduce(KMult(KA, KB), {.KA = dur, .KB = vr});
++  TreeRef wr = w;
++  Tree* i2 = Integrate(wr, x, depth + 1);
++  if (!i2) {
++    wr->removeTree();
++    dur->removeTree();
++    vr->removeTree();
++    dvr->removeTree();
++    return nullptr;
++  }
++  TreeRef i2r = i2;
++  Tree* r = PatternMatching::CreateReduce(
++      KAdd(KMult(KA, KB), KMult(-1_e, KC)), {.KA = U, .KB = vr, .KC = i2r});
++  TreeRef rr = r;
++  i2r->removeTree();
++  wr->removeTree();
++  dur->removeTree();
++  vr->removeTree();
++  dvr->removeTree();
++  return rr;
++}
++
++// --- t = tan(u/2) for rational functions of sin u, cos u ---
++
++bool OnlyInTrig(const Tree* t, const Tree* x, const Tree* u) {
++  if (t->isTrig() && t->child(0)->treeIsIdenticalTo(u)) return true;
++  if (t->treeIsIdenticalTo(x)) return false;
++  for (const Tree* c : t->children()) {
++    if (!OnlyInTrig(c, x, u)) return false;
++  }
++  return true;
++}
++
++Tree* Weierstrass(const Tree* f, const Tree* x) {
++  const Tree* u = nullptr;
++  for (const Tree* d : f->selfAndDescendants()) {
++    if (d->isTrig() && Has(d->child(0), x)) {
++      u = d->child(0);
++      break;
++    }
++  }
++  if (!u || !OnlyInTrig(f, x, u)) return nullptr;
++  TreeRef a, b;
++  if (!Linear(u, x, &a, &b)) return nullptr;
++  char tname[8] = "_w0";
++  tname[2] = static_cast<char>('0' + (s_symbolCounter++ % 10));
++  TreeRef t = SharedTreeStack->pushUserSymbol(tname);
++  // tan(u/2), pushed before the result so that it can replace t in it.
++  TreeRef tanHalf = PatternMatching::CreateReduce(
++      KMult(KTrig(KMult(1_e / 2_e, KA), 1_e),
++            KPow(KTrig(KMult(1_e / 2_e, KA), 0_e), -1_e)),
++      {.KA = u});
++  TreeRef sinT = PatternMatching::CreateReduce(
++      KMult(2_e, KA, KPow(KAdd(1_e, KPow(KA, 2_e)), -1_e)), {.KA = t});
++  TreeRef cosT = PatternMatching::CreateReduce(
++      KMult(KAdd(1_e, KMult(-1_e, KPow(KA, 2_e))),
++            KPow(KAdd(1_e, KPow(KA, 2_e)), -1_e)),
++      {.KA = t});
++  TreeRef sinU = PatternMatching::Create(KTrig(KA, 1_e), {.KA = u});
++  TreeRef cosU = PatternMatching::Create(KTrig(KA, 0_e), {.KA = u});
++  // dx = 2/(a(1+t²)) dt; 1/a is applied at the end (it may be irrational,
++  // e.g. π/180 in degrees).
++  TreeRef q = PatternMatching::Create(
++      KMult(KA, 2_e, KPow(KAdd(1_e, KPow(KC, 2_e)), -1_e)),
++      {.KA = f, .KC = t});
++  q->deepReplaceWith(sinU, sinT);
++  q->deepReplaceWith(cosU, cosT);
++  Reduce(q);
++  Tree* g = Has(q, x) ? nullptr : IntegrateRational(q, t);
++  TreeRef result;
++  if (g) {
++    TreeRef gr = g;
++    gr->deepReplaceWith(t, tanHalf);
++    Tree* scaled = PatternMatching::CreateReduce(KMult(KPow(KA, -1_e), KB),
++                                                 {.KA = a, .KB = gr});
++    TreeRef sr = scaled;
++    gr->removeTree();
++    result = sr;
++  }
++  q->removeTree();
++  cosU->removeTree();
++  sinU->removeTree();
++  cosT->removeTree();
++  sinT->removeTree();
++  tanHalf->removeTree();
++  t->removeTree();
++  b->removeTree();
++  a->removeTree();
++  return result;
++}
++
++// --- driver ---
++
++/* Rewrites, in place, the reduced forms of powers the table wants to see:
++ * e^(c·ln(u)) -> u^c and (u^r)^k -> u^(rk), with real powers. */
++void Normalize(Tree* t, const Tree* x) {
++  for (int i = 0; i < t->numberOfChildren(); i++) {
++    if (!t->child(i)->isDepList()) Normalize(t->child(i), x);
++  }
++  if (t->isExp() && t->child(0)->isMult()) {
++    const Tree* m = t->child(0);
++    const Tree* ln = nullptr;
++    int others = 0;
++    for (const Tree* c : m->children()) {
++      if (c->isLn() && Has(c, x) && !ln) {
++        ln = c;
++      } else if (Has(c, x)) {
++        return;
++      } else {
++        others++;
++      }
++    }
++    if (!ln) return;
++    Tree* r = SharedTreeStack->pushPowReal();
++    ln->child(0)->cloneTree();
++    SharedTreeStack->pushMult(others);
++    for (const Tree* c : m->children()) {
++      if (c != ln) c->cloneTree();
++    }
++    Reduce(r->child(1));
++    t->moveTreeOverTree(r);
++    return;
++  }
++  if (t->isPow() && t->child(0)->isPowReal() && t->child(1)->isInteger()) {
++    Tree* r = SharedTreeStack->pushPowReal();
++    t->child(0)->child(0)->cloneTree();
++    SharedTreeStack->pushMult(2);
++    t->child(0)->child(1)->cloneTree();
++    t->child(1)->cloneTree();
++    Reduce(r->child(1));
++    t->moveTreeOverTree(r);
++  }
++}
++
++Tree* IntegrateNormalized(const Tree* f, const Tree* x, int depth);
++
++Tree* Integrate(const Tree* f, const Tree* x, int depth) {
++  if (depth > k_maxDepth || ++s_calls > k_maxCalls) return nullptr;
++  Tree* g = Strip(f)->cloneTree();
++  Normalize(g, x);
++  Tree* r = IntegrateNormalized(g, x, depth);
++  if (!r) {
++    g->removeTree();
++    return nullptr;
++  }
++  TreeRef rr = r;
++  g->removeTree();
++  return rr;
++}
++
++Tree* IntegrateNormalized(const Tree* f, const Tree* x, int depth) {
++  if (!Has(f, x)) {
++    return PatternMatching::CreateReduce(KMult(KA, KB), {.KA = f, .KB = x});
++  }
++  if (f->treeIsIdenticalTo(x)) {
++    return PatternMatching::CreateReduce(KMult(1_e / 2_e, KPow(KA, 2_e)),
++                                         {.KA = x});
++  }
++  if (f->isAdd()) {
++    Tree* sum = SharedTreeStack->pushAdd(0);
++    TreeRef sr = sum;
++    int n = 0;
++    for (const Tree* c : f->children()) {
++      if (!Integrate(c, x, depth + 1)) {
++        sr->removeTree();  // removes the n results already added
++        return nullptr;
++      }
++      NAry::SetNumberOfChildren(sr, ++n);
++    }
++    return Reduce(sr);
++  }
++  if (f->isMult()) {
++    // Constant factors out.
++    int constants = 0, n = f->numberOfChildren();
++    for (const Tree* c : f->children()) constants += !Has(c, x);
++    if (constants > 0) {
++      Tree* k = SharedTreeStack->pushMult(constants);
++      for (const Tree* c : f->children()) {
++        if (!Has(c, x)) c->cloneTree();
++      }
++      TreeRef kr = k;
++      Tree* g = SharedTreeStack->pushMult(n - constants);
++      for (const Tree* c : f->children()) {
++        if (Has(c, x)) c->cloneTree();
++      }
++      TreeRef gr = Reduce(g);
++      Tree* ig = Integrate(gr, x, depth + 1);
++      if (!ig) {
++        gr->removeTree();
++        kr->removeTree();
++        return nullptr;
++      }
++      TreeRef igr = ig;
++      Tree* r =
++          PatternMatching::CreateReduce(KMult(KA, KB), {.KA = kr, .KB = igr});
++      TreeRef rr = r;
++      igr->removeTree();
++      gr->removeTree();
++      kr->removeTree();
++      return rr;
++    }
++  }
++  if (Tree* r = TableLinear(f, x, depth)) return r;
++  if (Tree* r = IntegrateRational(f, x)) return r;
++  if (Tree* r = ExpTrig(f, x)) return r;
++  if (Tree* r = QuadraticRoot(f, x)) return r;
++  if (Tree* r = EvenTrig(f, x, depth)) return r;
++  if (Tree* r = Substitution(f, x, depth)) return r;
++  if (Tree* r = ByParts(f, x, depth)) return r;
++  if (Tree* r = Weierstrass(f, x)) return r;
++  return nullptr;
++}
++
++/* d/dx F = f at sample points, by central differences. */
++bool Check(const Tree* F, const Tree* f, const char* var) {
++  Tree* tF = F->cloneTree();
++  Approximation::PrepareFunctionForApproximation(tF, var, true);
++  TreeRef rF = tF;
++  Tree* tf = f->cloneTree();
++  Approximation::PrepareFunctionForApproximation(tf, var, true);
++  Approximation::Context actx(s_ctx->m_angleUnit, ComplexFormat::Real);
++  static constexpr double k_points[] = {0.3137, 0.7213, 1.1931, 1.6012,
++                                        2.2457, -0.5521, -1.3377, -2.7043,
++                                        3.9123, 5.2711, 0.0517, -0.9013};
++  int good = 0, bad = 0;
++  for (double p : k_points) {
++    double h = 1e-5 * std::max(1.0, std::fabs(p));
++    double fp = Approximation::ToLocalContext<double>(tf, &actx, p);
++    double f1 = Approximation::ToLocalContext<double>(rF, &actx, p + h);
++    double f0 = Approximation::ToLocalContext<double>(rF, &actx, p - h);
++    if (!std::isfinite(fp) || !std::isfinite(f1) || !std::isfinite(f0) ||
++        std::fabs(fp) > 100) {
++      continue;
++    }
++    double d = (f1 - f0) / (2 * h);
++    if (std::fabs(d - fp) <= 1e-5 * std::max(1.0, std::fabs(fp))) {
++      good++;
++    } else {
++      bad++;
++    }
++  }
++  tf->removeTree();
++  rF->removeTree();
++  return good >= 3 && bad == 0;
++}
++
++}  // namespace Integ
++
++
++#if !PLATFORM_DEVICE
++void Dump(const Tree* t) {
++  if (t->isAdd()) printf("Add(");
++  else if (t->isMult()) printf("Mult(");
++  else if (t->isPow()) printf("Pow(");
++  else if (t->isPowReal()) printf("PowReal(");
++  else if (t->isExp()) printf("Exp(");
++  else if (t->isLn()) printf("Ln(");
++  else if (t->isTrig()) printf("Trig(");
++  else if (t->isATrig()) printf("ATrig(");
++  else if (t->isATanRad()) printf("ATanRad(");
++  else if (t->isAbs()) printf("Abs(");
++  else if (t->isDep()) printf("Dep(");
++  else if (t->isDepList()) { printf("DepList"); return; }
++  else if (t->isUserSymbol()) { printf("%s", Symbol::GetName(t)); return; }
++  else if (t->isRational()) { printf("%d/%d", Rational::Numerator(t).is<int>() ? Rational::Numerator(t).to<int>() : 999, Rational::Denominator(t).is<int>() ? Rational::Denominator(t).to<int>() : 999); return; }
++  else if (t->isPi()) { printf("pi"); return; }
++  else { printf("T%d(", (int)t->type()); }
++  bool first = true;
++  for (const Tree* c : t->children()) { if (!first) printf(","); Dump(c); first = false; }
++  printf(")");
++}
++#endif
++UserExpression AntiderivativeUnsafe(const Tree* reduced, const char* var,
++                                    const ProjectionContext& ctx);
++
++/* ∫ f dx for a reduced f, or an uninitialized expression. Running out of
++ * memory only loses this result, not the others. */
++UserExpression Antiderivative(const Tree* reduced, const char* var,
++                              const ProjectionContext& ctx) {
++  UserExpression result;
++  ExceptionTry { result = AntiderivativeUnsafe(reduced, var, ctx); }
++  ExceptionCatch(type) {
++    if (type != ExceptionType::TreeStackOverflow &&
++        type != ExceptionType::IntegerOverflow) {
++      TreeStackCheckpoint::Raise(type);
++    }
++    result = UserExpression();
++  }
++  ClearOverflow();
++  return result;
++}
++
++UserExpression AntiderivativeUnsafe(const Tree* reduced, const char* var,
++                                    const ProjectionContext& ctx) {
++  Integ::s_ctx = &ctx;
++  Integ::s_calls = 0;
++  Integ::s_symbolCounter = 0;
++  TreeRef x = SharedTreeStack->pushUserSymbol(var);
++  Tree* F = Integ::Integrate(reduced, x, 0);
++  UserExpression result;
++#if !PLATFORM_DEVICE
++  if (getenv("N0120_INTEG_DEBUG")) {
++    printf("  [f="); Dump(reduced); printf("]\n  [F=");
++    if (F) Dump(F); else printf("none");
++    printf("] calls=%d\n", Integ::s_calls);
++  }
++#endif
++  if (F) {
++    TreeRef Fr = F;
++    Simplification::ReduceSystem(Fr, true);
++    if (!Integ::Has(Fr, x) || !Integ::Check(Fr, reduced, var)) {
++      Fr->removeTree();
++    } else {
++      x->removeTree();
++      return Beautified(Fr, ctx);
++    }
++  }
++  x->removeTree();
++  return result;
++}
++
 +}  // namespace
 +
 +int Compute(const UserExpression& input, const ProjectionContext& context,
@@ -1228,6 +2506,8 @@ index 000000000..c3c7cf9b4
 +      ClearOverflow();
 +    } else {
 +      char label[k_labelSize];
++      FormatLabel(label, "∫ d", x, "  (+c)");
++      Add(&out, label, Antiderivative(reduced, x, ctx));
 +      FormatLabel(label, "d/d", x, "");
 +      Add(&out, label, Derivative(f, x, ctx), false);
 +    }
@@ -1286,7 +2566,7 @@ index 000000000..c3c7cf9b4
 +        printf("  (parse error)\n");
 +        continue;
 +      }
-+      ProjectionContext ctx = {.m_angleUnit = AngleUnit::Radian,
++      ProjectionContext ctx = {.m_angleUnit = getenv("N0120_DEG") ? AngleUnit::Degree : AngleUnit::Radian,
 +                               .m_context = strict};
 +      Result results[k_maxResults];
 +      int n = Compute(input, ctx, results, k_maxResults);

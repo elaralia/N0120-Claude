@@ -119,7 +119,20 @@ these things:
     back into the input. Every letter is a variable, so units need their
     `_` prefix here. The polynomial and partial-fraction work is exact
     rational arithmetic in `apps/algebra/rat_poly.cpp`; the rest uses
-    Poincare. The app is hidden in exam mode, as calculators with a CAS
+    Poincare.
+    **Integrals of any function of one letter** (`Integ` in
+    `apps/algebra/cas.cpp`) are found by: a table of standard integrals of
+    ax+b (powers, e, sin, cos, sec², sec, cosec, tan, cot, sec·tan, sinⁿ,
+    cosⁿ, ln, arctan, arcsin...), partial fractions, e^(ax)·sin/cos(bx),
+    1/√(quadratic) and √(quadratic) (arcsin or ln forms), sin²ᵐcos²ⁿ via
+    double angles, substitution (u = g(x) when the rest is a multiple of
+    g′(x), including u = eˣ, ln x and √(ax+b)), integration by parts
+    (polynomial × e/sin/cos, and ln or inverse trig), and t = tan(x/2) for
+    rational functions of sin and cos, e.g. 5/(3+cos x) gives
+    (5/√2)·arctan(tan(x/2)/√2). Every answer is checked by differentiating
+    it numerically at a dozen points before it is shown, so a wrong one is
+    never displayed; integrals with no elementary answer (e^(−x²), sin x/x)
+    show none. The app is hidden in exam mode, as calculators with a CAS
     aren't allowed in UK exams.
 
 11. **Distributions: negative binomial.** X is the number of trials
