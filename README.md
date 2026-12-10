@@ -268,9 +268,10 @@ N0120-Claude/
   Reopening the app and reconnecting works. The cause hasn't been found yet.
 - **The Stamp's status LED is off in camera builds.** It shares GPIO21 with
   the camera's D0 line.
-- **The Stamp deep-sleeps after 2 minutes without traffic** to save the
+- **The Stamp deep-sleeps after 1 minute without traffic** to save the
   calculator's battery. Its next request wakes it, and the app shows "Waking
-  the bridge..." for a second or two. A photo waiting to be sent is held
+  the bridge..." for a second or two. Wakes caused by noise on the link go
+  straight back to sleep without starting Wi-Fi. A photo waiting to be sent is held
   again from the Photos gallery after it wakes. WAKE isn't wired yet, so the
   deeper power-down doesn't happen. See
   [docs/esp32-stamp.md](docs/esp32-stamp.md#sleep-and-wake).

@@ -247,7 +247,7 @@ static size_t build_body(const claude_request *r, char *body, size_t cap) {
   size_t o = 0;
   o += (size_t)snprintf(body + o, cap - o,
       "{\"model\":\"%s\",\"max_tokens\":%u,\"stream\":%s,",
-      r->model ? r->model : "claude-opus-4-8",
+      r->model ? r->model : "claude-opus-5-5",
       (unsigned)maxtok,
       r->stream ? "true" : "false");
   if (r->system && r->system[0]) {
@@ -330,7 +330,7 @@ int claude_api_request(claude_request *r) {
     uint16_t maxtok = r->max_tokens;
     if (maxtok == 0) maxtok = 256;
     if (maxtok > CLAUDE_API_MAX_TOKENS_CEIL) maxtok = CLAUDE_API_MAX_TOKENS_CEIL;
-    bp.model = r->model ? r->model : "claude-opus-4-8";
+    bp.model = r->model ? r->model : "claude-opus-5-5";
     bp.max_tokens = maxtok;
     bp.stream = r->stream;
     bp.system = r->system;

@@ -567,6 +567,37 @@ whatever X's distribution.
 Z = (x̅ - μ)/(σ/√n)
 Unbiased estimate of σ^2:
 s^2 = Sxx/(n-1)
+### Central limit theorem (FM)
+X1, X2, ..., Xn independent,
+same distribution, mean μ,
+variance σ^2. For large n
+(n ≥ 30 is the usual guide):
+ X̅ ≈ N(μ, σ^2/n)
+ X1+...+Xn ≈ N(nμ, nσ^2)
+True whatever X's distribution;
+exact for any n if X is normal.
+Standard error of the mean:
+ σ/√n, or s/√n if σ is unknown
+ and n is large.
+Z = (X̅ - μ)/(σ/√n) ≈ N(0,1)
+Discrete X (Poisson, binomial):
+the total is a whole number, so
+use a continuity correction:
+P(X1+...+Xn ≤ 20) ≈ P(Y < 20.5)
+Examples:
+X ~ Po(4), n = 50:
+ X̅ ≈ N(4, 4/50)
+Proportion of successes in n
+trials: ≈ N(p, p(1-p)/n)
+Confidence interval for μ:
+ x̅ ± z σ/√n
+ 90%: z = 1.6449
+ 95%: z = 1.96
+ 99%: z = 2.5758
+Calculator: Distributions >
+Normal with μ and σ/√n (the
+standard deviation, not the
+variance).
 ## Hypothesis testing
 ### Method
 1. State H0 and H1 with the

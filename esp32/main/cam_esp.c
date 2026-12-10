@@ -269,7 +269,8 @@ int camera_take_photo(bool want_autofocus, camera_photo *out) {
   memset(out, 0, sizeof(*out));
   out->focus = -2;
   g_jpeg_len = 0;                        /* a new capture always replaces the held image */
-  if (!g_jpeg && camera_init() != 0) return -1;
+  /* Not probed yet (skipped after an idle wake to save power). */
+  if (!g_ready && camera_init() != 0) return -1;
 
   /* Corrupt or missing frames come and go with a marginal connection or a
    * sagging supply, so retry: same settings after a full power cycle, then

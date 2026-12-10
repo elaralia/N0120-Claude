@@ -104,6 +104,19 @@ static int64_t s_last_rx_ms;
 /* Survives deep sleep: the gallery copy of the photo held for the next Claude
  * request, so it can be held again after waking. */
 static RTC_DATA_ATTR uint32_t s_sleep_held_photo;
+/* Survive deep sleep too: wake statistics for the log, and how many wakes in
+ * a row brought no frame from the calculator (noise on the link line). */
+static RTC_DATA_ATTR uint32_t s_wakes, s_spurious_total, s_spurious_run;
+
+/* After this many wakes in a row with no frame, the line is taken to be
+ * noisy (calculator off and the pin floating) and the next sleep ignores it
+ * for a while, waking on a timer instead, so noise can't keep the chip
+ * awake. The calculator app keeps retrying, so a real wake is only delayed
+ * by up to the blind time when the line was noisy. */
+#define SPURIOUS_RUN_LIMIT   3
+#define BLIND_SLEEP_S        30
+/* How long a wake waits for a valid frame before going back to sleep. */
+#define WAKE_LISTEN_MS       2500
 
 static void dispatch_and_stamp(uint8_t type, const uint8_t *payload, uint16_t len,
                                void *user) {
@@ -113,7 +126,8 @@ static void dispatch_and_stamp(uint8_t type, const uint8_t *payload, uint16_t le
 }
 
 static bool woke_from_idle_sleep(void) {
-  return esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_EXT0;
+  esp_sleep_wakeup_cause_t c = esp_sleep_get_wakeup_cause();
+  return c == ESP_SLEEP_WAKEUP_EXT0 || c == ESP_SLEEP_WAKEUP_TIMER;
 }
 
 /* Undo the pad setup from idle_sleep(); a no-op after a cold boot. */
@@ -128,14 +142,17 @@ static void release_sleep_pads(void) {
 }
 
 #if CONFIG_BRIDGE_IDLE_SLEEP
-static void idle_sleep(void) {
-  bridge_log("idle: deep sleep until the calculator talks again");
-  vTaskDelay(pdMS_TO_TICKS(50));          /* let the log frame go out */
-
-  s_sleep_held_photo = bridge_held_photo_id();
-  status_led_off();
-  esp_wifi_stop();
-  camera_discard();
+/* `quiet`: straight back to sleep after a wake that brought no frame; Wi-Fi
+ * and the camera were never started and the held photo is still recorded. */
+static void deep_sleep(bool quiet) {
+  if (!quiet) {
+    bridge_log("idle: deep sleep until the calculator talks again");
+    vTaskDelay(pdMS_TO_TICKS(50));        /* let the log frame go out */
+    s_sleep_held_photo = bridge_held_photo_id();
+    status_led_off();
+    esp_wifi_stop();
+    camera_discard();
+  }
 
   /* Hold the outputs where they are: camera powered down, LED data low (a
    * floating WS2812 input can light it), and in two-wire mode our TX idle
@@ -154,6 +171,12 @@ static void idle_sleep(void) {
 #endif
   gpio_deep_sleep_hold_en();
 
+  if (s_spurious_run >= SPURIOUS_RUN_LIMIT) {
+    /* Noisy line: ignore it for a while. */
+    s_spurious_run = 0;
+    esp_sleep_enable_timer_wakeup((uint64_t)BLIND_SLEEP_S * 1000000u);
+    esp_deep_sleep_start();               /* does not return */
+  }
   const int level_now = gpio_get_level(WAKE_PIN);
   rtc_gpio_init(WAKE_PIN);
   rtc_gpio_set_direction(WAKE_PIN, RTC_GPIO_MODE_INPUT_ONLY);
@@ -161,12 +184,35 @@ static void idle_sleep(void) {
     rtc_gpio_pulldown_dis(WAKE_PIN);
     rtc_gpio_pullup_en(WAKE_PIN);
     esp_sleep_enable_ext0_wakeup(WAKE_PIN, 0);
-  } else {                                /* held low: wake when it is released */
+  } else {
+    /* Held low, or floating with the calculator off: pull it down so noise
+     * can't wake us, and wake when the calculator drives it high again. */
     rtc_gpio_pullup_dis(WAKE_PIN);
-    rtc_gpio_pulldown_dis(WAKE_PIN);
+    rtc_gpio_pulldown_en(WAKE_PIN);
     esp_sleep_enable_ext0_wakeup(WAKE_PIN, 1);
   }
   esp_deep_sleep_start();                 /* does not return */
+}
+
+static void idle_sleep(void) { deep_sleep(false); }
+
+/* After an idle wake: wait briefly for a valid frame (the calculator app
+ * pings until the bridge answers). The frame itself is dropped; the app
+ * sends another. False if nothing came: a spurious wake. */
+static void note_frame(uint8_t type, const uint8_t *payload, uint16_t len,
+                       void *user) {
+  (void)type; (void)payload; (void)len;
+  *(bool *)user = true;
+}
+
+static bool wake_has_traffic(void) {
+  bool got = false;
+  int64_t end = esp_timer_get_time() / 1000 + WAKE_LISTEN_MS;
+  while (!got && esp_timer_get_time() / 1000 < end) {
+    link_poll(note_frame, &got);
+    vTaskDelay(1);
+  }
+  return got;
 }
 
 static void idle_tick(void) {
@@ -248,7 +294,20 @@ void app_main(void) {
    * After an idle sleep the calculator is running (it is what woke us) and its
    * USART already works, so skip it. */
   if (from_idle) {
-    bridge_log("woke from idle sleep");
+#if CONFIG_BRIDGE_IDLE_SLEEP
+    s_wakes++;
+    /* USB in: stay up whatever the line did (charging, or a probe host). */
+    if (!wake_has_traffic() && !pm1_on_external_power()) {
+      s_spurious_total++;
+      s_spurious_run++;
+      deep_sleep(true);                   /* does not return */
+    }
+    s_spurious_run = 0;
+    char wl[80];
+    snprintf(wl, sizeof(wl), "woke from idle sleep (%lu wakes, %lu without traffic), battery %u mV",
+             (unsigned long)s_wakes, (unsigned long)s_spurious_total, pm1_vbat_mv());
+    bridge_log(wl);
+#endif
   } else {
     STATUS_LED_SWD();
     swd_bringup_set_log(bridge_log);
@@ -270,7 +329,9 @@ void app_main(void) {
   bridge_log(wifi_init() == 0 ? "Wi-Fi radio ready" : "Wi-Fi init failed");
 
   camera_set_log(bridge_log);
-  camera_selftest();
+  /* After an idle wake the camera is probed on the first photo instead:
+   * powering the sensor up on every wake costs battery. */
+  if (!from_idle) camera_selftest();
 
   if (gallery_init() == 0) {
     char gl[48];

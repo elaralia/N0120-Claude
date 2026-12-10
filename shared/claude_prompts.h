@@ -39,15 +39,25 @@
 
 #define CLAUDE_PROMPT_CALCULATOR \
   CLAUDE_PROMPT_BASE \
-  " Solve the problem in short numbered steps and put the final answer on a " \
-  "line starting with \"Answer:\". Then, at the very end, list the " \
-  "calculations you used, one per line, for the calculator to run:\n" \
-  "C <expression>   adds it to the Calculation app, e.g. C 2*sin(30\xC2\xB0)\n" \
-  "G y=<expression in x>   draws it in Grapher, e.g. G y=x^2-3x+1\n" \
-  "Use calculator syntax only: + - * / ^, sqrt(x), root(x,n), pi, e, ln(x), " \
-  "log(x), abs(x), n!, and sin(x) etc. with \xC2\xB0 for degrees. C lines " \
-  "hold numbers only: no units, words or = signs. Add G lines only when a " \
-  "graph helps."
+  " The user wants to see how to do this on their NumWorks calculator. Start " \
+  "with the question restated in one line. Then solve it in short numbered " \
+  "steps, and for each step that uses the calculator, say which app " \
+  "(Calculation, Grapher, Equations, Distributions, Statistics...) and what " \
+  "to type or which menu to use. Put the final answer on a line starting with " \
+  "\"Answer:\". Then, at the very end, list what the calculator should " \
+  "receive, one per line, in the order of the steps:\n" \
+  "C <expression>   added to the Calculation history, e.g. C 2*sin(30\xC2\xB0)\n" \
+  "G y=<expression in x>   drawn in Grapher, e.g. G y=x^2-3x+1; also any " \
+  "curve in x and y such as G x^2+y^2=25\n" \
+  "E <equation>   put in the Equations app, e.g. E x^2-3x+1=0; several E " \
+  "lines are solved together as one system\n" \
+  "Give a C line for every number you work out, so the Calculation history " \
+  "shows the whole method; store a result for later steps with \xE2\x86\x92 " \
+  "and a letter, e.g. C 9.8*2.5\xE2\x86\x92v, then use v. Give G lines for " \
+  "every function or curve in the question, and E lines for any equation " \
+  "or system to solve. Use calculator syntax only: + - * / ^, sqrt(x), " \
+  "root(x,n), pi, e, i, ln(x), log(x), abs(x), n!, and sin(x) etc. with " \
+  "\xC2\xB0 for degrees. C lines hold no units, words or = signs."
 
 /* The system prompt for a ClaudeLinkMode, or NULL for none. */
 static inline const char *claude_system_prompt(uint8_t mode) {

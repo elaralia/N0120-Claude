@@ -174,7 +174,7 @@ typedef struct CLT_PACKED {
 typedef struct CLT_PACKED {
   uint16_t prompt_len;    /* bytes of prompt following this header */
   uint16_t max_tokens;    /* clamped by the Pico to a sane ceiling */
-  char     model[48];     /* NUL-terminated model id, e.g. claude-opus-4-8 */
+  char     model[48];     /* NUL-terminated model id, e.g. claude-opus-5-5 */
   uint8_t  stream;        /* 1 => reply delivered as CLT_STREAM chunks */
   uint8_t  attach_image;  /* 1 => attach the JPEG held by the last CLT_CAM_CAPTURE
                            * (was reserved[0]; old senders zero it) */

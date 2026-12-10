@@ -27,7 +27,7 @@ const char eadk_app_name[]      __attribute__((section(".rodata.eadk_app_name"))
 const uint32_t eadk_api_level   __attribute__((section(".rodata.eadk_api_level"))) = 0;
 
 /* ---- persistent-ish app state (RAM only; the bridge stores credentials) ---- */
-static char g_model[48] = "claude-opus-4-8";
+static char g_model[48] = "claude-opus-5-5";
 static uint8_t g_mode = CLM_SOLVE;   /* ClaudeLinkMode */
 static char g_console_store[8192];
 
@@ -53,10 +53,12 @@ static small_text small_text_begin(void) {
 static void small_text_end(small_text t) { ui_set_scale(t.scale); }
 
 /* Wait for the link to the bridge, with a visible retry loop. */
-static bool connect_bridge(void) {
+static bool connect_bridge(bool confirm, int attempts) {
   /* Reading USART1 regs faults if the ESP32 hasn't done SWD bringup (the MPU
    * window won't be open). Gate on user confirmation so a misconfigured setup
-   * doesn't silently crash the app. */
+   * doesn't silently crash the app. The automatic connect at startup skips
+   * it: with the bridge bootloader the window is always open. */
+  if (confirm) {
   ui_clear();
   ui_title("Connect bridge");
   if (ui_scale() == 1) {
@@ -78,11 +80,12 @@ static bool connect_bridge(void) {
     if (e == eadk_event_exe || e == eadk_event_ok) break;
     if (t <= 0) return false;
   }
+  }
 
-  for (int attempt = 0; attempt < 20; attempt++) {
+  for (int attempt = 0; attempt < attempts; attempt++) {
     int row = splash("Connecting to bridge...", "Back to cancel", UI_FG);
     char line[UI_MAX_COLS + 1];
-    snprintf(line, sizeof(line), "attempt %d / 20", attempt + 1);
+    snprintf(line, sizeof(line), "attempt %d / %d", attempt + 1, attempts);
     row = ui_para(row, line, UI_DIM) + 1;
 
     /* Allow the user to bail. */
@@ -130,15 +133,17 @@ static bool wifi_query(ClaudeLinkWifiState *out, uint32_t timeout_ms) {
 }
 
 /* ---------------- waking the bridge ----------------
- * The Stamp deep-sleeps after a couple of minutes without a frame from us.
- * The start bit of our next frame wakes it, but that frame is lost while it
- * boots (a second or two), so ping it first and keep pinging until it answers.
+ * The Stamp deep-sleeps after a minute without a frame from us. The start bit
+ * of our next frame wakes it, but that frame is lost while it boots (a second
+ * or two), so ping it first and keep pinging until it answers. If noise had
+ * woken it three times in a row it ignores the line for up to 30 s, so keep
+ * trying for about 40 s.
  * False if it never did or the user gave up; *woke says it had to wait. */
 static bool wake_bridge(bool *woke) {
   if (woke) *woke = false;
   if (link_handshake(300)) return true;
   if (woke) *woke = true;
-  for (int attempt = 0; attempt < 15; attempt++) {
+  for (int attempt = 0; attempt < 48; attempt++) {
     splash("Waking the bridge...", "Back to cancel", UI_FG);
     int32_t t = 1;
     if (eadk_event_get(&t) == eadk_event_back) return false;
@@ -323,7 +328,8 @@ typedef struct {
   char line[256];
   uint16_t line_len;
   bool line_long;
-  uint8_t calcs, graphs, dropped;
+  uint8_t calcs, graphs, equations, dropped;
+  bool text_dropped;
 } ask_ctx;
 
 /* ---------------- Calculator mode handoff ----------------
@@ -344,12 +350,38 @@ static bool handoff_add(char kind, const char *expr, size_t n) {
   return true;
 }
 
-/* One complete reply line: "C <expr>" or "G <function>", possibly indented
- * or with a "- " bullet. Anything else is ordinary text. */
+/* A new question replaces the last one's Q/T lines (shown in Notes);
+ * C/G/E lines not yet delivered stay. */
+static void handoff_drop_answer(void) {
+  uint32_t w = 0;
+  for (uint32_t r = 0; r < g_handoff.len;) {
+    uint32_t e = r;
+    while (e < g_handoff.len && g_handoff.text[e] != '\n') e++;
+    char k = g_handoff.text[r];
+    if (k != 'Q' && k != 'T') {
+      memmove(g_handoff.text + w, g_handoff.text + r, e + 1 - r);
+      w += e + 1 - r;
+    }
+    r = e + 1;
+  }
+  g_handoff.len = w;
+  g_handoff.hash = n0120_handoff_hash(g_handoff.text, g_handoff.len);
+}
+
+/* One complete reply line: "C <expr>", "G <function>" or "E <equation>",
+ * possibly indented or with a "- " bullet. Anything else is ordinary text,
+ * kept as a "T" line for the Claude page of Notes (Shift then Ans). */
 static void handoff_line(ask_ctx *a, const char *s, size_t n) {
+  const char *raw = s;
+  size_t raw_n = n;
   while (n && (*s == ' ' || *s == '-' || *s == '*')) { s++; n--; }
   while (n && (s[n - 1] == ' ' || s[n - 1] == '\r')) n--;
-  if (n < 3 || (s[0] != 'C' && s[0] != 'G') || (s[1] != ' ' && s[1] != ':')) return;
+  if (n < 3 || (s[0] != 'C' && s[0] != 'G' && s[0] != 'E') ||
+      (s[1] != ' ' && s[1] != ':')) {
+    while (raw_n && (raw[raw_n - 1] == ' ' || raw[raw_n - 1] == '\r')) raw_n--;
+    if (!handoff_add('T', raw, raw_n)) a->text_dropped = true;
+    return;
+  }
   char kind = s[0];
   s += 2; n -= 2;
   while (n && *s == ' ') { s++; n--; }
@@ -377,7 +409,9 @@ static void handoff_line(ask_ctx *a, const char *s, size_t n) {
     }
   }
   if (handoff_add(kind, s, n)) {
-    if (kind == 'C') a->calcs++; else a->graphs++;
+    if (kind == 'C') a->calcs++;
+    else if (kind == 'E') a->equations++;
+    else a->graphs++;
   } else {
     a->dropped++;
   }
@@ -392,8 +426,14 @@ static void handoff_feed(ask_ctx *a, const char *p, size_t len) {
       a->line_long = false;
     } else if (a->line_len < sizeof(a->line)) {
       a->line[a->line_len++] = ch;
-    } else {
-      a->line_long = true;
+    } else if (!a->line_long && (a->line[0] == 'C' || a->line[0] == 'G' ||
+                                 a->line[0] == 'E') && a->line[1] == ' ') {
+      a->line_long = true;               /* an over-long expression: drop it */
+    } else if (!a->line_long) {
+      /* A long paragraph: pass on what we have as text and carry on. */
+      if (!handoff_add('T', a->line, a->line_len)) a->text_dropped = true;
+      a->line_len = 0;
+      a->line[a->line_len++] = ch;
     }
   }
 }
@@ -648,7 +688,7 @@ static void ask_claude(void) {
   ClaudeLinkApiRequest req;
   memset(&req, 0, sizeof(req));
   req.prompt_len = (uint16_t)plen;
-  req.max_tokens = 1024;
+  req.max_tokens = (g_mode == CLM_CALCULATOR) ? 2048 : 1024;
   req.stream = 1;
   req.mode = g_mode;
   strncpy(req.model, g_model, sizeof(req.model) - 1);
@@ -687,6 +727,13 @@ static void ask_claude(void) {
   } else {
     ask_ctx a; memset(&a, 0, sizeof(a)); a.con = &g_con;
     a.calc = (g_mode == CLM_CALCULATOR);
+    if (a.calc) {
+      /* The question heads the Claude page of Notes. */
+      handoff_drop_answer();
+      size_t qn = 0;
+      while (qn < plen && prompt[qn] != '\n') qn++;
+      handoff_add('Q', prompt, qn);
+    }
     /* Dim the backlight for the duration of the request. The backlight is the
      * calculator's biggest current draw; when the bridge is powered from the
      * calculator's own battery, cutting it gives the Wi-Fi/TLS transmit bursts
@@ -716,17 +763,21 @@ static void ask_claude(void) {
     }
     if (a.calc) {
       handoff_feed(&a, "\n", 1);   /* a last line without a newline */
-      char note[160];
+      char note[256];
       int n;
-      if (a.calcs || a.graphs)
+      if (a.calcs || a.graphs || a.equations)
         n = snprintf(note, sizeof(note),
-                     "[%u calculation%s and %u graph%s go to Calculation and "
-                     "Grapher when you leave this app%s]\n",
+                     "[When you leave this app: %u calculation%s to Calculation, "
+                     "%u graph%s to Grapher, %u equation%s to Equations%s. "
+                     "After that, Shift then Ans shows this answer in any app.]\n",
                      a.calcs, a.calcs == 1 ? "" : "s",
                      a.graphs, a.graphs == 1 ? "" : "s",
+                     a.equations, a.equations == 1 ? "" : "s",
                      a.dropped ? "; some did not fit" : "");
       else
-        n = snprintf(note, sizeof(note), "[no calculations to send]\n");
+        n = snprintf(note, sizeof(note),
+                     "[no calculations to send. When you leave this app, Shift "
+                     "then Ans shows this answer in any app.]\n");
       ui_console_append(&g_con, note, (size_t)n);
     }
     ui_console_render(&g_con, "Claude");
@@ -744,9 +795,9 @@ static void ask_claude(void) {
 /* ---------------- model picker ---------------- */
 static void pick_model(void) {
   static const char *const models[] = {
-    "claude-opus-4-8",
-    "claude-sonnet-4-5",
-    "claude-haiku-4-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5",
+    "claude-haiku-5-5",
     "custom...",
   };
   int sel = ui_menu("Choose model", models, 4);
@@ -995,6 +1046,15 @@ int main(int argc, char *argv[]) {
 #endif
     M_MODE, M_WIFI, M_KEY, M_MODEL, M_STATUS, M_TEXT, M_LOG, M_DIAG, M_QUIT, M_COUNT
   };
+  /* Connect straight away; the menu still offers Reconnect if this fails
+   * or is cancelled with Back. */
+  if (connect_bridge(false, 25)) {   /* ~40 s: covers a Stamp in timer sleep */
+    g_connected = true;
+    push_defaults();
+  } else {
+    splash("Bridge not answering.", "Use Connect bridge to retry.", UI_ACCENT);
+    int32_t t = 1500; eadk_event_get(&t);
+  }
   for (;;) {
     const char *menu[M_COUNT];
     menu[M_CONNECT] = g_connected ? "Reconnect bridge" : "Connect bridge";
@@ -1023,7 +1083,7 @@ int main(int argc, char *argv[]) {
     }
     switch (sel) {
       case M_CONNECT:
-        if (connect_bridge()) {
+        if (connect_bridge(!g_connected, 20)) {
           g_connected = true;
           splash("Bridge connected!", NULL, UI_FG);
           int32_t t = 1200; eadk_event_get(&t);

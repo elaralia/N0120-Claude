@@ -96,7 +96,7 @@ Awake and on Wi-Fi, the Stamp draws tens of mA, which flattens the
 calculator's battery in about a day. So by default (`CONFIG_BRIDGE_IDLE_SLEEP`)
 it deep-sleeps whenever the calculator has been quiet for a while:
 
-1. After `CONFIG_BRIDGE_IDLE_SLEEP_S` seconds (default 120) with no frame from
+1. After `CONFIG_BRIDGE_IDLE_SLEEP_S` seconds (default 60) with no frame from
    the calculator, it logs "idle: deep sleep…", turns the LED, Wi-Fi and camera
    off, and puts the ESP32-S3 into deep sleep. With a photo waiting to be sent
    the timeout is `CONFIG_BRIDGE_IDLE_SLEEP_PHOTO_S` (default 600). A photo
@@ -105,13 +105,25 @@ it deep-sleeps whenever the calculator has been quiet for a while:
 2. The link pin the calculator drives (G8, or G7 in single-wire mode) is the
    wake source. The line idles high, so the start bit of the calculator's next
    frame wakes the chip. If the line is low when the Stamp goes to sleep (a
-   calculator that pulls it down while off), it wakes when the line goes high
-   again instead.
-3. The frame that woke it is lost while it boots. The app pings first and
+   calculator that pulls it down while off), the pin gets a pull-down so it
+   can't float, and it wakes when the line goes high again instead.
+3. **Wakes without traffic go straight back to sleep.** After any wake the
+   Stamp listens for up to 2.5 s before starting Wi-Fi or the camera. If no
+   frame arrives and USB isn't plugged in, it was noise on the line (common
+   while the calculator is off), so it sleeps again at once. After three such
+   wakes in a row it ignores the line and sleeps on a 30 s timer instead, then
+   tries the line again. This stops a noisy line from keeping the Stamp awake
+   all night, which used to flatten the battery overnight.
+4. The frame that woke it is lost while it boots. The app pings first and
    shows "Waking the bridge..." until the bridge answers (a second or two),
    then waits for "Bridge joining Wi-Fi..." before sending a question.
-4. After a wake, the Stamp **skips the SWD bring-up**: the calculator is
+5. After a wake, the Stamp **skips the SWD bring-up**: the calculator is
    running and its USART already works, and the bring-up would halt it.
+
+The wake log line counts wakes and how many had no traffic, with the battery
+voltage, e.g. "woke from idle sleep (12 wakes, 9 without traffic), battery
+3950 mV". A wake during a 30 s timer sleep can take up to 30 s to answer;
+the app's "Waking the bridge..." retries cover that.
 
 It never sleeps while USB power is present. Deep sleep still draws around
 1 mA (estimated, not measured) because the WS2812 LED and the camera's

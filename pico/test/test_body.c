@@ -121,12 +121,12 @@ int main(void) {
   /* 1. exact bytes for a tiny case */
   {
     const uint8_t img[] = { 0xFF, 0xD8, 0xFF, 0xD9 };
-    claude_body_params p = { "claude-opus-4-8", 1024, 1, "Hi \"x\"\n", 7, img, 4, "image/jpeg", NULL };
+    claude_body_params p = { "claude-opus-5-5", 1024, 1, "Hi \"x\"\n", 7, img, 4, "image/jpeg", NULL };
     sink_reset();
     claude_body_stream(&p, sink, NULL);
     g_sink[g_sink_len] = 0;
     const char *want =
-      "{\"model\":\"claude-opus-4-8\",\"max_tokens\":1024,\"stream\":true,"
+      "{\"model\":\"claude-opus-5-5\",\"max_tokens\":1024,\"stream\":true,"
       "\"messages\":[{\"role\":\"user\",\"content\":["
       "{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/jpeg\",\"data\":\"/9j/2Q==\"}},"
       "{\"type\":\"text\",\"text\":\"Hi \\\"x\\\"\\n\"}]}]}";
@@ -137,12 +137,12 @@ int main(void) {
 
   /* 1b. text-only form (no image): exact bytes */
   {
-    claude_body_params p = { "claude-opus-4-8", 256, 1, "2+2?", 4, NULL, 0, NULL, NULL };
+    claude_body_params p = { "claude-opus-5-5", 256, 1, "2+2?", 4, NULL, 0, NULL, NULL };
     sink_reset();
     claude_body_stream(&p, sink, NULL);
     g_sink[g_sink_len] = 0;
     const char *want =
-      "{\"model\":\"claude-opus-4-8\",\"max_tokens\":256,\"stream\":true,"
+      "{\"model\":\"claude-opus-5-5\",\"max_tokens\":256,\"stream\":true,"
       "\"messages\":[{\"role\":\"user\",\"content\":\"2+2?\"}]}";
     if (strcmp(g_sink, want) != 0) FAIL("text-only body:\n got  %s\n want %s", g_sink, want);
     else if (claude_body_length(&p) != strlen(want)) FAIL("text-only length");
@@ -179,10 +179,10 @@ int main(void) {
   /* 2. lengths across base64 tails, chunk boundaries and escaping */
   run_case("1-byte image", "m", 1, 0, "p", 1);
   run_case("2-byte image", "m", 9, 1, "p", 2);
-  run_case("chunk-boundary image", "claude-sonnet-4-5", 256, 1, "What is this?", 768);
+  run_case("chunk-boundary image", "claude-sonnet-5-5", 256, 1, "What is this?", 768);
   run_case("escapes in prompt+model", "we\"ird\\model", 2048, 1,
            "tab\there \"quoted\" back\\slash \x01\x1f ctrl\r\n caf\xc3\xa9", 1000);
-  run_case("150 KB image", "claude-opus-4-8", 1024, 1, "Solve question 3.", 150000);
+  run_case("150 KB image", "claude-opus-5-5", 1024, 1, "Solve question 3.", 150000);
 
   /* 3. json_escaped_len matches what is emitted */
   {

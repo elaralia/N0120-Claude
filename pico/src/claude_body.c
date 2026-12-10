@@ -72,7 +72,7 @@ static void em_escaped(emitter *e, const char *src, size_t len) {
 
 /* ---- fixed fragments ---- */
 static const char *model_of(const claude_body_params *p) {
-  return p->model ? p->model : "claude-opus-4-8";
+  return p->model ? p->model : "claude-opus-5-5";
 }
 static const char *media_of(const claude_body_params *p) {
   return p->media_type ? p->media_type : "image/jpeg";

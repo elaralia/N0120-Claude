@@ -3830,15 +3830,16 @@ index e21c79582..0f9e05a45 100644
  _apps_snapshots_declaration := $(foreach a,$(_apps_classes),$a::Snapshot m_snapshot$(subst :,,$a)Snapshot;)
 diff --git a/epsilon/apps/n0120_handoff.cpp b/epsilon/apps/n0120_handoff.cpp
 new file mode 100644
-index 000000000..6f189ae8a
+index 000000000..516f5ba1a
 --- /dev/null
 +++ b/epsilon/apps/n0120_handoff.cpp
-@@ -0,0 +1,157 @@
+@@ -0,0 +1,235 @@
 +#include "n0120_handoff.h"
 +
 +#include <apps/shared/continuous_function.h>
 +#include <apps/shared/continuous_function_store.h>
 +#include <apps/shared/global_store.h>
++#include <apps/solver/equation_store.h>
 +#include <poincare/exception_checkpoint.h>
 +#include <poincare/layout.h>
 +#include <stdint.h>
@@ -3864,6 +3865,12 @@ index 000000000..6f189ae8a
 +static size_t s_calculationsLength = 0;
 +static char s_graphs[1024];
 +static size_t s_graphsLength = 0;
++static char s_equations[512];
++static size_t s_equationsLength = 0;
++/* The Claude page of Notes: the last question and its answer. */
++static char s_answer[3072];
++static size_t s_answerLength = 0;
++static uint32_t s_answerGeneration = 0;
 +
 +static void append(char* buffer, size_t capacity, size_t* length,
 +                   const char* line, size_t n) {
@@ -3885,12 +3892,37 @@ index 000000000..6f189ae8a
 +    }
 +    const char* line = text + i;
 +    size_t n = end - i;
-+    if (n > 2 && line[1] == ' ') {
++    if (n >= 1 && line[0] == 'Q') {
++      // A new question: a new Claude page.
++      s_answerLength = 0;
++      s_answer[0] = 0;
++      s_answerGeneration++;
++      const char k_label[] = "Question: ";
++      append(s_answer, sizeof(s_answer), &s_answerLength, k_label,
++             sizeof(k_label) - 1);
++      s_answerLength--;  // continue on the same line
++      if (n > 2) {
++        append(s_answer, sizeof(s_answer), &s_answerLength, line + 2, n - 2);
++      } else {
++        s_answer[s_answerLength++] = '\n';
++        s_answer[s_answerLength] = 0;
++      }
++      append(s_answer, sizeof(s_answer), &s_answerLength, "", 0);
++    } else if (n >= 1 && line[0] == 'T') {
++      if (s_answerLength == 0) {
++        s_answerGeneration++;
++      }
++      append(s_answer, sizeof(s_answer), &s_answerLength,
++             n > 2 ? line + 2 : "", n > 2 ? n - 2 : 0);
++    } else if (n > 2 && line[1] == ' ') {
 +      if (line[0] == 'C') {
 +        append(s_calculations, sizeof(s_calculations), &s_calculationsLength,
 +               line + 2, n - 2);
 +      } else if (line[0] == 'G') {
 +        append(s_graphs, sizeof(s_graphs), &s_graphsLength, line + 2, n - 2);
++      } else if (line[0] == 'E') {
++        append(s_equations, sizeof(s_equations), &s_equationsLength, line + 2,
++               n - 2);
 +      }
 +    }
 +    i = end + 1;
@@ -3936,7 +3968,50 @@ index 000000000..6f189ae8a
 +#endif
 +}
 +
++/* The pending "E" lines replace the Equations list: they are one system. */
++static void ImportEquations() {
++  if (s_equationsLength == 0) {
++    return;
++  }
++  Solver::EquationStore::RemoveAll();
++  Solver::EquationStore store;
++  const char* line = s_equations;
++  while (*line) {
++    const char* nl = strchr(line, '\n');
++    size_t n = nl ? static_cast<size_t>(nl - line) : strlen(line);
++    char definition[256];
++    if (n >= sizeof(definition)) {
++      n = sizeof(definition) - 1;
++    }
++    memcpy(definition, line, n);
++    definition[n] = 0;
++    line += n + (nl ? 1 : 0);
++    if (store.numberOfModels() >= Solver::EquationStore::k_maxNumberOfEquations) {
++      break;
++    }
++    ExceptionCheckpoint ecp;
++    if (ExceptionRun(ecp)) {
++      Layout layout = Layout::Parse(definition);
++      if (layout.isUninitialized() ||
++          store.addEmptyModel() != Ion::Storage::Record::ErrorStatus::None) {
++        continue;
++      }
++      Ion::Storage::Record record =
++          store.recordAtIndex(store.numberOfModels() - 1);
++      Ion::Storage::Record::ErrorStatus error =
++          store.modelForRecord(record)->setContent(
++              layout, Shared::GlobalContextAccessor::Context());
++      if (error != Ion::Storage::Record::ErrorStatus::None) {
++        store.removeModel(record);
++      }
++    }
++  }
++  s_equationsLength = 0;
++  s_equations[0] = 0;
++}
++
 +void ImportGraphs() {
++  ImportEquations();
 +  if (s_graphsLength == 0) {
 +    return;
 +  }
@@ -3983,6 +4058,9 @@ index 000000000..6f189ae8a
 +
 +const char* PendingCalculations() { return s_calculations; }
 +
++const char* Answer() { return s_answer; }
++uint32_t AnswerGeneration() { return s_answerGeneration; }
++
 +void ClearCalculations() {
 +  s_calculationsLength = 0;
 +  s_calculations[0] = 0;
@@ -3993,11 +4071,13 @@ index 000000000..6f189ae8a
 +extern "C" void n0120_handoff_collect() { N0120Handoff::Collect(); }
 diff --git a/epsilon/apps/n0120_handoff.h b/epsilon/apps/n0120_handoff.h
 new file mode 100644
-index 000000000..cf7f7369f
+index 000000000..e293dbbe7
 --- /dev/null
 +++ b/epsilon/apps/n0120_handoff.h
-@@ -0,0 +1,25 @@
+@@ -0,0 +1,33 @@
 +#pragma once
++
++#include <stdint.h>
 +
 +/* N0120: results handed over by an external app (the Claude app's
 + * Calculator mode). Format: n0120_handoff_format.h. */
@@ -4010,12 +4090,18 @@ index 000000000..cf7f7369f
 + * N0120_HANDOFF environment variable, once. */
 +void Collect();
 +
-+/* Adds the pending "G" lines to Grapher. Needs the Poincare pool. */
++/* Adds the pending "G" lines to Grapher and puts the pending "E" lines in
++ * the Equations app (replacing its list). Needs the Poincare pool. */
 +void ImportGraphs();
 +
 +/* Pending "C" lines for the Calculation app, '\n'-separated ("" if none). */
 +const char* PendingCalculations();
 +void ClearCalculations();
++
++/* The last question and Claude's answer ("" if none), for Notes; the
++ * generation changes with each new answer. */
++const char* Answer();
++uint32_t AnswerGeneration();
 +
 +}  // namespace N0120Handoff
 +
@@ -4024,10 +4110,10 @@ index 000000000..cf7f7369f
 +extern "C" void n0120_handoff_collect();
 diff --git a/epsilon/apps/n0120_handoff_format.h b/epsilon/apps/n0120_handoff_format.h
 new file mode 100644
-index 000000000..4b196e47b
+index 000000000..193e1ab52
 --- /dev/null
 +++ b/epsilon/apps/n0120_handoff_format.h
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,48 @@
 +/* n0120_handoff.h — results an external app hands to the Calculation and
 + * Grapher apps of the N0120 custom Epsilon (epsilon-patches/).
 + *
@@ -4037,7 +4123,12 @@ index 000000000..4b196e47b
 + * text out before that RAM is reused:
 + *   - "G <function>" lines are added to Grapher straight away,
 + *   - "C <expression>" lines are pushed to the Calculation history the next
-+ *     time Calculation opens.
++ *     time Calculation opens,
++ *   - "E <equation>" lines replace the Equations app's list the next time
++ *     it opens (they are solved together, as one system),
++ *   - "Q <question>" and "T <text>" lines (the question and Claude's answer)
++ *     become the "Claude" page of Notes (Shift then Ans); a Q line starts a
++ *     new page.
 + * Lines are '\n'-separated, in Epsilon's text syntax (e.g. "C 2*sin(30)",
 + * "G y=x^2-3"). A stock Epsilon ignores the block.
 + *
@@ -4050,7 +4141,7 @@ index 000000000..4b196e47b
 +
 +#define N0120_HANDOFF_MAGIC0   0x4E314843u /* "CH1N" */
 +#define N0120_HANDOFF_MAGIC1   0xB1CEB7BCu /* ~MAGIC0 */
-+#define N0120_HANDOFF_TEXT_MAX 2048u
++#define N0120_HANDOFF_TEXT_MAX 4096u
 +
 +typedef struct {
 +  uint32_t magic0;
@@ -4073,10 +4164,10 @@ index 000000000..4b196e47b
 +#endif /* N0120_HANDOFF_H */
 diff --git a/epsilon/apps/n0120_notes.cpp b/epsilon/apps/n0120_notes.cpp
 new file mode 100644
-index 000000000..6743fc6ea
+index 000000000..7895d6d35
 --- /dev/null
 +++ b/epsilon/apps/n0120_notes.cpp
-@@ -0,0 +1,328 @@
+@@ -0,0 +1,356 @@
 +#include "n0120_notes.h"
 +
 +#include <escher/app.h>
@@ -4089,6 +4180,7 @@ index 000000000..6743fc6ea
 +#include <new>
 +
 +#include "exam_mode_manager.h"
++#include "n0120_handoff.h"
 +
 +using namespace Escher;
 +
@@ -4126,6 +4218,29 @@ index 000000000..6743fc6ea
 +/* The device build allows no static constructors, so the controller is
 + * built in place the first time the notes open. */
 +alignas(Controller) char s_controllerStorage[sizeof(Controller)];
++
++/* With an answer from the Claude app, the menu starts with a "Claude" page:
++ * the last question and Claude's answer. */
++constexpr int k_maxRootChildren = 24;
++Node s_rootChildren[k_maxRootChildren];
++Node s_root;
++
++const Node* Root() {
++  const char* answer = N0120Handoff::Answer();
++  if (!answer[0]) {
++    return &k_root;
++  }
++  int n = std::min<int>(k_root.numberOfChildren, k_maxRootChildren - 1);
++  s_rootChildren[0] = {"Claude: last answer", answer, nullptr, 0};
++  for (int i = 0; i < n; i++) {
++    s_rootChildren[i + 1] = k_root.children[i];
++  }
++  s_root = {k_root.title, nullptr, s_rootChildren,
++            static_cast<uint8_t>(n + 1)};
++  return &s_root;
++}
++
++uint32_t s_seenGeneration = 0;
 +Controller* s_controller = nullptr;
 +bool s_shiftArmed = false;
 +
@@ -4179,8 +4294,12 @@ index 000000000..6743fc6ea
 +}
 +
 +void Controller::open() {
-+  if (m_depth > k_maxDepth || m_path[0] != &k_root) {
-+    m_path[0] = &k_root;
++  const Node* root = Root();
++  uint32_t generation = N0120Handoff::AnswerGeneration();
++  if (m_depth > k_maxDepth || m_path[0] != root ||
++      generation != s_seenGeneration) {
++    s_seenGeneration = generation;
++    m_path[0] = root;
 +    m_depth = 0;
 +    m_selection[0] = 0;
 +    m_scroll = 0;
@@ -4407,7 +4526,7 @@ index 000000000..6743fc6ea
 +}  // namespace N0120Notes
 diff --git a/epsilon/apps/n0120_notes.h b/epsilon/apps/n0120_notes.h
 new file mode 100644
-index 000000000..f785fbb6a
+index 000000000..5531dd002
 --- /dev/null
 +++ b/epsilon/apps/n0120_notes.h
 @@ -0,0 +1,72 @@
@@ -4447,7 +4566,7 @@ index 000000000..f785fbb6a
 +  bool isOpen() const;
 +
 +  constexpr static int k_maxDepth = 4;
-+  constexpr static int k_maxLines = 160;
++  constexpr static int k_maxLines = 256;
 +
 + private:
 +  class ContentView : public Escher::View {
@@ -4485,10 +4604,10 @@ index 000000000..f785fbb6a
 +}  // namespace N0120Notes
 diff --git a/epsilon/apps/n0120_notes_data.cpp b/epsilon/apps/n0120_notes_data.cpp
 new file mode 100644
-index 000000000..9b69a4644
+index 000000000..fc3cd1c04
 --- /dev/null
 +++ b/epsilon/apps/n0120_notes_data.cpp
-@@ -0,0 +1,279 @@
+@@ -0,0 +1,280 @@
 +// Generated by epsilon-patches/notes/gen_notes.py from notes.txt.
 +// Edit notes.txt and regenerate; do not edit by hand.
 +
@@ -4616,6 +4735,7 @@ index 000000000..9b69a4644
 +  {"Geometric (FM)", "Number of trials to the first\nsuccess:\nP(X=r) = (1-p)^(r-1) p\nP(X > r) = (1-p)^r\nE(X) = 1/p\nVar(X) = (1-p)/p^2\nNegative binomial (r-th success):\nP(X=x) = (x-1)C(r-1) p^r (1-p)^(x-r)\nE(X) = r/p, Var(X) = r(1-p)/p^2", nullptr, 0},
 +  {"Discrete uniform and E, Var", "E(X) = Σ x P(X=x)\nE(X^2) = Σ x^2 P(X=x)\nVar(X) = E(X^2) - (E(X))^2\nE(aX+b) = aE(X) + b\nVar(aX+b) = a^2 Var(X)\nUniform on 1..n:\nE = (n+1)/2, Var = (n^2-1)/12\nContinuous (FM):\nE(X) = ∫ x f(x) dx\nF(x) = P(X ≤ x) = ∫ f", nullptr, 0},
 +  {"Sample mean (FM)", "X̅ ~ N(μ, σ^2/n)\nCentral limit theorem: X̅ is approximately normal for large n, whatever X's distribution.\nZ = (x̅ - μ)/(σ/√n)\nUnbiased estimate of σ^2:\ns^2 = Sxx/(n-1)", nullptr, 0},
++  {"Central limit theorem (FM)", "X1, X2, ..., Xn independent, same distribution, mean μ, variance σ^2. For large n (n ≥ 30 is the usual guide):\n X̅ ≈ N(μ, σ^2/n)\n X1+...+Xn ≈ N(nμ, nσ^2)\nTrue whatever X's distribution;\nexact for any n if X is normal.\nStandard error of the mean:\n σ/√n, or s/√n if σ is unknown\n and n is large.\nZ = (X̅ - μ)/(σ/√n) ≈ N(0,1)\nDiscrete X (Poisson, binomial):\nthe total is a whole number, so use a continuity correction:\nP(X1+...+Xn ≤ 20) ≈ P(Y < 20.5)\nExamples:\nX ~ Po(4), n = 50:\n X̅ ≈ N(4, 4/50)\nProportion of successes in n\ntrials: ≈ N(p, p(1-p)/n)\nConfidence interval for μ:\n x̅ ± z σ/√n\n 90%: z = 1.6449\n 95%: z = 1.96\n 99%: z = 2.5758\nCalculator: Distributions >\nNormal with μ and σ/√n (the standard deviation, not the variance).", nullptr, 0},
 +};
 +
 +constexpr Node k_nodes18[] = {
@@ -4644,7 +4764,7 @@ index 000000000..9b69a4644
 +constexpr Node k_nodes21[] = {
 +  {"Data", nullptr, k_nodes15, 4},
 +  {"Probability", nullptr, k_nodes16, 2},
-+  {"Distributions", nullptr, k_nodes17, 7},
++  {"Distributions", nullptr, k_nodes17, 8},
 +  {"Hypothesis testing", nullptr, k_nodes18, 5},
 +  {"Regression", nullptr, k_nodes19, 3},
 +  {"Large data set", nullptr, k_nodes20, 6},
@@ -5296,77 +5416,93 @@ index 31c34fb75..163c75952 100644
  }
  
 diff --git a/epsilon/apps/solver/i18n/base.de.i18n b/epsilon/apps/solver/i18n/base.de.i18n
-index 0a8b7e42f..11b42b6d1 100644
+index 0a8b7e42f..615ed6b99 100644
 --- a/epsilon/apps/solver/i18n/base.de.i18n
 +++ b/epsilon/apps/solver/i18n/base.de.i18n
 @@ -24,3 +24,5 @@ PredefinedVariablesUsedLeft = "Verwendete"
  PredefinedVariablesUsedRight = " vordefinierte Variablen"
  PredefinedVariablesIgnoredLeft = "Ignoriert"
  PredefinedVariablesIgnoredRight = " vordefinierte Variablen"
-+NumericSystemSolutions = "Numerisch gefunden, alle\nUnbekannten in -10..10.\nWeitere Lösungen möglich."
-+NoNumericSystemSolution = "Keine Lösung mit allen\nUnbekannten in -10..10."
++NumericSystemSolutions = "Unbekannte im Intervall\ngesucht. Es kann weitere\nLösungen geben."
++NoNumericSystemSolution = "Keine Lösung mit den\nUnbekannten im Intervall."
 diff --git a/epsilon/apps/solver/i18n/base.en.i18n b/epsilon/apps/solver/i18n/base.en.i18n
-index c51fe0958..fd0c177a1 100644
+index c51fe0958..242157489 100644
 --- a/epsilon/apps/solver/i18n/base.en.i18n
 +++ b/epsilon/apps/solver/i18n/base.en.i18n
 @@ -24,3 +24,5 @@ PredefinedVariablesUsedLeft = "Used "
  PredefinedVariablesUsedRight = "predefined variables"
  PredefinedVariablesIgnoredLeft = "Ignored"
  PredefinedVariablesIgnoredRight = " predefined variables"
-+NumericSystemSolutions = "Found numerically with\nall unknowns in -10..10.\nMore solutions may exist."
-+NoNumericSystemSolution = "No solution found with\nall unknowns in -10..10."
++NumericSystemSolutions = "Unknowns searched in the\ninterval. More solutions\nmay exist."
++NoNumericSystemSolution = "No solution found with\nunknowns in the interval."
 diff --git a/epsilon/apps/solver/i18n/base.es.i18n b/epsilon/apps/solver/i18n/base.es.i18n
-index 8af315656..afdb9343e 100644
+index 8af315656..f7a6d317f 100644
 --- a/epsilon/apps/solver/i18n/base.es.i18n
 +++ b/epsilon/apps/solver/i18n/base.es.i18n
 @@ -24,3 +24,5 @@ PredefinedVariablesUsedLeft = "Variables"
  PredefinedVariablesUsedRight = " predefinidas utilizadas"
  PredefinedVariablesIgnoredLeft = "Variables"
  PredefinedVariablesIgnoredRight = " predefinidas ignoradas"
-+NumericSystemSolutions = "Halladas numéricamente,\nincógnitas en -10..10.\nPuede haber otras."
-+NoNumericSystemSolution = "Sin solución con las\nincógnitas en -10..10."
++NumericSystemSolutions = "Incógnitas buscadas en el\nintervalo. Puede haber\nmás soluciones."
++NoNumericSystemSolution = "Ninguna solución con las\nincógnitas en el intervalo."
 diff --git a/epsilon/apps/solver/i18n/base.fr.i18n b/epsilon/apps/solver/i18n/base.fr.i18n
-index a54f900a9..a25447d2d 100644
+index a54f900a9..ff9f0353c 100644
 --- a/epsilon/apps/solver/i18n/base.fr.i18n
 +++ b/epsilon/apps/solver/i18n/base.fr.i18n
 @@ -24,3 +24,5 @@ PredefinedVariablesUsedLeft = "Variable"
  PredefinedVariablesUsedRight = "s prédéfinies utilisées"
  PredefinedVariablesIgnoredLeft = "Variable"
  PredefinedVariablesIgnoredRight = "s prédéfinies ignorées"
-+NumericSystemSolutions = "Trouvées numériquement,\ninconnues dans -10..10.\nD'autres peuvent exister."
-+NoNumericSystemSolution = "Aucune solution avec les\ninconnues dans -10..10."
++NumericSystemSolutions = "Inconnues cherchées dans\nl'intervalle. D'autres\nsolutions peuvent exister."
++NoNumericSystemSolution = "Aucune solution avec les\ninconnues dans l'intervalle."
 diff --git a/epsilon/apps/solver/i18n/base.it.i18n b/epsilon/apps/solver/i18n/base.it.i18n
-index 8291af3ff..6eeb344da 100644
+index 8291af3ff..fd83bbccb 100644
 --- a/epsilon/apps/solver/i18n/base.it.i18n
 +++ b/epsilon/apps/solver/i18n/base.it.i18n
 @@ -24,3 +24,5 @@ PredefinedVariablesUsedLeft = "Variabili"
  PredefinedVariablesUsedRight = " predefinite utilizzate"
  PredefinedVariablesIgnoredLeft = "Variabil"
  PredefinedVariablesIgnoredRight = "i predefinite ignorate"
-+NumericSystemSolutions = "Trovate numericamente,\nincognite in -10..10.\nPossono essercene altre."
-+NoNumericSystemSolution = "Nessuna soluzione con le\nincognite in -10..10."
++NumericSystemSolutions = "Incognite cercate\nnell'intervallo. Potrebbero\nesserci altre soluzioni."
++NoNumericSystemSolution = "Nessuna soluzione con le\nincognite nell'intervallo."
 diff --git a/epsilon/apps/solver/i18n/base.nl.i18n b/epsilon/apps/solver/i18n/base.nl.i18n
-index f7f614c82..c02b65101 100644
+index f7f614c82..d5379dc5a 100644
 --- a/epsilon/apps/solver/i18n/base.nl.i18n
 +++ b/epsilon/apps/solver/i18n/base.nl.i18n
 @@ -24,3 +24,5 @@ PredefinedVariablesUsedLeft = "Gebruikte "
  PredefinedVariablesUsedRight = "opgeslagen variabelen"
  PredefinedVariablesIgnoredLeft = "Genegeerde"
  PredefinedVariablesIgnoredRight = " opgeslagen variabelen"
-+NumericSystemSolutions = "Numeriek gevonden, alle\nonbekenden in -10..10.\nEr kunnen er meer zijn."
-+NoNumericSystemSolution = "Geen oplossing met alle\nonbekenden in -10..10."
++NumericSystemSolutions = "Onbekenden gezocht in het\ninterval. Er kunnen meer\noplossingen zijn."
++NoNumericSystemSolution = "Geen oplossing met de\nonbekenden in het interval."
 diff --git a/epsilon/apps/solver/i18n/base.pt.i18n b/epsilon/apps/solver/i18n/base.pt.i18n
-index 818c01cae..8f0fc558b 100644
+index 818c01cae..68be68e2c 100644
 --- a/epsilon/apps/solver/i18n/base.pt.i18n
 +++ b/epsilon/apps/solver/i18n/base.pt.i18n
 @@ -24,3 +24,5 @@ PredefinedVariablesUsedLeft = "Variáveis "
  PredefinedVariablesUsedRight = "pré-definidas utilizadas"
  PredefinedVariablesIgnoredLeft = "Variáveis"
  PredefinedVariablesIgnoredRight = " pré-definidas ignoradas"
-+NumericSystemSolutions = "Achadas numericamente,\nincógnitas em -10..10.\nPodem existir outras."
-+NoNumericSystemSolution = "Nenhuma solução com as\nincógnitas em -10..10."
++NumericSystemSolutions = "Incógnitas procuradas no\nintervalo. Pode haver\nmais soluções."
++NoNumericSystemSolution = "Nenhuma solução com as\nincógnitas no intervalo."
+diff --git a/epsilon/apps/solver/list_controller.cpp b/epsilon/apps/solver/list_controller.cpp
+index 41248782b..f30894446 100644
+--- a/epsilon/apps/solver/list_controller.cpp
++++ b/epsilon/apps/solver/list_controller.cpp
+@@ -229,8 +229,9 @@ void ListController::resolveEquations() {
+       }
+       default: {
+         assert(e == Error::NoError || e == Error::RequireApproximateSolution);
+-        App::app()->openSolutionsController(e ==
+-                                            Error::RequireApproximateSolution);
++        App::app()->openSolutionsController(
++            e == Error::RequireApproximateSolution ||
++            App::app()->system()->numericSetSize() > 0);
+       }
+     }
+   } else {
 diff --git a/epsilon/apps/solver/solutions_controller.cpp b/epsilon/apps/solver/solutions_controller.cpp
-index 107cfe9b7..42128c18d 100644
+index 107cfe9b7..7bec64f87 100644
 --- a/epsilon/apps/solver/solutions_controller.cpp
 +++ b/epsilon/apps/solver/solutions_controller.cpp
 @@ -216,7 +216,12 @@ void SolutionsController::viewWillAppear() {
@@ -5404,6 +5540,18 @@ index 107cfe9b7..42128c18d 100644
            SystemOfEquations::SolvingMethod::LinearSystem) {
          /* The system has more than one variable: the cell text is the
           * variable name */
+@@ -574,8 +591,10 @@ void SolutionsController::selectIntervalButton() {
+ }
+ 
+ bool SolutionsController::solutionsAreApproximate() const {
++  // N0120: a numerically solved system also has a Search interval button.
+   return App::app()->system()->solvingMethod() ==
+-         SystemOfEquations::SolvingMethod::GeneralMonovariable;
++             SystemOfEquations::SolvingMethod::GeneralMonovariable ||
++         App::app()->system()->numericSetSize() > 0;
+ }
+ 
+ int SolutionsController::definedVariablesMessageRow() const {
 diff --git a/epsilon/apps/solver/solutions_controller.h b/epsilon/apps/solver/solutions_controller.h
 index 49ae7e5bf..03518801c 100644
 --- a/epsilon/apps/solver/solutions_controller.h
@@ -5418,10 +5566,41 @@ index 49ae7e5bf..03518801c 100644
    static_assert(
        k_maxNumberOfVisibleCells <=
 diff --git a/epsilon/apps/solver/system_of_equations.cpp b/epsilon/apps/solver/system_of_equations.cpp
-index 6fb4e5e13..3f6bb342b 100644
+index 6fb4e5e13..d4f7eb9dd 100644
 --- a/epsilon/apps/solver/system_of_equations.cpp
 +++ b/epsilon/apps/solver/system_of_equations.cpp
-@@ -38,6 +38,7 @@ UserExpression equationList(const EquationStore* store) {
+@@ -3,7 +3,9 @@
+ #include <apps/constant.h>
+ #include <apps/exam_mode_manager.h>
+ #include <apps/global_preferences.h>
++#include <apps/shared/global_store.h>
+ #include <apps/shared/poincare_helpers.h>
++#include <poincare/helpers/symbol_pool.h>
+ #include <omg/print.h>
+ #include <poincare/cas.h>
+ #include <poincare/equation_solver/equation_solver_pool.h>
+@@ -26,6 +28,20 @@ using namespace Shared;
+ 
+ namespace Solver {
+ 
++/* N0120: when there is more than one, the solutions are also stored as the
++ * list "sol", which any app can use (sol(1), sum(sol)...). A solve with
++ * fewer than two removes it. */
++static void StoreSolutionList(std::span<UserExpression> values) {
++  constexpr const char* k_name = "sol";
++  Ion::Storage::Record(k_name, Ion::Storage::listExtension).destroy();
++  if (values.size() < 2) {
++    return;
++  }
++  GlobalContextAccessor::Store().setExpressionForUserNamed(
++      UserExpression::BuildListOfExpressions(values),
++      SymbolHelper::BuildSymbol(k_name));
++}
++
+ UserExpression equationList(const EquationStore* store) {
+   OMG::StaticVector<UserExpression, EquationStore::k_maxNumberOfEquations>
+       expressions;
+@@ -38,15 +54,22 @@ UserExpression equationList(const EquationStore* store) {
  SystemOfEquations::Error SystemOfEquations::exactSolve(
      const Poincare::SymbolContext& symbolContext) {
    m_wasInterrupted = false;
@@ -5429,19 +5608,67 @@ index 6fb4e5e13..3f6bb342b 100644
    m_equationMetadata.unknownVariables.clear();
    m_equationMetadata.definedVariables.clear();
  
-@@ -57,6 +58,11 @@ SystemOfEquations::Error SystemOfEquations::exactSolve(
+   UserExpression eqList = equationList(m_store);
++  /* N0120: complex solutions too (x^2+1=0 gives ±i), even when the
++   * calculator is set to real results. */
++  ComplexFormat complexFormat =
++      GlobalPreferences::SharedGlobalPreferences()->complexFormat();
++  if (complexFormat == ComplexFormat::Real) {
++    complexFormat = ComplexFormat::Cartesian;
++  }
+   EquationSolver::SolverResult result = EquationSolver::ExactSolveAdaptive(
+       eqList,
+       {
+-          .m_complexFormat =
+-              GlobalPreferences::SharedGlobalPreferences()->complexFormat(),
++          .m_complexFormat = complexFormat,
+           .m_angleUnit =
+               GlobalPreferences::SharedGlobalPreferences()->angleUnit(),
+           .m_context = symbolContext,
+@@ -57,6 +80,14 @@ SystemOfEquations::Error SystemOfEquations::exactSolve(
    m_equationMetadata = result.equationMetadata;
    Error error = result.error;
  
 +  if (error == Error::NonLinearSystem) {
-+    // N0120: solve it numerically instead.
++    /* N0120: solve it numerically instead, each unknown searched in the
++     * interval (-10..10 unless the user sets one with Search interval). */
++    resetSolvingRanges();
++    useAutoSolvingRange();
 +    return numericallySolveSystem(eqList, symbolContext);
 +  }
 +
    if (error == Error::NoError) {
      assert(!exactSolutionList.isUninitialized() && exactSolutionList.isList());
      m_numberOfSolutions = 0;  // Reset number of solutions
-@@ -83,6 +89,37 @@ SystemOfEquations::Error SystemOfEquations::exactSolve(
+@@ -68,14 +99,27 @@ SystemOfEquations::Error SystemOfEquations::exactSolve(
+                 exactSolutionList.numberOfChildren()));
+ 
+     size_t nSolutions = exactSolutionList.numberOfChildren();
++    OMG::StaticVector<UserExpression, k_maxNumberOfExactSolutions> values;
++    /* A polynomial's last entry is its discriminant; formal solutions hold
++     * parameters: neither goes in the list. */
++    size_t nValues =
++        m_solutionMetadata.solutionType == SolutionType::Formal ? 0
++        : m_solutionMetadata.solvingMethod ==
++                SolvingMethod::PolynomialMonovariable
++            ? (nSolutions > 0 ? nSolutions - 1 : 0)
++            : nSolutions;
+     for (size_t i = 0; i < nSolutions; i++) {
+       UserExpression approximate = UserExpression();
+       if (hasApproximateSolutions) {
+         approximate = approximateSolutionList.cloneChildAtIndex(i);
+       }
+       UserExpression exact = exactSolutionList.cloneChildAtIndex(i);
++      if (i < nValues && values.size() < values.capacity()) {
++        values.push(exact);
++      }
+       registerExactSolution(exact, approximate, symbolContext);
+     }
++    StoreSolutionList(values.span());
+   } else {
+     assert(exactSolutionList.isUninitialized() &&
+            approximateSolutionList.isUninitialized());
+@@ -83,6 +127,45 @@ SystemOfEquations::Error SystemOfEquations::exactSolve(
    return error;
  }
  
@@ -5456,7 +5683,12 @@ index 6fb4e5e13..3f6bb342b 100644
 +              GlobalPreferences::SharedGlobalPreferences()->angleUnit(),
 +          .m_context = symbolContext,
 +      },
-+      k_fallbackRange, k_maxNumberOfSolutions);
++      m_isUsingAutoSolvingRange ? k_fallbackRange : m_approximateSolvingRange,
++      k_maxNumberOfSolutions);
++  m_memoizedAutoSolvingRange = k_fallbackRange;
++  if (m_isUsingAutoSolvingRange) {
++    m_approximateSolvingRange = k_fallbackRange;
++  }
 +  if (result.error != Error::NoError) {
 +    return result.error;
 +  }
@@ -5466,19 +5698,54 @@ index 6fb4e5e13..3f6bb342b 100644
 +  m_numberOfSolutions = 0;
 +  UserExpression values = result.approximateSolutionList;
 +  int n = values.numberOfChildren();
++  OMG::StaticVector<UserExpression, k_maxNumberOfSolutions> stored;
 +  for (int i = 0; i < n && m_numberOfSolutions < k_maxNumberOfSolutions;
 +       i++) {
 +    UserExpression value = values.cloneChildAtIndex(i);
++    stored.push(value);
 +    m_solutions[m_numberOfSolutions++] =
 +        Solution(Layout(), PoincareHelpers::CreateLayout(value, symbolContext),
 +                 value.approximateToRealScalar<double>(), false);
 +  }
++  StoreSolutionList(stored.span());
 +  return Error::NoError;
 +}
 +
  void SystemOfEquations::setApproximateSolvingRange(
      Poincare::Range1D<double> approximateSolvingRange) {
    m_isUsingAutoSolvingRange = false;
+@@ -101,6 +184,15 @@ void SystemOfEquations::cancelApproximateSolve() {
+ }
+ 
+ void SystemOfEquations::approximateSolve(const SymbolContext& symbolContext) {
++  if (m_numericSetSize > 0) {
++    // N0120: a non-linear system, solved again in the new interval.
++    m_wasInterrupted = false;
++    if (numericallySolveSystem(equationList(m_store), symbolContext) !=
++        Error::NoError) {
++      m_numberOfSolutions = 0;
++    }
++    return;
++  }
+   assert(m_store->numberOfDefinedModels() == 1);
+   m_wasInterrupted = false;
+   UserExpression eqList = equationList(m_store);
+@@ -144,12 +236,15 @@ void SystemOfEquations::approximateSolve(const SymbolContext& symbolContext) {
+   // Update member variables for LinearSystem
+   m_numberOfSolutions = result.approximateSolutionList.numberOfChildren();
+   // Copy solutions
++  OMG::StaticVector<UserExpression, k_maxNumberOfSolutions> stored;
+   for (size_t i = 0; i < m_numberOfSolutions; i++) {
+     double solution = result.approximateSolutionList.cloneChildAtIndex(i)
+                           .approximateToRealScalar<double>();
+     m_solutions[i] =
+         Solution(Poincare::Layout(), Poincare::Layout(), solution, false);
++    stored.push(UserExpression::Builder<double>(solution));
+   }
++  StoreSolutionList(stored.span());
+ }
+ 
+ void SystemOfEquations::tidy(PoolObject* treePoolCursor) {
 diff --git a/epsilon/apps/solver/system_of_equations.h b/epsilon/apps/solver/system_of_equations.h
 index e2b6a52ee..3edcb9f37 100644
 --- a/epsilon/apps/solver/system_of_equations.h
@@ -6144,6 +6411,63 @@ index c6adfdcd0..afcea5a28 100644
    ion_main(0, nullptr);
    abort();
  }
+diff --git a/shared/kandinsky/fonts/rasterizer.c b/shared/kandinsky/fonts/rasterizer.c
+index e3f38261b..892d9043f 100644
+--- a/shared/kandinsky/fonts/rasterizer.c
++++ b/shared/kandinsky/fonts/rasterizer.c
+@@ -7,6 +7,8 @@
+ 
+ #include "../../omg/src/external/lz4/lz4hc.h"
+ 
++static int g_squeezeShift = 0;
++
+ int main(int argc, char* argv[]) {
+   checkInputs(argc, argv);
+ 
+@@ -38,6 +40,18 @@ int main(int argc, char* argv[]) {
+          "Computing bounds");
+ 
+   int glyphWidth = maxWidth;
++  /* N0120-Claude: a packed width below the font's own tightens the letter
++   * spacing: each glyph moves left by half the difference (never past the
++   * cell's left edge) and the few that still overflow lose their last
++   * columns. */
++  if (packedGlyphWidth > 0 && packedGlyphWidth < glyphWidth) {
++    g_squeezeShift = (glyphWidth - packedGlyphWidth + 1) / 2;
++    for (int i = 0; i < glyphWidthsLength - 1; i++) {
++      int w = glyphWidths[i] - (glyphWidth - packedGlyphWidth);
++      glyphWidths[i] = w < 1 ? 1 : (w > packedGlyphWidth ? packedGlyphWidth : w);
++    }
++    glyphWidth = packedGlyphWidth;
++  }
+   int glyphHeight = maxAboveBaseline + maxBelowBaseline;
+   if (packedGlyphHeight > glyphHeight) {
+     maxAboveBaseline += packedGlyphHeight - glyphHeight;
+@@ -123,6 +137,7 @@ void checkInputs(int argc, char* argv[]) {
+   }
+ }
+ 
++
+ void initTTF(FT_Library* library, FT_Face* face, const char* fontFile,
+              int requestedGlyphWidth, int requestedGlyphHeight) {
+   ENSURE(!FT_Init_FreeType(library), "Initializing library");
+@@ -320,6 +335,16 @@ void drawGlyphOnBuffer(FT_GlyphSlot glyph, int glyphWidth, int glyphHeight,
+                        int maxAboveBaseline, uint8_t* glyphBuffer,
+                        int sizeOfUncompressedGlyphBuffer,
+                        int grayscaleBitsPerPixel) {
++  if (g_squeezeShift > 0 && glyph->bitmap.width > 0) {
++    int left = glyph->bitmap_left - g_squeezeShift;
++    if (left + (int)glyph->bitmap.width > glyphWidth) {
++      left = glyphWidth - (int)glyph->bitmap.width;
++    }
++    if (left < 0) {
++      left = glyph->bitmap_left < 0 ? glyph->bitmap_left : 0;
++    }
++    glyph->bitmap_left = left;
++  }
+   int bitmap_right = glyph->bitmap_left + glyph->bitmap.width;
+   int bitmap_top = maxAboveBaseline - glyph->bitmap_top;
+   int bitmap_bottom = bitmap_top + glyph->bitmap.rows;
 diff --git a/shared/kandinsky/include/kandinsky/font.h b/shared/kandinsky/include/kandinsky/font.h
 index 4fecd7531..a6844c153 100644
 --- a/shared/kandinsky/include/kandinsky/font.h
@@ -6163,7 +6487,7 @@ index 4fecd7531..a6844c153 100644
   private:
  #if KANDINSKY_FONT_LARGE_FONT
 diff --git a/shared/kandinsky/module.mak b/shared/kandinsky/module.mak
-index 2b31d51bd..73f3d3d75 100644
+index 2b31d51bd..3432bd84b 100644
 --- a/shared/kandinsky/module.mak
 +++ b/shared/kandinsky/module.mak
 @@ -76,7 +76,7 @@ $(_kandinsky_rasterizer): TOOLS_LDFLAGS += $(_ldflags_kandinsky_rasterizer)
@@ -6175,18 +6499,19 @@ index 2b31d51bd..73f3d3d75 100644
  	$$(call rule_label,RASTER)
  	$(_kandinsky_rasterizer) \
  		$$< \
-@@ -97,8 +97,14 @@ endef
+@@ -97,8 +97,15 @@ endef
  ifeq ($(KANDINSKY_font_variant),epsilon)
  SFLAGS_kandinsky += -DKANDINSKY_FONT_LARGE_FONT=1 -DKANDINSKY_FONT_COMPRESS=1
  TOOLS_CFLAGS += -DKANDINSKY_FONT_COMPRESS=1
 -$(call raster_font,SmallFont,12,7,14)
 -$(call raster_font,LargeFont,16,10,18)
 +# N0120-Claude: both fonts are bigger. Small text uses the large typeface at
-+# 19 pt in 12x23 cells (stock: small typeface, 12 pt, 7x14) and large text
-+# uses it at 25 pt in 17x30 cells (stock: 16 pt, 10x18). Each setting is
++# 19 pt in 11x24 cells (stock: small typeface, 12 pt, 7x14) and large text
++# uses it at 25 pt in 16x30 cells (stock: 16 pt, 10x18); cells narrower than the
++# typeface's own tighten the letter spacing (rasterizer.c). Each setting is
 +# "<size> <width> <height> <typeface>".
-+N0120_SMALL_FONT ?= 19 12 23 LargeFont
-+N0120_LARGE_FONT ?= 25 17 30 LargeFont
++N0120_SMALL_FONT ?= 19 11 24 LargeFont
++N0120_LARGE_FONT ?= 25 16 30 LargeFont
 +$(call raster_font,SmallFont,$(word 1,$(N0120_SMALL_FONT)),$(word 2,$(N0120_SMALL_FONT)),$(word 3,$(N0120_SMALL_FONT)),$(word 4,$(N0120_SMALL_FONT)))
 +$(call raster_font,LargeFont,$(word 1,$(N0120_LARGE_FONT)),$(word 2,$(N0120_LARGE_FONT)),$(word 3,$(N0120_LARGE_FONT)),$(word 4,$(N0120_LARGE_FONT)))
  endif

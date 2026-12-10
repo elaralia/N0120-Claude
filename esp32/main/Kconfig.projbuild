@@ -35,11 +35,14 @@ menu "Claude bridge (Stamp-S3Bat)"
             Wi-Fi to reconnect. A photo waiting to be sent is held again
             from Photos on waking. Waking skips the SWD
             bring-up, which would halt the running calculator. Never sleeps
-            while USB power is in.
+            while USB power is in. A wake that brings no frame within 2.5 s
+            (noise on the line while the calculator is off) goes straight back
+            to sleep without starting Wi-Fi or the camera; after three in a
+            row the line is ignored for 30 s.
 
     config BRIDGE_IDLE_SLEEP_S
         int "Seconds without calculator traffic before deep sleep"
-        default 120
+        default 60
         range 10 3600
         depends on BRIDGE_IDLE_SLEEP
 

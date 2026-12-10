@@ -10,18 +10,20 @@ these things:
    Reset calculator** still deletes them, and exam mode still hides them.
    An unofficial userland can't start exam mode at all, so exams are not
    affected.
-2. **Bigger text, in both sizes.** Small text goes from 7x14 to 12x23
-   pixels and large text from 10x18 to 17x30, so large text is still clearly
+2. **Bigger text, in both sizes.** Small text goes from 7x14 to 11x24
+   pixels and large text from 10x18 to 16x30, so large text is still clearly
    larger than small. Both use Epsilon's large typeface, rasterized at 19 pt
-   and 25 pt. (16 pixels wide isn't possible with that typeface: it jumps
-   from 15 to 17.) To make room:
+   and 25 pt into a cell narrower than the typeface's natural advance; the
+   rasterizer (`shared/kandinsky/fonts/rasterizer.c`) shifts each glyph left
+   to stay centred and tightens the spacing to match, so letters don't sit
+   too far apart. To make room:
    - title bars, button rows and small table cells grow to fit the taller
      small text;
    - the home screen has 2 columns of larger icons instead of 3, so app
      names such as "Distributions" fit under their icons;
    - a text area holds at most 1900 characters on a line (was 3000), so a
      full line still fits in Epsilon's 16-bit coordinates.
-   External apps get the 12x23 font when they ask for small text; the Claude
+   External apps get the 11x24 font when they ask for small text; the Claude
    app measures the font and copes.
 3. **Distributions: intervals with one bound fixed.** In
    P(a ≤ X ≤ b) = p, typing p used to always give an interval centred on the
@@ -34,15 +36,19 @@ these things:
    goes back to the central interval. If p is more than the fixed bound
    allows, the other bound becomes ∞ and p shows the most it can be.
 4. **Results from the Claude app.** In the Claude app's Calculator mode,
-   Claude lists the calculations it used as `C` lines and any graphs as `G`
-   lines. The app keeps them in a block in its RAM
+   Claude lists the calculations it used as `C` lines, any graphs as `G`
+   lines and any equations or systems as `E` lines, with the question (`Q`)
+   and its worked answer (`T` lines). The app keeps them in a block in its RAM
    (`shared/n0120_handoff.h`); when you leave the app, with Back or Home,
    the userland copies the block out before that RAM is reused
    (`apps/n0120_handoff.cpp`, called from `switchToExternalApp` and, for
    Home, from Poincare's pool rollback). Graphs are added to Grapher at once
    and calculations are run in Calculation the next time it opens, exactly
    as if they had been typed; lines Epsilon can't parse or plot are
-   skipped. Other apps can use the same block.
+   skipped. `E` lines replace the equation list in Equations. The question
+   and answer appear in Notes (Shift then Ans) as "Claude: last answer", so
+   the steps stay readable while you follow them in the other apps. Other
+   apps can use the same block.
 5. **Home screen order for A-level Maths and Further Maths.** Calculation,
    Grapher, Equations, Distributions, Claude, Algebra, Statistics,
    Inference, Regression, Sequences, Photos, xkcd, Python, Finance,
@@ -81,13 +87,22 @@ these things:
    (anything non-linear, such as x²+y²=25 and y=x+1), it now solves it
    numerically: up to 3 unknowns, by Gauss-Newton from a grid of starting
    points with every unknown in −10..10, and lists every solution it finds.
-   The screen says the results are numerical and that more may exist.
+   The screen says the results are numerical and that more may exist, and
+   the **Search interval** button above them changes the range searched
+   (as for a single equation solved numerically).
+   - **Complex roots** are listed even when the complex format setting is
+     Real: x²+1=0 gives x = −i and x = i (shown as a + bi).
+   - **A shared list of solutions.** When there are 2 or more solutions
+     (exact, numerical or a system's), their values are stored in the list
+     `sol`, so `sol(1)`, `sum(sol)` and so on work in Calculation, Grapher
+     and elsewhere. With one solution or none, `sol` is deleted.
 9. **Notes: a formula sheet on Shift then Ans.** In any app, press Shift
    then Ans to open the notes and the same again (or Back at the top) to
    close them. Menus cover Pure maths, Mechanics, Statistics (with the
    Edexcel large data set: stations, variables, units, the Beaufort scale
    and exam tips, plus notes on the other boards), Further maths and
-   Physics. Up/Down move, OK or Right opens and pages down, Back or Left
+   Physics (Statistics > Distributions includes the central limit theorem).
+   Up/Down move, OK or Right opens and pages down, Back or Left
    goes up. The text lives in `notes/notes.txt` (`#` headings make the
    menus); `build.sh` turns it into `apps/n0120_notes_data.cpp` with
    `notes/gen_notes.py`, which stops on any character the calculator font
@@ -133,8 +148,9 @@ and python3; the Python packages go in a venv in `.venv/`.
 The external-apps flash area matches the official 25.2.0 userland:
 `0x90180000` in slot A, `0x90580000` in slot B. (The first version of this
 patch, with one 12x23 font, put it 64 KiB earlier.) External apps get about
-4 KB less RAM than on the official userland (146 KB instead of 150 KB),
-because the userland holds the handed-over results and the notes screen;
+10 KB less RAM than on the official userland (140 KB instead of 150 KB),
+because the userland holds the handed-over results, Claude's last answer
+and the notes screen;
 `nwlink` reads the range from the calculator when it installs an app.
 
 ## Flash
