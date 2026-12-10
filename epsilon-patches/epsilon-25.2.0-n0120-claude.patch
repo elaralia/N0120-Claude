@@ -2413,7 +2413,7 @@ index 710e73221..a546ec617 100644
      m_calculationCells[i].setEditable(!notEditable);
    }
 diff --git a/epsilon/apps/distributions/controllers/distribution_controller.cpp b/epsilon/apps/distributions/controllers/distribution_controller.cpp
-index 5f8d050a7..ad1615cf2 100644
+index 5f8d050a7..d32461ee8 100644
 --- a/epsilon/apps/distributions/controllers/distribution_controller.cpp
 +++ b/epsilon/apps/distributions/controllers/distribution_controller.cpp
 @@ -11,6 +11,7 @@
@@ -2424,7 +2424,7 @@ index 5f8d050a7..ad1615cf2 100644
  #include "../images/normal_icon.h"
  #include "../images/poisson_icon.h"
  #include "../images/student_icon.h"
-@@ -32,6 +33,8 @@ DistributionController::DistributionController(
+@@ -32,13 +33,27 @@ DistributionController::DistributionController(
    for (int i = 0; i < k_numberOfCells; ++i) {
      m_cells[i].subLabel()->setGlyphFormat(
          GlyphsView::FormatForWidgetType(CellWidget::Type::Label));
@@ -2433,7 +2433,27 @@ index 5f8d050a7..ad1615cf2 100644
    }
    // Init selection
    selectRow(0);
-@@ -65,6 +68,7 @@ constexpr I18n::Message sMessages[] = {
+ }
+ 
++// N0120: displayed order. Negative binomial sits under Binomial; the rest
++// keep Epsilon's order. Entries are Poincare::Distribution::Type values.
++constexpr int k_rowToType[] = {0, 10, 1, 2, 3, 4, 5, 6, 7, 8, 9};
++constexpr int k_rows = sizeof(k_rowToType) / sizeof(k_rowToType[0]);
++
++static int RowForType(int type) {
++  for (int r = 0; r < k_rows; r++) {
++    if (k_rowToType[r] == type) return r;
++  }
++  return 0;
++}
++
+ void DistributionController::stackOpenPage(Escher::ViewController* nextPage) {
+-  selectRow(static_cast<int>(m_distribution->type()));
++  selectRow(RowForType(static_cast<int>(m_distribution->type())));
+   ViewController::stackOpenPage(nextPage);
+ }
+ 
+@@ -65,19 +80,22 @@ constexpr I18n::Message sMessages[] = {
      I18n::Message::ChiSquare,   I18n::Message::Student,
      I18n::Message::Geometric,   I18n::Message::Hypergeometric,
      I18n::Message::Poisson,     I18n::Message::Fisher,
@@ -2441,16 +2461,35 @@ index 5f8d050a7..ad1615cf2 100644
  };
  
  void DistributionController::fillCellForRow(HighlightCell* cell, int row) {
-@@ -76,6 +80,7 @@ void DistributionController::fillCellForRow(HighlightCell* cell, int row) {
+   DistributionCell* myCell = static_cast<DistributionCell*>(cell);
+-  myCell->subLabel()->setMessage(sMessages[row]);
++  int type = k_rowToType[row];
++  myCell->subLabel()->setMessage(sMessages[type]);
+   const Image* images[k_totalNumberOfModels] = {
+       ImageStore::BinomialIcon,    ImageStore::UniformIcon,
+       ImageStore::ExponentialIcon, ImageStore::NormalIcon,
        ImageStore::ChiSquaredIcon,  ImageStore::StudentIcon,
        ImageStore::GeometricIcon,   ImageStore::HypergeometricIcon,
        ImageStore::PoissonIcon,     ImageStore::FisherIcon,
 +      ImageStore::NegativeBinomialIcon,
    };
-   myCell->label()->setImage(images[row]);
+-  myCell->label()->setImage(images[row]);
++  myCell->label()->setImage(images[type]);
    myCell->reloadCell();
+ }
+ 
+@@ -88,7 +106,8 @@ KDCoordinate DistributionController::defaultRowHeight() {
+ 
+ void DistributionController::setDistributionAccordingToIndex(int index) {
+   if (Distribution::Initialize(
+-          m_distribution, static_cast<Poincare::Distribution::Type>(index))) {
++          m_distribution,
++          static_cast<Poincare::Distribution::Type>(k_rowToType[index]))) {
+     m_parametersController->reinitCalculation();
+   }
+ }
 diff --git a/epsilon/apps/distributions/controllers/distribution_controller.h b/epsilon/apps/distributions/controllers/distribution_controller.h
-index d2c6aa9ad..f04c96403 100644
+index d2c6aa9ad..0fcfcb23e 100644
 --- a/epsilon/apps/distributions/controllers/distribution_controller.h
 +++ b/epsilon/apps/distributions/controllers/distribution_controller.h
 @@ -31,7 +31,7 @@ class DistributionController : public Escher::SelectableListViewController<
@@ -2458,7 +2497,7 @@ index d2c6aa9ad..f04c96403 100644
  
   private:
 -  constexpr static int k_totalNumberOfModels = 10;
-+  constexpr static int k_totalNumberOfModels = 11;
++  constexpr static int k_totalNumberOfModels = 11;  // = k_rows in the .cpp
    constexpr static int k_numberOfCells =
        Escher::Metric::MinimalNumberOfScrollableRowsToFillDisplayHeight(
            Escher::AbstractMenuCell::k_minimalLargeFontCellHeight,

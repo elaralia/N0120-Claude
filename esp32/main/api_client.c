@@ -105,7 +105,7 @@ int claude_api_request(claude_request *r) {
   if (maxtok > CLAUDE_API_MAX_TOKENS_CEIL) maxtok = CLAUDE_API_MAX_TOKENS_CEIL;
 
   claude_body_params bp = {
-    .model = r->model ? r->model : "claude-opus-5-5",
+    .model = r->model ? r->model : "claude-sonnet-5-5",
     .max_tokens = maxtok,
     .stream = r->stream,
     .system = r->system,

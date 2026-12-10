@@ -125,7 +125,9 @@ these things:
 11. **Distributions: negative binomial.** X is the number of trials
     needed for r successes, each with probability p: x = r, r+1, ... and
     P(X = x) = C(x−1, r−1) pʳ (1−p)ˣ⁻ʳ (with r = 1 it is the geometric
-    distribution). It is last in the list. The list now uses small text
+    distribution). It is listed under Binomial (the list order is mapped
+    in `distribution_controller.cpp`; the other distributions keep
+    Epsilon's order). The list now uses small text
     so that names such as Hypergeometric fit with the bigger font.
 
 `epsilon-25.2.0-n0120-claude.patch` is the change, against `d49cc1d1f`

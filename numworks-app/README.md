@@ -16,7 +16,7 @@ camera. See the [root README](../README.md) for the whole setup.
 | **Mode** | How Claude answers; see [Modes](#modes). The input title shows the mode. |
 | **Wi-Fi setup** | Scan, pick a network, enter the password. The bridge stores it. |
 | **Set API key** | Enter your Anthropic key (masked). It's sent to and kept on the bridge, never on the calculator. |
-| **Choose model** | Opus 5.5 (`claude-opus-5-5`, the default), Sonnet 5.5 (`claude-sonnet-5-5`) or Haiku 5.5 (`claude-haiku-5-5`), or enter a custom id. |
+| **Choose model** | Sonnet 5.5 (`claude-sonnet-5-5`, the default), Opus 5.5 (`claude-opus-5-5`) or Haiku 5.5 (`claude-haiku-5-5`), or enter a custom id. |
 | **Status** | Wi-Fi phase, SSID and IP. |
 | **Text size** | Big (the default: 28-pixel lines, 22 characters by 8 rows on stock Epsilon) or normal. Diagnostics, the bridge log and the photo screen always use normal size. |
 | **Bridge log** | The last 64 log lines from the bridge: warnings, errors and camera messages, sent as `CLT_LOG` frames. |

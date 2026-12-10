@@ -28,7 +28,7 @@ const char eadk_app_name[]      __attribute__((section(".rodata.eadk_app_name"))
 const uint32_t eadk_api_level   __attribute__((section(".rodata.eadk_api_level"))) = 0;
 
 /* ---- persistent-ish app state (RAM only; the bridge stores credentials) ---- */
-static char g_model[48] = "claude-opus-5-5";
+static char g_model[48] = "claude-sonnet-5-5";
 static uint8_t g_mode = CLM_SOLVE;   /* ClaudeLinkMode */
 static char g_console_store[8192];
 
@@ -820,8 +820,8 @@ static void ask_claude(void) {
 /* ---------------- model picker ---------------- */
 static void pick_model(void) {
   static const char *const models[] = {
-    "claude-opus-5-5",
     "claude-sonnet-5-5",
+    "claude-opus-5-5",
     "claude-haiku-5-5",
     "custom...",
   };
