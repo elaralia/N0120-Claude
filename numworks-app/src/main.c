@@ -12,6 +12,7 @@
  */
 
 #include <eadk.h>
+#include <ctype.h>
 #include <string.h>
 #include <stdio.h>
 
@@ -330,6 +331,9 @@ typedef struct {
   bool line_long;
   uint8_t calcs, graphs, equations, dropped;
   bool text_dropped;
+  bool seen_text;          /* a T line was already added */
+  const char *question;    /* the prompt's first line, for the Q line */
+  size_t question_len;
 } ask_ctx;
 
 /* ---------------- Calculator mode handoff ----------------
@@ -368,6 +372,22 @@ static void handoff_drop_answer(void) {
   g_handoff.hash = n0120_handoff_hash(g_handoff.text, g_handoff.len);
 }
 
+/* Does s match the question, ignoring case, spaces and punctuation? Claude
+ * restates the question first, which the Q line already shows. */
+static bool same_as_question(const ask_ctx *a, const char *s, size_t n) {
+  const char *q = a->question;
+  size_t qn = a->question_len, i = 0, j = 0;
+  if (qn == 0) return false;
+  for (;;) {
+    while (i < n && !isalnum((unsigned char)s[i])) i++;
+    while (j < qn && !isalnum((unsigned char)q[j])) j++;
+    if (i == n || j == qn) return i == n && j == qn;
+    if (tolower((unsigned char)s[i]) != tolower((unsigned char)q[j]))
+      return false;
+    i++; j++;
+  }
+}
+
 /* One complete reply line: "C <expr>", "G <function>" or "E <equation>",
  * possibly indented or with a "- " bullet. Anything else is ordinary text,
  * kept as a "T" line for the Claude page of Notes (Shift then Ans). */
@@ -379,6 +399,9 @@ static void handoff_line(ask_ctx *a, const char *s, size_t n) {
   if (n < 3 || (s[0] != 'C' && s[0] != 'G' && s[0] != 'E') ||
       (s[1] != ' ' && s[1] != ':')) {
     while (raw_n && (raw[raw_n - 1] == ' ' || raw[raw_n - 1] == '\r')) raw_n--;
+    bool first = !a->seen_text && raw_n > 0;
+    if (raw_n > 0) a->seen_text = true;
+    if (first && same_as_question(a, raw, raw_n)) return;
     if (!handoff_add('T', raw, raw_n)) a->text_dropped = true;
     return;
   }
@@ -432,6 +455,7 @@ static void handoff_feed(ask_ctx *a, const char *p, size_t len) {
     } else if (!a->line_long) {
       /* A long paragraph: pass on what we have as text and carry on. */
       if (!handoff_add('T', a->line, a->line_len)) a->text_dropped = true;
+      a->seen_text = true;
       a->line_len = 0;
       a->line[a->line_len++] = ch;
     }
@@ -733,6 +757,7 @@ static void ask_claude(void) {
       size_t qn = 0;
       while (qn < plen && prompt[qn] != '\n') qn++;
       handoff_add('Q', prompt, qn);
+      a.question = prompt; a.question_len = qn;
     }
     /* Dim the backlight for the duration of the request. The backlight is the
      * calculator's biggest current draw; when the bridge is powered from the
