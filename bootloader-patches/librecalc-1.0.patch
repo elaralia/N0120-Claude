@@ -1,0 +1,213 @@
+diff --git a/bootloader/src/boot.rs b/bootloader/src/boot.rs
+index 5accd96..531bc28 100644
+--- a/bootloader/src/boot.rs
++++ b/bootloader/src/boot.rs
+@@ -10,7 +10,7 @@ use n0120_hardware::{
+ #[cfg(target_arch = "arm")]
+ use n0120_hardware::{
+     EPSILON_CPU_MHZ, FAST_CPU_MHZ, initialize_battery, initialize_system, initialize_usb_hardware,
+-    restore_pcb_revision,
++    protect_bootloader_sectors, restore_pcb_revision,
+ };
+ 
+ pub const SLOT_STARTS: [u32; 2] = [
+@@ -111,9 +111,89 @@ pub fn boot_slot(base: u32) -> Result<(), &'static str> {
+         initialize_system(FAST_CPU_MHZ);
+     }
+ 
++    // N0120-Claude: restore_pcb_revision() may have lifted the write protection (through
++    // unlock()); set it again so the firmware can't erase or reprogram the bootloader.
++    let _ = protect_bootloader_sectors();
++    if epsilon {
++        claude_bridge();
++    }
++
+     unsafe { jump(stack, reset, None) }
+ }
+ 
++/// N0120-Claude bridge: USART1 and MPU windows for the unprivileged "Claude" app, which
++/// talks to the ESP32 bridge over a serial link.
++///
++/// USART1 on PB6 (TX) / PB7 (RX), AF7, 115200 baud from the 135 MHz APB2 clock. Epsilon
++/// doesn't touch these pins or USART1, so the setup survives the handover. MPU region 8
++/// gives unprivileged read/write over the USART1 register page; regions 9 and 10 do the
++/// same for the RCC clock enables and the GPIOB configuration, so the app can bring the
++/// USART back after Epsilon's sleep turns it off. Epsilon only programs regions 0-7, so
++/// these persist once it enables the MPU again.
++///
++/// Single-wire build (N0120_SINGLE_WIRE=1 make bootloader), for a calculator whose TX pad
++/// is gone: half-duplex (CR3.HDSEL) with TX/RX swapped (CR2.SWAP), so PB7, the RX pad,
++/// carries both directions. PB7 is open-drain with its pull-up; PB6 is analog.
++#[cfg(target_arch = "arm")]
++fn claude_bridge() {
++    const SINGLE_WIRE: bool = option_env!("N0120_SINGLE_WIRE").is_some();
++    unsafe {
++        let apb2enr = 0x5802_44F0 as *mut u32;
++        write_volatile(apb2enr, read_volatile(apb2enr) | (1 << 4));
++        let _ = read_volatile(apb2enr);
++        let ahb4enr = 0x5802_44E0 as *mut u32;
++        write_volatile(ahb4enr, read_volatile(ahb4enr) | (1 << 1)); // GPIOB clock
++        let _ = read_volatile(ahb4enr);
++
++        let gpiob: usize = 0x5802_0400;
++        let moder = gpiob as *mut u32;
++        if SINGLE_WIRE {
++            let otyper = (gpiob + 0x04) as *mut u32;
++            write_volatile(otyper, read_volatile(otyper) | (1 << 7));
++        } else {
++            // PB6 and PB7 alternate function (10).
++            write_volatile(moder, (read_volatile(moder) & !(0xF << 12)) | (0xA << 12));
++        }
++        let ospeedr = (gpiob + 0x08) as *mut u32;
++        write_volatile(ospeedr, read_volatile(ospeedr) | (0xF << 12));
++        let pupdr = (gpiob + 0x0C) as *mut u32;
++        write_volatile(pupdr, (read_volatile(pupdr) & !(0xF << 12)) | (0x4 << 12));
++        let afrl = (gpiob + 0x20) as *mut u32;
++        write_volatile(afrl, (read_volatile(afrl) & !(0xFF << 24)) | (0x77 << 24));
++
++        let usart1: usize = 0x4001_1000;
++        write_volatile(usart1 as *mut u32, 0);
++        write_volatile((usart1 + 0x0C) as *mut u32, 1172);
++        if SINGLE_WIRE {
++            let cr2 = (usart1 + 0x04) as *mut u32;
++            write_volatile(cr2, read_volatile(cr2) | (1 << 15));
++            let cr3 = (usart1 + 0x08) as *mut u32;
++            write_volatile(cr3, read_volatile(cr3) | (1 << 3));
++            // PB6 analog (11), PB7 alternate function (10).
++            write_volatile(moder, (read_volatile(moder) & !(0xF << 12)) | (0xB << 12));
++        }
++        // GTPR (unused outside smartcard/IrDA) holds a marker telling the app that the
++        // RCC and GPIOB windows below exist, so it may redo this bring-up after sleep.
++        write_volatile((usart1 + 0x10) as *mut u32, 0x5A);
++        write_volatile(usart1 as *mut u32, 0x0D);
++
++        let mpu_type = read_volatile(0xE000_ED90 as *const u32);
++        if (mpu_type >> 8) & 0xFF > 10 {
++            // Device memory, full access, never execute.
++            let attributes = (1 << 28) | (3 << 24) | (1 << 18) | (1 << 16) | 1;
++            for (region, base, size_field) in [
++                (8u32, 0x4001_1000u32, 9u32), // USART1, 1 KiB
++                (9, 0x5802_44E0, 4),          // RCC AHB4ENR..APB4ENR, 32 bytes
++                (10, 0x5802_0400, 5),         // GPIOB mode..AFRL, 64 bytes
++            ] {
++                write_volatile(0xE000_ED98 as *mut u32, region);
++                write_volatile(0xE000_ED9C as *mut u32, base);
++                write_volatile(0xE000_EDA0 as *mut u32, attributes | (size_field << 1));
++            }
++        }
++    }
++}
++
+ #[cfg(target_arch = "arm")]
+ pub unsafe fn jump(stack: u32, reset: u32, vectors: Option<u32>) -> ! {
+     unsafe {
+diff --git a/bootloader/src/main.rs b/bootloader/src/main.rs
+index 93c7acc..2c5131e 100644
+--- a/bootloader/src/main.rs
++++ b/bootloader/src/main.rs
+@@ -20,7 +20,8 @@ use embedded_sprites_macro::include_png_as_rgb565;
+ use n0120_hardware::{
+     Backlight, Console, Display, EXTERNAL_FLASH_END, EXTERNAL_FLASH_START, Key, Led, STOCK_CPU_MHZ,
+     battery_is_charging, battery_percentage, battery_voltage, initialize_battery,
+-    initialize_keyboard, initialize_system, pcb_revision, read_keyboard,
++    initialize_keyboard, initialize_system, pcb_revision, protect_bootloader_sectors,
++    read_keyboard,
+ };
+ use stm32h7::stm32h725::{DBGMCU, FLASH};
+ 
+@@ -69,6 +70,10 @@ fn main() -> ! {
+         .modify(|_, w| w.gpioaen().enabled().gpiocen().enabled());
+     let _ = rcc.ahb4enr().read().bits();
+ 
++    // N0120-Claude: write-protect the bootloader sectors (option bytes), every boot, so
++    // an Epsilon or ROM DFU update can't overwrite LibreCalc. Recovery DFU lifts it.
++    let _ = protect_bootloader_sectors();
++
+     initialize_keyboard();
+     if Key::Six.is_pressed(read_keyboard()) {
+         Led::new().set_color(Rgb565::BLUE);
+diff --git a/hardware/src/flash.rs b/hardware/src/flash.rs
+index 805f3c5..47c8b4b 100644
+--- a/hardware/src/flash.rs
++++ b/hardware/src/flash.rs
+@@ -102,6 +102,35 @@ pub(crate) fn detect_pcb_revision() -> Option<u32> {
+     }
+ }
+ 
++/// N0120-Claude: set hardware write protection on internal flash sectors 0-3 (the
++/// bootloader). Any erase or program of them then fails with WRPERR, whether from this
++/// bootloader, Epsilon's own updater or the ROM bootloader. The protection lives in option
++/// bytes and persists; when it is already set this returns without an option-byte write.
++/// Recovery DFU (hold 6 at reset) still updates the bootloader: unlock() removes the
++/// protection first.
++pub fn protect_bootloader_sectors() -> Result<(), ()> {
++    let flash = unsafe { &*FLASH::ptr() };
++    let current = flash.wpsn_cur().read().wrpsn().bits();
++    // Bits 0-3 are sectors 0-3; a 0 bit means protected.
++    if current & 0x0F == 0 {
++        return Ok(());
++    }
++    wait_ready()?;
++    if flash.optcr().read().optlock().bit_is_set() {
++        flash.optkeyr().write(|w| unsafe { w.bits(0x0819_2A3B) });
++        flash.optkeyr().write(|w| unsafe { w.bits(0x4C5D_6E7F) });
++    }
++    flash
++        .wpsn_prg()
++        .modify(|_, w| unsafe { w.wrpsn().bits(current & 0xF0) });
++    flash.optcr().modify(|_, w| w.optstart().set_bit());
++    while flash.optsr_cur().read().opt_busy().bit_is_set() {}
++    flash.optcr().modify(|_, w| w.optlock().set_bit());
++    (flash.wpsn_cur().read().wrpsn().bits() & 0x0F == 0)
++        .then_some(())
++        .ok_or(())
++}
++
+ pub fn restore_pcb_revision(scratch: &mut [u8]) -> Result<(), &'static str> {
+     if pcb_revision().is_some() {
+         return Ok(());
+@@ -240,7 +269,8 @@ pub fn firmware_at(base: u32) -> Option<(&'static str, [u8; 8])> {
+     }
+     let name = match (schema, magic) {
+         (1, LIBRECALC_MAGIC) => "LibreCalc",
+-        (2, EPSILON_MAGIC) => "Epsilon",
++        // N0120-Claude: Epsilon 25.x uses schema 1.
++        (1 | 2, EPSILON_MAGIC) => "Epsilon",
+         _ => return None,
+     };
+     let mut version: [u8; 8] = header[12..20].try_into().unwrap();
+diff --git a/hardware/src/lib.rs b/hardware/src/lib.rs
+index 2279e6c..bb62908 100644
+--- a/hardware/src/lib.rs
++++ b/hardware/src/lib.rs
+@@ -26,7 +26,7 @@ pub use crash::panic;
+ pub use display::{Display, Rect, fill_rect, pull_rect, push_rect, wait_for_vblank};
+ pub use flash::{
+     EPSILON_MAGIC, TRAMPOLINE, Trampoline, erase_internal_flash, firmware_at, pcb_revision,
+-    program_internal_flash, restore_pcb_revision,
++    program_internal_flash, protect_bootloader_sectors, restore_pcb_revision,
+ };
+ pub use keyboard::Key;
+ pub use keyboard::{KEYBOARD_COLUMNS, KEYBOARD_ROWS, initialize_keyboard, read_keyboard};
+diff --git a/hardware/src/usb.rs b/hardware/src/usb.rs
+index f2a2a15..c2e9463 100644
+--- a/hardware/src/usb.rs
++++ b/hardware/src/usb.rs
+@@ -41,7 +41,7 @@ pub fn initialize_usb_hardware() {
+     let pwr = unsafe { &*stm32h725::PWR::ptr() };
+ 
+     rcc.cr().modify(|_, w| w.hsi48on().set_bit());
+-    while rcc.cr().read().hsi48rdy().bit_is_clear() {}
++    let _ = (0..1_000_000).any(|_| rcc.cr().read().hsi48rdy().bit_is_set());
+     rcc.d2ccip2r().modify(|_, w| w.usbsel().hsi48());
+     rcc.apb1henr().modify(|_, w| w.crsen().enabled());
+     let _ = rcc.apb1henr().read().bits();
+@@ -49,7 +49,7 @@ pub fn initialize_usb_hardware() {
+         .modify(|_, w| w.autotrimen().set_bit().cen().set_bit());
+ 
+     pwr.cr3().modify(|_, w| w.usb33den().set_bit());
+-    while pwr.cr3().read().usb33rdy().bit_is_clear() {}
++    let _ = (0..1_000_000).any(|_| pwr.cr3().read().usb33rdy().bit_is_set());
+ 
+     rcc.ahb4enr().modify(|_, w| w.gpioaen().enabled());
+     let _ = rcc.ahb4enr().read().bits();

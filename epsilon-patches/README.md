@@ -160,9 +160,9 @@ This clones Epsilon, applies the patch and builds `out/userland-A.dfu` and
 pkg-config, the freetype/png/jpeg development packages, arm-none-eabi-gcc
 and python3; the Python packages go in a venv in `.venv/`.
 
-The external-apps flash area matches the official 25.2.0 userland:
-`0x90180000` in slot A, `0x90580000` in slot B. (The first version of this
-patch, with one 12x23 font, put it 64 KiB earlier.) External apps get about
+The external-apps flash area starts right after the userland, which is
+now bigger than the official one: `0x90190000` in slot A, `0x90590000` in
+slot B (official 25.2.0: `0x90180000` and `0x90580000`). External apps get about
 10 KB less RAM than on the official userland (140 KB instead of 150 KB),
 because the userland holds the handed-over results, Claude's last answer
 and the notes screen;

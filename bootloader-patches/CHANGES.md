@@ -102,3 +102,29 @@ Makefile splits off the `.trampoline` section and packs about 120 KB. A raw
 `objcopy -O binary` of the ELF is about 523 KB, and it overlaps the 512-byte
 metadata page at `0x0807FA00` that recovery DFU preserves. A flash of that
 raw image fails at about 96 %.
+
+## LibreCalc 1.0
+
+`librecalc-1.0.patch` ports these changes to LibreCalc's `v1.0.0-rc` tag
+(`00ea3a0`); `boot-1.0.rs` is the patched `boot.rs`. Built images are in
+`../flash/librecalc-1.0/`, and [docs/librecalc-1.0.md](../docs/librecalc-1.0.md)
+has the install steps for LibreCalc in slot A with Epsilon in slot B.
+
+| Change above | In 1.0 |
+|---|---|
+| 1. Epsilon schema 1 | Ported, now in `hardware/src/flash.rs` (`firmware_at`). |
+| 2. Header version check | Not needed: 1.0 has no such check. |
+| 3. Bounded USB waits | Ported (`hardware/src/usb.rs`). |
+| 4. OCTOSPI reinit | Not needed: 1.0's `initialize_system` aborts and re-enables OCTOSPI itself. |
+| 5, 5a, 5b. UART and MPU bridge | Ported as `claude_bridge()` in `boot.rs`, called only for Epsilon, after the stock USB setup. It also turns on the GPIOB clock. |
+| 6. Write protection | Ported (`protect_bootloader_sectors`, at every start and before the jump). Both DFU modes can still update the bootloader: 1.0's `unlock()` lifts it first. |
+
+Build:
+
+```bash
+git clone https://github.com/NumCrack/LibreCalc && cd LibreCalc
+git checkout v1.0.0-rc
+git apply /path/to/N0120-Claude/bootloader-patches/librecalc-1.0.patch
+N0120_SINGLE_WIRE=1 make bootloader   # or plain `make bootloader` for two wires
+make kernel                           # LibreCalc itself, for slot A
+```

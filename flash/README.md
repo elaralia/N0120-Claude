@@ -3,6 +3,7 @@
 | File | Goes to | How |
 |---|---|---|
 | `librecalc-bootloader.dfu` | calculator internal flash | Hold **6** at reset (LibreCalc recovery DFU), then `dfu-util -a 0 -D flash/librecalc-bootloader.dfu`. Built before the after-sleep fix ([CHANGES.md 5b](../bootloader-patches/CHANGES.md)); build from `bootloader-patches/` to get it. |
+| `librecalc-1.0/` | LibreCalc 1.0: patched bootloader (`-1wire` and two-wire) and the LibreCalc firmware for slot A | See [docs/librecalc-1.0.md](../docs/librecalc-1.0.md). |
 | `stamp-s3/claude_esp32_merged.bin` | Stamp-S3Bat, offset `0x0` | Full image: bootloader + partition table + app. Use for a fresh board. |
 | `stamp-s3/claude_esp32.bin` | Stamp-S3Bat, offset `0x10000` | App only. Keeps the saved API key and Wi-Fi (NVS). |
 | `stamp-s3/partition-table.bin` | Stamp-S3Bat, offset `0x8000` | Partition table with the 6 MB Photos gallery. Write it with the app when updating from a build before the gallery. |

@@ -1,0 +1,72 @@
+# LibreCalc 1.0 in slot A, Epsilon in slot B
+
+LibreCalc 1.0 is a whole operating system for the N0120, not only a
+bootloader. Its bootloader shows a menu at every start (**Boot slot A**,
+**Boot slot B**, **DFU**, **Power off**, **Info**), so the calculator can
+keep LibreCalc in slot A and our Epsilon in slot B and start either one.
+
+*Not tried on hardware yet.* Back up first (see the end).
+
+## Files
+
+| File | What it is | Where it writes |
+|---|---|---|
+| `flash/librecalc-1.0/librecalc-bootloader-1wire.dfu` | LibreCalc 1.0 bootloader with the N0120-Claude patch, single-wire build | internal flash `0x08000000`, call table `0x0807FC00` |
+| `flash/librecalc-1.0/librecalc-bootloader.dfu` | the same, two-wire build | the same |
+| `flash/librecalc-1.0/librecalc-firmware.dfu` | stock LibreCalc 1.0 (kernel, UI, built-in apps) | slot A only, `0x90000000`–`0x901A6BEC` |
+| `flash/epsilon/epsilon-userland-B.dfu` | our Epsilon userland for slot B | `0x90420000`… and slot B's settings sector |
+
+LibreCalc is built from its `v1.0.0-rc` tag (`00ea3a0`), the 1.0 release
+candidate. The bootloader patch is `bootloader-patches/librecalc-1.0.patch`
+(see [CHANGES.md](../bootloader-patches/CHANGES.md#librecalc-10)).
+
+Slot B keeps the **official Epsilon 25.2.0 kernel** at `0x90400000`, which
+`tools/flash_epsilon.sh` put there; our userland runs on top of it. Nothing
+here writes slot B's kernel.
+
+## Install
+
+From the repository folder, with the calculator on USB:
+
+1. **Bootloader.** Hold **6** while resetting the calculator (Reboot app, or
+   the reset button on the back). The LED turns blue: that is recovery DFU.
+   For the single-wire Stamp wiring:
+   ```bash
+   dfu-util -a 0 -D flash/librecalc-1.0/librecalc-bootloader-1wire.dfu
+   ```
+   (two-wire wiring: `flash/librecalc-1.0/librecalc-bootloader.dfu`)
+2. Reset. The new menu appears. Choose **DFU** with the arrows and OK.
+3. **LibreCalc into slot A:**
+   ```bash
+   dfu-util -a 0 -D flash/librecalc-1.0/librecalc-firmware.dfu
+   ```
+4. **Epsilon into slot B** (skip if slot B already has the latest build):
+   ```bash
+   dfu-util -a 0 -D flash/epsilon/epsilon-userland-B.dfu
+   ```
+5. Reset, choose **Boot slot B**, and install the apps into Epsilon as
+   usual (`make -C numworks-app SINGLE_WIRE=1 run` after building the others).
+
+**Boot slot A** starts LibreCalc. Its own apps install with
+`python3 tools/lcnwa.py install app.nwa` from a LibreCalc checkout, into
+slot A's free space; let it put them in slot A, because slot B holds
+Epsilon.
+
+## What changes
+
+- The calculator no longer starts Epsilon straight away: pick the slot in
+  the menu each time it starts. Epsilon in exam mode is still started
+  automatically.
+- The Stamp only works in Epsilon (slot B). The bootloader opens the UART
+  and MPU windows only when it starts an Epsilon slot.
+- Slot A's Epsilon and the apps installed there are replaced by LibreCalc.
+  Epsilon's apps in slot B are kept if `epsilon-userland-B.dfu` isn't
+  reflashed; reflashing it means reinstalling them.
+
+## Going back
+
+- Official Epsilon in both slots: make `flash/epsilon25_external.dfu` with
+  `tools/prepare_flash.py` from NumWorks' 25.2.0 `.dfu` and flash it in DFU,
+  as in [epsilon-patches/README.md](../epsilon-patches/README.md#if-it-doesnt-boot).
+- The old bootloader: `flash/librecalc-bootloader.dfu` (or your own
+  single-wire build) in recovery DFU (hold **6**).
