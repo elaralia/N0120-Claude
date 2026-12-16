@@ -139,10 +139,10 @@ index 000000000..9aee647c5
 +}  // namespace Algebra
 diff --git a/epsilon/apps/algebra/cas.cpp b/epsilon/apps/algebra/cas.cpp
 new file mode 100644
-index 000000000..96568bbe2
+index 000000000..7601a8f92
 --- /dev/null
 +++ b/epsilon/apps/algebra/cas.cpp
-@@ -0,0 +1,2441 @@
+@@ -0,0 +1,2466 @@
 +#include "cas.h"
 +
 +#include <poincare/src/expression/advanced_reduction.h>
@@ -2539,6 +2539,31 @@ index 000000000..96568bbe2
 +  return out.count;
 +}
 +
++UserExpression DefiniteIntegral(const UserExpression& f, const char* var,
++                                const UserExpression& a,
++                                const UserExpression& b,
++                                const ProjectionContext& context) {
++  ProjectionContext ctx = context;
++  ctx.m_symbolic = SymbolicComputation::KeepAllSymbols;
++  ctx.m_complexFormat = ComplexFormat::Real;
++  Tree* reduced = f.tree()->cloneTree();
++  ProjectionContext pctx = ctx;
++  Simplification::ProjectAndReduce(reduced, &pctx);
++  UserExpression F = Antiderivative(reduced, var, ctx);
++  reduced->removeTree();
++  if (F.isUninitialized()) return F;
++  // F(b) - F(a)
++  TreeRef symbol = SharedTreeStack->pushUserSymbol(var);
++  Tree* difference = SharedTreeStack->pushSub();
++  Tree* upper = F.tree()->cloneTree();
++  Variables::ReplaceSymbolWithTree(upper, symbol, b.tree());
++  Tree* lower = F.tree()->cloneTree();
++  Variables::ReplaceSymbolWithTree(lower, symbol, a.tree());
++  TreeRef d = difference;
++  symbol->removeTree();
++  return Simplified(UserExpression::Builder(static_cast<Tree*>(d)), ctx);
++}
++
 +}  // namespace Algebra
 +
 +#if !PLATFORM_DEVICE
@@ -2586,10 +2611,10 @@ index 000000000..96568bbe2
 +#endif
 diff --git a/epsilon/apps/algebra/cas.h b/epsilon/apps/algebra/cas.h
 new file mode 100644
-index 000000000..8ea2d795e
+index 000000000..4025a0533
 --- /dev/null
 +++ b/epsilon/apps/algebra/cas.h
-@@ -0,0 +1,25 @@
+@@ -0,0 +1,32 @@
 +#pragma once
 +
 +#include <poincare/projection_context.h>
@@ -2613,6 +2638,13 @@ index 000000000..8ea2d795e
 +int Compute(const Poincare::UserExpression& input,
 +            const Poincare::ProjectionContext& context, Result* results,
 +            int maxResults);
++
++/* ∫ f d(var) from a to b, exactly, or an uninitialized expression when no
++ * antiderivative is found. Must run inside an ExceptionCheckpoint. */
++Poincare::UserExpression DefiniteIntegral(
++    const Poincare::UserExpression& f, const char* var,
++    const Poincare::UserExpression& a, const Poincare::UserExpression& b,
++    const Poincare::ProjectionContext& context);
 +
 +}  // namespace Algebra
 diff --git a/epsilon/apps/algebra/i18n/base.de.i18n b/epsilon/apps/algebra/i18n/base.de.i18n
@@ -4929,8 +4961,1517 @@ index 9ff18ae9f..50a1f8e0a 100644
      PreparedFunction gExpr = g->expressionApproximated();
      ctx->solver.setGrowthSpeed(Solver<double>::GrowthSpeed::Precise);
      int gNumberOfSubCurves = gExpr.isList() ? gExpr.numberOfChildren() : 1;
+diff --git a/epsilon/apps/graph3d/Makefile b/epsilon/apps/graph3d/Makefile
+new file mode 100644
+index 000000000..d7f4e6765
+--- /dev/null
++++ b/epsilon/apps/graph3d/Makefile
+@@ -0,0 +1,11 @@
++SOURCES_apps += $(addprefix $(PATH_apps)/graph3d/,$(addsuffix :-test, \
++  app.cpp \
++  model.cpp \
++  graph_controller.cpp \
++  main_controller.cpp \
++  graph3d_icon.png \
++))
++
++$(call depends_on_image,$(PATH_apps)/graph3d/app.cpp,$(PATH_apps)/graph3d/graph3d_icon.png)
++
++$(call i18n_without_universal,graph3d/i18n/base)
+diff --git a/epsilon/apps/graph3d/app.cpp b/epsilon/apps/graph3d/app.cpp
+new file mode 100644
+index 000000000..77de6a8e7
+--- /dev/null
++++ b/epsilon/apps/graph3d/app.cpp
+@@ -0,0 +1,38 @@
++#include "app.h"
++
++#include <apps/graph3d/graph3d_icon.h>
++#include <apps/i18n.h>
++
++namespace Graph3d {
++
++I18n::Message App::Descriptor::name() const {
++  return I18n::Message::Graph3dApp;
++}
++
++I18n::Message App::Descriptor::upperName() const {
++  return I18n::Message::Graph3dAppCapital;
++}
++
++const Escher::Image* App::Descriptor::icon() const {
++  return ImageStore::Graph3dIcon;
++}
++
++App* App::Snapshot::unpack(Escher::Container* container) {
++  return new (container->currentAppBuffer()) App(this);
++}
++
++const App::Descriptor* App::Snapshot::descriptor() const {
++  constexpr static Descriptor s_descriptor;
++  return &s_descriptor;
++}
++
++App::App(Snapshot* snapshot)
++    : Shared::MathApp(snapshot, &m_stackViewController),
++      m_graphController(&m_stackViewController, snapshot->store()),
++      m_mainController(&m_stackViewController, snapshot->store(),
++                       &m_graphController),
++      m_stackViewController(&m_modalViewController, &m_mainController,
++                            Escher::StackViewController::Style::WhiteUniform) {
++}
++
++}  // namespace Graph3d
+diff --git a/epsilon/apps/graph3d/app.h b/epsilon/apps/graph3d/app.h
+new file mode 100644
+index 000000000..42b60fdca
+--- /dev/null
++++ b/epsilon/apps/graph3d/app.h
+@@ -0,0 +1,45 @@
++#pragma once
++
++#include <apps/shared/math_app.h>
++#include <escher/stack_view_controller.h>
++
++#include "graph_controller.h"
++#include "main_controller.h"
++#include "model.h"
++
++/* N0120: 3D graphs. Surfaces z = f(x,y), and solids of revolution typed as
++ * an integral: ∫ from a to b of f(x) dx turns y = f(x) about the x-axis,
++ * ∫ of g(y) dy turns x = g(y) about the y-axis; their volume is shown. */
++
++namespace Graph3d {
++
++class App : public Shared::MathApp {
++ public:
++  class Descriptor : public Escher::App::Descriptor {
++   public:
++    I18n::Message name() const override;
++    I18n::Message upperName() const override;
++    const Escher::Image* icon() const override;
++  };
++
++  class Snapshot : public Shared::SharedApp::Snapshot {
++   public:
++    App* unpack(Escher::Container* container) override;
++    const Descriptor* descriptor() const override;
++    Store* store() { return &m_store; }
++
++   private:
++    Store m_store;
++  };
++
++  static App* app() { return static_cast<App*>(Escher::App::app()); }
++
++ private:
++  App(Snapshot* snapshot);
++
++  GraphController m_graphController;
++  MainController m_mainController;
++  Escher::StackViewController::Default m_stackViewController;
++};
++
++}  // namespace Graph3d
+diff --git a/epsilon/apps/graph3d/graph3d_icon.png b/epsilon/apps/graph3d/graph3d_icon.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..988d7f7518f988cd86fb5a8beda4c28eb1850c45
+GIT binary patch
+literal 664
+zcmV;J0%!e+P)<h;3K|Lk000e1NJLTq001`t001}$1^@s6S&d+m0007CNkl<Zc%1E;
+z+i`<15JeXzC72>og#SEo1unsL#C=c#6?ld}_YfC>dq{q=&a&+4futnM=+1a-B!P6e
+zs|PX-D0;nIKefF7ru*gCNa>42OHf=KvZV)>!2p)+Z?z1oq8u$x*n*I!^%b<NW^1ld
+zZQ8jCXH^x>sw$jSRXD4va8^~}tm>uY#XsKP9^L-D^Ofrkry}(ift$tw006pi*iE<o
+z35dU^TmPWtF+VqC_OL`S1V9)Hq`8Ub=2AAeX&h#alb`^8pry3w)<1FrW_c3V+>$~N
+zrMgGLI5kX@oI|%X0NPMgw?FSFG`dS~48Q(bt%9SKa)-EEGbhNvB3_pO<9AA^M#IsH
+ze4!_m)4-`{SU=BO0T=~G-I9PbQ0|<w4hB!piv<jVlSV@P_|DZv&F8fp?qUAyI|9%-
+ziSrBbxoUA|g~>T2jpy^<QojxvNk!-AD9G=e)<DexUd9DQVQ9THtYboS1}8yr5Z5tp
+zh;NSL(}H#b_;e8(qT(d3g`*GDm(JnVgt2rCAW!&WSayfg{38q=J}@mrWBMGxGTfzO
+zZK?<wEhSK&W7_J(1?HPC)%Gd<aP`_!T6Vd@Ds<%JA)E3%n6z-#mSBs@Bk~q*CoG<m
+z9#*m9kj97hwVV&ES)RnPFG>!Ct~*O?HDvu~75ic66j5q>0hM(RMRHIqR~QPFeGdfz
+z)%@=eEDZ)wX!nZ(=G-=jRk3|bI+Ff26sq`+^Iw4hY<xSt!dca};k36*t?Pa{HrsX%
+yKz~Qrs*tDU3D!k9S}nt(c>7ftOD~yfrhEZ%T5R1YY5l4I0000<MNUMnLSTYu95Xin
+
+literal 0
+HcmV?d00001
+
+diff --git a/epsilon/apps/graph3d/graph_controller.cpp b/epsilon/apps/graph3d/graph_controller.cpp
+new file mode 100644
+index 000000000..0aede00bf
+--- /dev/null
++++ b/epsilon/apps/graph3d/graph_controller.cpp
+@@ -0,0 +1,357 @@
++#include "graph_controller.h"
++
++#include <apps/i18n.h>
++#include <escher/palette.h>
++#include <poincare/print.h>
++#include <algorithm>
++
++#include <string.h>
++
++#include <cmath>
++
++#include "app.h"
++
++using namespace Escher;
++
++namespace Graph3d {
++
++namespace {
++
++constexpr KDColor k_background = KDColorWhite;
++constexpr KDColor k_boxColor = KDColor::RGB888(200, 200, 200);
++
++KDColor Scale(KDColor c, float k) {
++  auto f = [k](int v) {
++    int r = static_cast<int>(v * k);
++    return static_cast<uint8_t>(r < 0 ? 0 : (r > 255 ? 255 : r));
++  };
++  return KDColor::RGB888(f(c.red()), f(c.green()), f(c.blue()));
++}
++
++// Height colours (viridis), t in [0, 1].
++KDColor HeightColor(float t) {
++  constexpr uint8_t k_stops[5][3] = {
++      {68, 1, 84}, {59, 82, 139}, {33, 145, 140}, {94, 201, 98}, {253, 231, 37}};
++  t = std::max(0.f, std::min(1.f, t)) * 4;
++  int i = std::min(3, static_cast<int>(t));
++  float f = t - i;
++  auto mix = [&](int k) {
++    return static_cast<uint8_t>(k_stops[i][k] +
++                                (k_stops[i + 1][k] - k_stops[i][k]) * f);
++  };
++  return KDColor::RGB888(mix(0), mix(1), mix(2));
++}
++
++void ShellSort(uint32_t* a, int n) {
++  for (int gap = n / 2; gap > 0; gap /= 2) {
++    for (int i = gap; i < n; i++) {
++      uint32_t v = a[i];
++      int j = i;
++      for (; j >= gap && a[j - gap] > v; j -= gap) a[j] = a[j - gap];
++      a[j] = v;
++    }
++  }
++}
++
++}  // namespace
++
++// --- GraphView ---------------------------------------------------------------
++
++void GraphView::project() const {
++  const Scene* s = m_scene;
++  float cy = std::cos(m_store->yaw), sy = std::sin(m_store->yaw);
++  float cp = std::cos(m_store->pitch), sp = std::sin(m_store->pitch);
++  int w = bounds().width(), h = bounds().height();
++  float radius =
++      std::sqrt(s->boxX * s->boxX + s->boxY * s->boxY + s->boxZ * s->boxZ);
++  float scale = std::min(w / 2.f - 6, h / 2.f - 26) / radius * m_store->zoom;
++  float cx = w / 2.f, cyS = h / 2.f;
++  auto view = [&](float x, float y, float z, float* u, float* v, float* d) {
++    float x1 = x * cy - y * sy, y1 = x * sy + y * cy;
++    *u = x1;
++    *v = y1 * sp + z * cp;
++    *d = -y1 * cp + z * sp;
++  };
++  auto clampScreen = [](float v) {
++    return static_cast<int16_t>(std::max(-8000.f, std::min(8000.f, v)));
++  };
++  // Box corners.
++  for (int c = 0; c < 8; c++) {
++    float u, v, d;
++    view((c & 1 ? 1 : -1) * s->boxX, (c & 2 ? 1 : -1) * s->boxY,
++         (c & 4 ? 1 : -1) * s->boxZ, &u, &v, &d);
++    m_box[c][0] = clampScreen(cx + scale * u);
++    m_box[c][1] = clampScreen(cyS - scale * v);
++  }
++  // Light, in view space (right, up, towards the viewer).
++  const float lu = -0.35f, lv = 0.55f, ld = 0.76f;
++  m_numberOfFaces = 0;
++  for (int e = 0; e < k_maxEntries; e++) {
++    if (!s->used(e)) continue;
++    const float* X = s->x(e);
++    const float* Y = s->y(e);
++    const float* Z = s->z(e);
++    float depth[k_points];
++    bool ok[k_points];
++    for (int p = 0; p < k_points; p++) {
++      float u, v, d;
++      ok[p] = std::isfinite(X[p]) && std::isfinite(Y[p]) && std::isfinite(Z[p]);
++      view(X[p], Y[p], Z[p], &u, &v, &d);
++      m_sx[e][p] = ok[p] ? clampScreen(cx + scale * u) : 0;
++      m_sy[e][p] = ok[p] ? clampScreen(cyS - scale * v) : 0;
++      depth[p] = d;
++    }
++    bool surface = s->kind(e) == Kind::Surface;
++    for (int j = 0; j + 1 < k_n; j++) {
++      for (int i = 0; i + 1 < k_n; i++) {
++        int p = j * k_n + i;
++        int q = j * (k_n - 1) + i;
++        int p10 = p + 1, p01 = p + k_n, p11 = p01 + 1;
++        if (!ok[p] || !ok[p10] || !ok[p01] || !ok[p11]) continue;
++        // Normal from the diagonals.
++        float ax = X[p11] - X[p], ay = Y[p11] - Y[p], az = Z[p11] - Z[p];
++        float bx = X[p01] - X[p10], by = Y[p01] - Y[p10], bz = Z[p01] - Z[p10];
++        float nx = ay * bz - az * by, ny = az * bx - ax * bz,
++              nz = ax * by - ay * bx;
++        float nu, nv, nd;
++        view(nx, ny, nz, &nu, &nv, &nd);
++        float len = std::sqrt(nu * nu + nv * nv + nd * nd);
++        float light =
++            len > 0 ? std::fabs(nu * lu + nv * lv + nd * ld) / len : 1;
++        KDColor base =
++            surface && e == 0
++                ? HeightColor(((Z[p] + Z[p10] + Z[p01] + Z[p11]) / 4 / s->boxZ +
++                               1) / 2)
++                : EntryColor(e);
++        m_fill[e][q] = Scale(base, 0.35f + 0.65f * light);
++        float d = (depth[p] + depth[p10] + depth[p01] + depth[p11]) / 4;
++        float t = std::max(0.f, std::min(1.f, (d / (2 * radius)) + 0.5f));
++        uint32_t key = static_cast<uint32_t>(t * 65535) << 16;
++        m_order[m_numberOfFaces++] = key | (e << 10) | q;
++      }
++    }
++  }
++  ShellSort(m_order, m_numberOfFaces);
++  m_projected = true;
++}
++
++void GraphView::fillTriangle(float x0, float y0, float x1, float y1, float x2,
++                             float y2, KDColor color, int band,
++                             int height) const {
++  // Sort by y.
++  if (y1 < y0) { std::swap(x0, x1); std::swap(y0, y1); }
++  if (y2 < y0) { std::swap(x0, x2); std::swap(y0, y2); }
++  if (y2 < y1) { std::swap(x1, x2); std::swap(y1, y2); }
++  int w = bounds().width();
++  int top = std::max(band, static_cast<int>(std::ceil(y0 - 0.5f)));
++  int bottom = std::min(band + height - 1,
++                        static_cast<int>(std::ceil(y2 - 0.5f)) - 1);
++  for (int y = top; y <= bottom; y++) {
++    float py = y + 0.5f;
++    float xa = y2 != y0 ? x0 + (x2 - x0) * (py - y0) / (y2 - y0) : x0;
++    float xb;
++    if (py < y1) {
++      xb = y1 != y0 ? x0 + (x1 - x0) * (py - y0) / (y1 - y0) : x0;
++    } else {
++      xb = y2 != y1 ? x1 + (x2 - x1) * (py - y1) / (y2 - y1) : x1;
++    }
++    if (xa > xb) std::swap(xa, xb);
++    int left = std::max(0, static_cast<int>(std::ceil(xa - 0.5f)));
++    int right = std::min(w - 1, static_cast<int>(std::ceil(xb - 0.5f)) - 1);
++    KDColor* row = m_band + (y - band) * w;
++    for (int x = left; x <= right; x++) row[x] = color;
++  }
++}
++
++void GraphView::line(int x0, int y0, int x1, int y1, KDColor color, int band,
++                     int height) const {
++  if ((y0 < band && y1 < band) ||
++      (y0 >= band + height && y1 >= band + height)) {
++    return;
++  }
++  int w = bounds().width();
++  int dx = x1 > x0 ? x1 - x0 : x0 - x1, sx = x0 < x1 ? 1 : -1;
++  int dy = -(y1 > y0 ? y1 - y0 : y0 - y1), sy = y0 < y1 ? 1 : -1;
++  int err = dx + dy;
++  for (int guard = 0; guard < 4000; guard++) {
++    if (y0 >= band && y0 < band + height && x0 >= 0 && x0 < w) {
++      m_band[(y0 - band) * w + x0] = color;
++    }
++    if (x0 == x1 && y0 == y1) break;
++    int e2 = 2 * err;
++    if (e2 >= dy) {
++      err += dy;
++      x0 += sx;
++    }
++    if (e2 <= dx) {
++      err += dx;
++      y0 += sy;
++    }
++  }
++}
++
++void GraphView::renderBand(int band, int height) const {
++  int w = bounds().width();
++  for (int i = 0; i < w * height; i++) m_band[i] = k_background;
++  // The box, behind everything.
++  for (int a = 0; a < 8; a++) {
++    for (int bit = 1; bit < 8; bit <<= 1) {
++      int b = a | bit;
++      if (b == a) continue;
++      line(m_box[a][0], m_box[a][1], m_box[b][0], m_box[b][1], k_boxColor,
++           band, height);
++    }
++  }
++  bool fill = m_store->style != 2, mesh = m_store->style != 1;
++  for (int k = 0; k < m_numberOfFaces; k++) {
++    uint32_t key = m_order[k];
++    int e = (key >> 10) & 3, q = key & 0x3FF;
++    int i = q % (k_n - 1), j = q / (k_n - 1);
++    int p = j * k_n + i, p10 = p + 1, p01 = p + k_n, p11 = p01 + 1;
++    const int16_t* X = m_sx[e];
++    const int16_t* Y = m_sy[e];
++    int top = std::min(std::min(Y[p], Y[p10]), std::min(Y[p01], Y[p11]));
++    int bottom = std::max(std::max(Y[p], Y[p10]), std::max(Y[p01], Y[p11]));
++    if (bottom < band || top >= band + height) continue;
++    KDColor c = m_fill[e][q];
++    if (fill) {
++      fillTriangle(X[p], Y[p], X[p10], Y[p10], X[p11], Y[p11], c, band,
++                   height);
++      fillTriangle(X[p], Y[p], X[p11], Y[p11], X[p01], Y[p01], c, band,
++                   height);
++    }
++    if (mesh) {
++      KDColor lc = fill ? Scale(c, 0.6f) : EntryColor(e);
++      line(X[p], Y[p], X[p10], Y[p10], lc, band, height);
++      line(X[p10], Y[p10], X[p11], Y[p11], lc, band, height);
++      line(X[p11], Y[p11], X[p01], Y[p01], lc, band, height);
++      line(X[p01], Y[p01], X[p], Y[p], lc, band, height);
++    }
++  }
++}
++
++void GraphView::drawLabels(KDContext* ctx) const {
++  const Scene* s = m_scene;
++  KDGlyph::Style style = {.glyphColor = Palette::GrayDark,
++                          .backgroundColor = k_background,
++                          .font = KDFont::Size::Small};
++  /* Axis names, outside the box: by the lowest of the four box edges
++   * along x and along y, and left of the leftmost edge along z. */
++  bool upright = !s->anySurface;
++  for (int e = 0; e < s->count(); e++) {
++    upright = upright && (!s->used(e) || s->kind(e) == Kind::SolidY);
++  }
++  const char* names[3] = {"x", upright ? "z" : "y", upright ? "y" : "z"};
++  KDCoordinate glyphWidth = KDFont::GlyphWidth(KDFont::Size::Small);
++  for (int k = 0; k < 3; k++) {
++    int bit = 1 << k;
++    int best = -1;
++    float bestScore = 0, mx = 0, my = 0;
++    for (int c = 0; c < 8; c++) {
++      if (c & bit) continue;
++      float x = (m_box[c][0] + m_box[c | bit][0]) / 2.f;
++      float y = (m_box[c][1] + m_box[c | bit][1]) / 2.f;
++      float score = k == 2 ? -x : y;
++      if (best < 0 || score > bestScore) {
++        best = c;
++        bestScore = score;
++        mx = x;
++        my = y;
++      }
++    }
++    KDPoint at = k == 2 ? KDPoint(mx - 2 * glyphWidth, my - 12)
++                        : KDPoint(mx - glyphWidth / 2, my + 2);
++    ctx->drawString(names[k], at, style);
++  }
++  // Volumes of solids, top left.
++  int y = 0;
++  for (int e = 0; e < s->count(); e++) {
++    const char* v = m_store->volume(e);
++    if (!v[0]) continue;
++    KDGlyph::Style vs = style;
++    vs.glyphColor = EntryColor(e);
++    ctx->drawString(v, KDPoint(2, y), vs);
++    y += KDFont::GlyphHeight(KDFont::Size::Small);
++  }
++  // Ranges, bottom.
++  char text[64];
++  if (s->anySurface) {
++    constexpr auto k_mode = Poincare::Preferences::PrintFloatMode::Decimal;
++    Poincare::Print::CustomPrintf(
++        text, sizeof(text), "x,y: %*.*ef..%*.*ef  z: %*.*ef..%*.*ef",
++        -m_store->range, k_mode, 3, m_store->range, k_mode, 3, s->minZ,
++        k_mode, 3, s->maxZ, k_mode, 3);
++  } else {
++    strlcpy(text, I18n::translate(I18n::Message::Graph3dKeys), sizeof(text));
++  }
++  ctx->drawString(
++      text,
++      KDPoint(2, bounds().height() - KDFont::GlyphHeight(KDFont::Size::Small)),
++      style);
++}
++
++void GraphView::drawRect(KDContext* ctx, KDRect rect) const {
++  if (!m_projected) project();
++  int w = std::min<int>(bounds().width(), k_maxWidth);
++  int top = std::max<int>(0, rect.top());
++  int bottom = std::min<int>(bounds().height(), rect.bottom() + 1);
++  for (int y = top; y < bottom; y += k_bandHeight) {
++    int h = std::min(k_bandHeight, bottom - y);
++    renderBand(y, h);
++    ctx->fillRectWithPixels(KDRect(0, y, w, h), m_band, m_work);
++  }
++  drawLabels(ctx);
++}
++
++// --- GraphController ---------------------------------------------------------
++
++GraphController::GraphController(Responder* parentResponder, Store* store)
++    : ViewController(parentResponder),
++      m_store(store),
++      m_view(store, &m_scene) {}
++
++void GraphController::recompute() {
++  m_scene.compute(m_store, App::app()->localContext());
++  m_view.invalidate();
++}
++
++void GraphController::viewWillAppear() { recompute(); }
++
++bool GraphController::handleEvent(Ion::Events::Event event) {
++  constexpr float k_yawStep = 0.2618f, k_pitchStep = 0.1745f;
++  bool redraw = true, reevaluate = false;
++  if (event == Ion::Events::Left) {
++    m_store->yaw -= k_yawStep;
++  } else if (event == Ion::Events::Right) {
++    m_store->yaw += k_yawStep;
++  } else if (event == Ion::Events::Up) {
++    m_store->pitch = std::min(1.5708f, m_store->pitch + k_pitchStep);
++  } else if (event == Ion::Events::Down) {
++    m_store->pitch = std::max(-1.5708f, m_store->pitch - k_pitchStep);
++  } else if (event == Ion::Events::Plus) {
++    m_store->zoom = std::min(4.f, m_store->zoom * 1.25f);
++  } else if (event == Ion::Events::Minus) {
++    m_store->zoom = std::max(0.25f, m_store->zoom / 1.25f);
++  } else if (event == Ion::Events::Multiplication) {
++    m_store->range = std::min(1000.f, m_store->range * 1.5f);
++    reevaluate = true;
++  } else if (event == Ion::Events::Division) {
++    m_store->range = std::max(0.01f, m_store->range / 1.5f);
++    reevaluate = true;
++  } else if (event == Ion::Events::OK || event == Ion::Events::EXE) {
++    m_store->style = (m_store->style + 1) % 3;
++  } else if (event == Ion::Events::Zero) {
++    m_store->resetView();
++    reevaluate = true;
++  } else {
++    redraw = false;
++  }
++  if (reevaluate) {
++    recompute();
++  } else if (redraw) {
++    m_view.invalidate();
++  }
++  return redraw;
++}
++
++}  // namespace Graph3d
+diff --git a/epsilon/apps/graph3d/graph_controller.h b/epsilon/apps/graph3d/graph_controller.h
+new file mode 100644
+index 000000000..ccf4cd82c
+--- /dev/null
++++ b/epsilon/apps/graph3d/graph_controller.h
+@@ -0,0 +1,63 @@
++#pragma once
++
++#include <escher/view.h>
++#include <escher/view_controller.h>
++
++#include "model.h"
++
++namespace Graph3d {
++
++/* Draws the scene with a painter's algorithm: faces sorted back to front,
++ * filled band by band into a small buffer that is then sent to the screen. */
++class GraphView : public Escher::View {
++ public:
++  GraphView(Store* store, Scene* scene) : m_store(store), m_scene(scene) {}
++  void drawRect(KDContext* ctx, KDRect rect) const override;
++  void invalidate() {
++    m_projected = false;
++    markWholeFrameAsDirty();
++  }
++
++ private:
++  constexpr static int k_bandHeight = 6;
++  constexpr static int k_maxWidth = 320;
++  void project() const;
++  void renderBand(int y0, int height) const;
++  void fillTriangle(float x0, float y0, float x1, float y1, float x2,
++                    float y2, KDColor color, int band, int height) const;
++  void line(int x0, int y0, int x1, int y1, KDColor color, int band,
++            int height) const;
++  void drawLabels(KDContext* ctx) const;
++
++  Store* m_store;
++  Scene* m_scene;
++  // Projection, recomputed when the view or the scene changes.
++  mutable bool m_projected = false;
++  mutable int16_t m_sx[k_maxEntries][k_points];
++  mutable int16_t m_sy[k_maxEntries][k_points];
++  mutable uint32_t m_order[k_maxEntries * k_quads];
++  mutable KDColor m_fill[k_maxEntries][k_quads];
++  mutable int m_numberOfFaces = 0;
++  mutable int16_t m_box[8][2];
++  mutable KDColor m_band[k_maxWidth * k_bandHeight];
++  mutable KDColor m_work[k_maxWidth * k_bandHeight];
++};
++
++class GraphController : public Escher::ViewController {
++ public:
++  GraphController(Escher::Responder* parentResponder, Store* store);
++  Escher::View* view() override { return &m_view; }
++  bool handleEvent(Ion::Events::Event event) override;
++  void viewWillAppear() override;
++  TitlesDisplay titlesDisplay() const override {
++    return TitlesDisplay::NeverDisplayOwnTitle;
++  }
++
++ private:
++  void recompute();
++  Store* m_store;
++  Scene m_scene;
++  GraphView m_view;
++};
++
++}  // namespace Graph3d
+diff --git a/epsilon/apps/graph3d/i18n/base.de.i18n b/epsilon/apps/graph3d/i18n/base.de.i18n
+new file mode 100644
+index 000000000..ab6c09e46
+--- /dev/null
++++ b/epsilon/apps/graph3d/i18n/base.de.i18n
+@@ -0,0 +1,7 @@
++Graph3dApp = "3D-Graphen"
++Graph3dAppCapital = "3D-GRAPHEN"
++Graph3dHint = "z = f(x,y): Fläche.\n∫ f(x)dx von a bis b: dreht\ny=f(x) um die x-Achse.\n∫ g(y)dx (oder dy): dreht\nx=g(y) um die y-Achse."
++Graph3dFull = "Höchstens 3 Graphen.\nErst einen löschen."
++Graph3dSurface = "Fläche"
++Graph3dSolid = "Körper"
++Graph3dKeys = "Pfeile, +/- Zoom"
+diff --git a/epsilon/apps/graph3d/i18n/base.en.i18n b/epsilon/apps/graph3d/i18n/base.en.i18n
+new file mode 100644
+index 000000000..8b1b8ee55
+--- /dev/null
++++ b/epsilon/apps/graph3d/i18n/base.en.i18n
+@@ -0,0 +1,7 @@
++Graph3dApp = "3D graphs"
++Graph3dAppCapital = "3D GRAPHS"
++Graph3dHint = "z = f(x,y): a surface.\n∫ f(x)dx from a to b: turn\ny=f(x) about the x-axis.\n∫ g(y)dx (or dy): turn\nx=g(y) about the y-axis."
++Graph3dFull = "Up to 3 graphs.\nDelete one first."
++Graph3dSurface = "Surface"
++Graph3dSolid = "Solid"
++Graph3dKeys = "Arrows turn, +/- zoom"
+diff --git a/epsilon/apps/graph3d/i18n/base.es.i18n b/epsilon/apps/graph3d/i18n/base.es.i18n
+new file mode 100644
+index 000000000..c3bd69cf7
+--- /dev/null
++++ b/epsilon/apps/graph3d/i18n/base.es.i18n
+@@ -0,0 +1,7 @@
++Graph3dApp = "Gráficos 3D"
++Graph3dAppCapital = "GRÁFICOS 3D"
++Graph3dHint = "z = f(x,y): superficie.\n∫ f(x)dx de a a b: gira\ny=f(x) alrededor del eje x.\n∫ g(y)dx (o dy): gira\nx=g(y) alrededor del eje y."
++Graph3dFull = "3 gráficos como máximo.\nBorre uno antes."
++Graph3dSurface = "Superficie"
++Graph3dSolid = "Sólido"
++Graph3dKeys = "Flechas, +/- zoom"
+diff --git a/epsilon/apps/graph3d/i18n/base.fr.i18n b/epsilon/apps/graph3d/i18n/base.fr.i18n
+new file mode 100644
+index 000000000..882e7ca16
+--- /dev/null
++++ b/epsilon/apps/graph3d/i18n/base.fr.i18n
+@@ -0,0 +1,7 @@
++Graph3dApp = "Graphes 3D"
++Graph3dAppCapital = "GRAPHES 3D"
++Graph3dHint = "z = f(x,y) : surface.\n∫ f(x)dx de a à b : rotation\nde y=f(x) autour de l'axe x.\n∫ g(y)dx (ou dy) : rotation\nde x=g(y) autour de l'axe y."
++Graph3dFull = "3 graphes au plus.\nSupprimez-en un."
++Graph3dSurface = "Surface"
++Graph3dSolid = "Solide"
++Graph3dKeys = "Flèches, +/- zoom"
+diff --git a/epsilon/apps/graph3d/i18n/base.it.i18n b/epsilon/apps/graph3d/i18n/base.it.i18n
+new file mode 100644
+index 000000000..4242e0435
+--- /dev/null
++++ b/epsilon/apps/graph3d/i18n/base.it.i18n
+@@ -0,0 +1,7 @@
++Graph3dApp = "Grafici 3D"
++Graph3dAppCapital = "GRAFICI 3D"
++Graph3dHint = "z = f(x,y): superficie.\n∫ f(x)dx da a a b: ruota\ny=f(x) attorno all'asse x.\n∫ g(y)dx (o dy): ruota\nx=g(y) attorno all'asse y."
++Graph3dFull = "Al massimo 3 grafici.\nCancellane uno prima."
++Graph3dSurface = "Superficie"
++Graph3dSolid = "Solido"
++Graph3dKeys = "Frecce, +/- zoom"
+diff --git a/epsilon/apps/graph3d/i18n/base.nl.i18n b/epsilon/apps/graph3d/i18n/base.nl.i18n
+new file mode 100644
+index 000000000..f306dfa34
+--- /dev/null
++++ b/epsilon/apps/graph3d/i18n/base.nl.i18n
+@@ -0,0 +1,7 @@
++Graph3dApp = "3D-grafieken"
++Graph3dAppCapital = "3D-GRAFIEKEN"
++Graph3dHint = "z = f(x,y): oppervlak.\n∫ f(x)dx van a tot b: draait\ny=f(x) om de x-as.\n∫ g(y)dx (of dy): draait\nx=g(y) om de y-as."
++Graph3dFull = "Hoogstens 3 grafieken.\nWis er eerst een."
++Graph3dSurface = "Oppervlak"
++Graph3dSolid = "Lichaam"
++Graph3dKeys = "Pijlen, +/- zoom"
+diff --git a/epsilon/apps/graph3d/i18n/base.pt.i18n b/epsilon/apps/graph3d/i18n/base.pt.i18n
+new file mode 100644
+index 000000000..259ab9d64
+--- /dev/null
++++ b/epsilon/apps/graph3d/i18n/base.pt.i18n
+@@ -0,0 +1,7 @@
++Graph3dApp = "Gráficos 3D"
++Graph3dAppCapital = "GRÁFICOS 3D"
++Graph3dHint = "z = f(x,y): superfície.\n∫ f(x)dx de a a b: gira\ny=f(x) em torno do eixo x.\n∫ g(y)dx (ou dy): gira\nx=g(y) em torno do eixo y."
++Graph3dFull = "No máximo 3 gráficos.\nApague um antes."
++Graph3dSurface = "Superfície"
++Graph3dSolid = "Sólido"
++Graph3dKeys = "Setas, +/- zoom"
+diff --git a/epsilon/apps/graph3d/main_controller.cpp b/epsilon/apps/graph3d/main_controller.cpp
+new file mode 100644
+index 000000000..4e96c227c
+--- /dev/null
++++ b/epsilon/apps/graph3d/main_controller.cpp
+@@ -0,0 +1,274 @@
++#include "main_controller.h"
++
++#include <apps/global_preferences.h>
++#include <apps/i18n.h>
++#include <escher/container.h>
++#include <escher/palette.h>
++#include <poincare/context_with_parent.h>
++#include <poincare/exception_checkpoint.h>
++#include <poincare/preferences.h>
++#include <poincare/print.h>
++#include <algorithm>
++#include <string.h>
++
++#include "app.h"
++
++using namespace Escher;
++using namespace Poincare;
++
++namespace Graph3d {
++
++namespace {
++constexpr KDGlyph::Format k_labelFormat = {
++    .style = {.glyphColor = Palette::GrayDark,
++              .backgroundColor = KDColorWhite,
++              .font = KDFont::Size::Small}};
++constexpr KDGlyph::Format k_layoutFormat = {
++    .style = {.glyphColor = KDColorBlack,
++              .backgroundColor = KDColorWhite,
++              .font = KDFont::Size::Small}};
++constexpr KDGlyph::Format k_hintFormat = {
++    .style = {.glyphColor = Palette::GrayDark,
++              .backgroundColor = Palette::WallScreen,
++              .font = KDFont::Size::Small},
++    .horizontalAlignment = KDGlyph::k_alignCenter};
++}  // namespace
++
++// EntryCell
++
++EntryCell::EntryCell() : m_label(k_labelFormat), m_layout(k_layoutFormat) {}
++
++void EntryCell::setLabel(const char* label, KDColor color) {
++  m_label.setText(label);
++  m_label.setTextColor(color);
++}
++
++void EntryCell::setHighlighted(bool highlight) {
++  HighlightCell::setHighlighted(highlight);
++  KDColor bg = highlight ? Palette::Select : KDColorWhite;
++  m_label.setBackgroundColor(bg);
++  m_layout.setBackgroundColor(bg);
++}
++
++KDSize EntryCell::minimalSizeForOptimalDisplay() const {
++  KDCoordinate labelHeight = KDFont::GlyphHeight(KDFont::Size::Small);
++  KDSize layoutSize = m_layout.minimalSizeForOptimalDisplay();
++  return KDSize(layoutSize.width() + 2 * k_margin,
++                labelHeight + layoutSize.height() + 3 * k_margin);
++}
++
++View* EntryCell::subviewAtIndex(int index) {
++  return index == 0 ? static_cast<View*>(&m_label)
++                    : static_cast<View*>(&m_layout);
++}
++
++void EntryCell::layoutSubviews(bool force) {
++  KDCoordinate w = bounds().width() - 2 * k_margin;
++  KDCoordinate labelHeight = KDFont::GlyphHeight(KDFont::Size::Small);
++  setChildFrame(&m_label, KDRect(k_margin, k_margin, w, labelHeight), force);
++  KDCoordinate y = k_margin + labelHeight;
++  setChildFrame(&m_layout,
++                KDRect(k_margin, y, w, bounds().height() - y - k_margin),
++                force);
++}
++
++void EntryCell::drawRect(KDContext* ctx, KDRect rect) const {
++  ctx->fillRect(bounds(), defaultBackgroundColor());
++  ctx->fillRect(KDRect(0, bounds().height() - 1, bounds().width(), 1),
++                Palette::GrayMiddle);
++}
++
++// ContentView
++
++MainController::ContentView::ContentView(MainController* controller)
++    : m_list(controller, controller, controller),
++      m_hint(k_hintFormat),
++      m_inputBar(controller, controller) {
++  m_list.resetMargins();
++  m_hint.setText(I18n::translate(I18n::Message::Graph3dHint));
++}
++
++View* MainController::ContentView::subviewAtIndex(int index) {
++  switch (index) {
++    case 0:
++      return &m_list;
++    case 1:
++      return &m_hint;
++    default:
++      return &m_inputBar;
++  }
++}
++
++void MainController::ContentView::layoutSubviews(bool force) {
++  KDCoordinate inputHeight = m_inputBar.minimalSizeForOptimalDisplay().height();
++  KDRect main(0, 0, bounds().width(), bounds().height() - inputHeight);
++  setChildFrame(&m_list, m_showHint ? KDRectZero : main, force);
++  setChildFrame(&m_hint, m_showHint ? main : KDRectZero, force);
++  setChildFrame(&m_inputBar,
++                KDRect(0, bounds().height() - inputHeight, bounds().width(),
++                       inputHeight),
++                force);
++}
++
++void MainController::ContentView::reload() {
++  layoutSubviews();
++  markWholeFrameAsDirty();
++}
++
++// MainController
++
++MainController::MainController(Responder* parentResponder, Store* store,
++                               GraphController* graphController)
++    : ViewController(parentResponder),
++      m_store(store),
++      m_graphController(graphController),
++      m_contentView(this) {}
++
++void MainController::reloadEntries() {
++  StrictUnitContext context(&App::app()->localContext());
++  for (int i = 0; i < k_maxEntries; i++) {
++    m_layouts[i] = Layout();
++    if (i >= m_store->count()) continue;
++    ExceptionCheckpoint ecp;
++    if (ExceptionRun(ecp)) {
++      UserExpression e = UserExpression::Parse(m_store->text(i), context);
++      if (!e.isUninitialized()) {
++        m_layouts[i] = e.createLayout(Preferences::PrintFloatMode::Decimal, 10,
++                                      context);
++      }
++    }
++  }
++  m_contentView.setShowHint(m_store->count() == 0);
++  m_contentView.list()->resetSizeAndOffsetMemoization();
++  m_contentView.list()->reloadData();
++  m_contentView.reload();
++}
++
++void MainController::viewWillAppear() { reloadEntries(); }
++
++void MainController::handleResponderChainEvent(ResponderChainEvent event) {
++  if (event.type == ResponderChainEventType::HasBecomeFirst) {
++    focusField();
++  } else {
++    ViewController::handleResponderChainEvent(event);
++  }
++}
++
++void MainController::focusField() {
++  m_contentView.list()->deselectTable();
++  m_contentView.layoutField()->setEditing(true);
++  App::app()->setFirstResponder(m_contentView.layoutField());
++}
++
++void MainController::openGraph() {
++  m_contentView.layoutField()->setEditing(false);
++  stackOpenPage(m_graphController);
++}
++
++bool MainController::handleEvent(Ion::Events::Event event) {
++  int row = selectedRow();
++  bool onRow = row >= 0 && row < m_store->count();
++  if ((event == Ion::Events::OK || event == Ion::Events::EXE) && onRow) {
++    openGraph();
++    return true;
++  }
++  if (event == Ion::Events::Backspace && onRow) {
++    m_store->remove(row);
++    reloadEntries();
++    if (m_store->count() > 0) {
++      m_contentView.list()->selectCell(std::min(row, m_store->count() - 1));
++    } else {
++      focusField();
++    }
++    return true;
++  }
++  if (event == Ion::Events::Down || event == Ion::Events::Back) {
++    focusField();
++    return true;
++  }
++  return false;
++}
++
++bool MainController::layoutFieldDidReceiveEvent(LayoutField* layoutField,
++                                                Ion::Events::Event event) {
++  if (event == Ion::Events::Up && m_store->count() > 0) {
++    layoutField->setEditing(false);
++    m_contentView.list()->selectCell(m_store->count() - 1);
++    App::app()->setFirstResponder(m_contentView.list());
++    return true;
++  }
++  return MathLayoutFieldDelegate::layoutFieldDidReceiveEvent(layoutField,
++                                                             event);
++}
++
++bool MainController::layoutFieldDidFinishEditing(LayoutField* layoutField,
++                                                 Ion::Events::Event event) {
++  if (layoutField->isEmpty()) {
++    if (m_store->count() > 0) openGraph();
++    return true;
++  }
++  if (add(layoutField->layout())) {
++    layoutField->clearAndSetEditing(true);
++    reloadEntries();
++    openGraph();
++  } else {
++    layoutField->setEditing(true);
++  }
++  return true;
++}
++
++void MainController::layoutFieldDidChangeSize(LayoutField* layoutField) {
++  m_contentView.reload();
++}
++
++bool MainController::add(Layout inputLayout) {
++  if (m_store->count() >= k_maxEntries) {
++    App::app()->displayWarning(I18n::Message::Graph3dFull);
++    return false;
++  }
++  StrictUnitContext context(&App::app()->localContext());
++  bool ok = false;
++  {
++    ExceptionCheckpoint ecp;
++    if (ExceptionRun(ecp)) {
++      UserExpression input = UserExpression::Parse(inputLayout, context);
++      Kind kind = Classify(input);
++      if (kind != Kind::Invalid) {
++        char text[k_textSize];
++        input.serialize(std::span<char>(text, sizeof(text)));
++        char volume[k_volumeSize];
++        VolumeText(input, kind, context, volume, sizeof(volume));
++        if (m_store->add(text, kind)) {
++          m_store->setVolume(m_store->count() - 1, volume);
++          ok = true;
++        }
++      }
++    }
++  }
++  if (!ok) App::app()->displayWarning(I18n::Message::SyntaxError);
++  return ok;
++}
++
++KDCoordinate MainController::nonMemoizedRowHeight(int row) {
++  EntryCell tempCell;
++  return protectedNonMemoizedRowHeight(&tempCell, row);
++}
++
++void MainController::fillCellForRow(HighlightCell* cell, int row) {
++  EntryCell* c = static_cast<EntryCell*>(cell);
++  char label[k_volumeSize + 16];
++  bool solid = m_store->kind(row) != Kind::Surface;
++  const char* name =
++      I18n::translate(solid ? I18n::Message::Graph3dSolid
++                            : I18n::Message::Graph3dSurface);
++  if (solid && m_store->volume(row)[0]) {
++    Print::CustomPrintf(label, sizeof(label), "%s %i: %s", name, row + 1,
++                        m_store->volume(row));
++  } else {
++    Print::CustomPrintf(label, sizeof(label), "%s %i", name, row + 1);
++  }
++  c->setLabel(label, EntryColor(row));
++  c->setLayout(m_layouts[row]);
++}
++
++}  // namespace Graph3d
+diff --git a/epsilon/apps/graph3d/main_controller.h b/epsilon/apps/graph3d/main_controller.h
+new file mode 100644
+index 000000000..00c2a38c5
+--- /dev/null
++++ b/epsilon/apps/graph3d/main_controller.h
+@@ -0,0 +1,102 @@
++#pragma once
++
++#include <apps/shared/math_field_delegate.h>
++#include <escher/buffer_text_view.h>
++#include <escher/expression_input_bar.h>
++#include <escher/highlight_cell.h>
++#include <escher/layout_view.h>
++#include <escher/list_view_data_source.h>
++#include <escher/selectable_list_view.h>
++#include <escher/selectable_list_view_data_source.h>
++#include <escher/view_controller.h>
++#include <poincare/layout.h>
++
++#include "graph_controller.h"
++#include "model.h"
++
++namespace Graph3d {
++
++class EntryCell : public Escher::HighlightCell {
++ public:
++  EntryCell();
++  void setLabel(const char* label, KDColor color);
++  void setLayout(Poincare::Layout layout) { m_layout.setLayout(layout); }
++  void setHighlighted(bool highlight) override;
++  Poincare::Layout layout() const override { return m_layout.layout(); }
++  KDSize minimalSizeForOptimalDisplay() const override;
++  void drawRect(KDContext* ctx, KDRect rect) const override;
++
++ private:
++  constexpr static KDCoordinate k_margin = 4;
++  int numberOfSubviews() const override { return 2; }
++  Escher::View* subviewAtIndex(int index) override;
++  void layoutSubviews(bool force = false) override;
++  Escher::BufferTextView<k_volumeSize + 16> m_label;
++  Escher::LayoutView m_layout;
++};
++
++class MainController : public Escher::ViewController,
++                       public Shared::MathLayoutFieldDelegate,
++                       public Escher::StandardMemoizedListViewDataSource,
++                       public Escher::SelectableListViewDataSource {
++ public:
++  MainController(Escher::Responder* parentResponder, Store* store,
++                 GraphController* graphController);
++
++  Escher::View* view() override { return &m_contentView; }
++  bool handleEvent(Ion::Events::Event event) override;
++  void viewWillAppear() override;
++  TitlesDisplay titlesDisplay() const override {
++    return TitlesDisplay::NeverDisplayOwnTitle;
++  }
++
++  bool layoutFieldDidReceiveEvent(Escher::LayoutField* layoutField,
++                                  Ion::Events::Event event) override;
++  bool layoutFieldDidFinishEditing(Escher::LayoutField* layoutField,
++                                   Ion::Events::Event event) override;
++  void layoutFieldDidChangeSize(Escher::LayoutField* layoutField) override;
++
++  int numberOfRows() const override { return m_store->count(); }
++  int reusableCellCount(int type) const override { return k_maxEntries; }
++  Escher::HighlightCell* reusableCell(int index, int type) override {
++    return &m_cells[index];
++  }
++  int typeAtRow(int row) const override { return 0; }
++  KDCoordinate nonMemoizedRowHeight(int row) override;
++  void fillCellForRow(Escher::HighlightCell* cell, int row) override;
++
++ protected:
++  void handleResponderChainEvent(ResponderChainEvent event) override;
++
++ private:
++  class ContentView : public Escher::View {
++   public:
++    ContentView(MainController* controller);
++    Escher::SelectableListView* list() { return &m_list; }
++    Escher::LayoutField* layoutField() { return m_inputBar.layoutField(); }
++    void setShowHint(bool show) { m_showHint = show; }
++    void reload();
++
++   private:
++    int numberOfSubviews() const override { return 3; }
++    Escher::View* subviewAtIndex(int index) override;
++    void layoutSubviews(bool force = false) override;
++    Escher::SelectableListView m_list;
++    Escher::BufferTextView<220> m_hint;
++    Escher::ExpressionInputBar m_inputBar;
++    bool m_showHint = true;
++  };
++
++  void reloadEntries();
++  bool add(Poincare::Layout input);
++  void focusField();
++  void openGraph();
++
++  Store* m_store;
++  GraphController* m_graphController;
++  ContentView m_contentView;
++  EntryCell m_cells[k_maxEntries];
++  Poincare::Layout m_layouts[k_maxEntries];
++};
++
++}  // namespace Graph3d
+diff --git a/epsilon/apps/graph3d/model.cpp b/epsilon/apps/graph3d/model.cpp
+new file mode 100644
+index 000000000..8f63e0f00
+--- /dev/null
++++ b/epsilon/apps/graph3d/model.cpp
+@@ -0,0 +1,359 @@
++#include "model.h"
++
++#include <apps/algebra/cas.h>
++#include <apps/global_preferences.h>
++#include <poincare/context_with_parent.h>
++#include <poincare/exception_checkpoint.h>
++#include <poincare/preferences.h>
++#include <poincare/src/expression/approximation.h>
++#include <poincare/src/expression/k_tree.h>
++#include <poincare/src/expression/simplification.h>
++#include <poincare/src/expression/symbol.h>
++#include <poincare/src/expression/variables.h>
++#include <poincare/src/memory/tree_ref.h>
++#include <poincare/src/memory/tree_stack.h>
++#include <poincare/print.h>
++#include <algorithm>
++#include <string.h>
++
++#include <cmath>
++
++using namespace Poincare;
++using namespace Poincare::Internal;
++
++namespace Graph3d {
++
++constexpr double k_pi = 3.14159265358979323846;
++
++KDColor EntryColor(int index) {
++  constexpr KDColor k_colors[] = {KDColor::RGB888(41, 128, 185),
++                                  KDColor::RGB888(230, 126, 34),
++                                  KDColor::RGB888(142, 68, 173)};
++  return k_colors[index % k_maxEntries];
++}
++
++// --- Store -------------------------------------------------------------------
++
++bool Store::add(const char* text, Kind kind) {
++  if (m_count >= k_maxEntries) return false;
++  strlcpy(m_texts[m_count], text, k_textSize);
++  m_volumes[m_count][0] = 0;
++  m_kinds[m_count] = kind;
++  m_count++;
++  return true;
++}
++
++void Store::remove(int i) {
++  for (int j = i; j + 1 < m_count; j++) {
++    memcpy(m_texts[j], m_texts[j + 1], k_textSize);
++    memcpy(m_volumes[j], m_volumes[j + 1], k_volumeSize);
++    m_kinds[j] = m_kinds[j + 1];
++  }
++  if (m_count > 0) m_count--;
++}
++
++void Store::setVolume(int i, const char* text) {
++  strlcpy(m_volumes[i], text, k_volumeSize);
++}
++
++// --- Parsing -----------------------------------------------------------------
++
++namespace {
++
++ProjectionContext Context(const SymbolContext& ctx) {
++  return {.m_complexFormat = ComplexFormat::Real,
++          .m_angleUnit =
++              GlobalPreferences::SharedGlobalPreferences()->angleUnit(),
++          .m_symbolic = SymbolicComputation::KeepAllSymbols,
++          .m_context = ctx};
++}
++
++// The function part of an input: f in ∫f, the right side of z = f.
++const Tree* Body(const Tree* t) {
++  if (t->isIntegral()) return t->child(3);
++  if (t->isEqual()) return t->child(1);
++  return t;
++}
++
++/* body, reduced and ready to approximate as a function of var. Pushed. */
++Tree* PushFunction(const Tree* body, const char* var,
++                   const ProjectionContext& ctx) {
++  Tree* t = body->cloneTree();
++  ProjectionContext c = ctx;
++  Simplification::ProjectAndReduce(t, &c);
++  Approximation::PrepareFunctionForApproximation(t, var, true);
++  return t;
++}
++
++double Value(const Tree* f, double x, const ProjectionContext& ctx) {
++  Approximation::Context actx(ctx.m_angleUnit, ComplexFormat::Real);
++  return Approximation::ToLocalContext<double>(f, &actx, x);
++}
++
++double Constant(const Tree* e, const ProjectionContext& ctx) {
++  Tree* f = PushFunction(e, "x", ctx);
++  double v = Value(f, 0, ctx);
++  f->removeTree();
++  return v;
++}
++
++}  // namespace
++
++bool Mentions(const Tree* t, const char* name) {
++  for (const Tree* d : t->selfAndDescendants()) {
++    if (d->isUserSymbol() && Symbol::IsNamed(d, name)) return true;
++  }
++  return false;
++}
++
++Kind Classify(const UserExpression& e) {
++  if (e.isUninitialized()) return Kind::Invalid;
++  const Tree* t = e.tree();
++  if (t->isIntegral()) {
++    const Tree* v = t->child(0);
++    const Tree* body = t->child(3);
++    if (v->isUserSymbol() && Symbol::IsNamed(v, "x")) {
++      /* The toolbox's template says dx; a function of y alone means the
++       * y-axis, as dy would. */
++      return Mentions(body, "y") && !Mentions(body, "x") ? Kind::SolidY
++                                                         : Kind::SolidX;
++    }
++    if (v->isUserSymbol() && Symbol::IsNamed(v, "y")) return Kind::SolidY;
++    return Kind::Invalid;
++  }
++  if (t->isEqual()) {
++    const Tree* lhs = t->child(0);
++    return lhs->isUserSymbol() && Symbol::IsNamed(lhs, "z") ? Kind::Surface
++                                                             : Kind::Invalid;
++  }
++  return Kind::Surface;
++}
++
++void VolumeText(const UserExpression& e, Kind kind, const SymbolContext& sctx,
++                char* buffer, int size) {
++  buffer[0] = 0;
++  if (kind != Kind::SolidX && kind != Kind::SolidY) return;
++  ProjectionContext ctx = Context(sctx);
++  const Tree* t = e.tree();
++  const char* var = kind == Kind::SolidX ? "x" : "y";
++  double a = Constant(t->child(1), ctx), b = Constant(t->child(2), ctx);
++  if (!std::isfinite(a) || !std::isfinite(b)) return;
++  // π∫f², by Simpson's rule.
++  Tree* f = PushFunction(Body(t), var, ctx);
++  constexpr int k_steps = 400;
++  double h = (b - a) / k_steps, sum = 0;
++  bool ok = true;
++  for (int i = 0; i <= k_steps && ok; i++) {
++    double r = Value(f, a + i * h, ctx);
++    ok = std::isfinite(r);
++    double w = (i == 0 || i == k_steps) ? 1 : (i % 2 ? 4 : 2);
++    sum += w * r * r;
++  }
++  f->removeTree();
++  if (!ok) {
++    strlcpy(buffer, "V undefined", size);
++    return;
++  }
++  double numeric = k_pi * sum * h / 3;
++  char number[24];
++  Print::CustomPrintf(number, sizeof(number), "%*.*ed", numeric,
++                      Preferences::PrintFloatMode::Decimal, 6);
++
++  // Exact: π(F(b) - F(a)) with F from the Algebra app's integrator.
++  char exact[48] = "";
++  {
++    Tree* square = SharedTreeStack->pushPow();
++    Body(t)->cloneTree();
++    (2_e)->cloneTree();
++    UserExpression f2 = UserExpression::Builder(square);
++    UserExpression ea = UserExpression::Builder(t->child(1));
++    UserExpression eb = UserExpression::Builder(t->child(2));
++    UserExpression integral = Algebra::DefiniteIntegral(f2, var, ea, eb, ctx);
++    if (!integral.isUninitialized()) {
++      Tree* v = SharedTreeStack->pushMult(2);
++      (π_e)->cloneTree();
++      integral.tree()->cloneTree();
++      UserExpression volume = UserExpression::Builder(v);
++      bool failure = false;
++      UserExpression simple = volume.cloneAndSimplify(ctx, &failure);
++      if (!failure && !simple.isUninitialized()) {
++        double check = simple.approximateToRealScalar<double>(
++            ctx.m_angleUnit, ComplexFormat::Real, sctx);
++        if (std::isfinite(check) &&
++            std::fabs(check - numeric) <=
++                1e-6 * std::max(1.0, std::fabs(numeric)) &&
++            !simple.tree()->isDecimal() && !simple.tree()->isFloat()) {
++          simple.serialize(std::span<char>(exact, sizeof(exact)));
++          // A plain number needs no "≈" part.
++          if (strcmp(exact, number) == 0) exact[0] = 0;
++        }
++      }
++    }
++  }
++  if (exact[0]) {
++    Print::CustomPrintf(buffer, size, "V = %s ≈ %s", exact, number);
++  } else {
++    Print::CustomPrintf(buffer, size, "V ≈ %s", number);
++  }
++}
++
++// --- Scene -------------------------------------------------------------------
++
++bool Scene::evaluate(int e, const char* text, Kind kind, float range,
++                     const SymbolContext& sctx) {
++  ProjectionContext ctx = Context(sctx);
++  StrictUnitContext strict(&sctx);
++  UserExpression input = UserExpression::Parse(text, strict);
++  if (input.isUninitialized() || Classify(input) != kind) return false;
++  const Tree* t = input.tree();
++  float* X = m_x[e];
++  float* Y = m_y[e];
++  float* Z = m_z[e];
++  if (kind == Kind::Surface) {
++    Tree* reduced = Body(t)->cloneTree();
++    ProjectionContext c = ctx;
++    Simplification::ProjectAndReduce(reduced, &c);
++    TreeRef yName = SharedTreeStack->pushUserSymbol("y");
++    for (int j = 0; j < k_n; j++) {
++      double y = -range + 2.0 * range * j / (k_n - 1);
++      TreeRef yValue = SharedTreeStack->pushDoubleFloat(y);
++      Tree* row = reduced->cloneTree();
++      Variables::ReplaceSymbolWithTree(row, yName, yValue);
++      Approximation::PrepareFunctionForApproximation(row, "x", true);
++      for (int i = 0; i < k_n; i++) {
++        double x = -range + 2.0 * range * i / (k_n - 1);
++        int p = j * k_n + i;
++        X[p] = x;
++        Y[p] = y;
++        Z[p] = Value(row, x, ctx);
++      }
++      row->removeTree();
++      yValue->removeTree();
++    }
++    yName->removeTree();
++    reduced->removeTree();
++    return true;
++  }
++  const char* var = kind == Kind::SolidX ? "x" : "y";
++  double a = Constant(t->child(1), ctx), b = Constant(t->child(2), ctx);
++  if (!std::isfinite(a) || !std::isfinite(b) || a == b) return false;
++  Tree* f = PushFunction(Body(t), var, ctx);
++  for (int i = 0; i < k_n; i++) {
++    double s = a + (b - a) * i / (k_n - 1);
++    double r = Value(f, s, ctx);
++    for (int j = 0; j < k_n; j++) {
++      double theta = 2 * k_pi * j / (k_n - 1);
++      int p = j * k_n + i;
++      if (kind == Kind::SolidX) {
++        // About the x-axis, which stays horizontal.
++        X[p] = s;
++        Y[p] = r * std::cos(theta);
++        Z[p] = r * std::sin(theta);
++      } else {
++        // About the y-axis, drawn upright.
++        X[p] = r * std::cos(theta);
++        Y[p] = r * std::sin(theta);
++        Z[p] = s;
++      }
++    }
++  }
++  f->removeTree();
++  return true;
++}
++
++void Scene::compute(const Store* store, const SymbolContext& ctx) {
++  m_count = store->count();
++  anySurface = false;
++  for (int e = 0; e < k_maxEntries; e++) {
++    m_used[e] = false;
++    m_kind[e] = Kind::Invalid;
++    if (e >= m_count) continue;
++    m_kind[e] = store->kind(e);
++    ExceptionCheckpoint ecp;
++    if (ExceptionRun(ecp)) {
++      m_used[e] = evaluate(e, store->text(e), store->kind(e), store->range,
++                           ctx);
++    }
++    anySurface = anySurface || (m_used[e] && m_kind[e] == Kind::Surface);
++  }
++
++  /* Bounding box. For heights of surfaces, a robust range (mean ± 3σ) so
++   * that a pole doesn't flatten everything else. */
++  double lo[3] = {1e300, 1e300, 1e300};
++  double hi[3] = {-1e300, -1e300, -1e300};
++  double sum = 0, sum2 = 0;
++  int n = 0;
++  for (int e = 0; e < k_maxEntries; e++) {
++    if (!m_used[e]) continue;
++    for (int p = 0; p < k_points; p++) {
++      float v[3] = {m_x[e][p], m_y[e][p], m_z[e][p]};
++      if (!std::isfinite(v[0]) || !std::isfinite(v[1]) ||
++          !std::isfinite(v[2])) {
++        continue;
++      }
++      for (int k = 0; k < 3; k++) {
++        lo[k] = std::min(lo[k], static_cast<double>(v[k]));
++        hi[k] = std::max(hi[k], static_cast<double>(v[k]));
++      }
++      if (m_kind[e] == Kind::Surface) {
++        sum += v[2];
++        sum2 += v[2] * v[2];
++        n++;
++      }
++    }
++  }
++  if (!(lo[0] <= hi[0])) {
++    for (int k = 0; k < 3; k++) {
++      lo[k] = -1;
++      hi[k] = 1;
++    }
++  }
++  if (n > 0) {
++    double mean = sum / n;
++    double sd = std::sqrt(std::max(0.0, sum2 / n - mean * mean));
++    lo[2] = std::max(lo[2], mean - 3 * sd);
++    hi[2] = std::min(hi[2], mean + 3 * sd);
++  }
++  for (int k = 0; k < 3; k++) {
++    if (hi[k] - lo[k] < 1e-9) {
++      lo[k] -= 1;
++      hi[k] += 1;
++    }
++  }
++  minX = lo[0];
++  maxX = hi[0];
++  minY = lo[1];
++  maxY = hi[1];
++  minZ = lo[2];
++  maxZ = hi[2];
++
++  /* Into the view cube: with a surface, each axis on its own (x, y in
++   * [-1, 1], z in [-0.8, 0.8]); solids alone keep their true shape. */
++  double center[3], scale[3];
++  for (int k = 0; k < 3; k++) center[k] = (lo[k] + hi[k]) / 2;
++  if (anySurface) {
++    scale[0] = 2 / (hi[0] - lo[0]);
++    scale[1] = 2 / (hi[1] - lo[1]);
++    scale[2] = 1.6 / (hi[2] - lo[2]);
++  } else {
++    double half = std::max(hi[0] - lo[0],
++                            std::max(hi[1] - lo[1], hi[2] - lo[2])) / 2;
++    scale[0] = scale[1] = scale[2] = 1 / half;
++  }
++  boxX = (hi[0] - lo[0]) / 2 * scale[0];
++  boxY = (hi[1] - lo[1]) / 2 * scale[1];
++  boxZ = (hi[2] - lo[2]) / 2 * scale[2];
++  for (int e = 0; e < k_maxEntries; e++) {
++    if (!m_used[e]) continue;
++    for (int p = 0; p < k_points; p++) {
++      m_x[e][p] = (m_x[e][p] - center[0]) * scale[0];
++      m_y[e][p] = (m_y[e][p] - center[1]) * scale[1];
++      float z = (m_z[e][p] - center[2]) * scale[2];
++      // Clip what the robust range left out.
++      if (std::isfinite(z)) z = std::max(-boxZ, std::min(boxZ, z));
++      m_z[e][p] = z;
++    }
++  }
++}
++
++}  // namespace Graph3d
+diff --git a/epsilon/apps/graph3d/model.h b/epsilon/apps/graph3d/model.h
+new file mode 100644
+index 000000000..8a7596679
+--- /dev/null
++++ b/epsilon/apps/graph3d/model.h
+@@ -0,0 +1,93 @@
++#pragma once
++
++#include <kandinsky/color.h>
++#include <poincare/symbol_context.h>
++#include <poincare/user_expression.h>
++#include <stdint.h>
++
++namespace Graph3d {
++
++constexpr int k_maxEntries = 3;
++constexpr int k_textSize = 160;
++constexpr int k_volumeSize = 64;
++constexpr int k_n = 23;  // grid points per side
++constexpr int k_points = k_n * k_n;
++constexpr int k_quads = (k_n - 1) * (k_n - 1);
++
++enum class Kind : uint8_t {
++  Invalid,
++  Surface,  // z = f(x,y)
++  SolidX,   // y = f(x), a ≤ x ≤ b, turned about the x-axis
++  SolidY,   // x = g(y), a ≤ y ≤ b, turned about the y-axis
++};
++
++KDColor EntryColor(int index);
++
++/* What the user typed, kept while the calculator is on (in the app's
++ * snapshot), and the view settings. */
++class Store {
++ public:
++  int count() const { return m_count; }
++  const char* text(int i) const { return m_texts[i]; }
++  Kind kind(int i) const { return m_kinds[i]; }
++  const char* volume(int i) const { return m_volumes[i]; }
++  bool add(const char* text, Kind kind);
++  void remove(int i);
++  void setVolume(int i, const char* text);
++
++  // View
++  float yaw = 0.7f;
++  float pitch = 0.5f;
++  float range = 3.0f;  // surfaces: x and y in [-range, range]
++  float zoom = 1.0f;   // size on screen
++  uint8_t style = 0;   // 0 shaded + mesh, 1 shaded, 2 mesh
++  void resetView() {
++    yaw = 0.7f;
++    pitch = 0.5f;
++    range = 3.0f;
++    zoom = 1.0f;
++  }
++
++ private:
++  char m_texts[k_maxEntries][k_textSize] = {};
++  char m_volumes[k_maxEntries][k_volumeSize] = {};
++  Kind m_kinds[k_maxEntries] = {};
++  int m_count = 0;
++};
++
++/* Classifies a parsed input: z = f(x,y) or an expression in x and y is a
++ * surface, an integral in x or y a solid of revolution. */
++Kind Classify(const Poincare::UserExpression& e);
++
++/* "V = 32π/5 ≈ 20.106" for a solid. Must run inside an ExceptionCheckpoint. */
++void VolumeText(const Poincare::UserExpression& e, Kind kind,
++                const Poincare::SymbolContext& ctx, char* buffer, int size);
++
++/* The points of every entry, scaled into the view cube. */
++class Scene {
++ public:
++  void compute(const Store* store, const Poincare::SymbolContext& ctx);
++  int count() const { return m_count; }
++  bool used(int e) const { return m_used[e]; }
++  Kind kind(int e) const { return m_kind[e]; }
++  const float* x(int e) const { return m_x[e]; }
++  const float* y(int e) const { return m_y[e]; }
++  const float* z(int e) const { return m_z[e]; }
++  // Half-sizes of the box drawn around the scene.
++  float boxX = 1, boxY = 1, boxZ = 0.8f;
++  // Ranges shown under the graph.
++  float minX = 0, maxX = 0, minY = 0, maxY = 0, minZ = 0, maxZ = 0;
++  bool anySurface = false;
++
++ private:
++  bool evaluate(int e, const char* text, Kind kind, float range,
++                const Poincare::SymbolContext& ctx);
++  float m_x[k_maxEntries][k_points];
++  float m_y[k_maxEntries][k_points];
++  float m_z[k_maxEntries][k_points];
++  Kind m_kind[k_maxEntries] = {};
++  bool m_used[k_maxEntries] = {};
++  int m_count = 0;
++};
++
++}  // namespace Graph3d
 diff --git a/epsilon/apps/home/controller.cpp b/epsilon/apps/home/controller.cpp
-index 8dc01efaf..8b4721ecc 100644
+index 8dc01efaf..3585e28c7 100644
 --- a/epsilon/apps/home/controller.cpp
 +++ b/epsilon/apps/home/controller.cpp
 @@ -10,6 +10,7 @@
@@ -4953,7 +6494,7 @@ index 8dc01efaf..8b4721ecc 100644
      } else {
        iconIndex = eventText[0] - '1';
      }
-@@ -137,6 +137,96 @@ HighlightCell* Controller::reusableCell(int index) {
+@@ -137,6 +137,97 @@ HighlightCell* Controller::reusableCell(int index) {
    return &m_reusableCells[index];
  }
  
@@ -4975,6 +6516,7 @@ index 8dc01efaf..8b4721ecc 100644
 +    {I18n::Message::DistributionsApp, nullptr},
 +    {I18n::Message::Default, "Claude"},
 +    {I18n::Message::AlgebraApp, nullptr},
++    {I18n::Message::Graph3dApp, nullptr},
 +    {I18n::Message::StatsApp, nullptr},
 +    {I18n::Message::InferenceApp, nullptr},
 +    {I18n::Message::RegressionApp, nullptr},
@@ -5050,7 +6592,7 @@ index 8dc01efaf..8b4721ecc 100644
  void Controller::fillCellForLocation(HighlightCell* cell, int column, int row) {
    AppCell* appCell = static_cast<AppCell*>(cell);
    AppsContainer* container = AppsContainer::sharedAppsContainer();
-@@ -145,10 +235,10 @@ void Controller::fillCellForLocation(HighlightCell* cell, int column, int row) {
+@@ -145,10 +236,10 @@ void Controller::fillCellForLocation(HighlightCell* cell, int column, int row) {
      appCell->setVisible(false);
    } else {
      appCell->setVisible(true);
@@ -5063,7 +6605,7 @@ index 8dc01efaf..8b4721ecc 100644
        appCell->setBuiltinAppDescriptor(descriptor);
      } else {
        Ion::ExternalApps::App a = container->externalAppAtIndex(
-@@ -185,11 +275,15 @@ SelectableTableViewDataSource* Controller::selectionDataSource() const {
+@@ -185,11 +276,15 @@ SelectableTableViewDataSource* Controller::selectionDataSource() const {
  
  void Controller::switchToSelectedApp() {
    AppsContainer* container = AppsContainer::sharedAppsContainer();
@@ -5082,7 +6624,7 @@ index 8dc01efaf..8b4721ecc 100644
      if (appIsForbidden(selectedSnapshot->descriptor()->name())) {
        App::app()->displayWarning(forbiddenAppMessage());
      } else {
-@@ -209,7 +303,9 @@ bool Controller::appIsForbidden(I18n::Message appName) const {
+@@ -209,7 +304,9 @@ bool Controller::appIsForbidden(I18n::Message appName) const {
    return (appName == I18n::Message::CodeApp && examMode.forbidCodeApp()) ||
           (appName == I18n::Message::ElementsApp &&
            examMode.forbidElementsApp()) ||
@@ -5125,7 +6667,7 @@ index 9b3aa8360..0c2013487 100644
    AppCell m_reusableCells[k_numberOfReusableCells];
  };
 diff --git a/epsilon/apps/module.mak b/epsilon/apps/module.mak
-index e21c79582..0f9e05a45 100644
+index e21c79582..a1cc18412 100644
 --- a/epsilon/apps/module.mak
 +++ b/epsilon/apps/module.mak
 @@ -7,6 +7,9 @@ $(call create_module,apps,1, \
@@ -5143,7 +6685,7 @@ index e21c79582..0f9e05a45 100644
  # Include the specific apps
  # FIXME Use flavors instead of EPSILON_APPS?
 -EPSILON_APPS ?= calculation graph code statistics distributions inference solver sequence regression elements finance settings
-+EPSILON_APPS ?= calculation graph code statistics distributions inference solver sequence regression elements finance algebra settings
++EPSILON_APPS ?= calculation graph code statistics distributions inference solver sequence regression elements finance algebra graph3d settings
  
  _apps_classes := $(foreach a,$(EPSILON_APPS),$(call capitalize,$a)::App)
  _apps_snapshots_declaration := $(foreach a,$(_apps_classes),$a::Snapshot m_snapshot$(subst :,,$a)Snapshot;)

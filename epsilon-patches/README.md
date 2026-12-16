@@ -50,7 +50,7 @@ these things:
    the steps stay readable while you follow them in the other apps. Other
    apps can use the same block.
 5. **Home screen order for A-level Maths and Further Maths.** Calculation,
-   Grapher, Equations, Distributions, Claude, Algebra, Statistics,
+   Grapher, Equations, Distributions, Claude, Algebra, 3D graphs, Statistics,
    Inference, Regression, Sequences, Photos, xkcd, Python, Finance,
    Elements, Reboot, then Settings last. External apps are placed by name
    (`apps/home/controller.cpp`); an app that isn't installed is left out,
@@ -143,6 +143,28 @@ these things:
     Epsilon's order). The list now uses small text
     so that names such as Hypergeometric fit with the bigger font.
 
+12. **3D graphs: surfaces and solids of revolution** (`apps/graph3d/`).
+    Type up to 3 entries; EXE plots them.
+    - An expression in x and y, or z = f(x,y), is a surface over
+      −3 ≤ x, y ≤ 3, coloured by height.
+    - An integral from the toolbox (Calculus > Integral), ∫ from a to b of
+      f(x) dx, is the solid made by turning y = f(x), a ≤ x ≤ b, about the
+      x-axis. A function of y alone (∫ g(y) dx, or dy) turns x = g(y) about
+      the y-axis, drawn upright. Its volume π∫f² is shown, exactly when the
+      Algebra app's integrator finds an antiderivative (∫₀² x² dx gives
+      V = 32π/5 ≈ 20.1062) and numerically (Simpson's rule) otherwise; the
+      exact value is only shown if it agrees with the numerical one.
+    - In the graph: arrows turn it, + and − zoom, × and ÷ widen or narrow
+      the x, y range of surfaces, OK switches between shaded with mesh,
+      shaded, and mesh only, 0 resets the view, Back returns to the list.
+      In the list, ⌫ on an entry deletes it.
+    - Faces are drawn back to front (painter's algorithm) on a 23 × 23 grid,
+      lit by one light. Solids alone keep their true proportions; with a
+      surface, each axis is scaled to the box. Heights of surfaces use
+      mean ± 3σ of the values, so a pole doesn't squash the rest.
+    - On the home screen it comes right after Algebra. Unlike Algebra, it
+      stays available in exam mode.
+
 `epsilon-25.2.0-n0120-claude.patch` is the change, against `d49cc1d1f`
 ("build: version 25.2.0") on the `version-25` branch of
 [numworks/epsilon](https://github.com/numworks/epsilon). Epsilon is NumWorks'
@@ -163,7 +185,7 @@ and python3; the Python packages go in a venv in `.venv/`.
 The external-apps flash area starts right after the userland, which is
 now bigger than the official one: `0x90190000` in slot A, `0x90590000` in
 slot B (official 25.2.0: `0x90180000` and `0x90580000`). External apps get about
-10 KB less RAM than on the official userland (140 KB instead of 150 KB),
+11 KB less RAM than on the official userland (139 KB instead of 150 KB),
 because the userland holds the handed-over results, Claude's last answer
 and the notes screen;
 `nwlink` reads the range from the calculator when it installs an app.
