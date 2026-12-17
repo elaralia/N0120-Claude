@@ -19,8 +19,10 @@ these things:
    too far apart. To make room:
    - title bars, button rows and small table cells grow to fit the taller
      small text;
-   - the home screen has 2 columns of larger icons instead of 3, so app
-     names such as "Distributions" fit under their icons;
+   - the home screen keeps its 3 columns, with the app names in a third
+     font, the stock 7x14 small font (`HomeFont`, rasterized only for
+     this), drawn glyph by glyph in `apps/home/app_cell.cpp`; ≠ is added
+     to the font's code points;
    - a text area holds at most 1900 characters on a line (was 3000), so a
      full line still fits in Epsilon's 16-bit coordinates.
    External apps get the 11x24 font when they ask for small text; the Claude
@@ -50,7 +52,8 @@ these things:
    the steps stay readable while you follow them in the other apps. Other
    apps can use the same block.
 5. **Home screen order for A-level Maths and Further Maths.** Calculation,
-   Grapher, Equations, Distributions, Claude, Algebra, 3D graphs, Statistics,
+   Grapher, Equations, Distributions, Hypothesis, Claude, Algebra, 3D graphs,
+   Statistics,
    Inference, Regression, Sequences, Photos, xkcd, Python, Finance,
    Elements, Reboot, then Settings last. External apps are placed by name
    (`apps/home/controller.cpp`); an app that isn't installed is left out,
@@ -205,6 +208,29 @@ these things:
       mean ± 3σ of the values, so a pole doesn't squash the rest.
     - On the home screen it comes right after Algebra. Unlike Algebra, it
       stays available in exam mode.
+
+13. **Hypothesis tests** (`apps/hypothesis/`), allowed in exam mode.
+    Choose the test, then H1 (<, > or ≠), then the parameters; "Do the
+    test" lists the whole answer, one step per row:
+    - **Binomial (B(n, p)) and Poisson (Po(λ)):** H0 and H1, the test
+      statistic's distribution under H0, the significance level (halved
+      in each tail for two-tailed tests), the critical region, found
+      exactly from the cumulative probabilities, its actual significance
+      level, and when x is given P(X ≥ x) or P(X ≤ x) against the level,
+      whether x is in the critical region, and the conclusion in words
+      ("Do not reject H0. There is insufficient evidence at the 5% level
+      to suggest that p > 0.3."). Leave x empty to find only the critical
+      region. α is typed as 0.05 or 5.
+    Epsilon's own Inference app still does z and t tests, confidence
+    intervals and χ² tests; this app adds what it lacks for A level:
+    exact critical regions for discrete distributions, the critical region
+    for x̄, worded conclusions, and the CLT.
+    - **Normal mean (z test, σ known):** X̄ ~ N(μ0, σ^2/n), the critical
+      value and the critical region for x̄, z for the observed mean, its
+      p-value and the conclusion.
+    - **Central limit theorem:** X̄ ≈ N(μ, σ^2/n) and ΣX ≈ N(nμ, nσ^2),
+      the standard error, and P(X̄ < a), P(X̄ > b) and P(a < X̄ < b), with
+      a note when n < 30.
 
 `epsilon-25.2.0-n0120-claude.patch` is the change, against `d49cc1d1f`
 ("build: version 25.2.0") on the `version-25` branch of

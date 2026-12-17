@@ -8671,8 +8671,99 @@ index 000000000..8a7596679
 +};
 +
 +}  // namespace Graph3d
+diff --git a/epsilon/apps/home/app_cell.cpp b/epsilon/apps/home/app_cell.cpp
+index ef0195405..5696da0df 100644
+--- a/epsilon/apps/home/app_cell.cpp
++++ b/epsilon/apps/home/app_cell.cpp
+@@ -1,6 +1,8 @@
+ #include "app_cell.h"
+ 
+ #include <assert.h>
++#include <escher/palette.h>
++#include <omg/utf8_decoder.h>
+ 
+ using namespace Escher;
+ 
+@@ -13,6 +15,52 @@ AppCell::AppCell()
+       m_pointerNameView(nullptr, k_glyphsFormat) {}
+ 
+ void AppCell::drawRect(KDContext* ctx, KDRect rect) const {
++#if N0120_BIG_TEXT && KANDINSKY_FONT_LARGE_FONT
++  // The name in the small home font, centred under the icon.
++  const char* name = textView()->text();
++  if (!name) name = "";
++  constexpr KDCoordinate gw = ::HomeFont::k_glyphWidth;
++  constexpr KDCoordinate gh = ::HomeFont::k_glyphHeight;
++  int glyphs = 0;
++  {
++    UTF8Decoder decoder(name);
++    for (CodePoint c = decoder.nextCodePoint(); c != UCodePointNull;
++         c = decoder.nextCodePoint()) {
++      glyphs += !c.isCombining();
++    }
++  }
++  KDCoordinate width = glyphs * gw;
++  KDCoordinate top = bounds().height() - gh - 2 * k_nameHeightMargin;
++  ctx->fillRect(KDRect(0, top, bounds().width(), gh + 2 * k_nameHeightMargin),
++                KDColorWhite);
++  KDColor fg = isHighlighted() ? KDColorWhite : KDColorBlack;
++  KDColor bg = isHighlighted() ? Palette::YellowDark : KDColorWhite;
++  KDCoordinate x = (bounds().width() - width) / 2;
++  if (isHighlighted()) {
++    ctx->fillRect(KDRect(x - k_nameWidthMargin, top,
++                         width + 2 * k_nameWidthMargin,
++                         gh + 2 * k_nameHeightMargin),
++                  bg);
++  }
++  const KDFont* font = KDFont::HomeLabelFont();
++  KDFont::RenderPalette palette = KDFont::Palette(fg, bg);
++  KDFont::GlyphBuffer buffer;
++  UTF8Decoder decoder(name);
++  CodePoint c = decoder.nextCodePoint();
++  while (c != UCodePointNull) {
++    font->setGlyphGrayscalesForCodePoint(c, &buffer);
++    c = decoder.nextCodePoint();
++    while (c.isCombining()) {
++      font->accumulateGlyphGrayscalesForCodePoint(c, &buffer);
++      c = decoder.nextCodePoint();
++    }
++    font->colorizeGlyphBuffer(&palette, &buffer);
++    ctx->fillRectWithPixels(KDRect(x, top + k_nameHeightMargin, gw, gh),
++                            buffer.colorBuffer(), buffer.colorBuffer());
++    x += gw;
++  }
++  return;
++#endif
+   KDSize nameSize = textView()->minimalSizeForOptimalDisplay();
+   ctx->fillRect(
+       KDRect(0, bounds().height() - nameSize.height() - 2 * k_nameHeightMargin,
+@@ -20,7 +68,13 @@ void AppCell::drawRect(KDContext* ctx, KDRect rect) const {
+       KDColorWhite);
+ }
+ 
+-int AppCell::numberOfSubviews() const { return isVisible() ? 2 : 0; }
++int AppCell::numberOfSubviews() const {
++#if N0120_BIG_TEXT && KANDINSKY_FONT_LARGE_FONT
++  return isVisible() ? 1 : 0;  // the name is drawn in drawRect
++#else
++  return isVisible() ? 2 : 0;
++#endif
++}
+ 
+ View* AppCell::subviewAtIndex(int index) {
+   View* views[] = {&m_iconView, const_cast<TextView*>(textView())};
+@@ -65,6 +119,9 @@ void AppCell::setVisible(bool visible) {
+ }
+ 
+ void AppCell::reloadCell() {
++#if N0120_BIG_TEXT && KANDINSKY_FONT_LARGE_FONT
++  markWholeFrameAsDirty();
++#endif
+   TextView* t = const_cast<TextView*>(textView());
+   t->setTextColor(isHighlighted() ? KDColorWhite : KDColorBlack);
+   t->setBackgroundColor(isHighlighted() ? Palette::YellowDark : KDColorWhite);
 diff --git a/epsilon/apps/home/controller.cpp b/epsilon/apps/home/controller.cpp
-index 8dc01efaf..3585e28c7 100644
+index 8dc01efaf..7d9cd7bfe 100644
 --- a/epsilon/apps/home/controller.cpp
 +++ b/epsilon/apps/home/controller.cpp
 @@ -10,6 +10,7 @@
@@ -8695,7 +8786,7 @@ index 8dc01efaf..3585e28c7 100644
      } else {
        iconIndex = eventText[0] - '1';
      }
-@@ -137,6 +137,97 @@ HighlightCell* Controller::reusableCell(int index) {
+@@ -137,6 +137,98 @@ HighlightCell* Controller::reusableCell(int index) {
    return &m_reusableCells[index];
  }
  
@@ -8715,6 +8806,7 @@ index 8dc01efaf..3585e28c7 100644
 +    {I18n::Message::FunctionApp, nullptr},
 +    {I18n::Message::SolverApp, nullptr},
 +    {I18n::Message::DistributionsApp, nullptr},
++    {I18n::Message::HypothesisApp, nullptr},
 +    {I18n::Message::Default, "Claude"},
 +    {I18n::Message::AlgebraApp, nullptr},
 +    {I18n::Message::Graph3dApp, nullptr},
@@ -8793,7 +8885,7 @@ index 8dc01efaf..3585e28c7 100644
  void Controller::fillCellForLocation(HighlightCell* cell, int column, int row) {
    AppCell* appCell = static_cast<AppCell*>(cell);
    AppsContainer* container = AppsContainer::sharedAppsContainer();
-@@ -145,10 +236,10 @@ void Controller::fillCellForLocation(HighlightCell* cell, int column, int row) {
+@@ -145,10 +237,10 @@ void Controller::fillCellForLocation(HighlightCell* cell, int column, int row) {
      appCell->setVisible(false);
    } else {
      appCell->setVisible(true);
@@ -8806,7 +8898,7 @@ index 8dc01efaf..3585e28c7 100644
        appCell->setBuiltinAppDescriptor(descriptor);
      } else {
        Ion::ExternalApps::App a = container->externalAppAtIndex(
-@@ -185,11 +276,15 @@ SelectableTableViewDataSource* Controller::selectionDataSource() const {
+@@ -185,11 +277,15 @@ SelectableTableViewDataSource* Controller::selectionDataSource() const {
  
  void Controller::switchToSelectedApp() {
    AppsContainer* container = AppsContainer::sharedAppsContainer();
@@ -8825,7 +8917,7 @@ index 8dc01efaf..3585e28c7 100644
      if (appIsForbidden(selectedSnapshot->descriptor()->name())) {
        App::app()->displayWarning(forbiddenAppMessage());
      } else {
-@@ -209,7 +304,9 @@ bool Controller::appIsForbidden(I18n::Message appName) const {
+@@ -209,7 +305,9 @@ bool Controller::appIsForbidden(I18n::Message appName) const {
    return (appName == I18n::Message::CodeApp && examMode.forbidCodeApp()) ||
           (appName == I18n::Message::ElementsApp &&
            examMode.forbidElementsApp()) ||
@@ -8837,7 +8929,7 @@ index 8dc01efaf..3585e28c7 100644
  
  I18n::Message Controller::forbiddenAppMessage() const {
 diff --git a/epsilon/apps/home/controller.h b/epsilon/apps/home/controller.h
-index 9b3aa8360..0c2013487 100644
+index 9b3aa8360..717b662d0 100644
 --- a/epsilon/apps/home/controller.h
 +++ b/epsilon/apps/home/controller.h
 @@ -87,12 +87,26 @@ class Controller : public Escher::ViewController,
@@ -8849,12 +8941,12 @@ index 9b3aa8360..0c2013487 100644
 +#endif
    constexpr static KDCoordinate k_indicatorMargin = 61;
 +#if N0120_BIG_TEXT
-+  /* N0120-Claude: two wider columns, so that app names in the bigger font
-+   * ("Distributions", 13 characters) fit under their icons. */
-+  constexpr static int k_numberOfColumns = 2;
-+  constexpr static int k_numberOfReusableCells = 6;
++  /* N0120-Claude: three columns as in stock Epsilon; the app names use the
++   * stock-sized home font (AppCell), so the rest of the text stays big. */
++  constexpr static int k_numberOfColumns = 3;
++  constexpr static int k_numberOfReusableCells = 9;
 +  constexpr static int k_cellHeight = 104;
-+  constexpr static int k_cellWidth = 156;
++  constexpr static int k_cellWidth = 104;
 +  /* Two rows of 104 still fill the screen under the taller title bar. */
 +  constexpr static KDCoordinate k_bottomMargin =
 +      Ion::Display::Height - Escher::Metric::TitleBarHeight - 2 * k_cellHeight;
@@ -8867,8 +8959,1227 @@ index 9b3aa8360..0c2013487 100644
    ContentView m_view;
    AppCell m_reusableCells[k_numberOfReusableCells];
  };
+diff --git a/epsilon/apps/hypothesis/Makefile b/epsilon/apps/hypothesis/Makefile
+new file mode 100644
+index 000000000..53a3f017f
+--- /dev/null
++++ b/epsilon/apps/hypothesis/Makefile
+@@ -0,0 +1,10 @@
++SOURCES_apps += $(addprefix $(PATH_apps)/hypothesis/,$(addsuffix :-test, \
++  app.cpp \
++  controllers.cpp \
++  stats.cpp \
++  hypothesis_icon.png \
++))
++
++$(call depends_on_image,$(PATH_apps)/hypothesis/app.cpp,$(PATH_apps)/hypothesis/hypothesis_icon.png)
++
++$(call i18n_with_universal,hypothesis/i18n/base)
+diff --git a/epsilon/apps/hypothesis/app.cpp b/epsilon/apps/hypothesis/app.cpp
+new file mode 100644
+index 000000000..cdcf84556
+--- /dev/null
++++ b/epsilon/apps/hypothesis/app.cpp
+@@ -0,0 +1,32 @@
++#include "app.h"
++
++#include <apps/hypothesis/hypothesis_icon.h>
++
++namespace Hypothesis {
++
++const Escher::Image* App::Descriptor::icon() const {
++  return ImageStore::HypothesisIcon;
++}
++
++App* App::Snapshot::unpack(Escher::Container* container) {
++  return new (container->currentAppBuffer()) App(this);
++}
++
++const App::Descriptor* App::Snapshot::descriptor() const {
++  constexpr static Descriptor s_descriptor;
++  return &s_descriptor;
++}
++
++App::App(Snapshot* snapshot)
++    : Shared::MathApp(snapshot, &m_stackViewController),
++      m_resultController(&m_stackViewController, snapshot->data()),
++      m_parametersController(&m_stackViewController, snapshot->data(),
++                             &m_resultController),
++      m_tailController(&m_stackViewController, snapshot->data(),
++                       &m_parametersController),
++      m_testController(&m_stackViewController, snapshot->data(),
++                       &m_tailController, &m_parametersController),
++      m_stackViewController(&m_modalViewController, &m_testController,
++                            Escher::StackViewController::Style::GrayGradation) {}
++
++}  // namespace Hypothesis
+diff --git a/epsilon/apps/hypothesis/app.h b/epsilon/apps/hypothesis/app.h
+new file mode 100644
+index 000000000..cb5a2d460
+--- /dev/null
++++ b/epsilon/apps/hypothesis/app.h
+@@ -0,0 +1,48 @@
++#pragma once
++
++#include <apps/i18n.h>
++#include <apps/shared/math_app.h>
++#include <escher/stack_view_controller.h>
++
++#include "controllers.h"
++#include "data.h"
++
++/* N0120: Hypothesis tests worked in full (binomial, Poisson, normal mean),
++ * and the central limit theorem. Allowed in exam mode. */
++
++namespace Hypothesis {
++
++class App : public Shared::MathApp {
++ public:
++  class Descriptor : public Escher::App::Descriptor {
++   public:
++    I18n::Message name() const override { return I18n::Message::HypothesisApp; }
++    I18n::Message upperName() const override {
++      return I18n::Message::HypothesisAppCapital;
++    }
++    const Escher::Image* icon() const override;
++  };
++
++  class Snapshot : public Shared::SharedApp::Snapshot {
++   public:
++    App* unpack(Escher::Container* container) override;
++    const Descriptor* descriptor() const override;
++    Data* data() { return &m_data; }
++
++   private:
++    Data m_data;
++  };
++
++  static App* app() { return static_cast<App*>(Escher::App::app()); }
++
++ private:
++  App(Snapshot* snapshot);
++
++  ResultController m_resultController;
++  ParametersController m_parametersController;
++  TailController m_tailController;
++  TestController m_testController;
++  Escher::StackViewController::Default m_stackViewController;
++};
++
++}  // namespace Hypothesis
+diff --git a/epsilon/apps/hypothesis/controllers.cpp b/epsilon/apps/hypothesis/controllers.cpp
+new file mode 100644
+index 000000000..9c2649cec
+--- /dev/null
++++ b/epsilon/apps/hypothesis/controllers.cpp
+@@ -0,0 +1,288 @@
++#include "controllers.h"
++
++#include <apps/i18n.h>
++#include <escher/palette.h>
++#include <string.h>
++
++#include <cmath>
++
++#include "app.h"
++
++using namespace Escher;
++
++namespace Hypothesis {
++
++namespace {
++constexpr KDGlyph::Format k_labelFormat = {
++    .style = {.glyphColor = Palette::GrayDark,
++              .backgroundColor = KDColorWhite,
++              .font = KDFont::Size::Small}};
++constexpr KDGlyph::Format k_textFormat = {
++    .style = {.glyphColor = KDColorBlack,
++              .backgroundColor = KDColorWhite,
++              .font = KDFont::Size::Small}};
++
++struct ParameterMessages {
++  I18n::Message label, sublabel;
++};
++
++ParameterMessages MessagesFor(Test test, int i) {
++  using M = I18n::Message;
++  switch (test) {
++    case Test::Binomial: {
++      constexpr ParameterMessages m[] = {
++          {M::HypN, M::HypNTrials},
++          {M::HypP, M::HypPH0},
++          {M::HypAlpha, M::HypAlphaDescription},
++          {M::HypX, M::HypXObserved}};
++      return m[i];
++    }
++    case Test::Poisson: {
++      constexpr ParameterMessages m[] = {
++          {M::HypLambda, M::HypLambdaH0},
++          {M::HypAlpha, M::HypAlphaDescription},
++          {M::HypX, M::HypXObserved}};
++      return m[i];
++    }
++    case Test::NormalMean: {
++      constexpr ParameterMessages m[] = {
++          {M::HypMu, M::HypMuH0},
++          {M::HypSigma, M::HypSigmaKnown},
++          {M::HypN, M::HypNSample},
++          {M::HypAlpha, M::HypAlphaDescription},
++          {M::HypXBar, M::HypXBarObserved}};
++      return m[i];
++    }
++    default: {
++      constexpr ParameterMessages m[] = {
++          {M::HypMu, M::HypMuPopulation},
++          {M::HypSigma, M::HypSigmaPopulation},
++          {M::HypN, M::HypNSample},
++          {M::HypA, M::HypABound},
++          {M::HypB, M::HypBBound}};
++      return m[i];
++    }
++  }
++}
++
++I18n::Message TestName(Test test) {
++  switch (test) {
++    case Test::Binomial: return I18n::Message::HypBinomialTest;
++    case Test::Poisson: return I18n::Message::HypPoissonTest;
++    case Test::NormalMean: return I18n::Message::HypNormalTest;
++    default: return I18n::Message::HypCentralLimit;
++  }
++}
++}  // namespace
++
++// --- RowCell -------------------------------------------------------------------
++
++RowCell::RowCell() : m_label(k_labelFormat), m_text(k_textFormat) {}
++
++void RowCell::set(const Row& row) {
++  m_label.setText(row.label);
++  m_text.setText(row.text);
++}
++
++void RowCell::setHighlighted(bool highlight) {
++  HighlightCell::setHighlighted(highlight);
++  KDColor bg = highlight ? Palette::Select : KDColorWhite;
++  m_label.setBackgroundColor(bg);
++  m_text.setBackgroundColor(bg);
++}
++
++KDSize RowCell::minimalSizeForOptimalDisplay() const {
++  KDSize l = m_label.minimalSizeForOptimalDisplay();
++  KDSize t = m_text.minimalSizeForOptimalDisplay();
++  return KDSize(std::max(l.width(), t.width()) + 2 * k_margin,
++                l.height() + t.height() + 3 * k_margin);
++}
++
++View* RowCell::subviewAtIndex(int index) {
++  return index == 0 ? static_cast<View*>(&m_label) : &m_text;
++}
++
++void RowCell::layoutSubviews(bool force) {
++  KDCoordinate w = bounds().width() - 2 * k_margin;
++  KDCoordinate lh = m_label.minimalSizeForOptimalDisplay().height();
++  setChildFrame(&m_label, KDRect(k_margin, k_margin, w, lh), force);
++  setChildFrame(&m_text,
++                KDRect(k_margin, k_margin + lh, w,
++                       bounds().height() - lh - 2 * k_margin),
++                force);
++}
++
++void RowCell::drawRect(KDContext* ctx, KDRect rect) const {
++  ctx->fillRect(bounds(), defaultBackgroundColor());
++  ctx->fillRect(KDRect(0, bounds().height() - 1, bounds().width(), 1),
++                Palette::GrayMiddle);
++}
++
++// --- ResultController ---------------------------------------------------------
++
++ResultController::ResultController(StackViewController* parent, Data* data)
++    : ListWithTopAndBottomController(parent, nullptr), m_data(data) {}
++
++const char* ResultController::title() const {
++  return I18n::translate(TestName(m_data->test));
++}
++
++void ResultController::viewWillAppear() {
++  m_numberOfRows = Solve(*m_data, m_rows, k_maxRows);
++  if (m_numberOfRows == 0) {
++    strlcpy(m_rows[0].label, I18n::translate(I18n::Message::HypCheck),
++            sizeof(m_rows[0].label));
++    strlcpy(m_rows[0].text, I18n::translate(I18n::Message::HypCheckText),
++            sizeof(m_rows[0].text));
++    m_numberOfRows = 1;
++  }
++  m_selectableListView.resetSizeAndOffsetMemoization();
++  ListWithTopAndBottomController::viewWillAppear();
++  m_selectableListView.selectCell(0);
++}
++
++bool ResultController::handleEvent(Ion::Events::Event event) {
++  return popFromStackViewControllerOnLeftEvent(event);
++}
++
++KDCoordinate ResultController::nonMemoizedRowHeight(int row) {
++  RowCell cell;
++  cell.set(m_rows[row]);
++  return cell.minimalSizeForOptimalDisplay().height();
++}
++
++void ResultController::fillCellForRow(HighlightCell* cell, int row) {
++  static_cast<RowCell*>(cell)->set(m_rows[row]);
++}
++
++// --- ParametersController ------------------------------------------------------
++
++ParametersController::ParametersController(StackViewController* parent,
++                                           Data* data, ResultController* result)
++    : Shared::FloatParameterController<double>(parent, &m_message),
++      m_data(data),
++      m_result(result),
++      m_message(I18n::Message::HypParametersHint, k_messageFormat) {
++  for (int i = 0; i < k_numberOfCells; i++) {
++    m_cells[i].setParentResponder(&m_selectableListView);
++    m_cells[i].setDelegate(this);
++  }
++  m_okButton.setMessage(I18n::Message::HypSolve);
++}
++
++const char* ParametersController::title() const {
++  return I18n::translate(TestName(m_data->test));
++}
++
++void ParametersController::viewWillAppear() {
++  m_selectableListView.resetSizeAndOffsetMemoization();
++  ListWithTopAndBottomController::viewWillAppear();
++}
++
++bool ParametersController::handleEvent(Ion::Events::Event event) {
++  return popFromStackViewControllerOnLeftEvent(event);
++}
++
++void ParametersController::fillCellForRow(HighlightCell* cell, int row) {
++  if (typeAtRow(row) == k_buttonCellType) return;
++  ParameterMessages m = MessagesFor(m_data->test, row);
++  Cell* c = static_cast<Cell*>(cell);
++  c->label()->setMessage(m.label);
++  c->subLabel()->setMessage(m.sublabel);
++  Shared::FloatParameterController<double>::fillCellForRow(cell, row);
++}
++
++KDCoordinate ParametersController::nonMemoizedRowHeight(int row) {
++  if (typeAtRow(row) == k_buttonCellType) {
++    return Shared::FloatParameterController<double>::nonMemoizedRowHeight(row);
++  }
++  Cell tempCell;
++  return protectedNonMemoizedRowHeight(&tempCell, row);
++}
++
++bool ParametersController::setParameterAtIndex(int index, double value) {
++  if (std::isnan(value) && !m_data->isOptional(index)) return false;
++  m_data->parameters()[index] = value;
++  return true;
++}
++
++bool ParametersController::hasUndefinedValue(const char* text, double value,
++                                             int row) const {
++  // The observed value may be left empty, to find only the critical region.
++  if (m_data->isOptional(row) && std::isnan(value)) return false;
++  return Shared::FloatParameterController<double>::hasUndefinedValue(text,
++                                                                     value, row);
++}
++
++// --- TailController ----------------------------------------------------------
++
++TailController::TailController(StackViewController* parent, Data* data,
++                               ParametersController* parameters)
++    : UniformSelectableListController<ChoiceCell, 3>(parent),
++      m_data(data),
++      m_parameters(parameters) {
++  selectRow(1);
++}
++
++const char* TailController::title() const {
++  return I18n::translate(I18n::Message::HypAlternative);
++}
++
++void TailController::viewWillAppear() {
++  bool p = m_data->test == Test::Binomial;
++  bool l = m_data->test == Test::Poisson;
++  using M = I18n::Message;
++  cell(0)->label()->setMessage(p ? M::HypPLess : (l ? M::HypLambdaLess : M::HypMuLess));
++  cell(1)->label()->setMessage(p ? M::HypPMore : (l ? M::HypLambdaMore : M::HypMuMore));
++  cell(2)->label()->setMessage(p ? M::HypPNot : (l ? M::HypLambdaNot : M::HypMuNot));
++  cell(0)->subLabel()->setMessage(M::HypLowerTail);
++  cell(1)->subLabel()->setMessage(M::HypUpperTail);
++  cell(2)->subLabel()->setMessage(M::HypTwoTails);
++  m_selectableListView.reloadData();
++  UniformSelectableListController<ChoiceCell, 3>::viewWillAppear();
++}
++
++bool TailController::handleEvent(Ion::Events::Event event) {
++  if (cell(0)->canBeActivatedByEvent(event)) {
++    m_data->tail = static_cast<Tail>(selectedRow());
++    stackOpenPage(m_parameters);
++    return true;
++  }
++  return popFromStackViewControllerOnLeftEvent(event);
++}
++
++// --- TestController ------------------------------------------------------------
++
++TestController::TestController(StackViewController* parent, Data* data,
++                               TailController* tails,
++                               ParametersController* parameters)
++    : UniformSelectableListController<ChoiceCell, 4>(parent),
++      m_data(data),
++      m_tails(tails),
++      m_parameters(parameters) {
++  selectRow(0);
++  using M = I18n::Message;
++  const M labels[] = {M::HypBinomialTest, M::HypPoissonTest, M::HypNormalTest,
++                      M::HypCentralLimit};
++  const M sublabels[] = {M::HypBinomialDescription, M::HypPoissonDescription,
++                         M::HypNormalDescription, M::HypCentralDescription};
++  for (int i = 0; i < 4; i++) {
++    cell(i)->label()->setMessage(labels[i]);
++    cell(i)->subLabel()->setMessage(sublabels[i]);
++  }
++}
++
++bool TestController::handleEvent(Ion::Events::Event event) {
++  if (cell(0)->canBeActivatedByEvent(event)) {
++    m_data->test = static_cast<Test>(selectedRow());
++    if (m_data->test == Test::CentralLimit) {
++      stackOpenPage(m_parameters);
++    } else {
++      stackOpenPage(m_tails);
++    }
++    return true;
++  }
++  return false;
++}
++
++}  // namespace Hypothesis
+diff --git a/epsilon/apps/hypothesis/controllers.h b/epsilon/apps/hypothesis/controllers.h
+new file mode 100644
+index 000000000..fa8dbadd4
+--- /dev/null
++++ b/epsilon/apps/hypothesis/controllers.h
+@@ -0,0 +1,141 @@
++#pragma once
++
++#include <apps/shared/float_parameter_controller.h>
++#include <escher/buffer_text_view.h>
++#include <escher/chevron_view.h>
++#include <escher/highlight_cell.h>
++#include <escher/list_with_top_and_bottom_controller.h>
++#include <escher/menu_cell.h>
++#include <escher/menu_cell_with_editable_text.h>
++#include <escher/message_text_view.h>
++#include <escher/selectable_list_view_controller.h>
++#include <escher/stack_view_controller.h>
++
++#include "data.h"
++
++namespace Hypothesis {
++
++// --- The worked answer ---------------------------------------------------------
++
++class RowCell : public Escher::HighlightCell {
++ public:
++  RowCell();
++  void set(const Row& row);
++  void setHighlighted(bool highlight) override;
++  KDSize minimalSizeForOptimalDisplay() const override;
++  void drawRect(KDContext* ctx, KDRect rect) const override;
++
++ private:
++  constexpr static KDCoordinate k_margin = 4;
++  int numberOfSubviews() const override { return 2; }
++  Escher::View* subviewAtIndex(int index) override;
++  void layoutSubviews(bool force = false) override;
++  Escher::BufferTextView<40> m_label;
++  Escher::BufferTextView<200> m_text;
++};
++
++class ResultController : public Escher::ListWithTopAndBottomController {
++ public:
++  ResultController(Escher::StackViewController* parent, Data* data);
++  const char* title() const override;
++  void viewWillAppear() override;
++  bool handleEvent(Ion::Events::Event event) override;
++  TitlesDisplay titlesDisplay() const override {
++    return TitlesDisplay::DisplayLastTitle;
++  }
++  int numberOfRows() const override { return m_numberOfRows; }
++  int reusableCellCount(int type) const override { return k_numberOfCells; }
++  Escher::HighlightCell* reusableCell(int i, int type) override {
++    return &m_cells[i];
++  }
++  KDCoordinate nonMemoizedRowHeight(int row) override;
++  void fillCellForRow(Escher::HighlightCell* cell, int row) override;
++
++ private:
++  constexpr static int k_numberOfCells = 6;
++  Data* m_data;
++  Row m_rows[k_maxRows];
++  int m_numberOfRows = 0;
++  RowCell m_cells[k_numberOfCells];
++};
++
++// --- Parameters ----------------------------------------------------------------
++
++class ParametersController : public Shared::FloatParameterController<double> {
++ public:
++  ParametersController(Escher::StackViewController* parent, Data* data,
++                       ResultController* result);
++  const char* title() const override;
++  void viewWillAppear() override;
++  bool handleEvent(Ion::Events::Event event) override;
++  int numberOfRows() const override { return m_data->numberOfParameters() + 1; }
++  TitlesDisplay titlesDisplay() const override {
++    return TitlesDisplay::DisplayLastTitle;
++  }
++  void fillCellForRow(Escher::HighlightCell* cell, int row) override;
++  KDCoordinate nonMemoizedRowHeight(int row) override;
++
++ private:
++  using Cell = Escher::MenuCellWithEditableText<Escher::MessageTextView,
++                                                Escher::MessageTextView>;
++  int reusableParameterCellCount(int type) const override {
++    return k_numberOfCells;
++  }
++  Escher::HighlightCell* reusableParameterCell(int i, int type) override {
++    return &m_cells[i];
++  }
++  Escher::TextField* textFieldOfCellAtIndex(Escher::HighlightCell* cell,
++                                            int index) override {
++    return static_cast<Cell*>(cell)->textField();
++  }
++  double parameterAtIndex(int index) override {
++    return m_data->parameters()[index];
++  }
++  bool setParameterAtIndex(int index, double value) override;
++  bool hasUndefinedValue(const char* text, double value, int row) const override;
++  void buttonAction() override { stackOpenPage(m_result); }
++
++  constexpr static int k_numberOfCells = 5;
++  Data* m_data;
++  ResultController* m_result;
++  Escher::MessageTextView m_message;
++  Cell m_cells[k_numberOfCells];
++};
++
++// --- Menus ---------------------------------------------------------------------
++
++using ChoiceCell = Escher::MenuCell<Escher::MessageTextView,
++                                    Escher::MessageTextView,
++                                    Escher::ChevronView>;
++
++class TailController
++    : public Escher::UniformSelectableListController<ChoiceCell, 3> {
++ public:
++  TailController(Escher::StackViewController* parent, Data* data,
++                 ParametersController* parameters);
++  const char* title() const override;
++  TitlesDisplay titlesDisplay() const override {
++    return TitlesDisplay::DisplayLastTitle;
++  }
++  void viewWillAppear() override;
++  bool handleEvent(Ion::Events::Event event) override;
++
++ private:
++  Data* m_data;
++  ParametersController* m_parameters;
++};
++
++class TestController
++    : public Escher::UniformSelectableListController<ChoiceCell, 4> {
++ public:
++  TestController(Escher::StackViewController* parent, Data* data,
++                 TailController* tails, ParametersController* parameters);
++  bool handleEvent(Ion::Events::Event event) override;
++
++ private:
++  Data* m_data;
++  TailController* m_tails;
++  ParametersController* m_parameters;
++};
++
++}  // namespace Hypothesis
+diff --git a/epsilon/apps/hypothesis/data.h b/epsilon/apps/hypothesis/data.h
+new file mode 100644
+index 000000000..c6bbc4dde
+--- /dev/null
++++ b/epsilon/apps/hypothesis/data.h
+@@ -0,0 +1,59 @@
++#pragma once
++
++#include <stdint.h>
++
++/* N0120: Hypothesis tests. The model kept in the app's snapshot: which test,
++ * the alternative hypothesis and every test's parameters. */
++
++namespace Hypothesis {
++
++enum class Test : uint8_t { Binomial, Poisson, NormalMean, CentralLimit };
++enum class Tail : uint8_t { Lower, Upper, Two };  // H1: <, >, ≠
++
++constexpr int k_maxParameters = 5;
++
++struct Data {
++  Test test = Test::Binomial;
++  Tail tail = Tail::Upper;
++  // n, p, α, x
++  double binomial[4] = {20, 0.3, 0.05, __builtin_nan("")};
++  // λ, α, x
++  double poisson[3] = {4, 0.05, __builtin_nan("")};
++  // μ0, σ, n, α, x̅
++  double normal[5] = {50, 4, 25, 0.05, __builtin_nan("")};
++  // μ, σ, n, a, b
++  double clt[5] = {50, 4, 36, 49, 51};
++
++  int numberOfParameters() const {
++    switch (test) {
++      case Test::Binomial: return 4;
++      case Test::Poisson: return 3;
++      default: return 5;
++    }
++  }
++  double* parameters() {
++    switch (test) {
++      case Test::Binomial: return binomial;
++      case Test::Poisson: return poisson;
++      case Test::NormalMean: return normal;
++      default: return clt;
++    }
++  }
++  // The last parameter of a test is the observed value, which may be left
++  // undefined to find only the critical region; for the CLT a and b may be.
++  bool isOptional(int i) const {
++    return test == Test::CentralLimit ? i >= 3 : i == numberOfParameters() - 1;
++  }
++};
++
++/* One row of the worked answer. */
++struct Row {
++  char label[40];
++  char text[200];  // may hold several lines, separated by \n
++};
++constexpr int k_maxRows = 12;
++
++/* Fills rows with the whole worked test; returns how many. */
++int Solve(const Data& data, Row* rows, int maxRows);
++
++}  // namespace Hypothesis
+diff --git a/epsilon/apps/hypothesis/hypothesis_icon.png b/epsilon/apps/hypothesis/hypothesis_icon.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..6473629ba61e515b29a011fd9f72e98c9a4c9042
+GIT binary patch
+literal 475
+zcmV<10VMv3P)<h;3K|Lk000e1NJLTq001`t001}$1^@s6S&d+m0004^Nkl<Zc%1E;
+z+i}An5Jgu^dPzD^9dQLoWpM>b9qz!cCiz+q0j+?2AXdZqGsuFYyBLk71qfchKYppc
+z(Rf_0%T{~V=t(Lil??F*&td@i`~%hDmDnSs4QBv-Lg_%yEN4qC=G4heIj>APuS_|w
+zOgXQ-SPyW2|04U|em+gdHcf6%tfpUz*}Y{v@vVeP{Ti6BIcnn8B?(|8hpChVuz#yO
+zHA+@pjyoxf^=DR=wPj~no~m-S<(RTpo)XlP<0fH|pqiZ4Ro6^UH96_k*G^AGPJ69r
+zolh+}t*fq?o><QM{!oHSa@uP}>wF?P>(r#@7bn-_2AB(5uGd<Vj3Y{}Luxn4msxVX
+ze<8W!v6Jh#*4XJa%N@0^amH<uJ9@)z9lu(x#~(U7JWI1huuAS=F{D|rC^v{0(j>Sm
+zH<%bwElA1@Duz@E{(Dxib>M(v$PEBi06K_ga?Zq%Y=e(IvZp)_gi>O`HSWmdj^3yf
+z*76}V^9>@e1nMnQ?>sKo<=n{u(C-L)1${!=;GNhbP#qpg=TFLb+9Ie>{s3H5r@lGL
+R1bhGh002ovPDHLkV1f}5)t&$V
+
+literal 0
+HcmV?d00001
+
+diff --git a/epsilon/apps/hypothesis/i18n/base.de.i18n b/epsilon/apps/hypothesis/i18n/base.de.i18n
+new file mode 100644
+index 000000000..98d1131d2
+--- /dev/null
++++ b/epsilon/apps/hypothesis/i18n/base.de.i18n
+@@ -0,0 +1,2 @@
++HypothesisApp = "Hypothesen"
++HypothesisAppCapital = "HYPOTHESENTESTS"
+diff --git a/epsilon/apps/hypothesis/i18n/base.en.i18n b/epsilon/apps/hypothesis/i18n/base.en.i18n
+new file mode 100644
+index 000000000..d251a9eb9
+--- /dev/null
++++ b/epsilon/apps/hypothesis/i18n/base.en.i18n
+@@ -0,0 +1,2 @@
++HypothesisApp = "Hypothesis"
++HypothesisAppCapital = "HYPOTHESIS TESTS"
+diff --git a/epsilon/apps/hypothesis/i18n/base.es.i18n b/epsilon/apps/hypothesis/i18n/base.es.i18n
+new file mode 100644
+index 000000000..452e4ca2b
+--- /dev/null
++++ b/epsilon/apps/hypothesis/i18n/base.es.i18n
+@@ -0,0 +1,2 @@
++HypothesisApp = "Hipótesis"
++HypothesisAppCapital = "PRUEBAS DE HIPÓTESIS"
+diff --git a/epsilon/apps/hypothesis/i18n/base.fr.i18n b/epsilon/apps/hypothesis/i18n/base.fr.i18n
+new file mode 100644
+index 000000000..6eafbec5b
+--- /dev/null
++++ b/epsilon/apps/hypothesis/i18n/base.fr.i18n
+@@ -0,0 +1,2 @@
++HypothesisApp = "Hypothèses"
++HypothesisAppCapital = "TESTS D'HYPOTHÈSE"
+diff --git a/epsilon/apps/hypothesis/i18n/base.it.i18n b/epsilon/apps/hypothesis/i18n/base.it.i18n
+new file mode 100644
+index 000000000..82390a4be
+--- /dev/null
++++ b/epsilon/apps/hypothesis/i18n/base.it.i18n
+@@ -0,0 +1,2 @@
++HypothesisApp = "Ipotesi"
++HypothesisAppCapital = "TEST D'IPOTESI"
+diff --git a/epsilon/apps/hypothesis/i18n/base.nl.i18n b/epsilon/apps/hypothesis/i18n/base.nl.i18n
+new file mode 100644
+index 000000000..acd1b97b0
+--- /dev/null
++++ b/epsilon/apps/hypothesis/i18n/base.nl.i18n
+@@ -0,0 +1,2 @@
++HypothesisApp = "Hypothesen"
++HypothesisAppCapital = "HYPOTHESETOETSEN"
+diff --git a/epsilon/apps/hypothesis/i18n/base.pt.i18n b/epsilon/apps/hypothesis/i18n/base.pt.i18n
+new file mode 100644
+index 000000000..a3146737b
+--- /dev/null
++++ b/epsilon/apps/hypothesis/i18n/base.pt.i18n
+@@ -0,0 +1,2 @@
++HypothesisApp = "Hipóteses"
++HypothesisAppCapital = "TESTES DE HIPÓTESES"
+diff --git a/epsilon/apps/hypothesis/i18n/base.universal.i18n b/epsilon/apps/hypothesis/i18n/base.universal.i18n
+new file mode 100644
+index 000000000..3ff2da0b1
+--- /dev/null
++++ b/epsilon/apps/hypothesis/i18n/base.universal.i18n
+@@ -0,0 +1,48 @@
++HypBinomialTest = "Binomial test"
++HypBinomialDescription = "X ~ B(n, p), test p"
++HypPoissonTest = "Poisson test"
++HypPoissonDescription = "X ~ Po(λ), test λ"
++HypNormalTest = "Normal mean test"
++HypNormalDescription = "X̅ with known σ, test μ"
++HypCentralLimit = "Central limit theorem"
++HypCentralDescription = "Mean and sum of a sample"
++HypAlternative = "Alternative hypothesis H1"
++HypPLess = "H1: p < p0"
++HypPMore = "H1: p > p0"
++HypPNot = "H1: p ≠ p0"
++HypLambdaLess = "H1: λ < λ0"
++HypLambdaMore = "H1: λ > λ0"
++HypLambdaNot = "H1: λ ≠ λ0"
++HypMuLess = "H1: μ < μ0"
++HypMuMore = "H1: μ > μ0"
++HypMuNot = "H1: μ ≠ μ0"
++HypLowerTail = "One-tailed, lower"
++HypUpperTail = "One-tailed, upper"
++HypTwoTails = "Two-tailed"
++HypN = "n"
++HypNTrials = "Number of trials"
++HypNSample = "Sample size"
++HypP = "p"
++HypPH0 = "Probability under H0"
++HypLambda = "λ"
++HypLambdaH0 = "Mean under H0"
++HypMu = "μ"
++HypMuH0 = "Mean under H0"
++HypMuPopulation = "Population mean"
++HypSigma = "σ"
++HypSigmaKnown = "Known standard deviation"
++HypSigmaPopulation = "Population standard deviation"
++HypAlpha = "α"
++HypAlphaDescription = "Significance: 0.05 or 5 (%)"
++HypX = "x"
++HypXObserved = "Observed value (optional)"
++HypXBar = "x̅"
++HypXBarObserved = "Sample mean (optional)"
++HypA = "a"
++HypABound = "For P(X̅<a), optional"
++HypB = "b"
++HypBBound = "For P(X̅>b), optional"
++HypParametersHint = "Leave x empty to find\nthe critical region only."
++HypSolve = "Do the test"
++HypCheck = "Check the parameters"
++HypCheckText = "Need 0<p<1, n≥1, σ>0,\nλ>0, 0<α<1 (or 1-99%)."
+diff --git a/epsilon/apps/hypothesis/stats.cpp b/epsilon/apps/hypothesis/stats.cpp
+new file mode 100644
+index 000000000..109fdeed5
+--- /dev/null
++++ b/epsilon/apps/hypothesis/stats.cpp
+@@ -0,0 +1,470 @@
++#include <poincare/preferences.h>
++#include <poincare/print.h>
++#include <string.h>
++
++#include <cmath>
++
++#include "data.h"
++
++using Poincare::Preferences;
++using Poincare::Print;
++
++namespace Hypothesis {
++
++namespace {
++
++constexpr double k_nan = __builtin_nan("");
++
++// --- Distributions -------------------------------------------------------------
++
++double BinomialPmf(int n, double p, int k) {
++  if (k < 0 || k > n) return 0;
++  if (p <= 0) return k == 0 ? 1 : 0;
++  if (p >= 1) return k == n ? 1 : 0;
++  double l = std::lgamma(n + 1.0) - std::lgamma(k + 1.0) -
++             std::lgamma(n - k + 1.0) + k * std::log(p) +
++             (n - k) * std::log1p(-p);
++  return std::exp(l);
++}
++
++double BinomialCdf(int n, double p, int k) {  // P(X ≤ k)
++  if (k < 0) return 0;
++  if (k >= n) return 1;
++  double s = 0;
++  for (int i = 0; i <= k; i++) s += BinomialPmf(n, p, i);
++  return std::min(1.0, s);
++}
++
++double PoissonPmf(double lambda, int k) {
++  if (k < 0) return 0;
++  return std::exp(k * std::log(lambda) - lambda - std::lgamma(k + 1.0));
++}
++
++double PoissonCdf(double lambda, int k) {
++  if (k < 0) return 0;
++  double s = 0;
++  for (int i = 0; i <= k; i++) s += PoissonPmf(lambda, i);
++  return std::min(1.0, s);
++}
++
++double NormalCdf(double z) { return 0.5 * (1 + std::erf(z / std::sqrt(2.0))); }
++
++double NormalInverse(double p) {  // z with Φ(z) = p, by bisection
++  double lo = -40, hi = 40;
++  for (int i = 0; i < 200; i++) {
++    double m = (lo + hi) / 2;
++    (NormalCdf(m) < p ? lo : hi) = m;
++  }
++  return (lo + hi) / 2;
++}
++
++// --- Text ---------------------------------------------------------------------
++
++constexpr auto k_decimal = Preferences::PrintFloatMode::Decimal;
++
++/* Appends formatted text. */
++struct Out {
++  char* s;
++  int size;
++  void add(const char* t) { strlcat(s, t, size); }
++  void num(double v, int digits = 5) {
++    char b[32];
++    Print::CustomPrintf(b, sizeof(b), "%*.*ed", v, k_decimal, digits);
++    add(b);
++  }
++  void integer(int v) {
++    char b[16];
++    Print::CustomPrintf(b, sizeof(b), "%i", v);
++    add(b);
++  }
++  void percent(double v) {
++    num(100 * v, 4);
++    add("%");
++  }
++};
++
++Row* NewRow(Row* rows, int* n, int max, const char* label) {
++  if (*n >= max) return nullptr;
++  Row* r = &rows[(*n)++];
++  strlcpy(r->label, label, sizeof(r->label));
++  r->text[0] = 0;
++  return r;
++}
++
++/* Wraps text at spaces so that no line is longer than width characters. */
++void Wrap(char* text, int width) {
++  int lineStart = 0, lastSpace = -1;
++  for (int i = 0; text[i]; i++) {
++    if (text[i] == '\n') {
++      lineStart = i + 1;
++      lastSpace = -1;
++      continue;
++    }
++    if (text[i] == ' ') lastSpace = i;
++    // Count characters, not bytes (≤, ≥, ≠, μ, λ... are 2-3 bytes).
++    int chars = 0;
++    for (int j = lineStart; j <= i; j++) chars += (text[j] & 0xC0) != 0x80;
++    if (chars > width && lastSpace > lineStart) {
++      text[lastSpace] = '\n';
++      lineStart = lastSpace + 1;
++      lastSpace = -1;
++    }
++  }
++}
++
++const char* Symbol(Tail tail) {
++  return tail == Tail::Lower ? " < " : (tail == Tail::Upper ? " > " : " ≠ ");
++}
++
++double Alpha(double a) { return a > 1 ? a / 100 : a; }
++
++void Conclusion(Row* rows, int* n, int max, bool reject, double alpha,
++                const char* parameter, Tail tail, double h0value) {
++  Row* r = NewRow(rows, n, max, "Conclusion");
++  if (!r) return;
++  Out o{r->text, sizeof(r->text)};
++  o.add(reject ? "Reject H0. There is sufficient evidence at the "
++               : "Do not reject H0. There is insufficient evidence at the ");
++  o.percent(alpha);
++  o.add(" level to suggest that ");
++  o.add(parameter);
++  o.add(Symbol(tail));
++  o.num(h0value);
++  o.add(".");
++}
++
++void Hypotheses(Row* rows, int* n, int max, const char* parameter,
++                double value, Tail tail) {
++  Row* r = NewRow(rows, n, max, "Hypotheses");
++  if (!r) return;
++  Out o{r->text, sizeof(r->text)};
++  o.add("H0: ");
++  o.add(parameter);
++  o.add(" = ");
++  o.num(value);
++  o.add("\nH1: ");
++  o.add(parameter);
++  o.add(Symbol(tail));
++  o.num(value);
++}
++
++void SignificanceRow(Row* rows, int* n, int max, double alpha, Tail tail) {
++  Row* r = NewRow(rows, n, max, "Significance level");
++  if (!r) return;
++  Out o{r->text, sizeof(r->text)};
++  o.percent(alpha);
++  if (tail == Tail::Two) {
++    o.add(", two-tailed: ");
++    o.percent(alpha / 2);
++    o.add(" in each tail");
++  } else {
++    o.add(", one-tailed");
++  }
++}
++
++// --- Discrete tests (binomial, Poisson) --------------------------------------
++
++struct Discrete {
++  int n;          // binomial n, or -1 for Poisson
++  double p;       // binomial p, or Poisson λ
++  double cdf(int k) const { return n >= 0 ? BinomialCdf(n, p, k) : PoissonCdf(p, k); }
++  int max() const { return n >= 0 ? n : static_cast<int>(p + 12 * std::sqrt(p) + 30); }
++  double upper(int k) const { return 1 - cdf(k - 1); }  // P(X ≥ k)
++};
++
++/* Lower critical value: largest c with P(X ≤ c) ≤ a, or -1. */
++int LowerCritical(const Discrete& d, double a) {
++  int c = -1;
++  for (int k = 0; k <= d.max(); k++) {
++    if (d.cdf(k) <= a) {
++      c = k;
++    } else {
++      break;
++    }
++  }
++  return c;
++}
++
++/* Upper critical value: smallest c with P(X ≥ c) ≤ a, or -1. */
++int UpperCritical(const Discrete& d, double a) {
++  for (int k = 0; k <= d.max() + 1; k++) {
++    if (d.upper(k) <= a) return k;
++  }
++  return -1;
++}
++
++int DiscreteTest(const Data& data, Row* rows, int max) {
++  int count = 0;
++  bool binomial = data.test == Test::Binomial;
++  const double* v = binomial ? data.binomial : data.poisson;
++  Discrete d;
++  double alpha, x;
++  const char* parameter = binomial ? "p" : "λ";
++  if (binomial) {
++    d = {static_cast<int>(std::round(v[0])), v[1]};
++    alpha = Alpha(v[2]);
++    x = v[3];
++    if (d.n < 1 || d.p <= 0 || d.p >= 1) return 0;
++  } else {
++    d = {-1, v[0]};
++    alpha = Alpha(v[1]);
++    x = v[2];
++    if (d.p <= 0) return 0;
++  }
++  if (!(alpha > 0 && alpha < 1)) return 0;
++  Tail tail = data.tail;
++  Hypotheses(rows, &count, max, parameter, d.p, tail);
++  Row* r = NewRow(rows, &count, max, "Test statistic under H0");
++  {
++    Out o{r->text, sizeof(r->text)};
++    if (binomial) {
++      o.add("X ~ B(");
++      o.integer(d.n);
++      o.add(", ");
++      o.num(d.p);
++    } else {
++      o.add("X ~ Po(");
++      o.num(d.p);
++    }
++    o.add(")");
++  }
++  SignificanceRow(rows, &count, max, alpha, tail);
++  double tailAlpha = tail == Tail::Two ? alpha / 2 : alpha;
++  int lc = tail != Tail::Upper ? LowerCritical(d, tailAlpha) : -1;
++  int uc = tail != Tail::Lower ? UpperCritical(d, tailAlpha) : -1;
++  r = NewRow(rows, &count, max, "Critical region");
++  {
++    Out o{r->text, sizeof(r->text)};
++    if (lc < 0 && uc < 0) {
++      o.add("None: no outcome is unlikely enough at this level");
++    } else {
++      if (lc >= 0) {
++        o.add("X ≤ ");
++        o.integer(lc);
++      }
++      if (lc >= 0 && uc >= 0) o.add(" or ");
++      if (uc >= 0) {
++        o.add("X ≥ ");
++        o.integer(uc);
++      }
++    }
++  }
++  if (lc >= 0 || uc >= 0) {
++    r = NewRow(rows, &count, max, "Actual significance level");
++    Out o{r->text, sizeof(r->text)};
++    double total = 0;
++    if (lc >= 0) {
++      double pl = d.cdf(lc);
++      total += pl;
++      o.add("P(X ≤ ");
++      o.integer(lc);
++      o.add(") = ");
++      o.num(pl);
++      if (uc >= 0) o.add("\n");
++    }
++    if (uc >= 0) {
++      double pu = d.upper(uc);
++      total += pu;
++      o.add("P(X ≥ ");
++      o.integer(uc);
++      o.add(") = ");
++      o.num(pu);
++    }
++    o.add("\nTotal ");
++    o.percent(total);
++  }
++  if (std::isnan(x)) return count;
++  int xi = static_cast<int>(std::round(x));
++  // Which tail the observation is in, for a two-tailed test.
++  double mean = binomial ? d.n * d.p : d.p;
++  bool upperSide = tail == Tail::Upper || (tail == Tail::Two && xi > mean);
++  double pValue = upperSide ? d.upper(xi) : d.cdf(xi);
++  r = NewRow(rows, &count, max, "Observed value");
++  {
++    Out o{r->text, sizeof(r->text)};
++    o.add(upperSide ? "P(X ≥ " : "P(X ≤ ");
++    o.integer(xi);
++    o.add(") = ");
++    o.num(pValue);
++    o.add(pValue <= tailAlpha ? " ≤ " : " > ");
++    o.num(tailAlpha);
++  }
++  bool reject = pValue <= tailAlpha;
++  r = NewRow(rows, &count, max, "Result");
++  {
++    Out o{r->text, sizeof(r->text)};
++    o.integer(xi);
++    o.add(reject ? " is in the critical region" : " is not in the critical region");
++  }
++  Conclusion(rows, &count, max, reject, alpha, parameter, tail, d.p);
++  return count;
++}
++
++// --- Normal mean (z) test -----------------------------------------------------
++
++int NormalMeanTest(const Data& data, Row* rows, int max) {
++  int count = 0;
++  double mu = data.normal[0], sigma = data.normal[1], n = data.normal[2];
++  double alpha = Alpha(data.normal[3]), xbar = data.normal[4];
++  if (!(sigma > 0 && n >= 1 && alpha > 0 && alpha < 1)) return 0;
++  Tail tail = data.tail;
++  double se = sigma / std::sqrt(n);
++  Hypotheses(rows, &count, max, "μ", mu, tail);
++  Row* r = NewRow(rows, &count, max, "Test statistic under H0");
++  {
++    Out o{r->text, sizeof(r->text)};
++    o.add("X̅ ~ N(");
++    o.num(mu);
++    o.add(", ");
++    o.num(sigma);
++    o.add("^2/");
++    o.num(n);
++    o.add(")\n= N(");
++    o.num(mu);
++    o.add(", ");
++    o.num(se * se);
++    o.add("), standard error ");
++    o.num(se);
++  }
++  SignificanceRow(rows, &count, max, alpha, tail);
++  double tailAlpha = tail == Tail::Two ? alpha / 2 : alpha;
++  double zc = NormalInverse(1 - tailAlpha);
++  r = NewRow(rows, &count, max, "Critical value and region");
++  {
++    Out o{r->text, sizeof(r->text)};
++    o.add("z = ");
++    o.add(tail == Tail::Lower ? "-" : (tail == Tail::Two ? "±" : ""));
++    o.num(zc);
++    o.add("\n");
++    if (tail != Tail::Upper) {
++      o.add("X̅ < ");
++      o.num(mu - zc * se);
++    }
++    if (tail == Tail::Two) o.add(" or ");
++    if (tail != Tail::Lower) {
++      o.add("X̅ > ");
++      o.num(mu + zc * se);
++    }
++  }
++  if (std::isnan(xbar)) return count;
++  double z = (xbar - mu) / se;
++  bool upperSide = tail == Tail::Upper || (tail == Tail::Two && z > 0);
++  double pValue = upperSide ? 1 - NormalCdf(z) : NormalCdf(z);
++  r = NewRow(rows, &count, max, "Test");
++  {
++    Out o{r->text, sizeof(r->text)};
++    o.add("z = (");
++    o.num(xbar);
++    o.add(" - ");
++    o.num(mu);
++    o.add(")/");
++    o.num(se);
++    o.add(" = ");
++    o.num(z, 4);
++    o.add(upperSide ? "\nP(X̅ ≥ " : "\nP(X̅ ≤ ");
++    o.num(xbar);
++    o.add(") = ");
++    o.num(pValue, 4);
++    o.add(pValue <= tailAlpha ? " ≤ " : " > ");
++    o.num(tailAlpha);
++  }
++  bool reject = pValue <= tailAlpha;
++  r = NewRow(rows, &count, max, "Result");
++  {
++    Out o{r->text, sizeof(r->text)};
++    o.add("x̅ = ");
++    o.num(xbar);
++    o.add(reject ? " is in the critical region" : " is not in the critical region");
++  }
++  Conclusion(rows, &count, max, reject, alpha, "μ", tail, mu);
++  return count;
++}
++
++// --- Central limit theorem ----------------------------------------------------
++
++int CentralLimit(const Data& data, Row* rows, int max) {
++  int count = 0;
++  double mu = data.clt[0], sigma = data.clt[1], n = data.clt[2];
++  double a = data.clt[3], b = data.clt[4];
++  if (!(sigma > 0 && n >= 1)) return 0;
++  double se = sigma / std::sqrt(n);
++  Row* r = NewRow(rows, &count, max, "Sample mean, by the CLT");
++  {
++    Out o{r->text, sizeof(r->text)};
++    o.add("X̅ ≈ N(μ, σ^2/n) = N(");
++    o.num(mu);
++    o.add(", ");
++    o.num(se * se);
++    o.add(")\nStandard error σ/√n = ");
++    o.num(se);
++    if (n < 30) o.add("\n(n < 30: only a rough approximation unless X is normal)");
++  }
++  r = NewRow(rows, &count, max, "Sum, by the CLT");
++  {
++    Out o{r->text, sizeof(r->text)};
++    o.add("ΣX ≈ N(nμ, nσ^2) = N(");
++    o.num(n * mu);
++    o.add(", ");
++    o.num(n * sigma * sigma);
++    o.add(")");
++  }
++  auto prob = [&](const char* label, double lo, double hi) {
++    Row* p = NewRow(rows, &count, max, label);
++    if (!p) return;
++    Out o{p->text, sizeof(p->text)};
++    double pl = std::isinf(lo) ? 0 : NormalCdf((lo - mu) / se);
++    double ph = std::isinf(hi) ? 1 : NormalCdf((hi - mu) / se);
++    o.num(ph - pl, 5);
++  };
++  constexpr double inf = __builtin_inf();
++  char label[40];
++  if (!std::isnan(a)) {
++    Out l{label, sizeof(label)};
++    label[0] = 0;
++    l.add("P(X̅ < ");
++    l.num(a);
++    l.add(")");
++    prob(label, -inf, a);
++  }
++  if (!std::isnan(b)) {
++    label[0] = 0;
++    Out l{label, sizeof(label)};
++    l.add("P(X̅ > ");
++    l.num(b);
++    l.add(")");
++    prob(label, b, inf);
++  }
++  if (!std::isnan(a) && !std::isnan(b) && a < b) {
++    label[0] = 0;
++    Out l{label, sizeof(label)};
++    l.add("P(");
++    l.num(a);
++    l.add(" < X̅ < ");
++    l.num(b);
++    l.add(")");
++    prob(label, a, b);
++  }
++  return count;
++}
++
++}  // namespace
++
++int Solve(const Data& data, Row* rows, int maxRows) {
++  int n = 0;
++  switch (data.test) {
++    case Test::Binomial:
++    case Test::Poisson:
++      n = DiscreteTest(data, rows, maxRows);
++      break;
++    case Test::NormalMean:
++      n = NormalMeanTest(data, rows, maxRows);
++      break;
++    default:
++      n = CentralLimit(data, rows, maxRows);
++      break;
++  }
++  for (int i = 0; i < n; i++) Wrap(rows[i].text, 26);
++  return n;
++}
++
++}  // namespace Hypothesis
 diff --git a/epsilon/apps/module.mak b/epsilon/apps/module.mak
-index e21c79582..a1cc18412 100644
+index e21c79582..8dbcbfbc6 100644
 --- a/epsilon/apps/module.mak
 +++ b/epsilon/apps/module.mak
 @@ -7,6 +7,9 @@ $(call create_module,apps,1, \
@@ -8886,7 +10197,7 @@ index e21c79582..a1cc18412 100644
  # Include the specific apps
  # FIXME Use flavors instead of EPSILON_APPS?
 -EPSILON_APPS ?= calculation graph code statistics distributions inference solver sequence regression elements finance settings
-+EPSILON_APPS ?= calculation graph code statistics distributions inference solver sequence regression elements finance algebra graph3d settings
++EPSILON_APPS ?= calculation graph code statistics distributions inference solver sequence regression elements finance algebra graph3d hypothesis settings
  
  _apps_classes := $(foreach a,$(EPSILON_APPS),$(call capitalize,$a)::App)
  _apps_snapshots_declaration := $(foreach a,$(_apps_classes),$a::Snapshot m_snapshot$(subst :,,$a)Snapshot;)
@@ -11473,6 +12784,18 @@ index c6adfdcd0..afcea5a28 100644
    ion_main(0, nullptr);
    abort();
  }
+diff --git a/shared/kandinsky/fonts/code_points.h b/shared/kandinsky/fonts/code_points.h
+index 21112f0a5..d30cfb662 100644
+--- a/shared/kandinsky/fonts/code_points.h
++++ b/shared/kandinsky/fonts/code_points.h
+@@ -190,6 +190,7 @@ constexpr
+         0x221e,  // ∞ // INFINITY
+         0x222b,  // ∫ // INTEGRAL
+         0x2248,  // ≈ // ALMOST EQUAL TO
++        0x2260,  // ≠ // NOT EQUAL TO (N0120: hypothesis tests)
+         0x2264,  // ≤ // LESS-THAN OR EQUAL TO
+         0x2265,  // ≥ // GREATER-THAN OR EQUAL TO
+ #if KANDINSKY_CODEPOINTS_SCANDIUM
 diff --git a/shared/kandinsky/fonts/rasterizer.c b/shared/kandinsky/fonts/rasterizer.c
 index e3f38261b..892d9043f 100644
 --- a/shared/kandinsky/fonts/rasterizer.c
@@ -11531,10 +12854,18 @@ index e3f38261b..892d9043f 100644
    int bitmap_top = maxAboveBaseline - glyph->bitmap_top;
    int bitmap_bottom = bitmap_top + glyph->bitmap.rows;
 diff --git a/shared/kandinsky/include/kandinsky/font.h b/shared/kandinsky/include/kandinsky/font.h
-index 4fecd7531..a6844c153 100644
+index 4fecd7531..d860e036a 100644
 --- a/shared/kandinsky/include/kandinsky/font.h
 +++ b/shared/kandinsky/include/kandinsky/font.h
-@@ -42,6 +42,13 @@ constexpr static int indexOf(const uint32_t* array, const int arraySize,
+@@ -3,6 +3,7 @@
+ #include <kandinsky/coordinate.h>
+ #include <kandinsky/fonts/SmallFont.h>
+ #if KANDINSKY_FONT_LARGE_FONT
++#include <kandinsky/fonts/HomeFont.h>
+ #include <kandinsky/fonts/LargeFont.h>
+ #else
+ using LargeFont = SmallFont;
+@@ -42,14 +43,27 @@ constexpr static int indexOf(const uint32_t* array, const int arraySize,
   * consecutive code points in the CodePoints table. m_glyphDataOffset[] is used
   * to find the location of the buffer for a given glyph index. */
  
@@ -11548,11 +12879,36 @@ index 4fecd7531..a6844c153 100644
  class KDFont {
   private:
  #if KANDINSKY_FONT_LARGE_FONT
+   static const KDFont privateLargeFont;
++  static const KDFont privateHomeFont;
+ #endif
+   static const KDFont privateSmallFont;
+ 
+  public:
++#if KANDINSKY_FONT_LARGE_FONT
++  /* N0120-Claude: the stock-sized small font, for the home screen's app
++   * names only. Not a Size: draw with it glyph by glyph. */
++  static const KDFont* HomeLabelFont() { return &privateHomeFont; }
++#endif
+   enum class Size : bool {
+     Small,  // width = 7 , height = 14
+ #if KANDINSKY_FONT_LARGE_FONT
 diff --git a/shared/kandinsky/module.mak b/shared/kandinsky/module.mak
-index 2b31d51bd..3432bd84b 100644
+index 2b31d51bd..42b8e186f 100644
 --- a/shared/kandinsky/module.mak
 +++ b/shared/kandinsky/module.mak
-@@ -76,7 +76,7 @@ $(_kandinsky_rasterizer): TOOLS_LDFLAGS += $(_ldflags_kandinsky_rasterizer)
+@@ -3,7 +3,9 @@ $(call assert_defined,KANDINSKY_font_variant)
+ KANDINSKY_codepoints := $(PATH_kandinsky)/fonts/code_points.h
+ 
+ ifeq ($(KANDINSKY_font_variant),epsilon)
+-_sources_kandinsky_fonts := LargeFont.ttf SmallFont.ttf
++# N0120-Claude: HomeFont is the stock small font, kept for the app names on
++# the home screen (see below).
++_sources_kandinsky_fonts := LargeFont.ttf SmallFont.ttf HomeFont.ttf
+ endif
+ ifeq ($(KANDINSKY_font_variant),scandium)
+ _sources_kandinsky_fonts := SmallFont.ttf
+@@ -76,7 +78,7 @@ $(_kandinsky_rasterizer): TOOLS_LDFLAGS += $(_ldflags_kandinsky_rasterizer)
  # raster_font, <name>, <size>, <packed width>, <packed height>
  define raster_font
  $(eval \
@@ -11561,7 +12917,7 @@ index 2b31d51bd..3432bd84b 100644
  	$$(call rule_label,RASTER)
  	$(_kandinsky_rasterizer) \
  		$$< \
-@@ -97,8 +97,15 @@ endef
+@@ -97,8 +99,18 @@ endef
  ifeq ($(KANDINSKY_font_variant),epsilon)
  SFLAGS_kandinsky += -DKANDINSKY_FONT_LARGE_FONT=1 -DKANDINSKY_FONT_COMPRESS=1
  TOOLS_CFLAGS += -DKANDINSKY_FONT_COMPRESS=1
@@ -11576,6 +12932,9 @@ index 2b31d51bd..3432bd84b 100644
 +N0120_LARGE_FONT ?= 25 16 30 LargeFont
 +$(call raster_font,SmallFont,$(word 1,$(N0120_SMALL_FONT)),$(word 2,$(N0120_SMALL_FONT)),$(word 3,$(N0120_SMALL_FONT)),$(word 4,$(N0120_SMALL_FONT)))
 +$(call raster_font,LargeFont,$(word 1,$(N0120_LARGE_FONT)),$(word 2,$(N0120_LARGE_FONT)),$(word 3,$(N0120_LARGE_FONT)),$(word 4,$(N0120_LARGE_FONT)))
++# The stock small font (12 pt, 7x14), only for the home screen's app names,
++# so that three icons fit across while the rest of the text stays big.
++$(call raster_font,HomeFont,12,7,14,SmallFont)
  endif
  ifeq ($(KANDINSKY_font_variant),scandium)
  # Monochrome glyphs are so small that compression does not save a single byte
