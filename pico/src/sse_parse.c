@@ -135,6 +135,11 @@ static void process_line(claude_stream_parser *p) {
   if (sse_contains(json, jn, "\"type\":\"message_stop\"")) { p->stopped = 1; return; }
   if (sse_contains(json, jn, "\"type\":\"error\""))        { p->saw_error = 1; return; }
   if (jn == 6 && memcmp(json, "[DONE]", 6) == 0)           { p->stopped = 1; return; }
+  if (sse_contains(json, jn, "\"type\":\"message_delta\"")) {
+    if (sse_contains(json, jn, "\"stop_reason\":\"pause_turn\"")) p->paused = 1;
+    if (sse_contains(json, jn, "\"stop_reason\":\"max_tokens\"")) p->truncated = 1;
+    return;
+  }
 
   /* Only content_block_delta text_delta carries display text. */
   if (!sse_contains(json, jn, "text_delta")) return;

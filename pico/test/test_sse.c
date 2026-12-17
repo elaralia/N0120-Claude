@@ -99,6 +99,66 @@ int main(void) {
     else printf("ok input_json_delta ignored\n");
   }
 
+  /* N. Online CAS: a stream with the code execution tool's blocks. Only the
+   * text deltas are shown; Claude's code, the tool result (longer than the
+   * line buffer, and quoting "type":"error" in its output) and thinking are
+   * skipped without being taken for an error. */
+  {
+    reset();
+    claude_stream_parser p;
+    claude_stream_parser_init(&p, 0, collect, NULL);
+    static char s[8192];
+    static char longout[3000];
+    size_t k = 0;
+    for (; k < 2000; k++) longout[k] = (char)('a' + k % 26);
+    longout[k] = 0;
+    snprintf(s, sizeof(s),
+      "event: message_start\n"
+      "data: {\"type\":\"message_start\",\"message\":{\"id\":\"msg_1\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[]}}\n\n"
+      "event: content_block_start\n"
+      "data: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\"}}\n\n"
+      "event: content_block_delta\n"
+      "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"\"}}\n\n"
+      "event: content_block_start\n"
+      "data: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"server_tool_use\",\"id\":\"srvtoolu_1\",\"name\":\"bash_code_execution\",\"input\":{}}}\n\n"
+      "event: content_block_delta\n"
+      "data: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"{\\\"command\\\": \\\"python3 -c 'import sympy as s; print(s.solve(\\\\\\\"x**2-4\\\\\\\"))'\\\"}\"}}\n\n"
+      "event: content_block_stop\n"
+      "data: {\"type\":\"content_block_stop\",\"index\":1}\n\n"
+      "event: content_block_start\n"
+      "data: {\"type\":\"content_block_start\",\"index\":2,\"content_block\":{\"type\":\"bash_code_execution_tool_result\",\"tool_use_id\":\"srvtoolu_1\",\"content\":{\"type\":\"bash_code_execution_result\",\"stdout\":\"[-2, 2] {\\\"type\\\":\\\"error\\\"} %s\\n\",\"stderr\":\"\",\"return_code\":0}}}\n\n"
+      "event: content_block_stop\n"
+      "data: {\"type\":\"content_block_stop\",\"index\":2}\n\n"
+      "event: content_block_delta\n"
+      "data: {\"type\":\"content_block_delta\",\"index\":3,\"delta\":{\"type\":\"text_delta\",\"text\":\"x = -2 or x = 2\"}}\n\n"
+      "event: message_delta\n"
+      "data: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\"}}\n\n"
+      "event: message_stop\n"
+      "data: {\"type\":\"message_stop\"}\n\n", longout);
+    /* Feed in awkward fragments. */
+    size_t len = strlen(s);
+    for (size_t i = 0; i < len; i += 37) {
+      size_t n = len - i < 37 ? len - i : 37;
+      claude_stream_parser_feed(&p, (const uint8_t *)s + i, n);
+    }
+    if (strcmp(g_out, "x = -2 or x = 2") != 0 || !p.stopped || p.saw_error ||
+        p.paused || p.truncated) {
+      printf("FAIL code execution stream: got <%s> stopped=%d error=%d\n", g_out,
+             p.stopped, p.saw_error);
+      failures++;
+    } else printf("ok code execution stream\n");
+
+    claude_stream_parser_init(&p, 0, collect, NULL);
+    const char *paused =
+      "data: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"pause_turn\"}}\n\n"
+      "data: {\"type\":\"message_stop\"}\n\n";
+    claude_stream_parser_feed(&p, (const uint8_t *)paused, strlen(paused));
+    if (!p.paused || !p.stopped) {
+      printf("FAIL pause_turn not seen\n");
+      failures++;
+    } else printf("ok pause_turn\n");
+  }
+
   printf(failures ? "\n%d FAILURES\n" : "\nALL PASS\n", failures);
   return failures ? 1 : 0;
 }

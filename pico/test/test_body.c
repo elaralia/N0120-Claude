@@ -201,6 +201,32 @@ int main(void) {
     else printf("ok writer error propagates\n");
   }
 
+  /* Online CAS: the code execution tool follows the system prompt. */
+  {
+    claude_body_params p = { "m", 8192, 1, "factor x^4-1", 12, NULL, 0, NULL, "CAS.", 1 };
+    sink_reset();
+    claude_body_stream(&p, sink, NULL);
+    g_sink[g_sink_len] = 0;
+    const char *want =
+      "{\"model\":\"m\",\"max_tokens\":8192,\"stream\":true,"
+      "\"system\":\"CAS.\","
+      "\"tools\":[{\"type\":\"code_execution_20260521\",\"name\":\"code_execution\"}],"
+      "\"messages\":[{\"role\":\"user\",\"content\":\"factor x^4-1\"}]}";
+    if (strcmp(g_sink, want) != 0) FAIL("tools body:\n got  %s\n want %s", g_sink, want);
+    else if (claude_body_length(&p) != strlen(want)) FAIL("tools length");
+    else if (!json_valid(g_sink)) FAIL("tools JSON");
+    else printf("ok code execution tool body\n");
+
+    static uint8_t img[2000];
+    claude_body_params q = { "m", 8192, 1, "p", 1, img, sizeof(img), "image/jpeg", NULL, 1 };
+    sink_reset();
+    claude_body_stream(&q, sink, NULL);
+    g_sink[g_sink_len] = 0;
+    if (claude_body_length(&q) != g_sink_len) FAIL("tools + image length");
+    else if (!json_valid(g_sink)) FAIL("tools + image JSON");
+    else printf("ok code execution tool with an image\n");
+  }
+
   printf(failures ? "\n%d FAILURES\n" : "\nALL PASS\n", failures);
   return failures ? 1 : 0;
 }

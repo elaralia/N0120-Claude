@@ -180,7 +180,18 @@ int claude_api_request(claude_request *r) {
     if (now_ms() > deadline) { r->error = CLE_TIMEOUT; goto out; }
   }
 
-  if (parser.saw_error || r->http_status < 200 || r->http_status >= 300) r->error = CLE_HTTP;
+  if (parser.saw_error || r->http_status < 200 || r->http_status >= 300) {
+    r->error = CLE_HTTP;
+  } else if (parser.paused) {
+    /* Server tools stopped after their limit of rounds; continuing would
+     * mean sending the whole reply back, which this bridge doesn't keep. */
+    static const char note[] = "\n[Stopped early: the computation took too many "
+                               "steps. Try a smaller question.]\n";
+    on_text_fwd(note, sizeof(note) - 1, r);
+  } else if (parser.truncated) {
+    static const char note[] = "\n[Reply cut off at the length limit.]\n";
+    on_text_fwd(note, sizeof(note) - 1, r);
+  }
 
 out:
   esp_http_client_close(h);

@@ -37,6 +37,8 @@ typedef struct {
 
   int          stopped;            /* saw message_stop */
   int          saw_error;          /* saw an error event */
+  int          paused;             /* stop_reason pause_turn (server tools) */
+  int          truncated;          /* stop_reason max_tokens */
 } claude_stream_parser;
 
 void claude_stream_parser_init(claude_stream_parser *p, int chunked,
