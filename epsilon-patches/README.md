@@ -135,6 +135,47 @@ these things:
     show none. The app is hidden in exam mode, as calculators with a CAS
     aren't allowed in UK exams.
 
+    **Further Maths modes.** With the input empty, Left and Right switch
+    between modes, shown in a bar at the top (`apps/algebra/further.inc`).
+    Each reads the input as text, so y'' and u(n+1) can be rewritten
+    before parsing; conditions follow the main input after commas. Trig
+    in the answers is in radians whatever the angle setting.
+    - **Differential equations.** Type ' with the " key.
+      Second order with constant coefficients: auxiliary equation and its
+      roots, complementary function, particular integral (undetermined
+      coefficients for P(x)e^(λx) and k sin/cos(ωx), with the extra x
+      when it resonates; variation of parameters with the integrator for
+      anything else, e.g. tan x), general solution, and the particular
+      solution from y(a)=b, y'(a)=c. First order: linear by integrating
+      factor, or separable (both sides integrated, then made explicit,
+      keeping the branch through the given point). Every particular
+      integral and general solution is checked by substituting it back.
+    - **Series and limits.** f(x): Maclaurin series to the 5th power and
+      the limits at 0 (when f(0) is undefined) and ∞. f(x), a: Taylor
+      series about a and the limit at a, one-sided when they differ.
+      Limits are numerical (Richardson extrapolation) and shown exactly
+      when they are a fraction, a multiple of π or π², a root, e or a
+      power of e, else as decimals.
+    - **Sums and recurrences.** Σ from the toolbox: Poincare's closed form,
+      the method of differences for rational terms whose partial fractions
+      telescope (Σ 1/(r(r+2)) = (3n²+5n)/(4(n+1)(n+2))), and sums to
+      infinity, numerically extrapolated if need be (Σ 1/r² = π²/6).
+      Recurrences u(n+1)=..., up to order 3 with constant coefficients and
+      polynomial or kⁿ terms: characteristic equation, general solution,
+      and u(n) from the initial values (Fibonacci gives Binet's formula).
+    - **Matrices.** Determinant, inverse, characteristic equation,
+      eigenvalues (exact for rational and quadratic surds), eigenvectors,
+      M = PDP⁻¹ and Mⁿ when diagonalisable over the rationals, and for a
+      2×2 the invariant lines (y = mx, families y = mx + c) and the line
+      of invariant points.
+    - **Solve with conditions.** An equation and conditions such as x>0,
+      0<x<2π or integer. Roots are found numerically in the range and
+      shown exactly where recognised (sin x = 1/2, 0<x<2π gives π/6 and
+      5π/6). With x, y and integer: linear Diophantine equations in full
+      (x = 14+5t, y = −7−3t), Pell's equation x² − Dy² = 1 (smallest
+      solution and all of them), and otherwise a search over −40..40 (or
+      the given bounds).
+
 11. **Distributions: negative binomial.** X is the number of trials
     needed for r successes, each with probability p: x = r, r+1, ... and
     P(X = x) = C(x−1, r−1) pʳ (1−p)ˣ⁻ʳ (with r = 1 it is the geometric
