@@ -35,6 +35,8 @@ static const char *TAG = "api";
 #define UPLOAD_TIMEOUT_MS  20000
 #define HEADERS_TIMEOUT_MS 60000   /* model thinking time before the first byte */
 #define IDLE_TIMEOUT_MS    60000   /* no reply bytes for this long => timeout */
+/* With the code execution tool, Python runs between bursts of the stream. */
+#define CODE_TIMEOUT_MS    180000
 
 /* ---- API key ---- */
 static char   g_api_key[200];
@@ -109,6 +111,7 @@ int claude_api_request(claude_request *r) {
     .max_tokens = maxtok,
     .stream = r->stream,
     .system = r->system,
+    .code_execution = r->code_execution,
     .prompt = r->prompt,
     .prompt_len = r->prompt_len,
     .image = r->image_jpeg,
@@ -151,7 +154,8 @@ int claude_api_request(claude_request *r) {
   esp_http_client_set_timeout_ms(h, IO_TIMEOUT_MS);   /* reads: short, to poll cancel */
 
   /* Wait for the response headers, polling for cancel between socket timeouts. */
-  int64_t deadline = now_ms() + HEADERS_TIMEOUT_MS;
+  const int64_t idle_ms = r->code_execution ? CODE_TIMEOUT_MS : IDLE_TIMEOUT_MS;
+  int64_t deadline = now_ms() + (r->code_execution ? CODE_TIMEOUT_MS : HEADERS_TIMEOUT_MS);
   for (;;) {
     int64_t hl = esp_http_client_fetch_headers(h);
     if (hl >= 0) break;
@@ -163,12 +167,12 @@ int claude_api_request(claude_request *r) {
 
   /* Body: SSE events (or a JSON error object on non-2xx). */
   static char buf[1024];
-  deadline = now_ms() + IDLE_TIMEOUT_MS;
+  deadline = now_ms() + idle_ms;
   while (!parser.stopped) {
     int n = esp_http_client_read(h, buf, sizeof(buf));
     if (n > 0) {
       claude_stream_parser_feed(&parser, (const uint8_t *)buf, (size_t)n);
-      deadline = now_ms() + IDLE_TIMEOUT_MS;
+      deadline = now_ms() + idle_ms;
       continue;
     }
     if (n != -ESP_ERR_HTTP_EAGAIN) break;            /* 0: done; other <0: closed/error */

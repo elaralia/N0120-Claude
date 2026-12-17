@@ -377,6 +377,7 @@ static void handle_api_request(const uint8_t *payload, uint16_t len) {
   r.max_tokens = hdr.max_tokens;
   r.stream = hdr.stream;
   r.system = claude_system_prompt(hdr.mode);
+  r.code_execution = hdr.mode == CLM_CAS;
   r.on_text = stream_cb;
   r.should_cancel = cancel_cb;
   r.user = NULL;

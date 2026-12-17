@@ -191,6 +191,8 @@ typedef enum {
   CLM_SOLVE      = 2,   /* full worked solution */
   CLM_NEXT_STEP  = 3,   /* only the next step of the user's working */
   CLM_CALCULATOR = 4,   /* solution + "C"/"G" lines for Calculation/Grapher */
+  CLM_CAS        = 5,   /* online CAS: Claude runs Python (SymPy...) with the
+                         * API's code execution tool; same C/G/E lines */
 } ClaudeLinkMode;
 
 /* attach_image reused a reserved byte: the header must stay 56 bytes so v1 and

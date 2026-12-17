@@ -83,6 +83,9 @@ static const char *media_of(const claude_body_params *p) {
 #define F_STREAM  ",\"stream\":"
 #define F_SYSTEM  ",\"system\":\""
 #define F_SYSEND  "\""
+/* Anthropic's server-side Python sandbox (no beta header needed). */
+#define F_TOOLS   ",\"tools\":[{\"type\":\"code_execution_20260521\"," \
+                  "\"name\":\"code_execution\"}]"
 #define F_MSGS    ",\"messages\":[{\"role\":\"user\",\"content\":[" \
                   "{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\""
 #define F_DATA    "\",\"data\":\""
@@ -97,9 +100,10 @@ static int fmt_tokens(const claude_body_params *p, char *out, size_t cap) {
 }
 
 static size_t system_len(const claude_body_params *p) {
-  if (!p->system || !p->system[0]) return 0;
+  size_t tools = p->code_execution ? strlen(F_TOOLS) : 0;
+  if (!p->system || !p->system[0]) return tools;
   return strlen(F_SYSTEM) + json_escaped_len(p->system, strlen(p->system)) +
-         strlen(F_SYSEND);
+         strlen(F_SYSEND) + tools;
 }
 
 size_t claude_body_length(const claude_body_params *p) {
@@ -137,6 +141,7 @@ int claude_body_stream(const claude_body_params *p, claude_body_write_fn w, void
     em_str(&e, F_SYSTEM); em_escaped(&e, p->system, strlen(p->system));
     em_str(&e, F_SYSEND);
   }
+  if (p->code_execution) em_str(&e, F_TOOLS);
 
   if (p->image_len == 0) {
     em_str(&e, F_TMSGS); em_escaped(&e, p->prompt, p->prompt_len);

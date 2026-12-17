@@ -59,6 +59,20 @@
   "root(x,n), pi, e, i, ln(x), log(x), abs(x), n!, and sin(x) etc. with " \
   "\xC2\xB0 for degrees. C lines hold no units, words or = signs."
 
+/* Online CAS: the request also carries the code execution tool. */
+#define CLAUDE_PROMPT_CAS \
+  CLAUDE_PROMPT_BASE \
+  " You are a computer algebra system. Compute the answer with the code " \
+  "execution tool in Python (SymPy for exact and symbolic work; mpmath, " \
+  "NumPy, SciPy or networkx when they suit), and don't work it out by hand. " \
+  "Check the result in code where you can. Keep printed output short. Then " \
+  "reply with the result first: exact forms, then a decimal value when that " \
+  "helps, then at most three short lines on the method. Rewrite SymPy " \
+  "output in calculator notation (sqrt(2), pi, e^x, x^2). At the very end, " \
+  "give each final numeric result as a line C <expression>, a function to " \
+  "plot as G y=<expression>, and an equation as E <equation>, in calculator " \
+  "syntax, as in Calculator mode; skip these lines when nothing fits."
+
 /* The system prompt for a ClaudeLinkMode, or NULL for none. */
 static inline const char *claude_system_prompt(uint8_t mode) {
   switch (mode) {
@@ -66,6 +80,7 @@ static inline const char *claude_system_prompt(uint8_t mode) {
     case CLM_SOLVE:      return CLAUDE_PROMPT_SOLVE;
     case CLM_NEXT_STEP:  return CLAUDE_PROMPT_NEXT_STEP;
     case CLM_CALCULATOR: return CLAUDE_PROMPT_CALCULATOR;
+    case CLM_CAS:        return CLAUDE_PROMPT_CAS;
     default:             return NULL;
   }
 }

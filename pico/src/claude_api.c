@@ -334,6 +334,7 @@ int claude_api_request(claude_request *r) {
     bp.max_tokens = maxtok;
     bp.stream = r->stream;
     bp.system = r->system;
+    bp.code_execution = r->code_execution;
     bp.prompt = r->prompt;
     bp.prompt_len = r->prompt_len;
     bp.image = r->image_jpeg;

@@ -41,6 +41,7 @@ typedef struct {
   size_t         image_len;
   const char    *media_type;   /* e.g. "image/jpeg" */
   const char    *system;       /* NUL-terminated system prompt, or NULL */
+  uint8_t        code_execution; /* 1 => "tools": the code execution tool */
 } claude_body_params;
 
 /* Writer: send `len` bytes (1..CLAUDE_BODY_CHUNK). Return 0 on success or a

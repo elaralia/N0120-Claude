@@ -17,7 +17,7 @@ void   claude_api_set_key(const char *key, size_t len);
 int    claude_api_have_key(void);
 void   claude_api_clear_key(void);
 
-#define CLAUDE_API_MAX_TOKENS_CEIL 2048u   /* clamp ceiling for max_tokens */
+#define CLAUDE_API_MAX_TOKENS_CEIL 8192u   /* clamp ceiling for max_tokens */
 
 typedef struct {
   /* --- request inputs --- */
@@ -27,6 +27,7 @@ typedef struct {
   uint16_t    max_tokens;     /* clamped to CLAUDE_API_MAX_TOKENS_CEIL */
   uint8_t     stream;         /* 1 => request SSE and stream chunks */
   const char *system;         /* NUL-terminated system prompt, or NULL */
+  uint8_t     code_execution; /* 1 => add the server-side code execution tool */
 
   /* --- optional image (WITH_CAMERA builds only; ignored otherwise) ---
    * When set, the JPEG is sent as a base64 image block ahead of the prompt and

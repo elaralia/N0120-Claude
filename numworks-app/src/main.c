@@ -657,6 +657,7 @@ static const char *mode_name(uint8_t m) {
     case CLM_CHAT:       return "Chat";
     case CLM_NEXT_STEP:  return "Next step";
     case CLM_CALCULATOR: return "Calculator";
+    case CLM_CAS:        return "Online CAS";
     default:             return "Solve";
   }
 }
@@ -677,10 +678,12 @@ static void pick_mode(void) {
     "Solve: full working",
     "Next step only",
     "Calculator + graphs",
+    "Online CAS (Python)",
     "Chat: short answers",
   };
-  static const uint8_t modes[] = { CLM_SOLVE, CLM_NEXT_STEP, CLM_CALCULATOR, CLM_CHAT };
-  int sel = ui_menu("Mode", items, 4);
+  static const uint8_t modes[] = { CLM_SOLVE, CLM_NEXT_STEP, CLM_CALCULATOR,
+                                   CLM_CAS, CLM_CHAT };
+  int sel = ui_menu("Mode", items, 5);
   if (sel < 0) return;
   g_mode = modes[sel];
   if (g_mode == CLM_CALCULATOR) {
@@ -688,6 +691,13 @@ static void pick_mode(void) {
            "Claude also lists the calculations it used. When you leave this "
            "app they are added to the Calculation history, and any graphs to "
            "Grapher. Needs the N0120 Epsilon.", UI_FG);
+    int32_t t = 8000; eadk_event_get(&t);
+  } else if (g_mode == CLM_CAS) {
+    splash("Online CAS",
+           "Claude computes the answer by running Python (SymPy) on "
+           "Anthropic's servers: exact algebra, calculus, number theory and "
+           "more. Slower and costs more API credit than other modes. Results "
+           "go to Calculation like Calculator mode.", UI_FG);
     int32_t t = 8000; eadk_event_get(&t);
   }
 }
@@ -712,7 +722,7 @@ static void ask_claude(void) {
   ClaudeLinkApiRequest req;
   memset(&req, 0, sizeof(req));
   req.prompt_len = (uint16_t)plen;
-  req.max_tokens = (g_mode == CLM_CALCULATOR) ? 2048 : 1024;
+  req.max_tokens = g_mode == CLM_CAS ? 8192 : (g_mode == CLM_CALCULATOR ? 2048 : 1024);
   req.stream = 1;
   req.mode = g_mode;
   strncpy(req.model, g_model, sizeof(req.model) - 1);
@@ -750,7 +760,7 @@ static void ask_claude(void) {
     ui_console_render(&g_con, "Claude");
   } else {
     ask_ctx a; memset(&a, 0, sizeof(a)); a.con = &g_con;
-    a.calc = (g_mode == CLM_CALCULATOR);
+    a.calc = (g_mode == CLM_CALCULATOR || g_mode == CLM_CAS);
     if (a.calc) {
       /* The question heads the Claude page of Notes. */
       handoff_drop_answer();
@@ -767,8 +777,9 @@ static void ask_claude(void) {
      * response is rendered. Restored right after the reply completes. */
     uint8_t saved_brightness = eadk_backlight_brightness();
     eadk_backlight_set_brightness(0);
-    /* 60s idle budget; each stream chunk resets it inside link_pump. */
-    link_pump(ask_cb, &a, 60000);
+    /* Idle budget, reset by each stream chunk inside link_pump; Python runs
+     * between chunks in Online CAS mode. */
+    link_pump(ask_cb, &a, g_mode == CLM_CAS ? 200000 : 60000);
     eadk_backlight_set_brightness(saved_brightness);
 #ifdef CAMERA
     /* The photo went with this request (the bridge drops it on success), or the
