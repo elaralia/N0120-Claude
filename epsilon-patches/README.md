@@ -178,6 +178,39 @@ these things:
       (x = 14+5t, y = −7−3t), Pell's equation x² − Dy² = 1 (smallest
       solution and all of them), and otherwise a search over −40..40 (or
       the given bounds).
+    - **Numerical methods.** f, x0: Newton–Raphson with f' and each
+      iterate. x = g(x), x0: fixed-point iteration (and whether it
+      converges). f, a, b: the sign-change check, then the root by
+      bisection. ∫ from the toolbox with a number of strips n after a
+      comma: trapezium, mid-ordinate and Simpson's rules, the exact value
+      and the trapezium rule's percentage error.
+    - **Mechanics.** Letters with values, separated by commas:
+      any three of s, u, v, a, t give the other two (both roots when there
+      are two, dropping a negative time); U, angle (degrees), optional h
+      and g give a projectile's components, greatest height, time of
+      flight, range, landing speed and angle, and the path's equation;
+      m1, u1, m2, u2, e give velocities after a direct collision, the
+      impulse and the kinetic energy lost (without m2, a collision with a
+      wall).
+    - **Decision.** A matrix from the toolbox, rows and columns lettered
+      A, B, .... As a distance matrix (0 = no edge): Prim and Kruskal
+      (with the order edges are added or rejected), Dijkstra from A (or
+      from the letter after a comma), Floyd's shortest distances, route
+      inspection (the best pairing of odd vertices and the route length)
+      and travelling-salesperson bounds (nearest neighbour, and the lower
+      bound from deleting each vertex). Then after a comma: assign
+      (the optimal allocation, by checking every one, up to 8×8, padded
+      with a dummy if not square; assign, max to maximise), simplex (a
+      tableau with the objective row last and the RHS column last; each
+      pivot and the optimum), game (play-safe strategies, stable
+      solutions, and mixed strategies with the value of the game by
+      linear programming), flow (a capacity matrix from the first vertex
+      to the last: maximum flow, flow on each arc and the minimum cut)
+      or cpa (critical path analysis: durations on the diagonal and a
+      non-zero entry in row i, column j when activity j must finish
+      before activity i starts; gives the project time, earliest and
+      latest start and finish times, total float, critical activities
+      and paths, and the lower bound for the number of workers).
 
 11. **Distributions: negative binomial.** X is the number of trials
     needed for r successes, each with probability p: x = r, r+1, ... and
@@ -221,16 +254,28 @@ these things:
       ("Do not reject H0. There is insufficient evidence at the 5% level
       to suggest that p > 0.3."). Leave x empty to find only the critical
       region. α is typed as 0.05 or 5.
-    Epsilon's own Inference app still does z and t tests, confidence
-    intervals and χ² tests; this app adds what it lacks for A level:
-    exact critical regions for discrete distributions, the critical region
-    for x̄, worded conclusions, and the CLT.
+    - **Geometric (Further Stats):** the number of trials up to the first
+      success; tested the same way as binomial, where p < p0 makes large
+      values of X likely.
     - **Normal mean (z test, σ known):** X̄ ~ N(μ0, σ^2/n), the critical
       value and the critical region for x̄, z for the observed mean, its
       p-value and the conclusion.
     - **Central limit theorem:** X̄ ≈ N(μ, σ^2/n) and ΣX ≈ N(nμ, nσ^2),
       the standard error, and P(X̄ < a), P(X̄ > b) and P(a < X̄ < b), with
       a note when n < 30.
+    - **Correlation (PMCC):** H0: ρ = 0 against ρ <, > or ≠ 0, the
+      critical value of r for n pairs (from the t distribution, so it
+      matches the tables: n = 20 at 5% one-tailed gives 0.3783), whether
+      r is in the critical region and the conclusion. The same tables are
+      not used for Spearman's coefficient; the app says so.
+    - **Type II errors and power:** for binomial, Poisson, geometric and
+      normal tests, enter the true value of the parameter to get
+      P(Type II error) and the power of the test.
+
+    Epsilon's own Inference app still does z and t tests, confidence
+    intervals and χ² tests; this app adds what it lacks for A level:
+    exact critical regions for discrete distributions, the critical region
+    for x̄, worded conclusions, PMCC critical values, power, and the CLT.
 
 `epsilon-25.2.0-n0120-claude.patch` is the change, against `d49cc1d1f`
 ("build: version 25.2.0") on the `version-25` branch of

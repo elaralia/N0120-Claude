@@ -139,10 +139,10 @@ index 000000000..9aee647c5
 +}  // namespace Algebra
 diff --git a/epsilon/apps/algebra/cas.cpp b/epsilon/apps/algebra/cas.cpp
 new file mode 100644
-index 000000000..eeb129f6b
+index 000000000..a5c702432
 --- /dev/null
 +++ b/epsilon/apps/algebra/cas.cpp
-@@ -0,0 +1,2484 @@
+@@ -0,0 +1,2489 @@
 +#include "cas.h"
 +
 +#include <poincare/src/expression/advanced_reduction.h>
@@ -157,6 +157,7 @@ index 000000000..eeb129f6b
 +#include <poincare/src/expression/symbol.h>
 +#include <poincare/src/expression/variables.h>
 +#include <poincare/src/memory/tree_stack.h>
++#include <poincare/print.h>
 +#include <poincare/src/memory/tree_stack_checkpoint.h>
 +#include <algorithm>
 +#include <poincare/src/memory/tree_ref.h>
@@ -215,6 +216,7 @@ index 000000000..eeb129f6b
 +  Result* r = &out->results[out->count++];
 +  strlcpy(r->label, label, k_labelSize);
 +  r->expression = e;
++  r->text[0] = 0;
 +}
 +
 +UserExpression Simplified(const UserExpression& e,
@@ -2589,8 +2591,9 @@ index 000000000..eeb129f6b
 +    if (!line[0]) continue;
 +    if (line[0] == '#') {
 +      static const char* const k_modes[] = {"#cas", "#de", "#series", "#sum",
-+                                            "#matrix", "#solve"};
-+      for (int m = 0; m < 6; m++) {
++                                            "#matrix", "#solve", "#numerical",
++                                            "#mechanics", "#decision"};
++      for (int m = 0; m < 9; m++) {
 +        if (strcmp(line, k_modes[m]) == 0) s_testMode = static_cast<Mode>(m);
 +      }
 +      continue;
@@ -2615,6 +2618,8 @@ index 000000000..eeb129f6b
 +        buffer[0] = 0;
 +        if (!results[i].expression.isUninitialized()) {
 +          results[i].expression.serialize(buffer);
++        } else {
++          strlcpy(buffer, results[i].text, sizeof(buffer));
 +        }
 +        printf("  %-26s %s\n", results[i].label, buffer);
 +      }
@@ -2629,10 +2634,10 @@ index 000000000..eeb129f6b
 +#endif
 diff --git a/epsilon/apps/algebra/cas.h b/epsilon/apps/algebra/cas.h
 new file mode 100644
-index 000000000..603d03849
+index 000000000..f7c5662b8
 --- /dev/null
 +++ b/epsilon/apps/algebra/cas.h
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,55 @@
 +#pragma once
 +
 +#include <poincare/projection_context.h>
@@ -2644,12 +2649,16 @@ index 000000000..603d03849
 +
 +namespace Algebra {
 +
-+constexpr int k_maxResults = 16;
++constexpr int k_maxResults = 24;
 +constexpr int k_labelSize = 40;
++constexpr int k_resultTextSize = 64;
 +
++/* A labelled expression, or, when expression is uninitialized, a line of
++ * plain text (possibly empty: a label alone). */
 +struct Result {
 +  char label[k_labelSize];
 +  Poincare::UserExpression expression;
++  char text[k_resultTextSize];
 +};
 +
 +/* Must run inside an ExceptionCheckpoint. Returns the number of results. */
@@ -2667,6 +2676,9 @@ index 000000000..603d03849
 +  Sums,
 +  Matrices,
 +  Conditions,
++  Numerical,
++  Mechanics,
++  Decision,
 +  NumberOfModes
 +};
 +int ComputeMode(Mode mode, const char* text,
@@ -2681,12 +2693,887 @@ index 000000000..603d03849
 +    const Poincare::ProjectionContext& context);
 +
 +}  // namespace Algebra
+diff --git a/epsilon/apps/algebra/decision.inc b/epsilon/apps/algebra/decision.inc
+new file mode 100644
+index 000000000..bcc5faab9
+--- /dev/null
++++ b/epsilon/apps/algebra/decision.inc
+@@ -0,0 +1,869 @@
++/* N0120: Further Maths Decision. Included by further.inc inside namespace
++ * Fm. The input is a matrix, then optionally a keyword or a vertex letter:
++ *   distance/weight matrix (0 = no edge): Prim, Kruskal, Dijkstra, Floyd,
++ *     route inspection, TSP bounds; ", C" starts from vertex C
++ *   ", assign" (", assign, max"): the assignment problem
++ *   ", simplex": a simplex tableau, objective row last, RHS column last
++ *   ", game": a pay-off matrix for the row player
++ *   ", flow": a capacity matrix, source first vertex, sink last
++ *   ", cpa": durations on the diagonal, (i, j) non-zero when j precedes i */
++
++constexpr int k_maxV = 10;
++constexpr double k_noEdge = 0;
++
++struct Grid {
++  int rows = 0, cols = 0;
++  double v[k_maxV][k_maxV];
++};
++
++char Letter(int i) { return static_cast<char>('A' + i); }
++
++bool ReadGrid(const UserExpression& e, Grid* g) {
++  const Tree* t = e.tree();
++  if (!t->isMatrix()) return false;
++  g->rows = Matrix::NumberOfRows(t);
++  g->cols = Matrix::NumberOfColumns(t);
++  if (g->rows > k_maxV || g->cols > k_maxV) return false;
++  for (int i = 0; i < g->rows; i++) {
++    for (int j = 0; j < g->cols; j++) {
++      double v = Value(Simp(UserExpression::Builder(t->child(i * g->cols + j))));
++      if (!std::isfinite(v)) return false;
++      g->v[i][j] = v;
++    }
++  }
++  return true;
++}
++
++void AppendNumber(Text& t, double v) {
++  if (std::fabs(v - std::round(v)) < 1e-9 && std::fabs(v) < 1e15) {
++    t << static_cast<int64_t>(std::round(v));
++  } else {
++    char b[32];
++    Poincare::Print::CustomPrintf(b, sizeof(b), "%*.*ed", v,
++                                  Poincare::Preferences::PrintFloatMode::Decimal, 6);
++    t << b;
++  }
++}
++
++void AppendEdge(Text& t, int a, int b) {
++  char e[3] = {Letter(a), Letter(b), 0};
++  t << e;
++}
++
++// --- Graphs -------------------------------------------------------------------
++
++bool Edge(const Grid& g, int i, int j) { return i != j && g.v[i][j] != k_noEdge; }
++
++void Prim(Output* out, const Grid& g, int start) {
++  int n = g.rows;
++  bool in[k_maxV] = {};
++  in[start] = true;
++  Text t;
++  double total = 0;
++  for (int k = 1; k < n; k++) {
++    int bi = -1, bj = -1;
++    for (int i = 0; i < n; i++) {
++      if (!in[i]) continue;
++      for (int j = 0; j < n; j++) {
++        if (in[j] || !Edge(g, i, j)) continue;
++        if (bi < 0 || g.v[i][j] < g.v[bi][bj]) {
++          bi = i;
++          bj = j;
++        }
++      }
++    }
++    if (bi < 0) return TextRows(out, "Prim", "The graph is not connected");
++    in[bj] = true;
++    total += g.v[bi][bj];
++    if (k > 1) t << ", ";
++    AppendEdge(t, bi, bj);
++  }
++  t << "; weight ";
++  AppendNumber(t, total);
++  char l[24] = "Prim from A";
++  l[10] = Letter(start);
++  TextRows(out, l, t.s);
++}
++
++void Kruskal(Output* out, const Grid& g) {
++  int n = g.rows;
++  int ea[45], eb[45], ne = 0;
++  for (int i = 0; i < n; i++) {
++    for (int j = i + 1; j < n; j++) {
++      if (Edge(g, i, j) && ne < 45) {
++        ea[ne] = i;
++        eb[ne++] = j;
++      }
++    }
++  }
++  // Insertion sort by weight (stable: ties stay in reading order).
++  for (int i = 1; i < ne; i++) {
++    for (int j = i; j > 0 && g.v[ea[j - 1]][eb[j - 1]] > g.v[ea[j]][eb[j]]; j--) {
++      std::swap(ea[j], ea[j - 1]);
++      std::swap(eb[j], eb[j - 1]);
++    }
++  }
++  int parent[k_maxV];
++  for (int i = 0; i < n; i++) parent[i] = i;
++  auto find = [&](int x) {
++    while (parent[x] != x) x = parent[x];
++    return x;
++  };
++  Text accepted, rejected;
++  int count = 0, rej = 0;
++  double total = 0;
++  for (int k = 0; k < ne && count < n - 1; k++) {
++    int a = find(ea[k]), b = find(eb[k]);
++    if (a == b) {
++      if (rej++) rejected << ", ";
++      AppendEdge(rejected, ea[k], eb[k]);
++      continue;
++    }
++    parent[a] = b;
++    if (count++) accepted << ", ";
++    AppendEdge(accepted, ea[k], eb[k]);
++    total += g.v[ea[k]][eb[k]];
++  }
++  if (count < n - 1) return;
++  accepted << "; weight ";
++  AppendNumber(accepted, total);
++  TextRows(out, "Kruskal (in order)", accepted.s);
++  if (rej) TextRows(out, "Rejected (would make a cycle)", rejected.s);
++}
++
++/* All-pairs least distances (Floyd), with next-vertex routes. */
++void Floyd(const Grid& g, double d[][k_maxV], int next[][k_maxV]) {
++  int n = g.rows;
++  for (int i = 0; i < n; i++) {
++    for (int j = 0; j < n; j++) {
++      d[i][j] = i == j ? 0 : (Edge(g, i, j) ? g.v[i][j] : k_infinity);
++      next[i][j] = Edge(g, i, j) ? j : -1;
++    }
++  }
++  for (int k = 0; k < n; k++) {
++    for (int i = 0; i < n; i++) {
++      for (int j = 0; j < n; j++) {
++        if (d[i][k] + d[k][j] < d[i][j]) {
++          d[i][j] = d[i][k] + d[k][j];
++          next[i][j] = next[i][k];
++        }
++      }
++    }
++  }
++}
++
++void AppendRoute(Text& t, int next[][k_maxV], int a, int b) {
++  char c[2] = {Letter(a), 0};
++  t << c;
++  for (int guard = 0; a != b && guard < k_maxV; guard++) {
++    a = next[a][b];
++    if (a < 0) return;
++    c[0] = Letter(a);
++    t << c;
++  }
++}
++
++void Dijkstra(Output* out, const Grid& g, int start, double d[][k_maxV],
++              int next[][k_maxV]) {
++  Text t;
++  for (int j = 0; j < g.rows; j++) {
++    if (j == start) continue;
++    if (t.s[0]) t << ", ";
++    char c[2] = {Letter(j), 0};
++    t << c << " ";
++    if (std::isinf(d[start][j])) {
++      t << "none";
++      continue;
++    }
++    AppendNumber(t, d[start][j]);
++    t << " (";
++    AppendRoute(t, next, start, j);
++    t << ")";
++  }
++  char l[32] = "Dijkstra from A";
++  l[14] = Letter(start);
++  TextRows(out, l, t.s);
++}
++
++void FloydMatrix(Output* out, int n, double d[][k_maxV]) {
++  Text t;
++  t << "[";
++  for (int i = 0; i < n; i++) {
++    t << "[";
++    for (int j = 0; j < n; j++) {
++      if (j) t << ",";
++      if (std::isinf(d[i][j])) {
++        t << "∞";
++      } else {
++        AppendNumber(t, d[i][j]);
++      }
++    }
++    t << "]";
++  }
++  t << "]";
++  Add(out, "Floyd: least distances", Parse(t.s), false);
++}
++
++/* Least total of pairing the odd vertices up. */
++double BestPairing(int* odd, int count, double d[][k_maxV], int* pairs) {
++  if (count == 0) return 0;
++  double best = k_infinity;
++  int bestPairs[k_maxV];
++  for (int k = 1; k < count; k++) {
++    int rest[k_maxV], nr = 0;
++    for (int i = 1; i < count; i++) {
++      if (i != k) rest[nr++] = odd[i];
++    }
++    int sub[k_maxV];
++    double v = d[odd[0]][odd[k]] + BestPairing(rest, nr, d, sub);
++    if (v < best) {
++      best = v;
++      bestPairs[0] = odd[0];
++      bestPairs[1] = odd[k];
++      for (int i = 0; i < nr; i++) bestPairs[2 + i] = sub[i];
++    }
++  }
++  for (int i = 0; i < count; i++) pairs[i] = bestPairs[i];
++  return best;
++}
++
++void RouteInspection(Output* out, const Grid& g, double d[][k_maxV],
++                     int next[][k_maxV]) {
++  int n = g.rows, odd[k_maxV], no = 0;
++  double total = 0;
++  for (int i = 0; i < n; i++) {
++    int degree = 0;
++    for (int j = 0; j < n; j++) {
++      if (Edge(g, i, j)) {
++        degree++;
++        if (j > i) total += g.v[i][j];
++      }
++    }
++    if (degree % 2) odd[no++] = i;
++  }
++  Text t;
++  t << "Edges total ";
++  AppendNumber(t, total);
++  if (no == 0) {
++    t << "; all degrees even, so that is the shortest closed route";
++    TextRows(out, "Route inspection", t.s);
++    return;
++  }
++  if (no > 8) return;
++  int pairs[k_maxV];
++  double extra = BestPairing(odd, no, d, pairs);
++  t << "; odd vertices ";
++  for (int i = 0; i < no; i++) {
++    char c[2] = {Letter(odd[i]), 0};
++    t << c;
++  }
++  t << "; repeat ";
++  for (int i = 0; i < no; i += 2) {
++    if (i) t << " and ";
++    AppendRoute(t, next, pairs[i], pairs[i + 1]);
++    t << " (";
++    AppendNumber(t, d[pairs[i]][pairs[i + 1]]);
++    t << ")";
++  }
++  t << "; shortest route ";
++  AppendNumber(t, total + extra);
++  TextRows(out, "Route inspection", t.s);
++}
++
++/* MST weight of the vertices other than skip, on least distances. */
++double MstWithout(int n, double d[][k_maxV], int skip) {
++  bool in[k_maxV] = {};
++  int first = skip == 0 ? 1 : 0;
++  in[first] = true;
++  in[skip] = true;
++  double total = 0;
++  for (int k = 0; k < n - 2; k++) {
++    double best = k_infinity;
++    int bj = -1;
++    for (int i = 0; i < n; i++) {
++      if (!in[i] || i == skip) continue;
++      for (int j = 0; j < n; j++) {
++        if (!in[j] && d[i][j] < best) {
++          best = d[i][j];
++          bj = j;
++        }
++      }
++    }
++    if (bj < 0) return k_infinity;
++    in[bj] = true;
++    total += best;
++  }
++  return total;
++}
++
++void Travelling(Output* out, int n, int start, double d[][k_maxV]) {
++  // Upper bound: nearest neighbour on the table of least distances.
++  bool seen[k_maxV] = {};
++  int at = start;
++  seen[at] = true;
++  Text t;
++  char c[2] = {Letter(at), 0};
++  t << c;
++  double length = 0;
++  for (int k = 1; k < n; k++) {
++    int bj = -1;
++    for (int j = 0; j < n; j++) {
++      if (!seen[j] && (bj < 0 || d[at][j] < d[at][bj])) bj = j;
++    }
++    if (bj < 0 || std::isinf(d[at][bj])) return;
++    length += d[at][bj];
++    seen[bj] = true;
++    at = bj;
++    c[0] = Letter(at);
++    t << c;
++  }
++  length += d[at][start];
++  c[0] = Letter(start);
++  t << c << ", length ";
++  AppendNumber(t, length);
++  char l[40] = "TSP upper bound (NN from A)";
++  l[25] = Letter(start);
++  TextRows(out, l, t.s);
++  // Lower bound: delete a vertex, MST of the rest + its two least edges.
++  Text lb;
++  double best = 0;
++  for (int v = 0; v < n && n >= 3; v++) {
++    double m1 = k_infinity, m2 = k_infinity;
++    for (int j = 0; j < n; j++) {
++      if (j == v) continue;
++      if (d[v][j] < m1) {
++        m2 = m1;
++        m1 = d[v][j];
++      } else if (d[v][j] < m2) {
++        m2 = d[v][j];
++      }
++    }
++    double bound = MstWithout(n, d, v) + m1 + m2;
++    if (v == start) {
++      lb << "Deleting ";
++      char cc[2] = {Letter(v), 0};
++      lb << cc << ": ";
++      AppendNumber(lb, bound);
++    }
++    best = std::max(best, bound);
++  }
++  lb << "; best over all deleted vertices ";
++  AppendNumber(lb, best);
++  TextRows(out, "TSP lower bound", lb.s);
++}
++
++void Graph(Output* out, const Grid& g, int start) {
++  int n = g.rows;
++  bool symmetric = true;
++  for (int i = 0; i < n; i++) {
++    for (int j = 0; j < n; j++) symmetric = symmetric && g.v[i][j] == g.v[j][i];
++  }
++  double d[k_maxV][k_maxV];
++  int next[k_maxV][k_maxV];
++  Floyd(g, d, next);
++  if (symmetric) {
++    Prim(out, g, start);
++    Kruskal(out, g);
++  } else {
++    TextRows(out, "Directed (matrix not symmetric)", "rows: from, columns: to");
++  }
++  Dijkstra(out, g, start, d, next);
++  FloydMatrix(out, n, d);
++  if (symmetric) {
++    RouteInspection(out, g, d, next);
++    Travelling(out, n, start, d);
++  }
++}
++
++// --- Assignment (Hungarian algorithm's answer, by exhaustive search) --------
++
++void Assignment(Output* out, const Grid& g, bool maximise) {
++  int n = std::max(g.rows, g.cols);
++  if (n > 8) return TextRows(out, "Assignment", "At most 8 rows and columns");
++  double c[k_maxV][k_maxV];
++  for (int i = 0; i < n; i++) {
++    for (int j = 0; j < n; j++) {
++      c[i][j] = (i < g.rows && j < g.cols) ? g.v[i][j] : 0;  // dummy
++    }
++  }
++  int perm[k_maxV], best[k_maxV];
++  for (int i = 0; i < n; i++) perm[i] = i;
++  double bestValue = maximise ? -k_infinity : k_infinity;
++  // Heap's algorithm over all permutations.
++  int counter[k_maxV] = {};
++  auto evaluate = [&]() {
++    double s = 0;
++    for (int i = 0; i < n; i++) s += c[i][perm[i]];
++    if (maximise ? s > bestValue : s < bestValue) {
++      bestValue = s;
++      for (int i = 0; i < n; i++) best[i] = perm[i];
++    }
++  };
++  evaluate();
++  for (int i = 1; i < n;) {
++    if (counter[i] < i) {
++      std::swap(perm[i % 2 ? counter[i] : 0], perm[i]);
++      evaluate();
++      counter[i]++;
++      i = 1;
++    } else {
++      counter[i++] = 0;
++    }
++  }
++  Text t;
++  for (int i = 0; i < g.rows; i++) {
++    if (i) t << ", ";
++    char w[2] = {Letter(i), 0};
++    t << w << "-";
++    if (best[i] < g.cols) {
++      t << static_cast<int64_t>(best[i] + 1);
++    } else {
++      t << "none";
++    }
++  }
++  t << "; total ";
++  AppendNumber(t, bestValue);
++  TextRows(out, maximise ? "Best allocation (maximum)" : "Best allocation (minimum)",
++           t.s);
++  TextRows(out, "", "Rows A, B... to columns 1, 2...");
++}
++
++// --- Simplex --------------------------------------------------------------------
++
++/* Simplex on T (m constraint rows + objective row last; RHS last column),
++ * maximising, objective row holding -coefficients. Returns pivots made, -1
++ * if unbounded, -2 on overflow. */
++int RunSimplex(Rat T[][k_maxV], int rows, int cols, int* basis, Output* out) {
++  ClearOverflow();
++  int pivots = 0;
++  for (int it = 0; it < 20; it++) {
++    int obj = rows - 1, pc = -1;
++    for (int j = 0; j < cols - 1; j++) {
++      if (T[obj][j].n < 0 && (pc < 0 || Compare(T[obj][j], T[obj][pc]) < 0)) pc = j;
++    }
++    if (pc < 0) return pivots;
++    int pr = -1;
++    Rat best;
++    for (int i = 0; i < obj; i++) {
++      if (T[i][pc].n <= 0) continue;
++      Rat ratio = T[i][cols - 1] / T[i][pc];
++      if (pr < 0 || Compare(ratio, best) < 0) {
++        pr = i;
++        best = ratio;
++      }
++    }
++    if (pr < 0) return -1;
++    Rat p = T[pr][pc];
++    for (int j = 0; j < cols; j++) T[pr][j] = T[pr][j] / p;
++    for (int i = 0; i < rows; i++) {
++      if (i == pr || T[i][pc].isZero()) continue;
++      Rat f = T[i][pc];
++      for (int j = 0; j < cols; j++) T[i][j] = T[i][j] - f * T[pr][j];
++    }
++    basis[pr] = pc;
++    if (Overflowed()) return -2;
++    if (out) {
++      Text t;
++      t << "Pivot column x" << static_cast<int64_t>(pc + 1) << ", row "
++        << static_cast<int64_t>(pr + 1) << " (ratio ";
++      t.plain(best);
++      t << ")";
++      TextRows(out, pivots == 0 ? "Simplex iterations" : "", t.s);
++    }
++    pivots++;
++  }
++  return pivots;
++}
++
++void Simplex(Output* out, const Grid& g) {
++  int rows = g.rows, cols = g.cols;
++  if (rows < 2 || cols < 2) return;
++  Rat T[k_maxV][k_maxV];
++  for (int i = 0; i < rows; i++) {
++    for (int j = 0; j < cols; j++) {
++      double v = g.v[i][j];
++      int64_t den = 1;
++      while (std::fabs(v * den - std::round(v * den)) > 1e-9 && den < 1000000) den *= 10;
++      T[i][j] = Rat::Make(static_cast<int64_t>(std::round(v * den)), den);
++    }
++  }
++  int basis[k_maxV];
++  for (int i = 0; i < rows; i++) basis[i] = -1;
++  int r = RunSimplex(T, rows, cols, basis, out);
++  if (r == -1) return TextRows(out, "Simplex", "Unbounded: no limiting row");
++  if (r == -2) return TextRows(out, "Simplex", "Numbers too large");
++  Text t;
++  t << "[";
++  for (int i = 0; i < rows; i++) {
++    t << "[";
++    for (int j = 0; j < cols; j++) {
++      if (j) t << ",";
++      t << T[i][j].n;
++      if (T[i][j].d != 1) t << "/" << T[i][j].d;
++    }
++    t << "]";
++  }
++  t << "]";
++  Add(out, "Final tableau", Parse(t.s), false);
++  Text s;
++  s << "P = ";
++  s.plain(T[rows - 1][cols - 1]);
++  for (int j = 0; j < cols - 1; j++) {
++    Rat v = Rat::Make(0);
++    for (int i = 0; i < rows - 1; i++) {
++      if (basis[i] == j) v = T[i][cols - 1];
++    }
++    s << ", x" << static_cast<int64_t>(j + 1) << " = ";
++    s.plain(v);
++  }
++  TextRows(out, "Optimal (maximum)", s.s);
++}
++
++// --- Game theory -----------------------------------------------------------------
++
++void Game(Output* out, const Grid& g) {
++  int m = g.rows, n = g.cols;
++  // Play-safe strategies.
++  double maximin = -k_infinity, minimax = k_infinity;
++  int row = 0, col = 0;
++  for (int i = 0; i < m; i++) {
++    double low = k_infinity;
++    for (int j = 0; j < n; j++) low = std::min(low, g.v[i][j]);
++    if (low > maximin) {
++      maximin = low;
++      row = i;
++    }
++  }
++  for (int j = 0; j < n; j++) {
++    double high = -k_infinity;
++    for (int i = 0; i < m; i++) high = std::max(high, g.v[i][j]);
++    if (high < minimax) {
++      minimax = high;
++      col = j;
++    }
++  }
++  Text t;
++  t << "A: row " << static_cast<int64_t>(row + 1) << " (maximin ";
++  AppendNumber(t, maximin);
++  t << "), B: column " << static_cast<int64_t>(col + 1) << " (minimax ";
++  AppendNumber(t, minimax);
++  t << ")";
++  TextRows(out, "Play-safe strategies", t.s);
++  if (maximin == minimax) {
++    Text s;
++    s << "Stable solution (saddle point); value ";
++    AppendNumber(s, maximin);
++    TextRows(out, "Stable?", s.s);
++    return;
++  }
++  TextRows(out, "Stable?", "No: maximin ≠ minimax, so mix");
++  // Optimal mixed strategies by linear programming: add k so that every
++  // pay-off is positive, maximise Σy subject to Σ_j a_ij y_j ≤ 1.
++  if (m + 1 > k_maxV || n + m + 1 > k_maxV) {
++    return TextRows(out, "Mixed strategy", "Too large to solve here");
++  }
++  double low = k_infinity;
++  for (int i = 0; i < m; i++) {
++    for (int j = 0; j < n; j++) low = std::min(low, g.v[i][j]);
++  }
++  double k = low <= 0 ? 1 - std::floor(low) : 0;
++  Rat T[k_maxV][k_maxV];
++  int cols = n + m + 1;
++  for (int i = 0; i < m; i++) {
++    for (int j = 0; j < cols; j++) T[i][j] = Rat::Make(0);
++    for (int j = 0; j < n; j++) {
++      double v = g.v[i][j] + k;
++      int64_t den = 1;
++      while (std::fabs(v * den - std::round(v * den)) > 1e-9 && den < 1000000) den *= 10;
++      T[i][j] = Rat::Make(static_cast<int64_t>(std::round(v * den)), den);
++    }
++    T[i][n + i] = Rat::Make(1);
++    T[i][cols - 1] = Rat::Make(1);
++  }
++  for (int j = 0; j < cols; j++) T[m][j] = Rat::Make(j < n ? -1 : 0);
++  int basis[k_maxV];
++  for (int i = 0; i <= m; i++) basis[i] = -1;
++  if (RunSimplex(T, m + 1, cols, basis, nullptr) < 0) return;
++  Rat sum = T[m][cols - 1];  // Σy = 1/v'
++  if (sum.isZero()) return;
++  Rat value = Rat::Make(1) / sum;
++  int64_t kn = static_cast<int64_t>(std::round(k));
++  Text a, b, v;
++  a << "(";
++  for (int i = 0; i < m; i++) {
++    if (i) a << ", ";
++    a.plain(T[m][n + i] * value);  // dual: slack coefficients
++  }
++  a << ")";
++  b << "(";
++  for (int j = 0; j < n; j++) {
++    Rat y = Rat::Make(0);
++    for (int i = 0; i < m; i++) {
++      if (basis[i] == j) y = T[i][cols - 1];
++    }
++    if (j) b << ", ";
++    b.plain(y * value);
++  }
++  b << ")";
++  v.plain(value - Rat::Make(kn));
++  if (Overflowed()) return;
++  TextRows(out, "A's probabilities for each row", a.s);
++  TextRows(out, "B's probabilities for each column", b.s);
++  TextRows(out, "Value of the game (to A)", v.s);
++}
++
++// --- Maximum flow -----------------------------------------------------------------
++
++void MaxFlow(Output* out, const Grid& g) {
++  int n = g.rows, s = 0, t = n - 1;
++  double flow[k_maxV][k_maxV] = {};
++  double total = 0;
++  for (int iteration = 0; iteration < 200; iteration++) {
++    // Breadth-first search in the residual network.
++    int prev[k_maxV];
++    for (int i = 0; i < n; i++) prev[i] = -1;
++    prev[s] = s;
++    int queue[k_maxV], head = 0, tail = 0;
++    queue[tail++] = s;
++    while (head < tail && prev[t] < 0) {
++      int u = queue[head++];
++      for (int v = 0; v < n; v++) {
++        double residual = g.v[u][v] - flow[u][v] + flow[v][u];
++        if (prev[v] < 0 && residual > 1e-12) {
++          prev[v] = u;
++          queue[tail++] = v;
++        }
++      }
++    }
++    if (prev[t] < 0) break;
++    double add = k_infinity;
++    for (int v = t; v != s; v = prev[v]) {
++      int u = prev[v];
++      add = std::min(add, g.v[u][v] - flow[u][v] + flow[v][u]);
++    }
++    for (int v = t; v != s; v = prev[v]) {
++      int u = prev[v];
++      double back = std::min(add, flow[v][u]);
++      flow[v][u] -= back;
++      flow[u][v] += add - back;
++    }
++    total += add;
++  }
++  Text value;
++  AppendNumber(value, total);
++  value << " from ";
++  char c[2] = {Letter(s), 0};
++  value << c << " to ";
++  c[0] = Letter(t);
++  value << c;
++  TextRows(out, "Maximum flow", value.s);
++  Text arcs;
++  for (int u = 0; u < n; u++) {
++    for (int v = 0; v < n; v++) {
++      if (g.v[u][v] <= 0) continue;
++      if (arcs.s[0]) arcs << ", ";
++      AppendEdge(arcs, u, v);
++      arcs << " ";
++      AppendNumber(arcs, flow[u][v]);
++      arcs << "/";
++      AppendNumber(arcs, g.v[u][v]);
++    }
++  }
++  TextRows(out, "Flow / capacity", arcs.s);
++  // Minimum cut: vertices reachable from the source in the residual network.
++  bool reach[k_maxV] = {};
++  reach[s] = true;
++  for (bool changed = true; changed;) {
++    changed = false;
++    for (int u = 0; u < n; u++) {
++      for (int v = 0; v < n; v++) {
++        if (reach[u] && !reach[v] && g.v[u][v] - flow[u][v] + flow[v][u] > 1e-12) {
++          reach[v] = changed = true;
++        }
++      }
++    }
++  }
++  Text cut;
++  for (int u = 0; u < n; u++) {
++    for (int v = 0; v < n; v++) {
++      if (reach[u] && !reach[v] && g.v[u][v] > 0) {
++        if (cut.s[0]) cut << ", ";
++        AppendEdge(cut, u, v);
++      }
++    }
++  }
++  cut << " (capacity ";
++  AppendNumber(cut, total);
++  cut << ")";
++  TextRows(out, "Minimum cut", cut.s);
++}
++
++// --- Critical path analysis ----------------------------------------------------
++// Square matrix: the diagonal holds each activity's duration; entry (i, j) is
++// non-zero when activity j must finish before activity i starts.
++void CriticalPath(Output* out, const Grid& g) {
++  int n = g.rows;
++  double d[k_maxV];
++  for (int i = 0; i < n; i++) {
++    d[i] = g.v[i][i];
++    if (d[i] < 0) return TextRows(out, "Durations", "must not be negative");
++  }
++  auto pred = [&](int i, int j) { return i != j && g.v[i][j] != 0; };
++  // Topological order.
++  int order[k_maxV], placed = 0;
++  bool done[k_maxV] = {};
++  while (placed < n) {
++    int found = -1;
++    for (int i = 0; i < n && found < 0; i++) {
++      if (done[i]) continue;
++      bool ready = true;
++      for (int j = 0; j < n; j++) {
++        if (pred(i, j) && !done[j]) ready = false;
++      }
++      if (ready) found = i;
++    }
++    if (found < 0) {
++      return TextRows(out, "Precedences", "form a loop, so there is no order");
++    }
++    done[found] = true;
++    order[placed++] = found;
++  }
++  double es[k_maxV], lf[k_maxV], total = 0, sum = 0;
++  for (int k = 0; k < n; k++) {
++    int i = order[k];
++    es[i] = 0;
++    for (int j = 0; j < n; j++) {
++      if (pred(i, j)) es[i] = std::max(es[i], es[j] + d[j]);
++    }
++    total = std::max(total, es[i] + d[i]);
++    sum += d[i];
++  }
++  for (int k = n - 1; k >= 0; k--) {
++    int i = order[k];
++    lf[i] = total;
++    for (int j = 0; j < n; j++) {
++      if (pred(j, i)) lf[i] = std::min(lf[i], lf[j] - d[j]);
++    }
++  }
++  Text length;
++  AppendNumber(length, total);
++  TextRows(out, "Minimum project time", length.s);
++  // Critical activities in order of start time, and the critical path(s).
++  Text critical;
++  for (int k = 0; k < n; k++) {
++    int i = order[k];
++    if (std::fabs(lf[i] - d[i] - es[i]) < 1e-9) {
++      if (critical.s[0]) critical << ", ";
++      char c[2] = {Letter(i), 0};
++      critical << c;
++    }
++  }
++  TextRows(out, "Critical activities", critical.s);
++  Text paths;
++  int pathCount = 0;
++  // Depth-first walk through critical activities from start to finish.
++  int stack[k_maxV], depth = 0, nextChoice[k_maxV];
++  auto isCritical = [&](int i) { return std::fabs(lf[i] - d[i] - es[i]) < 1e-9; };
++  auto isStart = [&](int i) {
++    for (int j = 0; j < n; j++) if (pred(i, j)) return false;
++    return true;
++  };
++  auto follows = [&](int j, int i) {  // j can follow i on a critical path
++    return pred(j, i) && isCritical(j) && std::fabs(es[i] + d[i] - es[j]) < 1e-9;
++  };
++  nextChoice[0] = 0;
++  while (depth >= 0 && pathCount < 4) {
++    int from = depth == 0 ? -1 : stack[depth - 1];
++    int pick = -1;
++    for (int j = nextChoice[depth]; j < n && pick < 0; j++) {
++      bool ok = from < 0 ? (isCritical(j) && isStart(j) && es[j] == 0) : follows(j, from);
++      if (ok) pick = j;
++    }
++    if (pick < 0) {
++      depth--;
++      continue;
++    }
++    nextChoice[depth] = pick + 1;
++    stack[depth++] = pick;
++    if (std::fabs(es[pick] + d[pick] - total) < 1e-9) {
++      bool last = true;
++      for (int j = 0; j < n; j++) if (follows(j, pick)) last = false;
++      if (last) {
++        if (paths.s[0]) paths << "; ";
++        for (int k = 0; k < depth; k++) {
++          char c[2] = {Letter(stack[k]), 0};
++          paths << c;
++        }
++        pathCount++;
++      }
++    }
++    if (depth < k_maxV) nextChoice[depth] = 0;
++    else depth--;
++  }
++  if (paths.s[0]) TextRows(out, "Critical path", paths.s);
++  for (int i = 0; i < n; i++) {
++    char label[48];
++    Text l;
++    char c[2] = {Letter(i), 0};
++    l << "Activity " << c << " (";
++    AppendNumber(l, d[i]);
++    l << ")";
++    strlcpy(label, l.s, sizeof(label));
++    Text v;
++    double ls = lf[i] - d[i];
++    v << "ES ";
++    AppendNumber(v, es[i]);
++    v << ", EF ";
++    AppendNumber(v, es[i] + d[i]);
++    v << ", LS ";
++    AppendNumber(v, ls);
++    v << ", LF ";
++    AppendNumber(v, lf[i]);
++    v << ", float ";
++    AppendNumber(v, ls - es[i]);
++    TextRows(out, label, v.s);
++  }
++  Text workers;
++  double bound = std::ceil(sum / total - 1e-9);
++  AppendNumber(workers, bound);
++  workers << " (sum of durations ";
++  AppendNumber(workers, sum);
++  workers << " ÷ ";
++  AppendNumber(workers, total);
++  workers << ", rounded up)";
++  TextRows(out, "Lower bound for workers", workers.s);
++}
++
++void Decision(Output* out, char parts[][k_partSize], int np) {
++  UserExpression e = Parse(parts[0]);
++  Grid g;
++  if (e.isUninitialized() || !ReadGrid(Simp(e), &g)) {
++    return TextRows(out, "Type a matrix", "from the toolbox, e.g. a distance matrix");
++  }
++  bool assign = false, maximise = false, simplex = false, game = false, flow = false,
++       cpa = false;
++  int start = 0;
++  for (int i = 1; i < np; i++) {
++    char w[k_partSize];
++    strlcpy(w, parts[i], sizeof(w));
++    RemoveAll(w, "×");
++    RemoveAll(w, " ");
++    if (strcmp(w, "assign") == 0 || strcmp(w, "allocate") == 0) assign = true;
++    else if (strcmp(w, "max") == 0) maximise = true;
++    else if (strcmp(w, "simplex") == 0) simplex = true;
++    else if (strcmp(w, "game") == 0) game = true;
++    else if (strcmp(w, "flow") == 0) flow = true;
++    else if (strcmp(w, "cpa") == 0 || strcmp(w, "critical") == 0) cpa = true;
++    else if (w[0] >= 'A' && w[0] <= 'J' && w[1] == 0) start = w[0] - 'A';
++  }
++  if (simplex) return Simplex(out, g);
++  if (game) return Game(out, g);
++  if (assign) return Assignment(out, g, maximise);
++  if (g.rows != g.cols) {
++    return TextRows(out, "Not square", "add assign, simplex or game after a comma");
++  }
++  if (start >= g.rows) start = 0;
++  if (flow) return MaxFlow(out, g);
++  if (cpa) return CriticalPath(out, g);
++  Graph(out, g, start);
++}
 diff --git a/epsilon/apps/algebra/further.inc b/epsilon/apps/algebra/further.inc
 new file mode 100644
-index 000000000..ddfcbd052
+index 000000000..443397a2a
 --- /dev/null
 +++ b/epsilon/apps/algebra/further.inc
-@@ -0,0 +1,2073 @@
+@@ -0,0 +1,2118 @@
 +/* N0120: the Algebra app's Further Maths modes. Included at the end of
 + * cas.cpp, inside namespace Algebra, so it can use the helpers there. Each
 + * mode reads the input as text (the layout serialised), so that notation
@@ -2728,6 +3615,11 @@ index 000000000..ddfcbd052
 +    return *this << (b + i);
 +  }
 +  Text& operator<<(int v) { return *this << static_cast<int64_t>(v); }
++  Text& plain(Rat r) {
++    *this << r.n;
++    if (r.d != 1) *this << "/" << r.d;
++    return *this;
++  }
 +  Text& operator<<(Rat r) {
 +    if (r.d == 1 && r.n >= 0) return *this << r.n;
 +    *this << "(" << r.n;
@@ -2917,6 +3809,34 @@ index 000000000..ddfcbd052
 +  Result* r = &out->results[out->count++];
 +  strlcpy(r->label, label, k_labelSize);
 +  r->expression = UserExpression();
++  r->text[0] = 0;
++}
++
++/* Plain text, wrapped onto as many rows as it needs (label on the first). */
++void TextRows(Output* out, const char* label, const char* text) {
++  constexpr int k_width = 27;
++  const char* s = text;
++  bool first = true;
++  while (*s && out->count < out->max) {
++    // Take up to k_width characters, breaking at the last space or comma.
++    int bytes = 0, chars = 0, cut = -1;
++    while (s[bytes] && chars < k_width) {
++      if (s[bytes] == ' ' || s[bytes] == ',') cut = bytes + 1;
++      bytes++;
++      while ((s[bytes] & 0xC0) == 0x80) bytes++;
++      chars++;
++    }
++    if (s[bytes] && cut > 0) bytes = cut;
++    if (bytes >= k_resultTextSize) bytes = k_resultTextSize - 1;
++    Result* r = &out->results[out->count++];
++    strlcpy(r->label, first ? label : "", k_labelSize);
++    r->expression = UserExpression();
++    memcpy(r->text, s, bytes);
++    r->text[bytes] = 0;
++    s += bytes;
++    while (*s == ' ') s++;
++    first = false;
++  }
 +}
 +
 +/* The exact value a double most likely is: a fraction, a multiple of π, a
@@ -4717,6 +5637,9 @@ index 000000000..ddfcbd052
 +  }
 +}
 +
++#include "decision.inc"
++#include "mechanics.inc"
++
 +}  // namespace Fm
 +}  // namespace
 +
@@ -4754,6 +5677,15 @@ index 000000000..ddfcbd052
 +    }
 +    case Mode::Conditions:
 +      Fm::SolveWithConditions(&out, parts, np);
++      break;
++    case Mode::Decision:
++      Fm::Decision(&out, parts, np);
++      break;
++    case Mode::Mechanics:
++      Fm::Mechanics(&out, parts, np);
++      break;
++    case Mode::Numerical:
++      Fm::Numerical(&out, parts, np);
 +      break;
 +    default:
 +      break;
@@ -4825,10 +5757,10 @@ index 000000000..c256c0fd6
 +AlgebraHint = "Escreva uma expressão\nou equação e prima EXE.\nOK num resultado\ncopia-o."
 diff --git a/epsilon/apps/algebra/i18n/base.universal.i18n b/epsilon/apps/algebra/i18n/base.universal.i18n
 new file mode 100644
-index 000000000..450aa6dd9
+index 000000000..e25e45abf
 --- /dev/null
 +++ b/epsilon/apps/algebra/i18n/base.universal.i18n
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,17 @@
 +AlgebraModeSimplify = "Algebra"
 +AlgebraModeDifferential = "Differential equations"
 +AlgebraModeSeries = "Series and limits"
@@ -4840,12 +5772,18 @@ index 000000000..450aa6dd9
 +AlgebraHintSums = "Σ (toolbox): closed form,\nmethod of differences,\nsum to ∞. Recurrences:\nu(n+1)=2u(n)+3, u(0)=1"
 +AlgebraHintMatrices = "A square matrix (toolbox):\neigenvalues, eigenvectors,\nM=PDP^-1, M^n, invariant\nlines of a 2×2 matrix."
 +AlgebraHintConditions = "sin(x)=1/2, 0<x<2π\nx^3=x, integer\nx and y with integer:\n3x+5y=7, integer"
++AlgebraModeNumerical = "Numerical methods"
++AlgebraModeMechanics = "Mechanics"
++AlgebraModeDecision = "Decision"
++AlgebraHintNumerical = "f(x), x0: Newton-Raphson\nx=g(x), x0: iteration\nf(x), a, b: sign change\n∫ (toolbox), n: trapezium,\nSimpson, mid-ordinate"
++AlgebraHintMechanics = "SUVAT: u=0, a=9.8, t=3\nU=20, angle=30, h=5:\nprojectile (degrees)\nm1=2, u1=4, m2=1, u2=-2,\ne=0.5: collision"
++AlgebraHintDecision = "Matrix (toolbox), 0 = no\nedge: MST, Dijkstra, Floyd,\nroute inspection, TSP.\nThen , assign  , simplex\n, game  , flow  or  , cpa"
 diff --git a/epsilon/apps/algebra/main_controller.cpp b/epsilon/apps/algebra/main_controller.cpp
 new file mode 100644
-index 000000000..4b8c25176
+index 000000000..6911eb220
 --- /dev/null
 +++ b/epsilon/apps/algebra/main_controller.cpp
-@@ -0,0 +1,310 @@
+@@ -0,0 +1,316 @@
 +#include "main_controller.h"
 +
 +#include <apps/global_preferences.h>
@@ -4939,11 +5877,15 @@ index 000000000..4b8c25176
 +constexpr I18n::Message k_modeNames[] = {
 +    I18n::Message::AlgebraModeSimplify,     I18n::Message::AlgebraModeDifferential,
 +    I18n::Message::AlgebraModeSeries,       I18n::Message::AlgebraModeSums,
-+    I18n::Message::AlgebraModeMatrices,     I18n::Message::AlgebraModeConditions};
++    I18n::Message::AlgebraModeMatrices,     I18n::Message::AlgebraModeConditions,
++    I18n::Message::AlgebraModeNumerical,    I18n::Message::AlgebraModeMechanics,
++    I18n::Message::AlgebraModeDecision};
 +constexpr I18n::Message k_modeHints[] = {
 +    I18n::Message::AlgebraHint,           I18n::Message::AlgebraHintDifferential,
 +    I18n::Message::AlgebraHintSeries,     I18n::Message::AlgebraHintSums,
-+    I18n::Message::AlgebraHintMatrices,   I18n::Message::AlgebraHintConditions};
++    I18n::Message::AlgebraHintMatrices,   I18n::Message::AlgebraHintConditions,
++    I18n::Message::AlgebraHintNumerical,  I18n::Message::AlgebraHintMechanics,
++    I18n::Message::AlgebraHintDecision};
 +}  // namespace
 +
 +void MainController::ContentView::setMode(Mode mode) {
@@ -5125,12 +6067,14 @@ index 000000000..4b8c25176
 +          failed = n == 0;
 +        }
 +        for (int i = 0; i < n; i++) {
-+          m_layouts[i] =
-+              results[i].expression.isUninitialized()
-+                  ? Layout()
-+                  : results[i].expression.createLayout(
-+                        Preferences::PrintFloatMode::Decimal, 10,
-+                        symbolContext);
++          if (!results[i].expression.isUninitialized()) {
++            m_layouts[i] = results[i].expression.createLayout(
++                Preferences::PrintFloatMode::Decimal, 10, symbolContext);
++          } else if (results[i].text[0]) {
++            m_layouts[i] = Layout::String(results[i].text);
++          } else {
++            m_layouts[i] = Layout();
++          }
 +          strlcpy(m_labels[i], results[i].label, k_labelSize);
 +        }
 +        m_numberOfResults = n;
@@ -5268,6 +6212,330 @@ index 000000000..a9440627b
 +};
 +
 +}  // namespace Algebra
+diff --git a/epsilon/apps/algebra/mechanics.inc b/epsilon/apps/algebra/mechanics.inc
+new file mode 100644
+index 000000000..5682ed9a6
+--- /dev/null
++++ b/epsilon/apps/algebra/mechanics.inc
+@@ -0,0 +1,318 @@
++/* N0120: Mechanics and numerical methods. Included by further.inc inside
++ * namespace Fm. */
++
++// --- Values typed as name=value -------------------------------------------------
++
++struct Known {
++  char name[12];
++  double value;
++};
++
++int ReadAssignments(char parts[][k_partSize], int np, Known* known, int max,
++                    bool* projectile) {
++  int n = 0;
++  *projectile = false;
++  for (int i = 0; i < np && n < max; i++) {
++    char w[k_partSize];
++    strlcpy(w, parts[i], sizeof(w));
++    RemoveAll(w, " ");
++    if (strcmp(w, "projectile") == 0) {
++      *projectile = true;
++      continue;
++    }
++    char* eq = strchr(w, '=');
++    if (!eq) continue;
++    *eq = 0;
++    RemoveAll(w, "×");
++    RemoveAll(w, "_");
++    RemoveAll(w, "{");
++    RemoveAll(w, "}");
++    double v = Value(ParseSimp(eq + 1));
++    if (!std::isfinite(v)) continue;
++    strlcpy(known[n].name, w, sizeof(known[n].name));
++    known[n].value = v;
++    n++;
++  }
++  return n;
++}
++
++bool Get(const Known* k, int n, const char* name, double* v) {
++  for (int i = 0; i < n; i++) {
++    if (strcmp(k[i].name, name) == 0) {
++      *v = k[i].value;
++      return true;
++    }
++  }
++  return false;
++}
++
++void AddValue(Output* out, const char* label, double v) {
++  if (!std::isfinite(v)) return;
++  if (std::fabs(v) < 1e-12) v = 0;
++  Add(out, label, Number(v), false);
++}
++
++// --- SUVAT ----------------------------------------------------------------------
++
++void Suvat(Output* out, const Known* k, int n) {
++  double s, u, v, a, t;
++  bool hs = Get(k, n, "s", &s), hu = Get(k, n, "u", &u), hv = Get(k, n, "v", &v),
++       ha = Get(k, n, "a", &a), ht = Get(k, n, "t", &t);
++  int count = hs + hu + hv + ha + ht;
++  if (count < 3) {
++    return TextRows(out, "Give three of s, u, v, a, t", "e.g. u=0, a=9.8, t=3");
++  }
++  int solutions = 1;
++  double S[2], U[2], V[2], A[2], T[2];
++  if (hu && ha && ht) {
++    U[0] = u; A[0] = a; T[0] = t; V[0] = u + a * t; S[0] = u * t + a * t * t / 2;
++  } else if (hv && ha && ht) {
++    V[0] = v; A[0] = a; T[0] = t; U[0] = v - a * t; S[0] = v * t - a * t * t / 2;
++  } else if (hu && hv && ht) {
++    U[0] = u; V[0] = v; T[0] = t; A[0] = (v - u) / t; S[0] = (u + v) * t / 2;
++  } else if (hu && hv && ha) {
++    U[0] = u; V[0] = v; A[0] = a; T[0] = (v - u) / a; S[0] = (v * v - u * u) / (2 * a);
++  } else if (hs && ha && ht) {
++    S[0] = s; A[0] = a; T[0] = t; U[0] = (s - a * t * t / 2) / t; V[0] = U[0] + a * t;
++  } else if (hs && hu && ht) {
++    S[0] = s; U[0] = u; T[0] = t; A[0] = 2 * (s - u * t) / (t * t); V[0] = u + A[0] * t;
++  } else if (hs && hv && ht) {
++    S[0] = s; V[0] = v; T[0] = t; U[0] = 2 * s / t - v; A[0] = (v - U[0]) / t;
++  } else if (hs && hu && hv) {
++    S[0] = s; U[0] = u; V[0] = v; T[0] = 2 * s / (u + v); A[0] = (v - u) / T[0];
++  } else if (hs && hu && ha) {
++    // v² = u² + 2as: v = ±√(...), t = (v - u)/a
++    double v2 = u * u + 2 * a * s;
++    if (v2 < 0) return TextRows(out, "No solution", "u^2 + 2as < 0");
++    solutions = v2 > 0 ? 2 : 1;
++    for (int i = 0; i < solutions; i++) {
++      S[i] = s; U[i] = u; A[i] = a;
++      V[i] = (i == 0 ? 1 : -1) * std::sqrt(v2);
++      T[i] = (V[i] - u) / a;
++    }
++  } else if (hs && hv && ha) {
++    double u2 = v * v - 2 * a * s;
++    if (u2 < 0) return TextRows(out, "No solution", "v^2 - 2as < 0");
++    solutions = u2 > 0 ? 2 : 1;
++    for (int i = 0; i < solutions; i++) {
++      S[i] = s; V[i] = v; A[i] = a;
++      U[i] = (i == 0 ? 1 : -1) * std::sqrt(u2);
++      T[i] = (v - U[i]) / a;
++    }
++  } else {
++    return;
++  }
++  // Times before the start are not physical: keep them only if all are.
++  if (solutions == 2 && (T[0] < -1e-12) != (T[1] < -1e-12)) {
++    if (T[0] < -1e-12) {
++      S[0] = S[1]; U[0] = U[1]; V[0] = V[1]; A[0] = A[1]; T[0] = T[1];
++    }
++    solutions = 1;
++  }
++  for (int i = 0; i < solutions; i++) {
++    if (solutions == 2) TextRows(out, i == 0 ? "First solution" : "Second solution", "");
++    AddValue(out, "s", S[i]);
++    AddValue(out, "u", U[i]);
++    AddValue(out, "v", V[i]);
++    AddValue(out, "a", A[i]);
++    AddValue(out, "t", T[i]);
++  }
++}
++
++// --- Projectiles ----------------------------------------------------------------
++
++void Projectile(Output* out, const Known* k, int n) {
++  double U, angle, h = 0, g = 9.8;
++  if (!(Get(k, n, "U", &U) || Get(k, n, "u", &U) || Get(k, n, "speed", &U)) ||
++      !(Get(k, n, "angle", &angle) || Get(k, n, "θ", &angle) ||
++        Get(k, n, "theta", &angle))) {
++    return TextRows(out, "Give U and angle (degrees)", "e.g. U=20, angle=30, h=5");
++  }
++  Get(k, n, "h", &h);
++  Get(k, n, "g", &g);
++  double r = angle * k_pi / 180;
++  double ux = U * std::cos(r), uy = U * std::sin(r);
++  AddValue(out, "Horizontal component U cos θ", ux);
++  AddValue(out, "Vertical component U sin θ", uy);
++  double tTop = uy / g;
++  if (tTop > 0) {
++    AddValue(out, "Time to greatest height", tTop);
++    AddValue(out, "Greatest height above launch", uy * uy / (2 * g));
++  }
++  // h + uy t - g t²/2 = 0, positive root
++  double disc = uy * uy + 2 * g * h;
++  if (disc < 0) return;
++  double T = (uy + std::sqrt(disc)) / g;
++  AddValue(out, "Time of flight", T);
++  AddValue(out, "Range", ux * T);
++  double vy = uy - g * T;
++  AddValue(out, "Speed on landing", std::sqrt(ux * ux + vy * vy));
++  AddValue(out, "Landing angle below horizontal (°)",
++           std::atan2(-vy, ux) * 180 / k_pi);
++  Text eq;
++  eq << "y=x*tan(" ;
++  AppendNumber(eq, angle);
++  eq << "°)-";
++  AppendNumber(eq, g);
++  eq << "*x^2/(2*";
++  AppendNumber(eq, U);
++  eq << "^2*cos(";
++  AppendNumber(eq, angle);
++  eq << "°)^2)";
++  TextRows(out, "Path (from the launch point)", eq.s);
++}
++
++// --- Collisions -----------------------------------------------------------------
++
++void Collision(Output* out, const Known* k, int n) {
++  double m1, u1, m2 = 0, u2 = 0, e = 1;
++  if (!Get(k, n, "m1", &m1) || !Get(k, n, "u1", &u1)) {
++    return TextRows(out, "Give m1, u1 and m2, u2, e", "or m1, u1, e for a wall");
++  }
++  Get(k, n, "e", &e);
++  bool wall = !Get(k, n, "m2", &m2);
++  Get(k, n, "u2", &u2);
++  if (wall) {
++    double v1 = -e * u1;
++    AddValue(out, "Speed after (rebounds)", std::fabs(v1));
++    AddValue(out, "Velocity after", v1);
++    AddValue(out, "Impulse on the particle", m1 * (v1 - u1));
++    AddValue(out, "Kinetic energy lost", 0.5 * m1 * (u1 * u1 - v1 * v1));
++    return;
++  }
++  double p = m1 * u1 + m2 * u2;
++  double v1 = (p - m2 * e * (u1 - u2)) / (m1 + m2);
++  double v2 = (p + m1 * e * (u1 - u2)) / (m1 + m2);
++  TextRows(out, "Momentum and restitution",
++           "m1u1+m2u2=m1v1+m2v2, v2-v1=e(u1-u2)");
++  AddValue(out, "v1", v1);
++  AddValue(out, "v2", v2);
++  AddValue(out, "Impulse on 2 (= -impulse on 1)", m2 * (v2 - u2));
++  AddValue(out, "Kinetic energy lost",
++           0.5 * (m1 * u1 * u1 + m2 * u2 * u2 - m1 * v1 * v1 - m2 * v2 * v2));
++  if (v1 > v2 + 1e-12) TextRows(out, "Note", "v1 > v2: they will collide again");
++}
++
++void Mechanics(Output* out, char parts[][k_partSize], int np) {
++  Known k[12];
++  bool projectile;
++  int n = ReadAssignments(parts, np, k, 12, &projectile);
++  double dummy;
++  if (Get(k, n, "m1", &dummy)) return Collision(out, k, n);
++  if (projectile || Get(k, n, "angle", &dummy) || Get(k, n, "θ", &dummy) ||
++      Get(k, n, "theta", &dummy)) {
++    return Projectile(out, k, n);
++  }
++  Suvat(out, k, n);
++}
++
++// --- Numerical methods ----------------------------------------------------------
++
++void Numerical(Output* out, char parts[][k_partSize], int np) {
++  UserExpression e = Parse(parts[0]);
++  if (e.isUninitialized()) return;
++  const Tree* t = e.tree();
++  // ∫ from a to b, with n strips.
++  if (t->isIntegral()) {
++    char var[k_nameSize];
++    Symbol::CopyName(t->child(0), var, sizeof(var));
++    double a = Value(Simp(UserExpression::Builder(t->child(1))));
++    double b = Value(Simp(UserExpression::Builder(t->child(2))));
++    int n = np > 1 ? static_cast<int>(Value(ParseSimp(parts[1]))) : 4;
++    if (!std::isfinite(a) || !std::isfinite(b) || n < 1 || n > 1000) return;
++    Function f(UserExpression::Builder(t->child(3)), var);
++    double h = (b - a) / n, ends = f(a) + f(b), inner = 0, odd = 0, even = 0,
++           mid = 0;
++    for (int i = 1; i < n; i++) {
++      double y = f(a + i * h);
++      inner += y;
++      (i % 2 ? odd : even) += y;
++    }
++    for (int i = 0; i < n; i++) mid += f(a + (i + 0.5) * h);
++    Text strips;
++    strips << static_cast<int64_t>(n) << " strips, h = ";
++    AppendNumber(strips, h);
++    TextRows(out, "Strips", strips.s);
++    double trap = h / 2 * (ends + 2 * inner);
++    AddValue(out, "Trapezium rule", trap);
++    AddValue(out, "Mid-ordinate rule", h * mid);
++    if (n % 2 == 0) {
++      AddValue(out, "Simpson's rule", h / 3 * (ends + 4 * odd + 2 * even));
++    }
++    double exact = Value(Simp(e));
++    if (std::isfinite(exact)) {
++      AddValue(out, "Integral (calculator)", exact);
++      if (exact != 0) {
++        AddValue(out, "Trapezium error (%)", 100 * (trap - exact) / exact);
++      }
++    }
++    return;
++  }
++  char names[k_maxVariables][k_nameSize];
++  UserExpression whole = t->isEqual() ? e : e;
++  int nv = Variables(whole.tree(), names);
++  if (nv != 1) return TextRows(out, "One variable please", "e.g. x^3-2x-5, 2");
++  const char* var = names[0];
++  // x = g(x): fixed-point iteration.
++  if (t->isEqual() && t->child(0)->isUserSymbol() && np > 1) {
++    UserExpression g = UserExpression::Builder(t->child(1));
++    Function fg(g, var);
++    double x = Value(ParseSimp(parts[1]));
++    Text it;
++    for (int i = 1; i <= 8 && std::isfinite(x); i++) {
++      x = fg(x);
++      it << "x" << static_cast<int64_t>(i) << "=";
++      AppendNumber(it, x);
++      if (i < 8) it << ", ";
++    }
++    TextRows(out, "Iteration x(n+1) = g(x(n))", it.s);
++    double next = fg(x);
++    if (std::isfinite(next) && std::fabs(next - x) < 1e-6 * std::max(1.0, std::fabs(x))) {
++      AddValue(out, "Converges to", x);
++    } else {
++      TextRows(out, "Not settled after 8 steps", "check |g'(x)| < 1 near the root");
++    }
++    return;
++  }
++  UserExpression F = AsZero(e);
++  Function f(F, var);
++  if (np >= 3) {
++    // Sign change on [a, b], then bisection.
++    double a = Value(ParseSimp(parts[1])), b = Value(ParseSimp(parts[2]));
++    double fa = f(a), fb = f(b);
++    Text s;
++    s << "f(a) = ";
++    AppendNumber(s, fa);
++    s << ", f(b) = ";
++    AppendNumber(s, fb);
++    TextRows(out, "Values", s.s);
++    if (!((fa < 0) != (fb < 0))) {
++      return TextRows(out, "No sign change", "no root shown in [a, b] (maybe even many)");
++    }
++    TextRows(out, "Sign change", "so a root lies in [a, b] if f is continuous");
++    for (int i = 0; i < 200; i++) {
++      double m = (a + b) / 2;
++      ((f(m) < 0) == (fa < 0) ? a : b) = m;
++    }
++    AddValue(out, "Root", (a + b) / 2);
++    return;
++  }
++  if (np == 2) {
++    // Newton-Raphson.
++    UserExpression d = Simp(D(F, var));
++    Add(out, "f'(x)", d, false);
++    Function fd(d, var);
++    double x = Value(ParseSimp(parts[1]));
++    Text it;
++    for (int i = 1; i <= 6 && std::isfinite(x); i++) {
++      x = x - f(x) / fd(x);
++      it << "x" << static_cast<int64_t>(i) << "=";
++      AppendNumber(it, x);
++      if (i < 6) it << ", ";
++    }
++    TextRows(out, "Newton-Raphson x(n+1)=x(n)-f/f'", it.s);
++    AddValue(out, "Root", x);
++    return;
++  }
++  TextRows(out, "Add a start value", "f(x), x0 for Newton-Raphson");
++}
 diff --git a/epsilon/apps/algebra/rat_poly.cpp b/epsilon/apps/algebra/rat_poly.cpp
 new file mode 100644
 index 000000000..3e8a11952
@@ -9069,10 +10337,10 @@ index 000000000..cb5a2d460
 +}  // namespace Hypothesis
 diff --git a/epsilon/apps/hypothesis/controllers.cpp b/epsilon/apps/hypothesis/controllers.cpp
 new file mode 100644
-index 000000000..9c2649cec
+index 000000000..862998a23
 --- /dev/null
 +++ b/epsilon/apps/hypothesis/controllers.cpp
-@@ -0,0 +1,288 @@
+@@ -0,0 +1,323 @@
 +#include "controllers.h"
 +
 +#include <apps/i18n.h>
@@ -9109,14 +10377,31 @@ index 000000000..9c2649cec
 +          {M::HypN, M::HypNTrials},
 +          {M::HypP, M::HypPH0},
 +          {M::HypAlpha, M::HypAlphaDescription},
-+          {M::HypX, M::HypXObserved}};
++          {M::HypX, M::HypXObserved},
++          {M::HypP1, M::HypTrueValue}};
 +      return m[i];
 +    }
 +    case Test::Poisson: {
 +      constexpr ParameterMessages m[] = {
 +          {M::HypLambda, M::HypLambdaH0},
 +          {M::HypAlpha, M::HypAlphaDescription},
-+          {M::HypX, M::HypXObserved}};
++          {M::HypX, M::HypXObserved},
++          {M::HypLambda1, M::HypTrueValue}};
++      return m[i];
++    }
++    case Test::Geometric: {
++      constexpr ParameterMessages m[] = {
++          {M::HypP, M::HypPH0},
++          {M::HypAlpha, M::HypAlphaDescription},
++          {M::HypX, M::HypXTrials},
++          {M::HypP1, M::HypTrueValue}};
++      return m[i];
++    }
++    case Test::Correlation: {
++      constexpr ParameterMessages m[] = {
++          {M::HypR, M::HypRSample},
++          {M::HypN, M::HypNPairs},
++          {M::HypAlpha, M::HypAlphaDescription}};
 +      return m[i];
 +    }
 +    case Test::NormalMean: {
@@ -9125,7 +10410,8 @@ index 000000000..9c2649cec
 +          {M::HypSigma, M::HypSigmaKnown},
 +          {M::HypN, M::HypNSample},
 +          {M::HypAlpha, M::HypAlphaDescription},
-+          {M::HypXBar, M::HypXBarObserved}};
++          {M::HypXBar, M::HypXBarObserved},
++          {M::HypMu1, M::HypTrueValue}};
 +      return m[i];
 +    }
 +    default: {
@@ -9144,7 +10430,9 @@ index 000000000..9c2649cec
 +  switch (test) {
 +    case Test::Binomial: return I18n::Message::HypBinomialTest;
 +    case Test::Poisson: return I18n::Message::HypPoissonTest;
++    case Test::Geometric: return I18n::Message::HypGeometricTest;
 +    case Test::NormalMean: return I18n::Message::HypNormalTest;
++    case Test::Correlation: return I18n::Message::HypCorrelationTest;
 +    default: return I18n::Message::HypCentralLimit;
 +  }
 +}
@@ -9304,12 +10592,25 @@ index 000000000..9c2649cec
 +}
 +
 +void TailController::viewWillAppear() {
-+  bool p = m_data->test == Test::Binomial;
-+  bool l = m_data->test == Test::Poisson;
 +  using M = I18n::Message;
-+  cell(0)->label()->setMessage(p ? M::HypPLess : (l ? M::HypLambdaLess : M::HypMuLess));
-+  cell(1)->label()->setMessage(p ? M::HypPMore : (l ? M::HypLambdaMore : M::HypMuMore));
-+  cell(2)->label()->setMessage(p ? M::HypPNot : (l ? M::HypLambdaNot : M::HypMuNot));
++  M labels[3];
++  switch (m_data->test) {
++    case Test::Binomial:
++    case Test::Geometric:
++      labels[0] = M::HypPLess; labels[1] = M::HypPMore; labels[2] = M::HypPNot;
++      break;
++    case Test::Poisson:
++      labels[0] = M::HypLambdaLess; labels[1] = M::HypLambdaMore;
++      labels[2] = M::HypLambdaNot;
++      break;
++    case Test::Correlation:
++      labels[0] = M::HypRhoLess; labels[1] = M::HypRhoMore; labels[2] = M::HypRhoNot;
++      break;
++    default:
++      labels[0] = M::HypMuLess; labels[1] = M::HypMuMore; labels[2] = M::HypMuNot;
++      break;
++  }
++  for (int i = 0; i < 3; i++) cell(i)->label()->setMessage(labels[i]);
 +  cell(0)->subLabel()->setMessage(M::HypLowerTail);
 +  cell(1)->subLabel()->setMessage(M::HypUpperTail);
 +  cell(2)->subLabel()->setMessage(M::HypTwoTails);
@@ -9331,17 +10632,19 @@ index 000000000..9c2649cec
 +TestController::TestController(StackViewController* parent, Data* data,
 +                               TailController* tails,
 +                               ParametersController* parameters)
-+    : UniformSelectableListController<ChoiceCell, 4>(parent),
++    : UniformSelectableListController<ChoiceCell, k_numberOfTests>(parent),
 +      m_data(data),
 +      m_tails(tails),
 +      m_parameters(parameters) {
 +  selectRow(0);
 +  using M = I18n::Message;
-+  const M labels[] = {M::HypBinomialTest, M::HypPoissonTest, M::HypNormalTest,
-+                      M::HypCentralLimit};
++  const M labels[] = {M::HypBinomialTest,    M::HypPoissonTest,
++                      M::HypGeometricTest,  M::HypNormalTest,
++                      M::HypCorrelationTest, M::HypCentralLimit};
 +  const M sublabels[] = {M::HypBinomialDescription, M::HypPoissonDescription,
-+                         M::HypNormalDescription, M::HypCentralDescription};
-+  for (int i = 0; i < 4; i++) {
++                         M::HypGeometricDescription, M::HypNormalDescription,
++                         M::HypCorrelationDescription, M::HypCentralDescription};
++  for (int i = 0; i < k_numberOfTests; i++) {
 +    cell(i)->label()->setMessage(labels[i]);
 +    cell(i)->subLabel()->setMessage(sublabels[i]);
 +  }
@@ -9363,10 +10666,10 @@ index 000000000..9c2649cec
 +}  // namespace Hypothesis
 diff --git a/epsilon/apps/hypothesis/controllers.h b/epsilon/apps/hypothesis/controllers.h
 new file mode 100644
-index 000000000..fa8dbadd4
+index 000000000..3d506a179
 --- /dev/null
 +++ b/epsilon/apps/hypothesis/controllers.h
-@@ -0,0 +1,141 @@
+@@ -0,0 +1,142 @@
 +#pragma once
 +
 +#include <apps/shared/float_parameter_controller.h>
@@ -9495,7 +10798,8 @@ index 000000000..fa8dbadd4
 +};
 +
 +class TestController
-+    : public Escher::UniformSelectableListController<ChoiceCell, 4> {
++    : public Escher::UniformSelectableListController<ChoiceCell,
++                                                     k_numberOfTests> {
 + public:
 +  TestController(Escher::StackViewController* parent, Data* data,
 +                 TailController* tails, ParametersController* parameters);
@@ -9510,10 +10814,10 @@ index 000000000..fa8dbadd4
 +}  // namespace Hypothesis
 diff --git a/epsilon/apps/hypothesis/data.h b/epsilon/apps/hypothesis/data.h
 new file mode 100644
-index 000000000..c6bbc4dde
+index 000000000..594a1de87
 --- /dev/null
 +++ b/epsilon/apps/hypothesis/data.h
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,85 @@
 +#pragma once
 +
 +#include <stdint.h>
@@ -9523,27 +10827,44 @@ index 000000000..c6bbc4dde
 +
 +namespace Hypothesis {
 +
-+enum class Test : uint8_t { Binomial, Poisson, NormalMean, CentralLimit };
++enum class Test : uint8_t {
++  Binomial,
++  Poisson,
++  Geometric,
++  NormalMean,
++  Correlation,
++  CentralLimit
++};
++constexpr int k_numberOfTests = 6;
 +enum class Tail : uint8_t { Lower, Upper, Two };  // H1: <, >, ≠
 +
-+constexpr int k_maxParameters = 5;
++constexpr int k_maxParameters = 6;
 +
 +struct Data {
 +  Test test = Test::Binomial;
 +  Tail tail = Tail::Upper;
-+  // n, p, α, x
-+  double binomial[4] = {20, 0.3, 0.05, __builtin_nan("")};
-+  // λ, α, x
-+  double poisson[3] = {4, 0.05, __builtin_nan("")};
-+  // μ0, σ, n, α, x̅
-+  double normal[5] = {50, 4, 25, 0.05, __builtin_nan("")};
++  // The last optional value of a test is the true value of the parameter,
++  // for the probability of a Type II error and the power.
++  // n, p, α, x, p1
++  double binomial[5] = {20, 0.3, 0.05, __builtin_nan(""), __builtin_nan("")};
++  // λ, α, x, λ1
++  double poisson[4] = {4, 0.05, __builtin_nan(""), __builtin_nan("")};
++  // p, α, x, p1 (X = number of trials up to the first success)
++  double geometric[4] = {0.2, 0.05, __builtin_nan(""), __builtin_nan("")};
++  // μ0, σ, n, α, x̅, μ1
++  double normal[6] = {50, 4, 25, 0.05, __builtin_nan(""), __builtin_nan("")};
++  // r, n, α
++  double correlation[3] = {0.5, 20, 0.05};
 +  // μ, σ, n, a, b
 +  double clt[5] = {50, 4, 36, 49, 51};
 +
 +  int numberOfParameters() const {
 +    switch (test) {
-+      case Test::Binomial: return 4;
-+      case Test::Poisson: return 3;
++      case Test::Binomial: return 5;
++      case Test::Poisson: return 4;
++      case Test::Geometric: return 4;
++      case Test::NormalMean: return 6;
++      case Test::Correlation: return 3;
 +      default: return 5;
 +    }
 +  }
@@ -9551,14 +10872,23 @@ index 000000000..c6bbc4dde
 +    switch (test) {
 +      case Test::Binomial: return binomial;
 +      case Test::Poisson: return poisson;
++      case Test::Geometric: return geometric;
 +      case Test::NormalMean: return normal;
++      case Test::Correlation: return correlation;
 +      default: return clt;
 +    }
 +  }
 +  // The last parameter of a test is the observed value, which may be left
 +  // undefined to find only the critical region; for the CLT a and b may be.
 +  bool isOptional(int i) const {
-+    return test == Test::CentralLimit ? i >= 3 : i == numberOfParameters() - 1;
++    switch (test) {
++      case Test::Binomial: return i >= 3;
++      case Test::Poisson: return i >= 2;
++      case Test::Geometric: return i >= 2;
++      case Test::NormalMean: return i >= 4;
++      case Test::Correlation: return false;
++      default: return i >= 3;
++    }
 +  }
 +};
 +
@@ -9650,10 +10980,10 @@ index 000000000..a3146737b
 +HypothesisAppCapital = "TESTES DE HIPÓTESES"
 diff --git a/epsilon/apps/hypothesis/i18n/base.universal.i18n b/epsilon/apps/hypothesis/i18n/base.universal.i18n
 new file mode 100644
-index 000000000..3ff2da0b1
+index 000000000..e33f53a75
 --- /dev/null
 +++ b/epsilon/apps/hypothesis/i18n/base.universal.i18n
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,63 @@
 +HypBinomialTest = "Binomial test"
 +HypBinomialDescription = "X ~ B(n, p), test p"
 +HypPoissonTest = "Poisson test"
@@ -9702,12 +11032,27 @@ index 000000000..3ff2da0b1
 +HypSolve = "Do the test"
 +HypCheck = "Check the parameters"
 +HypCheckText = "Need 0<p<1, n≥1, σ>0,\nλ>0, 0<α<1 (or 1-99%)."
++HypGeometricTest = "Geometric test"
++HypGeometricDescription = "X ~ Geo(p), test p"
++HypCorrelationTest = "Correlation (PMCC) test"
++HypCorrelationDescription = "Test ρ = 0 from r"
++HypRhoLess = "H1: ρ < 0"
++HypRhoMore = "H1: ρ > 0"
++HypRhoNot = "H1: ρ ≠ 0"
++HypR = "r"
++HypRSample = "Sample PMCC"
++HypNPairs = "Number of pairs"
++HypXTrials = "Trials to 1st success (opt.)"
++HypP1 = "p1"
++HypLambda1 = "λ1"
++HypMu1 = "μ1"
++HypTrueValue = "True value, for Type II (opt.)"
 diff --git a/epsilon/apps/hypothesis/stats.cpp b/epsilon/apps/hypothesis/stats.cpp
 new file mode 100644
-index 000000000..109fdeed5
+index 000000000..e2fe03a8c
 --- /dev/null
 +++ b/epsilon/apps/hypothesis/stats.cpp
-@@ -0,0 +1,470 @@
+@@ -0,0 +1,676 @@
 +#include <poincare/preferences.h>
 +#include <poincare/print.h>
 +#include <string.h>
@@ -9872,20 +11217,57 @@ index 000000000..109fdeed5
 +  }
 +}
 +
-+// --- Discrete tests (binomial, Poisson) --------------------------------------
++// --- Discrete tests (binomial, Poisson, geometric) ----------------------------
 +
 +struct Discrete {
-+  int n;          // binomial n, or -1 for Poisson
-+  double p;       // binomial p, or Poisson λ
-+  double cdf(int k) const { return n >= 0 ? BinomialCdf(n, p, k) : PoissonCdf(p, k); }
-+  int max() const { return n >= 0 ? n : static_cast<int>(p + 12 * std::sqrt(p) + 30); }
++  enum Kind { Binomial, Poisson, Geometric } kind;
++  int n;     // binomial n
++  double p;  // binomial or geometric p, or Poisson λ
++  double cdf(int k) const {
++    switch (kind) {
++      case Binomial: return BinomialCdf(n, p, k);
++      case Poisson: return PoissonCdf(p, k);
++      default: return k < 1 ? 0 : 1 - std::pow(1 - p, k);
++    }
++  }
++  int first() const { return kind == Geometric ? 1 : 0; }
++  int max() const {
++    switch (kind) {
++      case Binomial: return n;
++      case Poisson: return static_cast<int>(p + 12 * std::sqrt(p) + 30);
++      default:
++        return std::min(10000, static_cast<int>(std::log(1e-12) / std::log1p(-p)) + 2);
++    }
++  }
 +  double upper(int k) const { return 1 - cdf(k - 1); }  // P(X ≥ k)
++  double mean() const {
++    return kind == Binomial ? n * p : (kind == Poisson ? p : 1 / p);
++  }
++  void describe(Out& o) const {
++    switch (kind) {
++      case Binomial:
++        o.add("X ~ B(");
++        o.integer(n);
++        o.add(", ");
++        o.num(p);
++        break;
++      case Poisson:
++        o.add("X ~ Po(");
++        o.num(p);
++        break;
++      default:
++        o.add("X ~ Geo(");
++        o.num(p);
++        break;
++    }
++    o.add(")");
++  }
 +};
 +
 +/* Lower critical value: largest c with P(X ≤ c) ≤ a, or -1. */
 +int LowerCritical(const Discrete& d, double a) {
 +  int c = -1;
-+  for (int k = 0; k <= d.max(); k++) {
++  for (int k = d.first(); k <= d.max(); k++) {
 +    if (d.cdf(k) <= a) {
 +      c = k;
 +    } else {
@@ -9897,51 +11279,84 @@ index 000000000..109fdeed5
 +
 +/* Upper critical value: smallest c with P(X ≥ c) ≤ a, or -1. */
 +int UpperCritical(const Discrete& d, double a) {
-+  for (int k = 0; k <= d.max() + 1; k++) {
++  for (int k = d.first(); k <= d.max() + 1; k++) {
 +    if (d.upper(k) <= a) return k;
 +  }
 +  return -1;
 +}
 +
++void ErrorRows(Row* rows, int* count, int max, double typeII, const char* name,
++               double value) {
++  Row* r = NewRow(rows, count, max, "Type II error");
++  if (!r) return;
++  Out o{r->text, sizeof(r->text)};
++  o.add("If ");
++  o.add(name);
++  o.add(" = ");
++  o.num(value);
++  o.add(": P(not rejecting H0) = ");
++  o.num(typeII, 4);
++  r = NewRow(rows, count, max, "Power of the test");
++  if (!r) return;
++  Out p{r->text, sizeof(r->text)};
++  p.add("1 - P(Type II error) = ");
++  p.num(1 - typeII, 4);
++}
++
 +int DiscreteTest(const Data& data, Row* rows, int max) {
 +  int count = 0;
-+  bool binomial = data.test == Test::Binomial;
-+  const double* v = binomial ? data.binomial : data.poisson;
 +  Discrete d;
-+  double alpha, x;
-+  const char* parameter = binomial ? "p" : "λ";
-+  if (binomial) {
-+    d = {static_cast<int>(std::round(v[0])), v[1]};
-+    alpha = Alpha(v[2]);
-+    x = v[3];
-+    if (d.n < 1 || d.p <= 0 || d.p >= 1) return 0;
-+  } else {
-+    d = {-1, v[0]};
-+    alpha = Alpha(v[1]);
-+    x = v[2];
-+    if (d.p <= 0) return 0;
++  double alpha, x, trueValue;
++  const char* parameter = data.test == Test::Poisson ? "λ" : "p";
++  switch (data.test) {
++    case Test::Binomial:
++      d = {Discrete::Binomial, static_cast<int>(std::round(data.binomial[0])),
++           data.binomial[1]};
++      alpha = Alpha(data.binomial[2]);
++      x = data.binomial[3];
++      trueValue = data.binomial[4];
++      if (d.n < 1 || d.p <= 0 || d.p >= 1) return 0;
++      break;
++    case Test::Poisson:
++      d = {Discrete::Poisson, 0, data.poisson[0]};
++      alpha = Alpha(data.poisson[1]);
++      x = data.poisson[2];
++      trueValue = data.poisson[3];
++      if (d.p <= 0) return 0;
++      break;
++    default:
++      d = {Discrete::Geometric, 0, data.geometric[0]};
++      alpha = Alpha(data.geometric[1]);
++      x = data.geometric[2];
++      trueValue = data.geometric[3];
++      if (d.p <= 0 || d.p >= 1) return 0;
++      break;
 +  }
 +  if (!(alpha > 0 && alpha < 1)) return 0;
 +  Tail tail = data.tail;
++  /* Which tail the critical region is in: a bigger p means fewer trials
++   * to the first success, so for the geometric it is the other one. */
++  Tail crTail = tail;
++  if (d.kind == Discrete::Geometric && tail != Tail::Two) {
++    crTail = tail == Tail::Upper ? Tail::Lower : Tail::Upper;
++  }
 +  Hypotheses(rows, &count, max, parameter, d.p, tail);
 +  Row* r = NewRow(rows, &count, max, "Test statistic under H0");
 +  {
 +    Out o{r->text, sizeof(r->text)};
-+    if (binomial) {
-+      o.add("X ~ B(");
-+      o.integer(d.n);
-+      o.add(", ");
-+      o.num(d.p);
-+    } else {
-+      o.add("X ~ Po(");
-+      o.num(d.p);
++    d.describe(o);
++    if (d.kind == Discrete::Geometric) {
++      o.add("\nX = trials up to the first success");
++      if (tail != Tail::Two) {
++        o.add(tail == Tail::Upper ? "; p > p0 means small X"
++                                  : "; p < p0 means large X");
++      }
 +    }
-+    o.add(")");
 +  }
 +  SignificanceRow(rows, &count, max, alpha, tail);
 +  double tailAlpha = tail == Tail::Two ? alpha / 2 : alpha;
-+  int lc = tail != Tail::Upper ? LowerCritical(d, tailAlpha) : -1;
-+  int uc = tail != Tail::Lower ? UpperCritical(d, tailAlpha) : -1;
++  int lc = crTail != Tail::Upper ? LowerCritical(d, tailAlpha) : -1;
++  int uc = crTail != Tail::Lower ? UpperCritical(d, tailAlpha) : -1;
 +  r = NewRow(rows, &count, max, "Critical region");
 +  {
 +    Out o{r->text, sizeof(r->text)};
@@ -9982,35 +11397,148 @@ index 000000000..109fdeed5
 +    }
 +    o.add("\nTotal ");
 +    o.percent(total);
++    o.add(" = P(Type I error)");
 +  }
-+  if (std::isnan(x)) return count;
-+  int xi = static_cast<int>(std::round(x));
-+  // Which tail the observation is in, for a two-tailed test.
-+  double mean = binomial ? d.n * d.p : d.p;
-+  bool upperSide = tail == Tail::Upper || (tail == Tail::Two && xi > mean);
-+  double pValue = upperSide ? d.upper(xi) : d.cdf(xi);
-+  r = NewRow(rows, &count, max, "Observed value");
++  if (!std::isnan(x)) {
++    int xi = static_cast<int>(std::round(x));
++    bool upperSide = crTail == Tail::Upper || (crTail == Tail::Two && xi > d.mean());
++    double pValue = upperSide ? d.upper(xi) : d.cdf(xi);
++    r = NewRow(rows, &count, max, "Observed value");
++    {
++      Out o{r->text, sizeof(r->text)};
++      o.add(upperSide ? "P(X ≥ " : "P(X ≤ ");
++      o.integer(xi);
++      o.add(") = ");
++      o.num(pValue);
++      o.add(pValue <= tailAlpha ? " ≤ " : " > ");
++      o.num(tailAlpha);
++    }
++    bool reject = pValue <= tailAlpha;
++    r = NewRow(rows, &count, max, "Result");
++    {
++      Out o{r->text, sizeof(r->text)};
++      o.integer(xi);
++      o.add(reject ? " is in the critical region" : " is not in the critical region");
++    }
++    Conclusion(rows, &count, max, reject, alpha, parameter, tail, d.p);
++  }
++  if (!std::isnan(trueValue) && (lc >= 0 || uc >= 0)) {
++    Discrete t = d;
++    t.p = trueValue;
++    if (t.p > 0 && (t.kind == Discrete::Poisson || t.p < 1)) {
++      double inRegion = (lc >= 0 ? t.cdf(lc) : 0) + (uc >= 0 ? t.upper(uc) : 0);
++      ErrorRows(rows, &count, max, 1 - inRegion,
++                d.kind == Discrete::Poisson ? "λ" : "p", trueValue);
++    }
++  }
++  return count;
++}
++
++// --- Correlation (PMCC) test ---------------------------------------------------
++
++/* Regularized incomplete beta function, by continued fraction. */
++double BetaContinuedFraction(double a, double b, double x) {
++  double qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap;
++  if (std::fabs(d) < 1e-300) d = 1e-300;
++  d = 1 / d;
++  double h = d;
++  for (int m = 1; m <= 300; m++) {
++    int m2 = 2 * m;
++    double aa = m * (b - m) * x / ((qam + m2) * (a + m2));
++    d = 1 + aa * d;
++    if (std::fabs(d) < 1e-300) d = 1e-300;
++    c = 1 + aa / c;
++    if (std::fabs(c) < 1e-300) c = 1e-300;
++    d = 1 / d;
++    h *= d * c;
++    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
++    d = 1 + aa * d;
++    if (std::fabs(d) < 1e-300) d = 1e-300;
++    c = 1 + aa / c;
++    if (std::fabs(c) < 1e-300) c = 1e-300;
++    d = 1 / d;
++    double del = d * c;
++    h *= del;
++    if (std::fabs(del - 1) < 1e-14) break;
++  }
++  return h;
++}
++
++double IncompleteBeta(double a, double b, double x) {
++  if (x <= 0) return 0;
++  if (x >= 1) return 1;
++  double bt = std::exp(std::lgamma(a + b) - std::lgamma(a) - std::lgamma(b) +
++                       a * std::log(x) + b * std::log1p(-x));
++  if (x < (a + 1) / (a + b + 2)) return bt * BetaContinuedFraction(a, b, x) / a;
++  return 1 - bt * BetaContinuedFraction(b, a, 1 - x) / b;
++}
++
++double StudentCdf(double t, double nu) {
++  double p = 0.5 * IncompleteBeta(nu / 2, 0.5, nu / (nu + t * t));
++  return t > 0 ? 1 - p : p;
++}
++
++double StudentInverse(double p, double nu) {
++  double lo = -1000, hi = 1000;
++  for (int i = 0; i < 200; i++) {
++    double m = (lo + hi) / 2;
++    (StudentCdf(m, nu) < p ? lo : hi) = m;
++  }
++  return (lo + hi) / 2;
++}
++
++int CorrelationTest(const Data& data, Row* rows, int max) {
++  int count = 0;
++  double r0 = data.correlation[0], n = std::round(data.correlation[1]);
++  double alpha = Alpha(data.correlation[2]);
++  if (!(n >= 4 && alpha > 0 && alpha < 1 && r0 >= -1 && r0 <= 1)) return 0;
++  Tail tail = data.tail;
++  Hypotheses(rows, &count, max, "ρ", 0, tail);
++  SignificanceRow(rows, &count, max, alpha, tail);
++  double tailAlpha = tail == Tail::Two ? alpha / 2 : alpha;
++  double nu = n - 2;
++  double t = StudentInverse(1 - tailAlpha, nu);
++  double rc = t / std::sqrt(nu + t * t);
++  Row* r = NewRow(rows, &count, max, "Critical value (PMCC)");
 +  {
 +    Out o{r->text, sizeof(r->text)};
-+    o.add(upperSide ? "P(X ≥ " : "P(X ≤ ");
-+    o.integer(xi);
-+    o.add(") = ");
-+    o.num(pValue);
-+    o.add(pValue <= tailAlpha ? " ≤ " : " > ");
-+    o.num(tailAlpha);
++    o.add("n = ");
++    o.integer(static_cast<int>(n));
++    o.add(": ");
++    o.add(tail == Tail::Lower ? "r < -" : (tail == Tail::Upper ? "r > " : "|r| > "));
++    o.num(rc, 4);
 +  }
-+  bool reject = pValue <= tailAlpha;
++  bool reject = tail == Tail::Upper ? r0 > rc
++                                     : (tail == Tail::Lower ? r0 < -rc : std::fabs(r0) > rc);
 +  r = NewRow(rows, &count, max, "Result");
 +  {
 +    Out o{r->text, sizeof(r->text)};
-+    o.integer(xi);
++    o.add("r = ");
++    o.num(r0, 4);
 +    o.add(reject ? " is in the critical region" : " is not in the critical region");
 +  }
-+  Conclusion(rows, &count, max, reject, alpha, parameter, tail, d.p);
++  r = NewRow(rows, &count, max, "Conclusion");
++  {
++    Out o{r->text, sizeof(r->text)};
++    o.add(reject ? "Reject H0. There is sufficient evidence at the "
++                 : "Do not reject H0. There is insufficient evidence at the ");
++    o.percent(alpha);
++    o.add(tail == Tail::Upper ? " level of positive correlation."
++                              : (tail == Tail::Lower ? " level of negative correlation."
++                                                     : " level of correlation."));
++  }
++  r = NewRow(rows, &count, max, "Note");
++  {
++    Out o{r->text, sizeof(r->text)};
++    o.add("For Spearman's rank use the table in the formula book: its "
++          "critical values differ for small n.");
++  }
 +  return count;
 +}
 +
 +// --- Normal mean (z) test -----------------------------------------------------
++
++void NormalTypeII(const Data& data, Row* rows, int* count, int max);
 +
 +int NormalMeanTest(const Data& data, Row* rows, int max) {
 +  int count = 0;
@@ -10056,7 +11584,10 @@ index 000000000..109fdeed5
 +      o.num(mu + zc * se);
 +    }
 +  }
-+  if (std::isnan(xbar)) return count;
++  if (std::isnan(xbar)) {
++    NormalTypeII(data, rows, &count, max);
++    return count;
++  }
 +  double z = (xbar - mu) / se;
 +  bool upperSide = tail == Tail::Upper || (tail == Tail::Two && z > 0);
 +  double pValue = upperSide ? 1 - NormalCdf(z) : NormalCdf(z);
@@ -10087,7 +11618,23 @@ index 000000000..109fdeed5
 +    o.add(reject ? " is in the critical region" : " is not in the critical region");
 +  }
 +  Conclusion(rows, &count, max, reject, alpha, "μ", tail, mu);
++  NormalTypeII(data, rows, &count, max);
 +  return count;
++}
++
++void NormalTypeII(const Data& data, Row* rows, int* count, int max) {
++  double mu = data.normal[0], sigma = data.normal[1], n = data.normal[2];
++  double alpha = Alpha(data.normal[3]), mu1 = data.normal[5];
++  if (std::isnan(mu1) || !(sigma > 0 && n >= 1 && alpha > 0 && alpha < 1)) return;
++  Tail tail = data.tail;
++  double se = sigma / std::sqrt(n);
++  double tailAlpha = tail == Tail::Two ? alpha / 2 : alpha;
++  double zc = NormalInverse(1 - tailAlpha);
++  double lo = tail == Tail::Upper ? -__builtin_inf() : mu - zc * se;
++  double hi = tail == Tail::Lower ? __builtin_inf() : mu + zc * se;
++  // Not rejecting: lo ≤ X̅ ≤ hi when X̅ ~ N(μ1, se²).
++  double accept = NormalCdf((hi - mu1) / se) - NormalCdf((lo - mu1) / se);
++  ErrorRows(rows, count, max, accept, "μ", mu1);
 +}
 +
 +// --- Central limit theorem ----------------------------------------------------
@@ -10164,7 +11711,11 @@ index 000000000..109fdeed5
 +  switch (data.test) {
 +    case Test::Binomial:
 +    case Test::Poisson:
++    case Test::Geometric:
 +      n = DiscreteTest(data, rows, maxRows);
++      break;
++    case Test::Correlation:
++      n = CorrelationTest(data, rows, maxRows);
 +      break;
 +    case Test::NormalMean:
 +      n = NormalMeanTest(data, rows, maxRows);
