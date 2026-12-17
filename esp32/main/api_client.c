@@ -35,7 +35,8 @@ static const char *TAG = "api";
 #define UPLOAD_TIMEOUT_MS  20000
 #define HEADERS_TIMEOUT_MS 60000   /* model thinking time before the first byte */
 #define IDLE_TIMEOUT_MS    60000   /* no reply bytes for this long => timeout */
-/* With the code execution tool, Python runs between bursts of the stream. */
+/* With the code execution tool, Python runs between bursts of the stream;
+ * Claude Fable can think for minutes before writing. */
 #define CODE_TIMEOUT_MS    180000
 
 /* ---- API key ---- */
@@ -94,13 +95,45 @@ static void on_text_fwd(const char *text, size_t len, void *user) {
   r->total_text_bytes += (uint32_t)len;
 }
 
+static bool starts_with(const char *s, const char *prefix) {
+  return s && strncmp(s, prefix, strlen(prefix)) == 0;
+}
+
+/* Models that take the server-side refusal fallback ("fallbacks":"default"):
+ * a request a safety classifier declines is retried on another model. */
+static bool takes_fallbacks(const char *model) {
+  return starts_with(model, "claude-fable-5") ||
+         starts_with(model, "claude-opus-5") ||
+         starts_with(model, "claude-sonnet-5-5");
+}
+
+/* Claude Fable always thinks first and can take minutes on a hard question. */
+static bool slow_model(const char *model) {
+  return starts_with(model, "claude-fable-") || starts_with(model, "claude-mythos-");
+}
+
+static int request_once(claude_request *r, bool fallbacks);
+
 int claude_api_request(claude_request *r) {
+  if (!claude_api_have_key()) { r->error = CLE_NO_API_KEY; return -1; }
+  if (!r->prompt || r->prompt_len == 0) { r->error = CLE_BAD_REQUEST; return -1; }
+  const char *model = r->model ? r->model : "claude-sonnet-5-5";
+  bool fallbacks = takes_fallbacks(model);
+  int rc = request_once(r, fallbacks);
+  /* Refused outright (400) before any text: try once more without the
+   * fallback option, in case this account or model doesn't accept it. */
+  if (rc != 0 && fallbacks && r->http_status == 400 && r->total_text_bytes == 0 &&
+      r->error == CLE_HTTP) {
+    ESP_LOGW(TAG, "400 with fallbacks; retrying without");
+    rc = request_once(r, false);
+  }
+  return rc;
+}
+
+static int request_once(claude_request *r, bool fallbacks) {
   r->error = CLE_NONE;
   r->http_status = 0;
   r->total_text_bytes = 0;
-
-  if (!claude_api_have_key()) { r->error = CLE_NO_API_KEY; return -1; }
-  if (!r->prompt || r->prompt_len == 0) { r->error = CLE_BAD_REQUEST; return -1; }
 
   uint16_t maxtok = r->max_tokens;
   if (maxtok == 0) maxtok = 256;
@@ -112,6 +145,7 @@ int claude_api_request(claude_request *r) {
     .stream = r->stream,
     .system = r->system,
     .code_execution = r->code_execution,
+    .fallbacks = fallbacks,
     .prompt = r->prompt,
     .prompt_len = r->prompt_len,
     .image = r->image_jpeg,
@@ -134,6 +168,7 @@ int claude_api_request(claude_request *r) {
   esp_http_client_set_header(h, "x-api-key", g_api_key);
   esp_http_client_set_header(h, "anthropic-version", API_VERSION);
   esp_http_client_set_header(h, "content-type", "application/json");
+  if (fallbacks) esp_http_client_set_header(h, "anthropic-beta", "server-side-fallback-2026-07-01");
   esp_http_client_set_header(h, "accept", r->stream ? "text/event-stream" : "application/json");
 
   static claude_stream_parser parser;
@@ -154,8 +189,9 @@ int claude_api_request(claude_request *r) {
   esp_http_client_set_timeout_ms(h, IO_TIMEOUT_MS);   /* reads: short, to poll cancel */
 
   /* Wait for the response headers, polling for cancel between socket timeouts. */
-  const int64_t idle_ms = r->code_execution ? CODE_TIMEOUT_MS : IDLE_TIMEOUT_MS;
-  int64_t deadline = now_ms() + (r->code_execution ? CODE_TIMEOUT_MS : HEADERS_TIMEOUT_MS);
+  const bool slow = r->code_execution || slow_model(bp.model);
+  const int64_t idle_ms = slow ? CODE_TIMEOUT_MS : IDLE_TIMEOUT_MS;
+  int64_t deadline = now_ms() + (slow ? CODE_TIMEOUT_MS : HEADERS_TIMEOUT_MS);
   for (;;) {
     int64_t hl = esp_http_client_fetch_headers(h);
     if (hl >= 0) break;
@@ -187,6 +223,9 @@ int claude_api_request(claude_request *r) {
      * mean sending the whole reply back, which this bridge doesn't keep. */
     static const char note[] = "\n[Stopped early: the computation took too many "
                                "steps. Try a smaller question.]\n";
+    on_text_fwd(note, sizeof(note) - 1, r);
+  } else if (parser.refused) {
+    static const char note[] = "\n[Claude declined this request.]\n";
     on_text_fwd(note, sizeof(note) - 1, r);
   } else if (parser.truncated) {
     static const char note[] = "\n[Reply cut off at the length limit.]\n";

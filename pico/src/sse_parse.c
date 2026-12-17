@@ -138,6 +138,7 @@ static void process_line(claude_stream_parser *p) {
   if (sse_contains(json, jn, "\"type\":\"message_delta\"")) {
     if (sse_contains(json, jn, "\"stop_reason\":\"pause_turn\"")) p->paused = 1;
     if (sse_contains(json, jn, "\"stop_reason\":\"max_tokens\"")) p->truncated = 1;
+    if (sse_contains(json, jn, "\"stop_reason\":\"refusal\"")) p->refused = 1;
     return;
   }
 

@@ -99,8 +99,11 @@ static int fmt_tokens(const claude_body_params *p, char *out, size_t cap) {
   return snprintf(out, cap, "%u", (unsigned)p->max_tokens);
 }
 
+#define F_FALLBACKS ",\"fallbacks\":\"default\""
+
 static size_t system_len(const claude_body_params *p) {
-  size_t tools = p->code_execution ? strlen(F_TOOLS) : 0;
+  size_t tools = (p->code_execution ? strlen(F_TOOLS) : 0) +
+                 (p->fallbacks ? strlen(F_FALLBACKS) : 0);
   if (!p->system || !p->system[0]) return tools;
   return strlen(F_SYSTEM) + json_escaped_len(p->system, strlen(p->system)) +
          strlen(F_SYSEND) + tools;
@@ -142,6 +145,7 @@ int claude_body_stream(const claude_body_params *p, claude_body_write_fn w, void
     em_str(&e, F_SYSEND);
   }
   if (p->code_execution) em_str(&e, F_TOOLS);
+  if (p->fallbacks) em_str(&e, F_FALLBACKS);
 
   if (p->image_len == 0) {
     em_str(&e, F_TMSGS); em_escaped(&e, p->prompt, p->prompt_len);

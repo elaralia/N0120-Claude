@@ -722,7 +722,12 @@ static void ask_claude(void) {
   ClaudeLinkApiRequest req;
   memset(&req, 0, sizeof(req));
   req.prompt_len = (uint16_t)plen;
-  req.max_tokens = g_mode == CLM_CAS ? 8192 : (g_mode == CLM_CALCULATOR ? 2048 : 1024);
+  /* Claude Fable always thinks first, and its thinking counts against
+   * max_tokens, so it gets the full allowance in every mode. */
+  bool fable = strncmp(g_model, "claude-fable", 12) == 0;
+  req.max_tokens = (g_mode == CLM_CAS || fable)
+                       ? 8192
+                       : (g_mode == CLM_CALCULATOR ? 2048 : 1024);
   req.stream = 1;
   req.mode = g_mode;
   strncpy(req.model, g_model, sizeof(req.model) - 1);
@@ -779,7 +784,7 @@ static void ask_claude(void) {
     eadk_backlight_set_brightness(0);
     /* Idle budget, reset by each stream chunk inside link_pump; Python runs
      * between chunks in Online CAS mode. */
-    link_pump(ask_cb, &a, g_mode == CLM_CAS ? 200000 : 60000);
+    link_pump(ask_cb, &a, (g_mode == CLM_CAS || fable) ? 200000 : 60000);
     eadk_backlight_set_brightness(saved_brightness);
 #ifdef CAMERA
     /* The photo went with this request (the bridge drops it on success), or the
@@ -833,12 +838,13 @@ static void pick_model(void) {
   static const char *const models[] = {
     "claude-sonnet-5-5",
     "claude-opus-5-5",
+    "claude-fable-5-2",
     "claude-haiku-5-5",
     "custom...",
   };
-  int sel = ui_menu("Choose model", models, 4);
+  int sel = ui_menu("Choose model", models, 5);
   if (sel < 0) return;
-  if (sel == 3) {
+  if (sel == 4) {
     char m[48] = {0};
     if (ui_input_line("Model id", m, sizeof(m), false) && m[0])
       strncpy(g_model, m, sizeof(g_model) - 1);

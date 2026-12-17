@@ -42,6 +42,9 @@ typedef struct {
   const char    *media_type;   /* e.g. "image/jpeg" */
   const char    *system;       /* NUL-terminated system prompt, or NULL */
   uint8_t        code_execution; /* 1 => "tools": the code execution tool */
+  uint8_t        fallbacks;    /* 1 => "fallbacks":"default" (server-side
+                                * refusal fallback; needs the beta header
+                                * server-side-fallback-2026-07-01) */
 } claude_body_params;
 
 /* Writer: send `len` bytes (1..CLAUDE_BODY_CHUNK). Return 0 on success or a

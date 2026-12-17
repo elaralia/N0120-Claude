@@ -217,6 +217,18 @@ int main(void) {
     else if (!json_valid(g_sink)) FAIL("tools JSON");
     else printf("ok code execution tool body\n");
 
+    claude_body_params f = { "m", 64, 1, "hi", 2, NULL, 0, NULL, NULL, 0, 1 };
+    sink_reset();
+    claude_body_stream(&f, sink, NULL);
+    g_sink[g_sink_len] = 0;
+    const char *wantf =
+      "{\"model\":\"m\",\"max_tokens\":64,\"stream\":true,"
+      "\"fallbacks\":\"default\","
+      "\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}";
+    if (strcmp(g_sink, wantf) != 0) FAIL("fallbacks body:\n got  %s\n want %s", g_sink, wantf);
+    else if (claude_body_length(&f) != strlen(wantf)) FAIL("fallbacks length");
+    else printf("ok fallbacks body\n");
+
     static uint8_t img[2000];
     claude_body_params q = { "m", 8192, 1, "p", 1, img, sizeof(img), "image/jpeg", NULL, 1 };
     sink_reset();
