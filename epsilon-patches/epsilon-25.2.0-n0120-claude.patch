@@ -6838,15 +6838,16 @@ index 000000000..0b483d800
 +AlgebraModeDecision = "Decision"
 diff --git a/epsilon/apps/algebra/main_controller.cpp b/epsilon/apps/algebra/main_controller.cpp
 new file mode 100644
-index 000000000..d65a3d965
+index 000000000..88328d3c1
 --- /dev/null
 +++ b/epsilon/apps/algebra/main_controller.cpp
-@@ -0,0 +1,560 @@
+@@ -0,0 +1,570 @@
 +#include "main_controller.h"
 +
 +#include <apps/global_preferences.h>
 +#include <apps/i18n.h>
 +#include <escher/container.h>
++#include <ion/keyboard/layout_events.h>
 +#include <escher/palette.h>
 +#include <poincare/context_with_parent.h>
 +#include <poincare/exception_checkpoint.h>
@@ -7110,6 +7111,15 @@ index 000000000..d65a3d965
 +
 +// --- Keys
 +
++/* Whether the event writes something. Everything else, such as Idle after a
++ * pause or a charger being plugged in, must leave the focus alone. */
++static bool IsTyping(Ion::Events::Event event) {
++  char text[Ion::Events::EventData::k_maxDataSize];
++  return event == Ion::Events::XNT || event == Ion::Events::Toolbox ||
++         event == Ion::Events::Var || event == Ion::Events::Paste ||
++         Ion::Events::copyText(static_cast<uint8_t>(event), text, sizeof(text)) > 0;
++}
++
 +bool MainController::handleEvent(Ion::Events::Event event) {
 +  if (m_screen == Screen::Menu) return handleMenuEvent(event);
 +  if (m_screen == Screen::Table) return handleTableEvent(event);
@@ -7162,9 +7172,7 @@ index 000000000..d65a3d965
 +    show(Screen::Table);
 +    return true;
 +  }
-+  if (event == Ion::Events::Back || event == Ion::Events::Home || event == Ion::Events::OnOff) {
-+    return false;
-+  }
++  if (!IsTyping(event)) return false;
 +  // Typing goes to the input bar.
 +  focusField();
 +  return m_contentView.layoutField()->handleEvent(event);
@@ -7172,6 +7180,8 @@ index 000000000..d65a3d965
 +
 +bool MainController::handleTableEvent(Ion::Events::Event event) {
 +  FormView* form = m_contentView.form();
++  // What the field being edited did not want.
++  if (form->isEditing()) return false;
 +  if (event == Ion::Events::Back) {
 +    show(Screen::Menu);
 +    return true;
@@ -7207,7 +7217,7 @@ index 000000000..d65a3d965
 +    form->clearValue();
 +    return true;
 +  }
-+  if (event == Ion::Events::Home || event == Ion::Events::OnOff) return false;
++  if (!ok && !IsTyping(event)) return false;
 +  // OK edits what is there; anything typed replaces it.
 +  form->beginEditing(ok);
 +  form->field()->setEditing(true);
