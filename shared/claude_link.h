@@ -487,6 +487,10 @@ typedef struct CLT_PACKED {
  * pace_ms                gap after each picture frame at 115200 baud
  * cam_mirror, cam_flip   0/1
  * cam_full               1: 2048x1536 photos, 0: 1600x1200 (more of them fit)
+ * cam_quality            JPEG quality, lower is better (4-40)
+ * cam_level              exposure target, -5 (dark) to 5 (bright)
+ * cam_night              1: let frames get longer in the dark (more blur)
+ * cam_settle             frames thrown away first while the exposure settles
  * preview_be             0/1: byte order of the camera preview
  * An unset key reads as its built-in default. */
 typedef struct CLT_PACKED {

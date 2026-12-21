@@ -53,7 +53,6 @@
 #define XCLK_SLOW_HZ     10000000          /* retry: half the pixel clock */
 #define XCLK_LOOP_HZ     10000000          /* fallback: also the pixel clock */
 #define XCLK_LOOP_SLOW_HZ 8000000
-#define SETTLE_FRAMES    4                 /* let auto-exposure/white-balance settle */
 
 /* No PCLK from this module. Kept through deep sleep, but looked at again after
  * a restart and every PCLK_RECHECK photos: a loose connector can recover. */
@@ -129,7 +128,7 @@ static camera_config_t make_config(int xclk_hz, framesize_t size, bool loop) {
     .ledc_channel = LEDC_CHANNEL_0,
     .pixel_format = PIXFORMAT_JPEG,
     .frame_size = size,
-    .jpeg_quality = 10,                   /* 0-63, lower = better */
+    .jpeg_quality = (int)cfg_get("cam_quality", NULL),   /* 0-63, lower = better */
     .fb_count = 2,                        /* GRAB_LATEST needs >= 2 buffers */
     .fb_location = CAMERA_FB_IN_PSRAM,
     .grab_mode = CAMERA_GRAB_LATEST,
@@ -178,6 +177,8 @@ static int power_up_with(int xclk_hz, framesize_t size, bool loop) {
   }
   s->set_hmirror(s, cfg_get("cam_mirror", NULL));
   s->set_vflip(s, cfg_get("cam_flip", NULL));
+  if (cfg_get("cam_level", NULL)) s->set_ae_level(s, (int)cfg_get("cam_level", NULL));
+  if (cfg_get("cam_night", NULL)) s->set_aec2(s, 1);   /* longer frames in the dark */
   g_pid = s->id.PID;
   g_info.sensor_id = (uint8_t)(s->id.PID & 0xFFu);
   g_info.name = s->id.PID == OV3660_PID ? "OV3660 (Cam3660)" : "camera";
@@ -258,7 +259,9 @@ static int capture_once(int xclk_hz, framesize_t size, unsigned w, unsigned h,
   if (power_up_with(xclk_hz, size, loop) != 0) { g_ready = !loop && s_no_pclk; return -1; }
 
   /* Give up on the first missing frame: each one is a 4 s driver timeout. */
-  for (int i = 0; i < SETTLE_FRAMES; i++) {
+  /* The first frames let the exposure and white balance settle. */
+  const int settle = (int)cfg_get("cam_settle", NULL);
+  for (int i = 0; i < settle; i++) {
     camera_fb_t *fb = esp_camera_fb_get();
     if (!fb) { power_down(); return camera_fail("no frame %d", i); }
     esp_camera_fb_return(fb);
@@ -291,10 +294,14 @@ static int capture_once(int xclk_hz, framesize_t size, unsigned w, unsigned h,
   out->jpeg_w = (uint16_t)fb->width;
   out->jpeg_h = (uint16_t)fb->height;
   esp_camera_fb_return(fb);
+  sensor_t *s = esp_camera_sensor_get();
+  const int gain = s ? (s->get_reg(s, 0x350a, 0x03) << 8) | s->get_reg(s, 0x350b, 0xff) : 0;
+  const int lines = s ? (s->get_reg(s, 0x3500, 0x0f) << 12) | (s->get_reg(s, 0x3501, 0xff) << 4) |
+                        (s->get_reg(s, 0x3502, 0xf0) >> 4) : 0;
   power_down();
 
   out->jpeg_len = g_jpeg_len;
-  logf_("camera: JPEG %u bytes", (unsigned)g_jpeg_len);
+  logf_("camera: JPEG %u bytes, exposure %d lines, gain %d/16", (unsigned)g_jpeg_len, lines, gain);
   if (make_preview(out) != 0) { g_jpeg_len = 0; return -1; }
   return 0;
 }

@@ -74,6 +74,10 @@ static struct { const char *key; int32_t def, min, max, val; bool read, set; } g
   { .key = "cam_mirror",   .def = BRIDGE_CAM_HMIRROR,       .min = 0, .max = 1 },
   { .key = "cam_flip",     .def = BRIDGE_CAM_VFLIP,         .min = 0, .max = 1 },
   { .key = "cam_full",     .def = 1,                        .min = 0, .max = 1 },
+  { .key = "cam_quality",  .def = 10,                       .min = 4, .max = 40 },
+  { .key = "cam_level",    .def = 0,                        .min = -5, .max = 5 },
+  { .key = "cam_night",    .def = 0,                        .min = 0, .max = 1 },
+  { .key = "cam_settle",   .def = 4,                        .min = 1, .max = 30 },
   { .key = "preview_be",   .def = BRIDGE_PREVIEW_RGB565_BE, .min = 0, .max = 1 },
 };
 #define N_CFG (sizeof(g_cfg) / sizeof(g_cfg[0]))
