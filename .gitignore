@@ -28,3 +28,6 @@ epsilon-patches/epsilon/
 epsilon-patches/.venv/
 epsilon-patches/out/
 __pycache__/
+
+# The Stamp firmware to flash is part of the repository.
+!flash/stamp-s3/*.bin
