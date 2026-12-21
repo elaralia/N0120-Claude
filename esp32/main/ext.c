@@ -7,6 +7,7 @@
 #include "claude_link.h"
 #include "esp_system.h"
 #include "link_uart.h"
+#include "pm1.h"
 #include "pico/stdlib.h"
 #include "probe_usb.h"
 #include "store.h"
@@ -66,6 +67,10 @@ bool bridge_ext_dispatch(uint8_t type, const uint8_t *p, uint16_t len) {
         bool def;
         c.value = cfg_get(c.key, &def);
         c.is_default = def;
+        /* Readings, not settings. */
+        if (strcmp(c.key, "vbat_mv") == 0) c.value = pm1_vbat_mv();
+        else if (strcmp(c.key, "on_battery") == 0) c.value = !pm1_on_external_power();
+        else if (strcmp(c.key, "collisions") == 0) c.value = (int32_t)link_collisions();
         link_send(CLT_CFG_SET, &c, sizeof(c));
       }
       return true;

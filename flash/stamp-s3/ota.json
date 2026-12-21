@@ -1,14 +1,14 @@
 {
   "project": "claude_esp32",
-  "build": 21,
+  "build": 22,
   "s3-1wire": {
     "file": "claude_esp32_1wire.bin",
-    "size": 1180800,
-    "sha256": "50cd42d526aadfe508ca93bf2bff25820300d92e3a89ab7e91fb00266e097929"
+    "size": 1180896,
+    "sha256": "2a88da57eb3f060c6fb097e9ade0cb3a8b15dbb06e983775365166e06e007d13"
   },
   "s3-2wire": {
     "file": "claude_esp32_2wire.bin",
-    "size": 1179472,
-    "sha256": "e360270c9f5f8b13d390e0523e8cf1a85785b05acc5d81efdfe18be2703f0a9b"
+    "size": 1179552,
+    "sha256": "a575fbd9e38d23ab7b869c2bc3835162d954043befccc1a9a98f658e5dcc8f7a"
   }
 }

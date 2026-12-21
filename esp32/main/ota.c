@@ -28,7 +28,6 @@
 #include "sdkconfig.h"
 
 #include "bridge_build.h"
-#include "pm1.h"
 #include "claude_link.h"
 #include "../../pico/src/bridge.h"
 #include "../../pico/src/link.h"
@@ -37,7 +36,6 @@
 
 #define PROJECT      "claude_esp32"
 #define MANIFEST_MAX 4096u
-#define MIN_MV       3500u       /* don't write a megabyte on a flat battery */
 #define QUIET_MS     20000
 
 static char     g_url[384];      /* the image; empty: nothing to install */
@@ -172,11 +170,8 @@ out:
 void ota_start(void) {
   if (!g_url[0]) { bridge_send_err(CLE_BAD_REQUEST, 0, "check for an update first"); return; }
   if (!wifi_is_up()) { bridge_send_err(CLE_WIFI_DOWN, 0, "wifi not connected"); return; }
-  uint16_t mv = pm1_vbat_mv();
-  if (mv && mv < MIN_MV && !pm1_on_external_power()) {
-    bridge_send_err(CLE_BAD_REQUEST, 0, "battery too low to update: charge it first");
-    return;
-  }
+  /* No battery check: the power chip's readings are not reliable enough to
+   * stand in the way, and an update that is cut off changes nothing. */
   /* A new image can't be tried while this one is itself on trial. */
   ota_confirm();
   bridge_begin_request();
