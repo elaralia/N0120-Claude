@@ -102,6 +102,12 @@ build: $(BUILD_DIR)/app.nwa
 # have been built.
 OTHER_NWA = $(wildcard ../reboot-app/output/app.nwa ../photos-app/output/app.nwa ../xkcd-app/output/app.nwa)
 
+# Link the app as the installer does, which finds C library calls that the
+# calculator lacks.
+.PHONY: check
+check: $(BUILD_DIR)/app.nwa
+	$(Q) $(NWLINK) nwa-bin $< $(BUILD_DIR)/app.bin && echo "OK      $<"
+
 .PHONY: run
 run: $(BUILD_DIR)/app.nwa
 	@echo "INSTALL $< $(OTHER_NWA)"

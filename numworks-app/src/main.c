@@ -303,10 +303,15 @@ static void saved_list(const char *title, const char *none, uint8_t list_msg,
     net_reply r;
     net_text(list_msg, NULL, 0, text, sizeof(text), &r);
     int n = 0;
-    for (char *l = strtok(text, "\n"); l && n < 16; l = strtok(NULL, "\n")) {
+    /* Not strtok: it needs parts of the C library that an app can't link. */
+    for (char *l = text; *l && n < 16;) {
+      char *end = l + strcspn(l, "\n");
+      const bool last = *end == 0;
+      *end = 0;
       char *tab = strchr(l, '\t');
       if (tab) *tab = ' ';
-      items[n++] = l;
+      if (*l) items[n++] = l;
+      l = last ? end : end + 1;
     }
     if (!r.ok || n == 0) {
       splash(r.ok ? none : "Could not read the list.", r.ok ? NULL : r.errmsg, UI_FG);
