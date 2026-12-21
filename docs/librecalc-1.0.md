@@ -31,8 +31,13 @@ here writes slot B's kernel.
 
 From the repository folder, with the calculator on USB:
 
-1. **Bootloader.** Hold **6** while resetting the calculator (Reboot app, or
-   the reset button on the back). The LED turns blue: that is recovery DFU.
+1. **Bootloader.** Charge the calculator first. Hold **6** while resetting it
+   (Reboot app, the reset button on the back, or **Back** in the DFU screen):
+   that is recovery DFU. The screen stays blank. The LED turns blue only if
+   the bootloader is already LibreCalc 1.0; older ones leave it as it was,
+   often red. `lsusb -v -d 0483:a291` says "LibreCalc Recovery". Don't try to
+   read the flash back (`dfu-util -U`): older versions hang on it until the
+   power is cut.
    For the single-wire Stamp wiring:
    ```bash
    dfu-util -a 0 -D flash/librecalc-1.0/librecalc-bootloader-1wire.dfu
