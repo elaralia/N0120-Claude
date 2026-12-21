@@ -71,6 +71,9 @@ class H(http.server.BaseHTTPRequestHandler):
             self.close_connection = True
             self.wfile.write(b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\nno length")
             return
+        if p == "/page":
+            return self.reply(200, b"<html><style>hidden</style><h1>Heading</h1><script>if (a<b) script()</script>"
+                              b"<p>a &lt; b &amp; c</p></html>", "text/html; charset=utf-8")
         if p == "/nothing":
             self.send_response(204)
             self.end_headers()
@@ -317,9 +320,8 @@ def private_ca(d):
     ssl_("x509", "-in", "one.pem", "-outform", "DER", "-out", "one.der")
 
 
-def t_certs(q, a, b):
-    d = tempfile.mkdtemp(prefix="stamp-ca-")
-    private_ca(d)
+def allow_private(d):
+    """Serve private.test (and wrong.test) with that certificate."""
     ctx2 = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx2.load_cert_chain(d + "/p.pem", d + "/p.key")
 
@@ -327,6 +329,10 @@ def t_certs(q, a, b):
         if name in ("private.test", "wrong.test"):
             sock.context = ctx2
     CTX.sni_callback = sni
+
+
+def t_certs(q, a, b):
+    d = PRIVATE
     one, two = (open(f"{d}/{n}.pem", "rb").read() for n in ("one", "two"))
     der = open(d + "/one.der", "rb").read()
     no = "could not reach the server"
@@ -374,6 +380,182 @@ def t_certs(q, a, b):
     check(err(b_.wifi_forget, "E")[0] == "that network is not saved", "not saved")
     b_.send("WIFI_FORGET")
     check(b_.networks() == [], "all forgotten")
+    x.stop()
+
+
+class App:
+    """The real Claude app built for this computer (tools/app_host), driven by
+    key events; `screen` holds the text it has drawn, by position."""
+    KEYS = dict(up=1, down=2, ok=4, back=5, backspace=17, exe=52)
+
+    def __init__(self, exe, port):
+        self.p = subprocess.Popen([exe], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1,
+                                  env=dict(os.environ, LINK=f"127.0.0.1:{port}"), errors="replace")
+        self.screen, self.history = {}, ""
+        threading.Thread(target=self._read, daemon=True).start()
+
+    def _read(self):
+        for line in self.p.stdout:
+            line = line.rstrip("\n")
+            if line == "clear":
+                self.screen = {}
+                continue
+            x, y, t = line.split(" ", 2)
+            self.screen = {**self.screen, (int(y), int(x)): t}
+            self.history += t + "\n"
+
+    def text(self):
+        return "\n".join(t for _, t in sorted(self.screen.items()))
+
+    def wait(self, text, seconds=30):
+        end = time.time() + seconds
+        while time.time() < end:
+            if text in self.text():
+                time.sleep(0.15)            # let it finish drawing
+                return self.text()
+            if self.p.poll() is not None:
+                raise OSError(f"the app ended ({self.p.returncode}) waiting for {text!r}")
+            time.sleep(0.03)
+        raise TimeoutError(f"{text!r} not shown; the screen has:\n{self.text()}")
+
+    def key(self, *names):
+        for n in names:
+            self.p.stdin.write(f"{self.KEYS.get(n, n)}\n")
+        self.p.stdin.flush()
+
+    def pick(self, title, item):
+        self.wait(title)
+        self.wait(item)
+        rows = [t for (y, _), t in sorted(self.screen.items())][1:]       # after the title
+        self.key(*["down"] * next(i for i, t in enumerate(rows) if item in t), "ok")
+
+    def type(self, text):
+        import re
+        ev = {c: 126 + i + (c > "q") + (c > "v") for i, c in enumerate("abcdefghijklmnopqrstuvwxyz")}
+        ev.update(zip("0123456789", (48, 42, 43, 44, 36, 37, 38, 30, 31, 32)))
+        ev.update({" ": 154, "+": 45, "-": 46, "/": 40, ".": 49, "?": 156, ":": 122})
+        assert re.fullmatch(r"[a-z0-9 +\-/.?:]*", text)
+        self.key(*(ev[c] for c in text), "exe")
+
+
+def t_app(q, a, b):
+    """The Claude app itself, with a setup file, against the bridge."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    d = PRIVATE
+    open(d + "/stamp-setup.txt", "w").write(
+        "# test\nwifi: Home\npassword:  spaces \"q\" \u00e9 \nwifi: Phone\napi key: sk-test-app\ncertificate: one.der\n"
+        + open(d + "/two.pem").read() + open(d + "/one.pem").read())
+    subprocess.run([sys.executable, here + "/../numworks-app/tools/stamp_setup.py", d + "/stamp-setup.txt",
+                    d + "/stamp_setup.h"], check=True, capture_output=True)
+    import glob
+    eadk = sorted(glob.glob(os.path.expanduser("~/.npm/_npx/*/node_modules/nwlink/dist/eadk")))[-1]
+    src = here + "/../numworks-app/src/"
+    exe = d + "/app"
+    subprocess.run(["gcc", "-std=gnu11", "-g", "-w", "-fsanitize=address,undefined", "-DPLATFORM_DEVICE=1", "-DCAMERA=1",
+                    "-DUI_DEFAULT_SCALE=1", '-DDEFAULT_UPDATE_URL="https://ota.test/app/ota.json"', "-I" + d, "-I" + eadk,
+                    "-I" + here + "/../shared", "-I" + src, here + "/app_host/host.c",
+                    *(src + f + ".c" for f in ("main", "ui", "link", "net", "claude_msg", "setup")), "-o", exe], check=True)
+    ota["/app/ota.json"] = manifest(b, build_no(b))
+    ota["/app/claude.bin"] = open(b + "/claude_esp32.bin", "rb").read()
+
+    x = Board(q, a, "app").start()
+    x.up()
+    x.b.close()
+    app = App(exe, x.port)
+    menu = "Claude on NumWorks"
+    app.wait("Settings stored", 40)
+    app.pick(menu, "Ask Claude")
+    app.wait("Solve")
+    app.type("what is 2+2?")
+    s = app.wait("[done]")
+    check("Hello \u221a2 world" in s, "answer shown", s)
+    host, method, path, headers, body = [r for r in seen if r[2] == "/v1/messages" and b"2+2?" in r[4]][-1]
+    h, m = {k.lower(): v for k, v in headers.items()}, json.loads(body)
+    check(m["model"] == "claude-sonnet-5-6" and m["output_config"] == {"effort": "medium"} and m["stream"] is True and
+          m["fallbacks"] == "default" and "numbered steps" in m["system"] and
+          m["messages"][0]["content"] == [{"type": "text", "text": "what is 2+2?"}], "request body", m)
+    check(h["x-api-key"] == "sk-test-app" and "fallback" in h["anthropic-beta"] and
+          h["anthropic-version"] == "2023-06-01", "request headers", h)
+    app.key("back")
+    app.pick(menu, "Mode:")
+    app.pick("Mode", "Online CAS")
+    app.wait("Online CAS")
+    app.key("ok")
+    app.pick(menu, "Ask Claude")
+    app.wait("Online CAS")
+    app.key(*["backspace"] * 20)
+    app.type("factor 91")
+    app.wait("[done]")
+    m = json.loads([r for r in seen if r[2] == "/v1/messages" and b"factor 91" in r[4]][-1][4])
+    check(m["tools"][0]["type"] == "code_execution_20260521" and m["output_config"]["effort"] == "high" and
+          "\u00b0" not in m["system"], "online CAS request", m)
+    app.key("back")
+    app.pick(menu, "Choose model")
+    app.pick("Choose model", "custom")
+    app.wait("Model id")
+    app.type("bad")
+    app.pick(menu, "Ask Claude")
+    app.wait("Online CAS")
+    app.key("exe")
+    app.wait("model: no such model")
+    tries = [json.loads(r[4]) for r in seen if r[2] == "/v1/messages" and b'"bad"' in r[4] and b"factor 91" in r[4]]
+    check(len(tries) == 2 and "output_config" not in tries[1], "refused request tried once more, plainer", tries)
+    app.key("back")
+    app.pick(menu, "Take photo")
+    app.wait("Photo failed")
+    app.key("back")
+    check(True, "still talking after a failed photo and speed change")
+
+    def web(url):
+        app.pick(menu, "Open web address")
+        app.wait("Web address")
+        app.key(*["backspace"] * 60)
+        app.type(url)
+    web("https://private.test/json")
+    check('"title"' in app.wait('"title"'), "page from the private server")
+    app.key("back")
+    web("https://ota.test/page")
+    s = app.wait("Heading")
+    check("a < b & c" in s and "script" not in s and "hidden" not in s, "HTML as text", s)
+    app.key("back")
+    web("https://ota.test/slow")
+    app.wait("Loading")
+    time.sleep(1)
+    app.key("down 5")
+    app.wait("cancelled", 6)
+    app.key("up 5", "back")
+    check(True, "a slow page cancelled with Back")
+    app.pick(menu, "Wi-Fi setup")
+    app.pick("Wi-Fi", "Certificates")
+    s = app.wait("Private CA two")
+    check("Private CA one" in s, "certificates listed", s)
+    app.key("back")
+    app.pick(menu, "Wi-Fi setup")
+    app.pick("Wi-Fi", "Saved networks")
+    app.pick("Saved networks", "Phone")
+    app.pick("Phone", "Remove")
+    app.wait("Removed")
+    app.wait("Saved networks")
+    check("Phone" not in app.text() and "Home" in app.text(), "network removed", app.text())
+    app.key("back")
+    app.pick(menu, "Stamp firmware")
+    app.pick("Stamp build", "Check for an update")
+    app.wait("is available")
+    app.key("exe")
+    s = app.wait("Now running build", 60)
+    check(f"build {build_no(b)}." in s, "updated from the app", s)
+    app.pick(menu, "Quit")
+    app.p.wait(10)
+    check(app.p.returncode == 0, "quit", app.p.returncode)
+
+    again = App(exe, x.port)
+    again.wait(menu, 40)
+    check("Settings stored" not in again.history, "settings sent only once", again.history[-500:])
+    again.pick(menu, "Quit")
+    again.p.wait(10)
+    x.b = Bridge(f"127.0.0.1:{x.port}", verbose=False)
+    x.up()
+    check(x.b.networks() == ["Home"] and len(x.b.certs()) == 2 and x.b.cfg("setup_id")[0] not in (0, 1), "kept", x.b.networks())
     x.stop()
 
 
@@ -498,7 +680,7 @@ def build_no(d):
 
 
 def main():
-    global ONLINE, CTX
+    global ONLINE, CTX, PRIVATE
     q, a, b, certs = sys.argv[1:5]
     import re
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "shared", "claude_link.h"), encoding="utf-8").read()
@@ -512,7 +694,10 @@ def main():
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 443), H)
     srv.socket = ctx.wrap_socket(srv.socket, server_side=True, do_handshake_on_connect=False)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    groups = sys.argv[5:] or ["web", "certs", "ota", "rollback", "crash", "speed"]
+    PRIVATE = tempfile.mkdtemp(prefix="stamp-ca-")
+    private_ca(PRIVATE)
+    allow_private(PRIVATE)
+    groups = sys.argv[5:] or ["web", "certs", "app", "ota", "rollback", "crash", "speed"]
 
     def run(g):
         try:

@@ -137,6 +137,21 @@ static void uart_ensure_sometimes(void) {
   uart_ensure();
 }
 
+static unsigned s_times = 1;
+
+unsigned uart_speed(void) { return s_times; }
+
+void uart_set_speed(unsigned times) {
+  uint32_t cr1 = *reg(TGT_USART_CR1);
+  uint64_t t0 = eadk_timing_millis();
+  while ((*reg(TGT_USART_ISR) & TGT_USART_ISR_TC) == 0u && eadk_timing_millis() - t0 < 20u) {}
+  *reg(TGT_USART_CR1) = cr1 & ~TGT_USART_CR1_UE;    /* BRR needs UE=0 */
+  *reg(TGT_USART_BRR) = (BOOT_BRR + times / 2u) / times;
+  *reg(TGT_USART_ICR) = 0xFFFFFFFFu;
+  *reg(TGT_USART_CR1) = cr1 | TGT_USART_CR1_UE;
+  s_times = times;
+}
+
 bool uart_present(void) {
   /* The MPU window (opened by the bootloader or the bridge) makes the USART
    * page unprivileged-RW. Note: if the window is NOT open, the first read
@@ -144,7 +159,11 @@ bool uart_present(void) {
    * forbidden address without a fault handler, which EADK apps do not get. */
   uart_ensure();
   s_last_check = eadk_timing_millis();
-  return usart_alive();
+  if (!usart_alive()) return false;
+  /* An app closed with Home during a fast transfer leaves its speed behind. */
+  if (s_times == 1 && *reg(TGT_USART_BRR) != BOOT_BRR && *reg(TGT_USART_BRR) <= BOOT_BRR / 2u + 1u)
+    uart_set_speed(1);
+  return true;
 }
 
 unsigned uart_restores(void) { return s_restores; }

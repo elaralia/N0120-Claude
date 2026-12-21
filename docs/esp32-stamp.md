@@ -9,9 +9,9 @@ talking to; the Pico 2 W (`pico/`) remains an alternative.
 |---|---|---|
 | UART bring-up | patched LibreCalc bootloader (SWD as fallback) | over SWD at startup |
 | Camera | Cam3660 (OV3660) on the BTB connector, always built | ArduCAM Mega on SPI, optional build |
-| Photo | 1600×1200 sensor JPEG, about 80 KB | ArduCAM JPEG, up to 224 KB |
+| Photo | 2048×1536 sensor JPEG, about 90 KB | ArduCAM JPEG, up to 224 KB |
 | Preview | decoded from the photo actually sent | separate low-res capture |
-| Photos gallery | every photo saved (6 MB, about 65 photos), browsed with the Photos app | none |
+| Photos gallery | every photo saved (4.1 MB, about 45 photos), browsed with the Photos app | none |
 | xkcd | downloads and scales comics for the xkcd app | none |
 | TLS | checked against ESP-IDF's CA bundle | certificate **not** checked |
 | Secrets | NVS flash by default (survives power-down) | RAM only |
@@ -168,8 +168,9 @@ RAM-only; you'd then re-enter the key after every power-down.
 yet tested on the hardware.*
 
 Every photo the camera takes is also saved to flash, in the `photos`
-partition (6 MB, see [esp32/partitions.csv](../esp32/partitions.csv)). That's
-about 65 photos at 1600×1200; when it's full, the oldest photos make room.
+partition (4.1 MB, see [esp32/partitions.csv](../esp32/partitions.csv)).
+That's about 45 photos at 2048×1536; when it's full, the oldest photos make
+room.
 The [Photos app](../photos-app/README.md) on the calculator browses them.
 
 - **Storage** ([esp32/main/gallery.c](../esp32/main/gallery.c)): a ring of
@@ -184,17 +185,8 @@ The [Photos app](../photos-app/README.md) on the calculator browses them.
 - Saving takes about a second after the photo's preview has been sent, so the
   Claude app is not kept waiting.
 
-**The partition table changed** to make room for the gallery: the app
-partition is now 1.9 MB and the last 6 MB of flash hold photos. The NVS
-partition stays where it was. To update a Stamp that has the old table and
-keep its saved key and Wi-Fi, write the new table along with the app:
-
-```bash
-esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash 0x8000 flash/stamp-s3/partition-table.bin 0x10000 flash/stamp-s3/claude_esp32.bin
-```
-
-Writing only the app leaves the old table. Everything else works, but the
-Bridge log then says "no photos partition" and photos are not saved.
+Two copies of the firmware (for updates over Wi-Fi) share the flash with the
+photos, which is why the area is smaller than the 6 MB it once was.
 
 ## xkcd
 
@@ -218,18 +210,67 @@ bundle) and decodes the image into PSRAM
   any size up to 320×240, and gets a JPEG (grey for black-and-white comics).
 - The latest comic's number is remembered for half an hour.
 
+## Web gateway
+
+The calculator has no radio, so the Stamp carries its traffic, but it no
+longer needs to know what for. Since build 22 an app sends any HTTPS request
+(method, URL, headers, body) and gets the answer back: `net_send()` in
+[numworks-app/src/net.h](../numworks-app/src/net.h). The Claude app writes its
+whole API request this way, so new models, prompts and options need only the
+app rebuilt. The Stamp adds what the calculator shouldn't hold or carry: the
+API key (only ever to `api.anthropic.com`) and the photo.
+
+An answer can be passed on as it comes, read as Claude's text stream, kept on
+the Stamp to be read in parts, or searched for JSON values.
+
+### Networks
+
+Four networks are remembered. The Stamp tries them in turn and puts the one
+that worked first. Networks with a user name (WPA2-Enterprise) aren't
+supported yet.
+
+### Certificates
+
+Up to 8 certificates can be added to the built-in public ones, for a network
+that inspects traffic with its own or a server that signs its own. **Whoever
+owns an added certificate can read everything the Stamp sends through their
+network, the Claude API key included.** Firmware updates never trust them.
+
+Networks and certificates are set from the calculator's USB port with
+[`stamp-setup.txt`](../numworks-app/README.md#the-stamps-settings), in the
+app's **Wi-Fi setup** menu, or with `tools/bridge_usb.py`.
+
+### Testing
+
+`tools/qemu_test.py` runs the firmware in Espressif's QEMU against a local
+HTTPS server: web requests, certificates, updates and rollback, and the real
+Claude app compiled for the computer (`tools/app_host/`).
+
 ## Build and flash
 
-### Prebuilt
+### Updating
 
-`flash/stamp-s3/` has the current build. See [flash/README.md](../flash/README.md).
+Since build 22 the Stamp updates itself over Wi-Fi, so it doesn't need its
+USB port again. In the Claude app: **Stamp firmware → Check for an update**,
+then **EXE**. It takes about 15 seconds.
 
-```bash
-# fresh board: bootloader + partition table + app
-esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash 0x0 flash/stamp-s3/claude_esp32_merged.bin
-# update: partition table + app, keeps the saved key and Wi-Fi (NVS)
-esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash 0x8000 flash/stamp-s3/partition-table.bin 0x10000 flash/stamp-s3/claude_esp32.bin
-```
+- The Stamp reads `flash/stamp-s3/ota.json` from this repository (GitHub can
+  take 5 minutes to show a new one) and downloads the image for its variant.
+- The new firmware is written beside the running one, checked against the
+  SHA-256 in `ota.json`, then started on trial. The first message from the
+  calculator confirms it. If it crashes, loses power, or hears nothing for 4
+  minutes, the Stamp goes back to the previous firmware by itself.
+- **Stamp firmware → Previous version** goes back by hand.
+- Updates are only accepted from servers that the built-in certificates
+  vouch for. [Added certificates](#certificates) don't count.
+
+`flash/stamp-s3/` has the current build; for a cable, see
+[flash/README.md](../flash/README.md).
+
+To publish a build: raise `esp32/build_number.txt`, build both variants
+(`idf.py -B build-2wire -D SDKCONFIG=build-2wire/sdkconfig build`, and the
+same for `build-1wire` with `-D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.1wire"`), run `tools/release_stamp.py build-1wire build-2wire`
+and push `flash/stamp-s3/`.
 
 ### From source
 
@@ -249,16 +290,17 @@ mirror and flip, preview byte order, secret persistence, sleep.
 
 ### Download mode
 
-The firmware's own USB stack (TinyUSB) takes over the USB-C port, so flashing
-goes through the ESP32-S3 ROM's download mode:
+Only needed for the cable. With the BAT lead disconnected from the
+calculator:
 
-1. Disconnect BAT from the calculator.
-2. Hold **GPIO0 low** while connecting USB-C. The board appears as
-   `303a:1001 Espressif USB JTAG/serial debug unit`.
-3. Flash, then **release GPIO0** before the reset at the end.
+- **While the firmware runs:** `tools/bridge_usb.py download`. No button.
+- **If it doesn't:** hold **GPIO0 low** while connecting USB-C. Release it
+  before the reset at the end; `boot:0x0 ... waiting for download` on the
+  console means it was still low.
 
-If the serial console shows `boot:0x0 ... waiting for download` after
-flashing, GPIO0 was still low. Unplug and replug without holding it.
+Either way the board appears as `303a:1001 Espressif USB JTAG/serial debug
+unit`. Give esptool `--after watchdog_reset`, or the board stays in download
+mode.
 
 ### Logs
 
@@ -276,32 +318,35 @@ Same flow as everywhere else: **Take photo** → preview → **EXE** use /
 **DEL** retake / **Back** discard → **Ask Claude**. The app includes the
 camera screen by default.
 
-- **1600×1200 JPEG** (`FRAMESIZE_UXGA`, quality 12), about 80 KB. The sensor
-  compresses it itself.
+- **2048×1536 JPEG** (`FRAMESIZE_QXGA`), compressed by the sensor itself.
 - **Fixed focus, sharp from about 20 cm.** Hold a page about 20–30 cm away.
-- **The preview is the same photo**, decoded at 1/8 scale (200×150), scaled
+- **The preview is the same photo**, decoded at 1/8 scale (256×192), scaled
   to 160×120 and sent to the calculator.
 - The sensor is powered only for the capture. Four frames are discarded
   first so auto-exposure and white balance can settle.
 
 ### Pixel clock from XCLK
 
-`esp32/main/cam_esp.c` doesn't use the sensor's PCLK pin (GPIO13). At each
-power-up it:
+The camera is read on its own pixel clock (PCLK, GPIO13) with a 20 MHz XCLK.
+Tested on the hardware at 2048×1536, 1.6 s a photo.
+
+Only if that pin shows no clock after the sensor starts does
+`esp32/main/cam_esp.c` fall back to doing without it. The first Cam3660 used
+here had its PCLK line shorted to ground on the module (about 1.7 Ω). The
+fallback:
 
 1. **Switches off the sensor's PCLK pad** (OV3660 register `0x3017` bit 4).
-2. **Sets the sensor's PLL so that PCLK equals XCLK.** XCLK is 10 MHz, the
-   VCO 160 MHz, SYSCLK 40 MHz and the PCLK divider 8: the same SYSCLK:PCLK
-   ratio the driver uses for JPEG.
+2. **Sets the sensor's PLL so that PCLK equals XCLK** (10 MHz).
 3. **Feeds XCLK into the LCD_CAM's PCLK input** by reading GPIO46 back through
-   its own pad (`pin_pclk = pin_xclk`, input enabled on GPIO46).
+   its own pad.
 
 The sensor's data, HREF and VSYNC are all timed from XCLK, so sampling them
-on XCLK gives exactly one sample per byte. The first Cam3660 used here had its
-PCLK line shorted to ground on the module (about 1.7 Ω), and this is what made
-it work. A healthy module works the same way. It was tested at 640×480 up to
-2048×1536 sensor JPEG, and at 320×240 to 800×600 RGB565, on both XCLK edges,
-with no frame errors.
+on XCLK gives exactly one sample per byte. The fallback is remembered through
+sleep, and the camera's own clock is tried again after a restart and every 8
+photos.
+
+`cam_night` (`tools/bridge_usb.py cfg cam_night 1`) allows three times the
+exposure in the dark; hand-held photos then blur, so it is off.
 
 To diagnose a module, use [`tools/camtest/`](../tools/camtest/README.md).
 

@@ -53,4 +53,9 @@ unsigned uart_collisions(void);
  * and redo the bootloader's bring-up when needed. */
 unsigned uart_restores(void);
 
+/* Speed of the line: the bootloader's 115200 baud times 1, 2, 4 or 8. Anything
+ * in the FIFO is lost. Use link_fast_begin(), which tests the line. */
+void uart_set_speed(unsigned times);
+unsigned uart_speed(void);
+
 #endif /* NWAPP_UART_H */

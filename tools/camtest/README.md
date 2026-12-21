@@ -52,7 +52,7 @@ while i < len(L):
 ```
 
 When you're done, flash the bridge firmware again
-(`flash/stamp-s3/claude_esp32.bin` at `0x10000`).
+(see [flash/README.md](../../flash/README.md)).
 
 ## Reading the results
 

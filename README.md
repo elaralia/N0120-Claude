@@ -22,7 +22,7 @@ the UART itself over SWD, with no bootloader change. See
 [Alternative: Pico W bridge](#alternative-pico-w-bridge).
 
 > **Status:** working end to end on a real N0120 with Epsilon 25.2.0: the
-> bootloader, the UART link, Wi-Fi, streamed replies and 1600×1200 photos.
+> bootloader, the UART link, Wi-Fi, streamed replies and photos.
 > See [Known issues](#known-issues).
 
 ---
@@ -67,10 +67,10 @@ The UART runs at 115200 baud and carries CRC-checked frames
   puts the calculations into the Calculation history and graphs into
   Grapher; needs the patched Epsilon) and **Chat**. See
   [numworks-app/](numworks-app/README.md#modes).
-- **Camera:** take a 1600×1200 photo, preview it on the calculator, and attach
+- **Camera:** take a 2048×1536 photo, preview it on the calculator, and attach
   it to your next question, for example "solve this", "what's in this
   picture" or "read this page".
-- **Photos:** every photo is also saved on the Stamp (about 65 of them). The
+- **Photos:** every photo is also saved on the Stamp (about 45 of them). The
   separate **Photos** app shows them as a gallery of thumbnails and
   full-screen in colour, with 2x and 5x zoom. See
   [photos-app/](photos-app/README.md).
@@ -144,24 +144,17 @@ The camera plugs into the Stamp's BTB connector. Full details are in
 
 ### 3. Flash the Stamp
 
-Put the Stamp in download mode, with GPIO0 held low as it powers up. For a
-fresh board, write the full image:
+Put the Stamp in download mode, with GPIO0 held low as it powers up. Then,
+from `flash/stamp-s3/`:
 
 ```bash
-esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash 0x0 flash/stamp-s3/claude_esp32_merged.bin
+esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 --after watchdog_reset write_flash 0x0 bootloader.bin 0x8000 partition-table.bin 0x10000 claude_esp32_2wire.bin 0x1F0000 ota_data_initial.bin
 ```
 
-To update a board that already has its key and Wi-Fi saved, write the
-partition table and the app image, which keeps them (the table changed to
-make room for the Photos gallery):
-
-```bash
-esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash 0x8000 flash/stamp-s3/partition-table.bin 0x10000 flash/stamp-s3/claude_esp32.bin
-```
-
-Release GPIO0 before the reset at the end. If the console shows
-`waiting for download`, unplug and replug without holding it. To build from
-source, see [docs/esp32-stamp.md](docs/esp32-stamp.md#build-and-flash).
+(`claude_esp32_1wire.bin` for the single-wire link.) A saved key and networks
+are kept. This is needed once: from then on the Stamp updates over Wi-Fi, from
+**Stamp firmware** in the Claude app. See
+[docs/esp32-stamp.md](docs/esp32-stamp.md#updating).
 
 ### 4. Build and install the app
 
@@ -197,7 +190,8 @@ cp numworks-app/src/defaults.h.example numworks-app/src/defaults.h
 ```
 
 Edit the copy and rebuild the app. After **Connect bridge**, the app sends the
-key, and joins Wi-Fi if the Stamp isn't already connected. `defaults.h` is
+key and network to the Stamp, once. For more networks, or certificates, use
+[`stamp-setup.txt`](numworks-app/README.md#the-stamps-settings). Both files are
 gitignored. Anyone with the `.nwa` file can read the values back, so keep that
 build to yourself.
 
@@ -205,17 +199,14 @@ build to yourself.
 
 ## The camera
 
-- **Photos are 1600×1200 JPEG**, about 80 KB, compressed by the sensor
-  itself. That's about the largest size Claude uses without downscaling.
+- **Photos are 2048×1536 JPEG**, compressed by the sensor itself.
 - **Fixed focus:** hold the page about 20–30 cm away.
 - **The preview is the photo itself**, decoded at 1/8 scale and shown at
   160×120 on the calculator.
-- **The pixel clock is taken from XCLK.** The firmware doesn't use the
-  sensor's PCLK pin. It switches off the sensor's PCLK output, sets the
-  sensor's PLL so the pixel clock equals XCLK (10 MHz), and feeds XCLK back
-  into the ESP32's camera input. This was needed because the first test
-  module had its PCLK line shorted to ground. It works the same on a healthy
-  module, and was tested clean at every size up to 2048×1536.
+- **The camera's own pixel clock is used.** If a module gives none (the first
+  one here had that line shorted to ground), the firmware falls back to
+  XCLK by itself; see
+  [docs/esp32-stamp.md](docs/esp32-stamp.md#pixel-clock-from-xclk).
 - If the camera misbehaves, [`tools/camtest/`](tools/camtest/README.md) is a
   standalone test firmware. It captures each size and dumps the pictures over
   USB.
@@ -244,9 +235,11 @@ N0120-Claude/
 ├── xkcd-app/               <- "xkcd" app: xkcd comics, downloaded and scaled by the Stamp
 ├── flash/                  <- prebuilt images, see flash/README.md
 │   ├── librecalc-bootloader.dfu
-│   └── stamp-s3/           <- claude_esp32_merged.bin (0x0), partition-table.bin (0x8000),
-│                              claude_esp32.bin (0x10000)
+│   └── stamp-s3/           <- the Stamp's firmware, and ota.json for updates over Wi-Fi
 ├── tools/
+│   ├── bridge_usb.py       <- talk to the Stamp from a computer
+│   ├── qemu_test.py        <- tests of the firmware and the app (app_host/) in an emulator
+│   ├── release_stamp.py    <- collect a new Stamp build into flash/
 │   ├── camtest/            <- standalone Cam3660 test firmware (logs over USB)
 │   ├── flash_epsilon.sh    <- restore a stock Epsilon 25 install
 │   ├── prepare_flash.py

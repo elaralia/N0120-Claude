@@ -190,7 +190,7 @@ static bool recv_cb(uint8_t ty, const uint8_t *p, uint16_t len, void *cx) {
 
 /* Ask for a rendering of photo `id` and receive it into g_jpeg, asking again
  * for whatever a CRC error dropped. Returns the JPEG length, or 0 (g_err). */
-static uint32_t fetch(uint32_t id, unsigned sx, unsigned sy, unsigned sw, unsigned sh,
+static uint32_t fetch_all(uint32_t id, unsigned sx, unsigned sy, unsigned sw, unsigned sh,
                       unsigned ow, unsigned oh, bool progress, ClaudeLinkGalImg *img) {
   static recv_ctx c;
   memset(&c, 0, sizeof(c));
@@ -206,7 +206,7 @@ static uint32_t fetch(uint32_t id, unsigned sx, unsigned sy, unsigned sw, unsign
     link_send(CLT_GAL_VIEW, &v, sizeof(v));
     link_pump(recv_cb, &c, attempt == 0 ? 8000 : 4000);
     if (c.error) return 0;
-    if (!c.info) continue;            /* nothing came back: ask again */
+    if (!c.info) { link_fast_end(); continue; }   /* nothing came back: ask again */
     uint32_t total = c.img.jpeg_bytes, missing = total;
     for (uint32_t i = 0; i * CHUNK < total; i++)
       if (!c.have[i]) { missing = i * CHUNK; break; }
@@ -216,9 +216,18 @@ static uint32_t fetch(uint32_t id, unsigned sx, unsigned sy, unsigned sw, unsign
       return total;
     }
     v.resume_offset = missing;        /* the bridge kept this rendering */
+    if (attempt == 0) link_fast_lossy();
   }
   snprintf(g_err, sizeof(g_err), "The image did not come through. Check the link.");
   return 0;
+}
+
+static uint32_t fetch(uint32_t id, unsigned sx, unsigned sy, unsigned sw, unsigned sh,
+                      unsigned ow, unsigned oh, bool progress, ClaudeLinkGalImg *img) {
+  link_fast_begin(2);
+  uint32_t n = fetch_all(id, sx, sy, sw, sh, ow, oh, progress, img);
+  link_fast_end();
+  return n;
 }
 
 typedef struct {
@@ -564,5 +573,6 @@ int main(int argc, char *argv[]) {
     return 0;
   }
   gallery();
+  link_bye();
   return 0;
 }

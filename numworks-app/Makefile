@@ -38,6 +38,9 @@ src = $(addprefix src/,\
   ui.c \
   uart.c \
   link.c \
+  net.c \
+  claude_msg.c \
+  setup.c \
 )
 
 # Shared protocol/target headers live one level up.
@@ -76,6 +79,20 @@ CFLAGS += -fwhole-program
 CFLAGS += -fvisibility=internal
 LDFLAGS += -flinker-output=nolto-rel
 endif
+
+# stamp-setup.txt (Wi-Fi networks, certificates) goes into the app; the script
+# touches the header only when it changes.
+ifeq ($(filter clean,$(MAKECMDGOALS)),)
+SETUP_MADE := $(shell python3 tools/stamp_setup.py stamp-setup.txt src/stamp_setup.h 1>&2 || echo failed)
+ifneq ($(SETUP_MADE),)
+$(error fix stamp-setup.txt first)
+endif
+endif
+# setup.o is small: always rebuilt, as the header may have gone.
+.PHONY: FORCE
+FORCE:
+$(BUILD_DIR)/src/setup.o: FORCE
+$(call object_for,$(src)): $(wildcard src/*.h ../shared/*.h)
 
 .PHONY: build
 build: $(BUILD_DIR)/app.nwa

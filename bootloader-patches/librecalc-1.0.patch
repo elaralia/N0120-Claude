@@ -101,11 +101,32 @@ index 5accd96..531bc28 100644
  #[cfg(target_arch = "arm")]
  pub unsafe fn jump(stack: u32, reset: u32, vectors: Option<u32>) -> ! {
      unsafe {
+diff --git a/bootloader/src/dfu.rs b/bootloader/src/dfu.rs
+index 30bbd4e..c47b63c 100644
+--- a/bootloader/src/dfu.rs
++++ b/bootloader/src/dfu.rs
+@@ -112,7 +112,7 @@ impl DFUMemIO for Flash {
+     }
+ }
+ 
+-fn usb_device<'a>(
++pub fn usb_device<'a>(
+     allocator: &'a UsbBusAllocator<UsbBus>,
+     serial: &'a [u8; 16],
+ ) -> UsbDevice<'a, UsbBus> {
 diff --git a/bootloader/src/main.rs b/bootloader/src/main.rs
-index 93c7acc..2c5131e 100644
+index e129f6b..a0354f9 100644
 --- a/bootloader/src/main.rs
 +++ b/bootloader/src/main.rs
-@@ -20,7 +20,8 @@ use embedded_sprites_macro::include_png_as_rgb565;
+@@ -6,6 +6,7 @@
+ mod boot;
+ mod dfu;
+ mod epsilon_compat;
++mod recovery;
+ 
+ use core::{fmt::Write, ptr::read_volatile};
+ use cortex_m_rt::entry;
+@@ -20,7 +21,8 @@ use embedded_sprites_macro::include_png_as_rgb565;
  use n0120_hardware::{
      Backlight, Console, Display, EXTERNAL_FLASH_END, EXTERNAL_FLASH_START, Key, Led, STOCK_CPU_MHZ,
      battery_is_charging, battery_percentage, battery_voltage, initialize_battery,
@@ -115,17 +136,120 @@ index 93c7acc..2c5131e 100644
  };
  use stm32h7::stm32h725::{DBGMCU, FLASH};
  
-@@ -69,6 +70,10 @@ fn main() -> ! {
-         .modify(|_, w| w.gpioaen().enabled().gpiocen().enabled());
-     let _ = rcc.ahb4enr().read().bits();
+@@ -72,12 +74,14 @@ fn main() -> ! {
+     initialize_keyboard();
+     if Key::Six.is_pressed(read_keyboard()) {
+         Led::new().set_color(Rgb565::BLUE);
+-        const ROM: u32 = 0x1FF0_9800;
+-        let stack = unsafe { read_volatile(ROM as *const u32) };
+-        let reset = unsafe { read_volatile((ROM + 4) as *const u32) };
+-        unsafe { boot::jump(stack, reset, Some(ROM)) };
++        // N0120-Claude: LibreCalc's own recovery DFU; see recovery.rs.
++        recovery::run();
+     }
  
 +    // N0120-Claude: write-protect the bootloader sectors (option bytes), every boot, so
 +    // an Epsilon or ROM DFU update can't overwrite LibreCalc. Recovery DFU lifts it.
 +    let _ = protect_bootloader_sectors();
 +
-     initialize_keyboard();
-     if Key::Six.is_pressed(read_keyboard()) {
-         Led::new().set_color(Rgb565::BLUE);
+     initialize_system(STOCK_CPU_MHZ);
+     let mut backlight = Backlight::new(0);
+     let mut display = Display::new();
+diff --git a/bootloader/src/recovery.rs b/bootloader/src/recovery.rs
+new file mode 100644
+index 0000000..a3678d7
+--- /dev/null
++++ b/bootloader/src/recovery.rs
+@@ -0,0 +1,89 @@
++// SPDX-License-Identifier: GPL-3.0-only
++//! N0120-Claude: recovery DFU (hold 6 at reset), as LibreCalc 1.0.0-rc had it.
++//!
++//! LibreCalc 1.0.1 starts the STM32's ROM DFU instead. The ROM can't update a bootloader that
++//! is write-protected (`protect_bootloader_sectors`), refuses at read-out protection level 1,
++//! and erases the factory metadata page. This writes internal flash only: `unlock()` lifts the
++//! write protection first and `erase_internal_flash` keeps the metadata.
++
++use n0120_hardware::{
++    INTERNAL_FLASH_END, INTERNAL_FLASH_START, erase_internal_flash, initialize_usb,
++    program_internal_flash, serial_number,
++};
++use usbd_dfu::{DFUClass, DFUManifestationError, DFUMemError, DFUMemIO};
++
++const TRANSFER_SIZE: usize = 1024;
++
++struct Flash {
++    buffer: [u8; TRANSFER_SIZE],
++    stored: usize,
++}
++
++fn internal_range(address: u32, length: usize) -> Result<(), DFUMemError> {
++    let end = address
++        .checked_add(length as u32)
++        .ok_or(DFUMemError::Address)?;
++    ((INTERNAL_FLASH_START..INTERNAL_FLASH_END).contains(&address) && end <= INTERNAL_FLASH_END)
++        .then_some(())
++        .ok_or(DFUMemError::Address)
++}
++
++impl DFUMemIO for Flash {
++    const INITIAL_ADDRESS_POINTER: u32 = INTERNAL_FLASH_START;
++    const MEM_INFO_STRING: &'static str = "@Flash/0x08000000/04*128Kg";
++    const TRANSFER_SIZE: u16 = TRANSFER_SIZE as u16;
++    const PROGRAM_TIME_MS: u32 = 5;
++    const ERASE_TIME_MS: u32 = 200;
++    const FULL_ERASE_TIME_MS: u32 = 200;
++
++    fn read(&mut self, address: u32, length: usize) -> Result<&[u8], DFUMemError> {
++        internal_range(address, length)?;
++        Ok(unsafe { core::slice::from_raw_parts(address as *const u8, length) })
++    }
++
++    fn store_write_buffer(&mut self, data: &[u8]) -> Result<(), ()> {
++        self.buffer.get_mut(..data.len()).ok_or(())?.copy_from_slice(data);
++        self.stored = data.len();
++        Ok(())
++    }
++
++    fn program(&mut self, address: u32, length: usize) -> Result<(), DFUMemError> {
++        if length != self.stored || length == 0 {
++            return Err(DFUMemError::Write);
++        }
++        internal_range(address, length)?;
++        program_internal_flash(address, &self.buffer[..length]).map_err(|_| DFUMemError::Prog)?;
++        self.stored = 0;
++        Ok(())
++    }
++
++    fn erase(&mut self, address: u32) -> Result<(), DFUMemError> {
++        internal_range(address, 1)?;
++        erase_internal_flash(address).map_err(|_| DFUMemError::Erase)
++    }
++
++    fn erase_all(&mut self) -> Result<(), DFUMemError> {
++        Err(DFUMemError::Erase)
++    }
++
++    fn manifestation(&mut self) -> Result<(), DFUManifestationError> {
++        Ok(())
++    }
++}
++
++pub fn run() -> ! {
++    let memory = cortex_m::singleton!(: [u32; 1024] = [0; 1024]).unwrap();
++    let allocator = initialize_usb(64_000_000, memory);
++    let mut class = DFUClass::new(
++        &allocator,
++        Flash {
++            buffer: [0; TRANSFER_SIZE],
++            stored: 0,
++        },
++    );
++    let serial = serial_number();
++    let mut device = crate::dfu::usb_device(&allocator, &serial);
++    loop {
++        device.poll(&mut [&mut class]);
++    }
++}
 diff --git a/hardware/src/flash.rs b/hardware/src/flash.rs
 index 805f3c5..47c8b4b 100644
 --- a/hardware/src/flash.rs

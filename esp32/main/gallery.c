@@ -1,6 +1,6 @@
 /* gallery.c — gallery.h on the Stamp-S3Bat: photos in a flash partition.
  *
- * Storage: the "photos" partition (partitions.csv, 6 MB) is a ring of entries,
+ * Storage: the "photos" partition (partitions.csv, 4.1 MB) is a ring of entries,
  * each starting on a 4 KB sector:
  *
  *   entry_hdr (32 bytes) | thumbnail JPEG | photo JPEG | padding to a sector
@@ -35,7 +35,7 @@
 
 #define SECTOR        4096u
 #define HDR_MAGIC     0x3148504Eu          /* "NPH1" */
-#define MAX_ENTRIES   768u                 /* 6 MB / 8 KB: more than will fit */
+#define MAX_ENTRIES   768u                 /* 8 KB each: more than will fit */
 #define JPEG_MAX      (1024u * 1024u)      /* same cap as the camera's hold buffer */
 #define THUMB_W       96u
 #define THUMB_H       72u
@@ -95,7 +95,7 @@ static uint32_t hdr_crc(const entry_hdr *h) {
 static uint32_t round_sectors(uint32_t n) { return (n + SECTOR - 1u) & ~(SECTOR - 1u); }
 
 static void index_insert(const entry *e) {
-  if (g_n == MAX_ENTRIES) {          /* cannot happen with 6 MB; drop the oldest */
+  if (g_n == MAX_ENTRIES) {          /* cannot happen with 4.1 MB; drop the oldest */
     memmove(&g_e[0], &g_e[1], (g_n - 1) * sizeof(entry));
     g_n--;
   }

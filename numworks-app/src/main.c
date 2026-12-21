@@ -21,6 +21,9 @@
 #include "ui.h"
 #include "uart.h"
 #include "link.h"
+#include "net.h"
+#include "claude_msg.h"
+#include "setup.h"
 #include "target_n0120.h"
 
 /* Required EADK app metadata. */
@@ -28,7 +31,7 @@ const char eadk_app_name[]      __attribute__((section(".rodata.eadk_app_name"))
 const uint32_t eadk_api_level   __attribute__((section(".rodata.eadk_api_level"))) = 0;
 
 /* ---- persistent-ish app state (RAM only; the bridge stores credentials) ---- */
-static char g_model[48] = "claude-sonnet-5-5";
+static char g_model[48] = "claude-sonnet-5-6";
 static uint8_t g_mode = CLM_SOLVE;   /* ClaudeLinkMode */
 static char g_console_store[8192];
 
@@ -156,8 +159,6 @@ static bool wake_bridge(bool *woke) {
   return false;
 }
 
-static void push_defaults(void);
-
 /* After a wake the bridge rejoins its saved Wi-Fi network, which takes a few
  * seconds; a request sent before that fails. Wait while it is connecting.
  * False only if the user pressed Back. */
@@ -168,7 +169,7 @@ static bool wait_for_wifi(bool woke) {
     if (st.phase == CLW_CONNECTED) return true;
     if (st.phase != CLW_CONNECTING) {
       /* Nothing saved on the bridge (or it failed): send defaults.h's, if any. */
-      if (woke) push_defaults();
+      if (woke) setup_push();
       return true;
     }
     splash("Bridge joining Wi-Fi...", "Back to cancel", UI_FG);
@@ -201,6 +202,11 @@ static void show_status(void) {
   } else {
     row = ui_para(row, "No answer from bridge.", UI_ACCENT);
   }
+  if (link_build()) {
+    char line[UI_MAX_COLS + 1];
+    snprintf(line, sizeof(line), "Stamp build %lu (%s)", (unsigned long)link_build(), link_variant());
+    row = ui_para(row, line, UI_FG);
+  }
   snprintf(g_console_store, sizeof(g_console_store), "Model: %s", g_model);
   ui_para(row + 1, g_console_store, UI_DIM);
   ui_text(0, UI_ROWS - 1, "Any key to return", UI_DIM, UI_BG);
@@ -225,7 +231,7 @@ static bool scan_cb(uint8_t ty, const uint8_t *p, uint16_t len, void *cx) {
   return true;
 }
 
-static void wifi_setup(void) {
+static void wifi_join(void) {
   if (!wake_bridge(NULL)) return;
   splash("Scanning for networks...", "This can take a few seconds", UI_FG);
   link_send(CLT_WIFI_SCAN, NULL, 0);
@@ -284,6 +290,157 @@ static void wifi_setup(void) {
   }
   splash("Still connecting...", "Check Status later.", UI_DIM);
   int32_t t = 2500; eadk_event_get(&t);
+}
+
+/* ---------------- saved networks and certificates ---------------- */
+
+/* A list kept on the bridge, one item a line; OK on one offers to remove it. */
+static void saved_list(const char *title, const char *none, uint8_t list_msg,
+                       uint8_t delete_msg, bool by_name) {
+  static char text[1500];
+  const char *items[16];
+  for (;;) {
+    net_reply r;
+    net_text(list_msg, NULL, 0, text, sizeof(text), &r);
+    int n = 0;
+    for (char *l = strtok(text, "\n"); l && n < 16; l = strtok(NULL, "\n")) {
+      char *tab = strchr(l, '\t');
+      if (tab) *tab = ' ';
+      items[n++] = l;
+    }
+    if (!r.ok || n == 0) {
+      splash(r.ok ? none : "Could not read the list.", r.ok ? NULL : r.errmsg, UI_FG);
+      int32_t t = 5000; eadk_event_get(&t);
+      return;
+    }
+    int sel = ui_menu(title, items, n);
+    if (sel < 0) return;
+    static const char *const yes_no[] = { "Keep", "Remove" };
+    if (ui_menu(items[sel], yes_no, 2) != 1) continue;
+    uint8_t index = (uint8_t)sel;
+    bool ok = by_name ? net_call(delete_msg, items[sel], (uint16_t)strlen(items[sel]), 4000, &r)
+                      : net_call(delete_msg, &index, 1, 4000, &r);
+    splash(ok ? "Removed." : "Could not remove it.", ok ? NULL : r.errmsg, ok ? UI_FG : UI_ACCENT);
+    int32_t t = 1500; eadk_event_get(&t);
+  }
+}
+
+static void wifi_setup(void) {
+  if (!wake_bridge(NULL)) return;
+  if (!(link_features() & CLF_SETUP)) { wifi_join(); return; }
+  static const char *const items[] = { "Join a network", "Saved networks", "Certificates" };
+  int sel = ui_menu("Wi-Fi", items, 3);
+  if (sel < 0 || !wake_bridge(NULL)) return;
+  if (sel == 0) wifi_join();
+  else if (sel == 1) saved_list("Saved networks", "No saved networks.", CLT_WIFI_SAVED, CLT_WIFI_FORGET, true);
+  else saved_list("Certificates",
+                  "No added certificates. To add one, put it in stamp-setup.txt "
+                  "and install this app again (see the README).",
+                  CLT_CERT_LIST, CLT_CERT_DELETE, false);
+}
+
+/* ---------------- the Stamp's own firmware ---------------- */
+#ifndef DEFAULT_UPDATE_URL
+#define DEFAULT_UPDATE_URL "https://raw.githubusercontent.com/elaralia/N0120-Claude/" \
+                           "claude/nice-tesla-4q9eqt/flash/stamp-s3/ota.json"
+#endif
+
+typedef struct { ClaudeLinkOtaInfo info; bool got, ok, done; char err[96]; } ota_ctx;
+
+static bool ota_cb(uint8_t ty, const uint8_t *p, uint16_t len, void *cx) {
+  ota_ctx *c = cx;
+  if (ty == CLT_OTA_INFO && len >= sizeof(c->info)) {
+    memcpy(&c->info, p, sizeof(c->info));
+    c->got = true;
+    if (c->done) return false;           /* only checking */
+    char line[32];
+    snprintf(line, sizeof(line), "%lu%%   ",
+             (unsigned long)(c->info.size ? 100u * (uint64_t)c->info.done / c->info.size : 0));
+    ui_text(1, UI_ROWS - 2, line, UI_FG, UI_BG);
+    return true;
+  }
+  if (ty == CLT_RESULT) { c->ok = true; return false; }
+  if (ty == CLT_ERR) {
+    ClaudeLinkErr er;
+    memset(&er, 0, sizeof(er));
+    memcpy(&er, p, len < sizeof(er) ? len : sizeof(er));
+    snprintf(c->err, sizeof(c->err), "%.95s", er.msg);
+    return false;
+  }
+  return true;
+}
+
+/* After a restart: a word from us is what confirms an update. */
+static void wait_restart(const char *what) {
+  splash(what, "The Stamp is restarting...", UI_FG);
+  eadk_timing_msleep(2500);
+  bool back = false;
+  for (int i = 0; i < 25 && !back; i++) back = link_handshake(1000);
+  char line[UI_MAX_COLS + 1];
+  snprintf(line, sizeof(line), "Now running build %lu.", (unsigned long)link_build());
+  splash(back ? line : "The Stamp has not come back yet.",
+         back ? NULL : "An update that does not start is undone by itself; try "
+                       "Reconnect bridge in five minutes.", back ? UI_FG : UI_ACCENT);
+  int32_t t = 4000; eadk_event_get(&t);
+}
+
+static void stamp_firmware(void) {
+  bool woke;
+  if (!wake_bridge(&woke)) return;
+  if (!(link_features() & CLF_OTA)) {
+    splash("This Stamp firmware is too old.", "Flash the current one with a cable once; "
+           "after that it updates over Wi-Fi.", UI_ACCENT);
+    int32_t t = 6000; eadk_event_get(&t);
+    return;
+  }
+  static const char *const items[] = { "Check for an update", "Previous version", "Restart" };
+  char title[32];
+  snprintf(title, sizeof(title), "Stamp build %lu", (unsigned long)link_build());
+  int sel = ui_menu(title, items, 3);
+  if (sel < 0 || !wake_bridge(&woke)) return;
+  net_reply r;
+  if (sel > 0) {
+    uint8_t how = sel == 1 ? CLR_PREVIOUS : CLR_AGAIN;
+    if (net_call(CLT_RESTART, &how, 1, 5000, &r)) { wait_restart(items[sel]); return; }
+    splash("Not possible.", r.errmsg, UI_ACCENT);
+    int32_t t = 4000; eadk_event_get(&t);
+    return;
+  }
+  if (!wait_for_wifi(woke)) return;
+  splash("Checking...", NULL, UI_FG);
+  static ota_ctx c;
+  memset(&c, 0, sizeof(c));
+  c.done = true;
+  link_send(CLT_OTA_CHECK, DEFAULT_UPDATE_URL, sizeof(DEFAULT_UPDATE_URL) - 1);
+  link_pump(ota_cb, &c, 40000);
+  char line[80];
+  if (!c.got || c.info.available <= c.info.running) {
+    snprintf(line, sizeof(line), "Build %lu is the newest.", (unsigned long)c.info.running);
+    splash(c.got ? line : "Could not check.", c.got ? NULL : c.err, c.got ? UI_FG : UI_ACCENT);
+    int32_t t = 4000; eadk_event_get(&t);
+    return;
+  }
+  snprintf(line, sizeof(line), "Build %lu is available (%lu KB).",
+           (unsigned long)c.info.available, (unsigned long)(c.info.size / 1024u));
+  splash(line, "EXE: install  Back: not now", UI_FG);
+  for (;;) {
+    int32_t t = 60000;
+    eadk_event_t e = eadk_event_get(&t);
+    if (e == eadk_event_exe || e == eadk_event_ok) break;
+    if (e == eadk_event_back || t <= 0) return;
+  }
+  if (!wake_bridge(&woke) || !wait_for_wifi(woke)) return;
+  if (woke) {                            /* it forgot what it had found */
+    link_send(CLT_OTA_CHECK, DEFAULT_UPDATE_URL, sizeof(DEFAULT_UPDATE_URL) - 1);
+    link_pump(ota_cb, &c, 40000);
+  }
+  splash("Updating the Stamp...", "Keep this app open.", UI_FG);
+  memset(&c, 0, sizeof(c));
+  link_send(CLT_OTA_START, NULL, 0);
+  link_pump(ota_cb, &c, 60000);
+  if (c.ok) { wait_restart("Installed."); return; }
+  splash("The update failed.", c.err[0] ? c.err : "No answer. The old version is still there.", UI_ACCENT);
+  int32_t t = 6000; eadk_event_get(&t);
 }
 
 /* ---------------- API key ---------------- */
@@ -462,14 +619,19 @@ static void handoff_feed(ask_ctx *a, const char *p, size_t len) {
   }
 }
 
+static void ask_text(const char *p, size_t len, void *cx) {
+  ask_ctx *a = cx;
+  ui_console_append(a->con, p, len);
+  if (a->calc) handoff_feed(a, p, len);
+}
+
 static bool ask_cb(uint8_t ty, const uint8_t *p, uint16_t len, void *cx) {
   ask_ctx *a = cx;
   if (ty == CLT_STREAM) {
     /* No render here: a full redraw outlasts the 16-byte RX FIFO and drops
      * later frames (often the final RESULT). The backlight is off during the
      * request anyway; the whole reply is drawn once it completes. */
-    ui_console_append(a->con, (const char *)p, len);
-    if (a->calc) handoff_feed(a, (const char *)p, len);
+    ask_text((const char *)p, len, a);
     return true;
   }
   if (ty == CLT_LOG) {
@@ -606,11 +768,13 @@ static void take_photo_screen(void) {
     memset(&req, 0, sizeof(req));
     req.want_autofocus = 1;          /* ignored by fixed-focus sensors */
     g_photo_attached = false;        /* a new capture replaces the held image */
+    link_fast_begin(12);             /* 12 ms: time to draw each piece */
     link_send(CLT_CAM_CAPTURE, &req, sizeof(req));
 
     static cam_ctx c;
     memset(&c, 0, sizeof(c));
     link_pump(cam_cb, &c, 15000);    /* idle timeout; every frame resets it */
+    link_fast_end();
 
     if (!c.done || c.error || !c.got_info) {
       splash("Photo failed.", c.done ? c.errmsg : "No answer from bridge.", UI_ACCENT);
@@ -703,7 +867,7 @@ static void pick_mode(void) {
 }
 
 static void ask_claude(void) {
-  static char prompt[512] = {0};
+  static char prompt[1024] = {0};
   char title[48];
 #ifdef CAMERA
   snprintf(title, sizeof(title), g_photo_attached ? "%s [photo]" : "%s",
@@ -735,21 +899,23 @@ static void ask_claude(void) {
   req.attach_image = g_photo_attached ? 1 : 0;
 #endif
 
-  uint8_t payload[sizeof(req) + 512];
-  memcpy(payload, &req, sizeof(req));
-  memcpy(payload + sizeof(req), prompt, plen);
-  uint16_t total = (uint16_t)(sizeof(req) + plen);
-  if (total > CLAUDE_LINK_MAX_PAYLOAD) {
-    /* Trim the prompt to fit one frame. A production build would chunk it. */
-    plen = CLAUDE_LINK_MAX_PAYLOAD - sizeof(req);
-    req.prompt_len = (uint16_t)plen;
-    memcpy(payload, &req, sizeof(req));
-    total = (uint16_t)(sizeof(req) + plen);
-  }
-
   bool woke;
   if (!wake_bridge(&woke)) return;
   if (!wait_for_wifi(woke)) return;
+
+  /* A bridge that takes web requests gets the whole API request written here
+   * (claude_msg.c); an older one builds it itself from this one frame, which
+   * holds a shorter question. */
+  const bool own = net_available();
+  if (!own && plen > CLAUDE_LINK_MAX_PAYLOAD - sizeof(req))
+    plen = CLAUDE_LINK_MAX_PAYLOAD - sizeof(req);
+  uint8_t payload[CLAUDE_LINK_MAX_PAYLOAD];
+  req.prompt_len = (uint16_t)plen;
+  const uint16_t total = own ? 0 : (uint16_t)(sizeof(req) + plen);
+  if (!own) {
+    memcpy(payload, &req, sizeof(req));
+    memcpy(payload + sizeof(req), prompt, plen);
+  }
 
   ui_console_init(&g_con, g_console_store, sizeof(g_console_store));
 #ifdef CAMERA
@@ -760,7 +926,7 @@ static void ask_claude(void) {
   ui_console_append(&g_con, "\n\n", 2);
   ui_console_render(&g_con, "Claude");
 
-  if (!link_send(CLT_API_REQUEST, payload, total)) {
+  if (!own && !link_send(CLT_API_REQUEST, payload, total)) {
     ui_console_append(&g_con, "[request too large]\n", 20);
     ui_console_render(&g_con, "Claude");
   } else {
@@ -784,7 +950,18 @@ static void ask_claude(void) {
     eadk_backlight_set_brightness(0);
     /* Idle budget, reset by each stream chunk inside link_pump; Python runs
      * between chunks in Online CAS mode. */
-    link_pump(ask_cb, &a, (g_mode == CLM_CAS || fable) ? 200000 : 60000);
+    if (own) {
+      net_reply r;
+      claude_ask(g_model, g_mode, prompt, plen, req.attach_image != 0, ask_text, &a, &r);
+      a.done = true;
+      a.error = !r.ok;
+      a.errcode = r.err;
+      memcpy(a.errmsg, r.errmsg, sizeof(a.errmsg));
+      const char *why = claude_stop_note(r.stop);
+      if (why) ui_console_append(&g_con, why, strlen(why));
+    } else {
+      link_pump(ask_cb, &a, (g_mode == CLM_CAS || fable) ? 200000 : 60000);
+    }
     eadk_backlight_set_brightness(saved_brightness);
 #ifdef CAMERA
     /* The photo went with this request (the bridge drops it on success), or the
@@ -836,8 +1013,8 @@ static void ask_claude(void) {
 /* ---------------- model picker ---------------- */
 static void pick_model(void) {
   static const char *const models[] = {
-    "claude-sonnet-5-5",
-    "claude-opus-5-5",
+    "claude-sonnet-5-6",
+    "claude-opus-5-6",
     "claude-fable-5-2",
     "claude-haiku-5-5",
     "custom...",
@@ -853,60 +1030,86 @@ static void pick_model(void) {
   }
 }
 
-/* ============================ built-in defaults ============================ */
-#if __has_include("defaults.h")
-#include "defaults.h"
-#endif
+/* ============================ web page ============================ */
 
-/* Send the locally configured API key and Wi-Fi network to the bridge. */
-static void push_defaults(void) {
-#ifdef DEFAULT_API_KEY
-  {
-    const char *key = DEFAULT_API_KEY;
-    size_t n = strlen(key);
-    if (n > CLAUDE_LINK_MAX_PAYLOAD) n = CLAUDE_LINK_MAX_PAYLOAD;
-    splash("Sending API key...", NULL, UI_FG);
-    link_send(CLT_API_KEY_SET, key, (uint16_t)n);
-    terminal_ctx kc = { false, false };
-    link_pump(terminal_cb, &kc, 2500);
-    splash(kc.ok ? "API key stored." : "API key: no confirmation.", NULL,
-           kc.ok ? UI_FG : UI_ACCENT);
-    int32_t t = 800; eadk_event_get(&t);
-  }
-#endif
-#ifdef DEFAULT_WIFI_SSID
-  {
-    ClaudeLinkWifiState st;
-    if (wifi_query(&st, 1500) && st.phase == CLW_CONNECTED) return;
-
-    ClaudeLinkWifiConnect cc;
-    memset(&cc, 0, sizeof(cc));
-    strncpy(cc.ssid, DEFAULT_WIFI_SSID, sizeof(cc.ssid) - 1);
-    strncpy(cc.psk, DEFAULT_WIFI_PSK, sizeof(cc.psk) - 1);
-    splash("Joining Wi-Fi...", cc.ssid, UI_FG);
-    link_send(CLT_WIFI_CONNECT, &cc, sizeof(cc));
-    for (int i = 0; i < 20; i++) {
-      if (wifi_query(&st, 1500)) {
-        if (st.phase == CLW_CONNECTED) {
-          char line[UI_MAX_COLS + 1];
-          snprintf(line, sizeof(line), "Connected: %u.%u.%u.%u",
-                   st.ip[0], st.ip[1], st.ip[2], st.ip[3]);
-          splash("Wi-Fi connected!", line, UI_FG);
-          int32_t t = 1500; eadk_event_get(&t);
-          return;
-        }
-        if (st.phase == CLW_FAILED) {
-          splash("Wi-Fi failed.", "Check SSID/password in defaults.h", UI_ACCENT);
-          int32_t t = 2500; eadk_event_get(&t);
-          return;
-        }
-      }
-      eadk_timing_msleep(500);
+/* HTML to readable text, in place: tags, scripts and styles go, common
+ * entities become characters. */
+static size_t html_text(char *s, size_t n) {
+  static const struct { const char *name; char c; } ents[] = {
+    { "&amp;", '&' }, { "&lt;", '<' }, { "&gt;", '>' }, { "&quot;", '"' }, { "&#39;", '\'' }, { "&nbsp;", ' ' },
+  };
+  size_t w = 0;
+  for (size_t i = 0; i < n;) {
+    if (s[i] == '<') {
+      const char *end = strncmp(s + i, "<script", 7) == 0 ? "</script>"
+                      : strncmp(s + i, "<style", 6) == 0 ? "</style>"
+                      : strncmp(s + i, "<!--", 4) == 0 ? "-->" : ">";
+      const char *e = strstr(s + i, end);
+      const bool line = strncmp(s + i, "</p", 3) == 0 || strncmp(s + i, "<br", 3) == 0 ||
+                        strncmp(s + i, "</h", 3) == 0 || strncmp(s + i, "</li", 4) == 0 ||
+                        strncmp(s + i, "</div", 5) == 0 || strncmp(s + i, "</t", 3) == 0;
+      if (!e) break;
+      i = (size_t)(e - s) + strlen(end);
+      if (line && w && s[w - 1] != '\n') s[w++] = '\n';
+      continue;
     }
-    splash("Still joining Wi-Fi...", "Check Status later.", UI_DIM);
-    int32_t t = 1500; eadk_event_get(&t);
+    char c = s[i];
+    size_t used = 1;
+    for (size_t k = 0; c == '&' && k < sizeof(ents) / sizeof(ents[0]); k++)
+      if (strncmp(s + i, ents[k].name, strlen(ents[k].name)) == 0) { c = ents[k].c; used = strlen(ents[k].name); }
+    i += used;
+    if (isspace((unsigned char)c)) {
+      if (w && !isspace((unsigned char)s[w - 1])) s[w++] = ' ';
+    } else {
+      s[w++] = c;
+    }
   }
-#endif
+  s[w] = 0;
+  return w;
+}
+
+static void web_page(void) {
+  static char url[200] = "https://";
+  static char page[16384];
+  if (!ui_input_line("Web address", url, sizeof(url), false)) return;
+  bool woke;
+  if (!wake_bridge(&woke)) return;
+  if (!net_available()) {
+    splash("This Stamp firmware is too old.", "It can't open web addresses.", UI_ACCENT);
+    int32_t t = 4000; eadk_event_get(&t);
+    return;
+  }
+  if (!wait_for_wifi(woke)) return;
+  splash("Loading...", "Hold Back to cancel", UI_FG);
+  net_request q = { .url = url, .sink = CLW_SINK_HOLD, .timeout_s = 20 };
+  net_reply r;
+  ui_console_init(&g_con, g_console_store, sizeof(g_console_store));
+  char head[120];
+  if (!net_send(&q, NULL, NULL, &r)) {
+    snprintf(head, sizeof(head), "[error] %s\n", r.errmsg);
+    ui_console_append(&g_con, head, strlen(head));
+  } else {
+    size_t n = net_read(0, page, sizeof(page) - 1);
+    page[n] = 0;
+    if (strstr(r.type, "html")) n = html_text(page, n);
+    if (r.status != 200) {
+      snprintf(head, sizeof(head), "[status %u]\n", r.status);
+      ui_console_append(&g_con, head, strlen(head));
+    }
+    if (n > sizeof(g_console_store) - 200) n = sizeof(g_console_store) - 200;
+    ui_console_append(&g_con, page, n);
+    if (n == 0 || r.total > sizeof(page) - 1) {
+      snprintf(head, sizeof(head), "\n[%lu bytes, %s]\n", (unsigned long)r.total, r.type);
+      ui_console_append(&g_con, head, strlen(head));
+    }
+  }
+  g_con.follow = false;                  /* read from the top */
+  g_con.top_line = 0;
+  for (;;) {
+    ui_console_render(&g_con, "Web");
+    int32_t t = 60000;
+    if (!ui_console_handle(&g_con, eadk_event_get(&t))) break;
+  }
 }
 
 /* ============================ bridge log ============================ */
@@ -1086,13 +1289,13 @@ int main(int argc, char *argv[]) {
 #ifdef CAMERA
     M_PHOTO,
 #endif
-    M_MODE, M_WIFI, M_KEY, M_MODEL, M_STATUS, M_TEXT, M_LOG, M_DIAG, M_QUIT, M_COUNT
+    M_MODE, M_WIFI, M_KEY, M_MODEL, M_WEB, M_STAMP, M_STATUS, M_TEXT, M_LOG, M_DIAG, M_QUIT, M_COUNT
   };
   /* Connect straight away; the menu still offers Reconnect if this fails
    * or is cancelled with Back. */
   if (connect_bridge(false, 25)) {   /* ~40 s: covers a Stamp in timer sleep */
     g_connected = true;
-    push_defaults();
+    setup_push();
   } else {
     splash("Bridge not answering.", "Use Connect bridge to retry.", UI_ACCENT);
     int32_t t = 1500; eadk_event_get(&t);
@@ -1110,6 +1313,8 @@ int main(int argc, char *argv[]) {
     menu[M_WIFI]   = "Wi-Fi setup";
     menu[M_KEY]    = "Set API key";
     menu[M_MODEL]  = "Choose model";
+    menu[M_WEB]    = "Open web address";
+    menu[M_STAMP]  = "Stamp firmware";
     menu[M_STATUS] = "Status";
     menu[M_TEXT]   = ui_scale() == 2 ? "Text size: big" : "Text size: normal";
     menu[M_LOG]    = "Bridge log";
@@ -1129,7 +1334,7 @@ int main(int argc, char *argv[]) {
           g_connected = true;
           splash("Bridge connected!", NULL, UI_FG);
           int32_t t = 1200; eadk_event_get(&t);
-          push_defaults();
+          setup_push();
         }
         break;
       case M_ASK:    ask_claude();  break;
@@ -1140,11 +1345,14 @@ int main(int argc, char *argv[]) {
       case M_WIFI:   wifi_setup();  break;
       case M_KEY:    set_api_key(); break;
       case M_MODEL:  pick_model();  break;
+      case M_WEB:    web_page();    break;
+      case M_STAMP:  stamp_firmware(); break;
       case M_STATUS: show_status(); break;
       case M_TEXT:   ui_set_scale(ui_scale() == 2 ? 1 : 2); break;
       case M_LOG:    show_bridge_log(); break;
       case M_DIAG:   uart_diag();   break;
       case M_QUIT: case -1:
+        if (g_connected) link_bye();
         ui_clear();
         return 0;
     }

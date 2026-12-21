@@ -5,9 +5,8 @@ your next question so Claude can see it.
 
 > **Default: the Stamp-S3Bat's Cam3660.** It's always built into the Stamp
 > firmware. The app includes the camera screen by default (`make CAMERA=0`
-> removes it). Photos are 1600×1200 JPEG, and the camera has fixed focus, so
-> hold the page 20–30 cm away. Details, including how the pixel clock is
-> taken from XCLK, are in
+> removes it). Photos are 2048×1536 JPEG, and the camera has fixed focus, so
+> hold the page 20–30 cm away. Details, including the pixel clock, are in
 > [esp32-stamp.md](esp32-stamp.md#the-camera). The rest of this page
 > describes the **Pico + ArduCAM Mega** option. The flow on the calculator
 > and the errors are the same for both.

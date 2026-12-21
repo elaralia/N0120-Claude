@@ -66,10 +66,11 @@ plugging in USB-C to enter download mode. Then write the partition table
 and the app image, which keeps the saved key and Wi-Fi:
 
 ```bash
-esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash 0x8000 flash/stamp-s3/partition-table.bin 0x10000 flash/stamp-s3/claude_esp32_1wire.bin
+cd flash/stamp-s3
+esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 --after watchdog_reset write_flash 0x0 bootloader.bin 0x8000 partition-table.bin 0x10000 claude_esp32_1wire.bin 0x1F0000 ota_data_initial.bin
 ```
 
-For a fresh board, use `claude_esp32_1wire_merged.bin` at `0x0` instead.
+After that it updates over Wi-Fi, from **Stamp firmware** in the Claude app.
 Unplug and replug without G0 so it boots.
 
 To build it yourself:
@@ -114,4 +115,4 @@ sends.
   on the dead PB6 pin. There's no software workaround for that. Flash the
   normal bootloader back.
 - **To go back to two wires:** flash `flash/librecalc-bootloader.dfu` and
-  `flash/stamp-s3/claude_esp32.bin`, then rewire G8 to the TX pad.
+  `flash/stamp-s3/claude_esp32_2wire.bin`, then rewire G8 to the TX pad.

@@ -2,8 +2,8 @@
 
 A NumWorks N0120 app for browsing the photos saved on the Claude bridge
 (Stamp-S3Bat + Cam3660). Every photo taken with **Take photo** in the Claude
-app is kept on the Stamp, in a 6 MB area of its flash: about 65 photos at
-1600×1200. When it's full, the oldest photos make room for new ones.
+app is kept on the Stamp, in a 4.1 MB area of its flash: about 45 photos at
+2048×1536. When it's full, the oldest photos make room for new ones.
 
 *Tested in the Epsilon simulator against the Stamp's gallery and rendering
 code built for the host. Not yet tested on the hardware.*
@@ -35,7 +35,7 @@ first.
 
 ## How it works
 
-The calculator can't hold a 1600×1200 photo, and raw pixels are slow on the
+The calculator can't hold a 2048×1536 photo, and raw pixels are slow on the
 link (a full screen is 150 KB, about 13 s at 115200 baud). So the Stamp does
 the work:
 

@@ -105,8 +105,8 @@ raw image fails at about 96 %.
 
 ## LibreCalc 1.0
 
-`librecalc-1.0.patch` ports these changes to LibreCalc's `v1.0.0-rc` tag
-(`00ea3a0`); `boot-1.0.rs` is the patched `boot.rs`. Built images are in
+`librecalc-1.0.patch` ports these changes to LibreCalc's `v1.0.1` tag
+(`6ff7f7f`); `boot-1.0.rs` is the patched `boot.rs`. Built images are in
 `../flash/librecalc-1.0/`, and [docs/librecalc-1.0.md](../docs/librecalc-1.0.md)
 has the install steps for LibreCalc in slot A with Epsilon in slot B.
 
@@ -117,14 +117,16 @@ has the install steps for LibreCalc in slot A with Epsilon in slot B.
 | 3. Bounded USB waits | Ported (`hardware/src/usb.rs`). |
 | 4. OCTOSPI reinit | Not needed: 1.0's `initialize_system` aborts and re-enables OCTOSPI itself. |
 | 5, 5a, 5b. UART and MPU bridge | Ported as `claude_bridge()` in `boot.rs`, called only for Epsilon, after the stock USB setup. It also turns on the GPIOB clock. |
-| 6. Write protection | Ported (`protect_bootloader_sectors`, at every start and before the jump). Both DFU modes can still update the bootloader: 1.0's `unlock()` lifts it first. |
+| 6. Write protection | Ported (`protect_bootloader_sectors`, at every start and before the jump). |
+| Recovery DFU (new file `recovery.rs`) | LibreCalc 1.0.1 starts the STM32's ROM DFU when **6** is held. The ROM can't write to protected sectors, so with item 6 the bootloader could never be updated again. It also refuses at RDP level 1 and erases the factory metadata page. The patch keeps LibreCalc's own recovery DFU from before (internal flash only; `unlock()` lifts the protection first, and the metadata is kept). The **DFU** menu item writes external flash only, as in 1.0.1. |
 
 Build:
 
 ```bash
 git clone https://github.com/NumCrack/LibreCalc && cd LibreCalc
-git checkout v1.0.0-rc
+git checkout v1.0.1
 git apply /path/to/N0120-Claude/bootloader-patches/librecalc-1.0.patch
 N0120_SINGLE_WIRE=1 make bootloader   # or plain `make bootloader` for two wires
-make kernel                           # LibreCalc itself, for slot A
+make kernel                           # LibreCalc itself, for slot A: keep the patch
+                                      # applied, or it treats Epsilon 25 in slot B as free space
 ```

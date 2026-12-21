@@ -2,7 +2,7 @@
  *
  * Every photo the camera takes is saved here as well as held for the next
  * Claude request. Only the Stamp-S3Bat build has one (esp32/main/gallery.c,
- * WITH_GALLERY=1): it uses a 6 MB flash partition, newest photos first, and
+ * WITH_GALLERY=1): it uses a 4.1 MB flash partition, newest photos first, and
  * reuses the oldest photos' space when it is full.
  *
  * Ids increase with every photo saved, so a larger id is a newer photo. */

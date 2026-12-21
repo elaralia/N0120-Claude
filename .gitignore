@@ -1,5 +1,7 @@
 # Local credentials baked into the calculator app
 numworks-app/src/defaults.h
+numworks-app/stamp-setup.txt
+numworks-app/src/stamp_setup.h
 
 # Build outputs
 numworks-app/output/

@@ -11,13 +11,16 @@ keep LibreCalc in slot A and our Epsilon in slot B and start either one.
 
 | File | What it is | Where it writes |
 |---|---|---|
-| `flash/librecalc-1.0/librecalc-bootloader-1wire.dfu` | LibreCalc 1.0 bootloader with the N0120-Claude patch, single-wire build | internal flash `0x08000000`, call table `0x0807FC00` |
+| `flash/librecalc-1.0/librecalc-bootloader-1wire.dfu` | LibreCalc 1.0.1 bootloader with the N0120-Claude patch, single-wire build | internal flash `0x08000000`, call table `0x0807FC00` |
 | `flash/librecalc-1.0/librecalc-bootloader.dfu` | the same, two-wire build | the same |
-| `flash/librecalc-1.0/librecalc-firmware.dfu` | stock LibreCalc 1.0 (kernel, UI, built-in apps) | slot A only, `0x90000000`–`0x901A6BEC` |
+| `flash/librecalc-1.0/librecalc-firmware.dfu` | LibreCalc 1.0.1 (kernel, UI, built-in apps), with the patch that makes it recognise Epsilon 25 | slot A only, `0x90000000`–`0x9017DB7C` |
 | `flash/epsilon/epsilon-userland-B.dfu` | our Epsilon userland for slot B | `0x90420000`… and slot B's settings sector |
 
-LibreCalc is built from its `v1.0.0-rc` tag (`00ea3a0`), the 1.0 release
-candidate. The bootloader patch is `bootloader-patches/librecalc-1.0.patch`
+LibreCalc is built from its `v1.0.1` tag (`6ff7f7f`, 21 December 2026). Use
+our firmware image rather than LibreCalc's own: stock LibreCalc doesn't
+recognise Epsilon 25 (it looks for a newer header), so it lists slot B as
+free space and would install its apps over Epsilon. With the patch it says
+"Slot B: erases Epsilon" there. The patch is `bootloader-patches/librecalc-1.0.patch`
 (see [CHANGES.md](../bootloader-patches/CHANGES.md#librecalc-10)).
 
 Slot B keeps the **official Epsilon 25.2.0 kernel** at `0x90400000`, which

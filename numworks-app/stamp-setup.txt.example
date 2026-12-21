@@ -1,0 +1,31 @@
+# Settings for the Stamp, sent through the calculator's own USB port.
+#
+# 1. Copy this file to stamp-setup.txt (git ignores it) and fill it in.
+# 2. Plug in the CALCULATOR and run:  make SINGLE_WIRE=1 run
+# 3. Open the Claude app. It passes the settings to the Stamp once; the Stamp
+#    keeps them, and joins whichever of its networks is in reach.
+#
+# To change something later, edit stamp-setup.txt and repeat 2 and 3.
+# Lines starting with # are ignored. The app file then contains these
+# passwords: don't share app.nwa.
+
+# Up to 4 networks, the preferred one first. No password line, or an empty
+# one, means an open network.
+wifi: Home Network
+password: my password
+
+#wifi: Phone hotspot
+#password: another password
+
+# Only if it is not in src/defaults.h already.
+#api key: sk-ant-...
+
+# Extra certificates to trust, such as the one a school network asks you to
+# install: a PEM or DER file, or the text pasted in below. The Stamp then
+# trusts these and the usual public ones; removing a line here removes the
+# certificate too. Whoever owns the certificate can read what the Stamp sends
+# through their network, your API key included.
+#certificate: ~/Downloads/school-ca.crt
+#-----BEGIN CERTIFICATE-----
+#...
+#-----END CERTIFICATE-----
