@@ -484,6 +484,9 @@ void bridge_dispatch(uint8_t type, const uint8_t *payload, uint16_t len, void *u
     }
 
     case CLT_WIFI_FORGET:
+#if WITH_EXT
+      if (len && bridge_ext_dispatch(type, payload, len)) break;   /* only one */
+#endif
       wifi_forget();
       break;
 

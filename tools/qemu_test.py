@@ -365,8 +365,15 @@ def t_certs(q, a, b):
         more += open(d + "/c", "rb").read()
     check("no room" in err(b_.cert_add, more)[0] and b_.certs() == [], "nine at once refused, none half kept", b_.certs())
     b_.cfg("setup_id", -5)
-    b_.wifi_save("Name", "password")
     check(b_.cfg("setup_id") == (-5, False), "setup id")
+    for n in ("A", "B", "C", "D", "E", "C"):
+        b_.wifi_save(n, "password" + n)
+    check(b_.networks() == ["C", "E", "D", "B"], "four networks kept, the last one first", b_.networks())
+    b_.wifi_forget("E")
+    check(b_.networks() == ["C", "D", "B"], "one forgotten", b_.networks())
+    check(err(b_.wifi_forget, "E")[0] == "that network is not saved", "not saved")
+    b_.send("WIFI_FORGET")
+    check(b_.networks() == [], "all forgotten")
     x.stop()
 
 

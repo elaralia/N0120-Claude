@@ -37,6 +37,9 @@ int wifi_connect(const char *ssid, const char *psk, uint32_t timeout_ms);
  * (Stamp only.) */
 void wifi_save(const char *ssid, const char *psk);
 
+/* Forget one saved network; false if it was not saved. (Stamp only.) */
+bool wifi_forget_one(const char *ssid);
+
 /* Drop the retained credentials and deauth (best effort). */
 void wifi_forget(void);
 

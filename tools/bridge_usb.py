@@ -12,6 +12,8 @@ calculator's battery) and run, for example:
     bridge_usb.py cfg idle_s [VALUE]        read or change a setting
     bridge_usb.py update [URL]              update over Wi-Fi from ota.json
     bridge_usb.py wifi NAME                 save a network (asks for its password)
+    bridge_usb.py networks                  the saved ones
+    bridge_usb.py forget NAME
     bridge_usb.py certs                     certificates added to the built-in ones
     bridge_usb.py cert-add FILE ...         trust these too (PEM or DER)
     bridge_usb.py cert-delete NUMBER|all
@@ -236,6 +238,12 @@ class Bridge:
     def wifi_save(self, ssid, password):
         self.call("WIFI_SAVE", struct.pack("<33s64s", ssid.encode(), password.encode()), 5)
 
+    def networks(self):
+        return self.join(self.call("WIFI_SAVED", quiet=5)).decode("utf-8", "replace").splitlines()
+
+    def wifi_forget(self, ssid):
+        self.call("WIFI_FORGET", ssid.encode(), 5)
+
     def cert_add(self, data):
         """Add the certificates of a PEM or DER file; returns how many are kept."""
         for off in range(0, len(data), 500):
@@ -330,6 +338,10 @@ def main():
     elif a.command == "wifi":
         import getpass
         b.wifi_save(a.args[0], getpass.getpass("Password (empty for an open network): "))
+    elif a.command == "networks":
+        print("\n".join(b.networks()) or "none")
+    elif a.command == "forget":
+        b.wifi_forget(a.args[0])
     elif a.command == "cert-add":
         for f in a.args:
             print(f, "added;", b.cert_add(open(f, "rb").read()), "kept")

@@ -271,6 +271,23 @@ void wifi_save(const char *ssid, const char *psk) {
   rejoin();
 }
 
+bool wifi_forget_one(const char *ssid) {
+  if (!store_forget_wifi(ssid)) return false;
+  if (!g_ready) return true;
+  if (strcmp(g_ssid, ssid) == 0) {
+    g_auto = false;
+    g_phase = CLW_IDLE;
+    esp_wifi_disconnect();
+    g_ssid[0] = '\0';
+    memset(g_ip, 0, sizeof(g_ip));
+    rejoin();                          /* another saved one, if any */
+    return true;
+  }
+  load_networks();
+  for (int i = 0; i < g_net_count; i++) if (strcmp(g_nets[i].ssid, g_ssid) == 0) g_net = i;
+  return true;
+}
+
 void wifi_forget(void) {
   g_auto = false;
   g_net_count = 0;

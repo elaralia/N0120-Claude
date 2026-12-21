@@ -163,6 +163,10 @@ typedef enum {
   CLT_WIFI_SAVE    = 0x65, /* payload: ClaudeLinkWifiConnect: keep this network
                             * even if it is out of reach now, and try it first.
                             * -> CLT_RESULT at once; ask CLT_WIFI_STATUS */
+  CLT_WIFI_SAVED   = 0x66, /* -> CLT_WEB_BODY* (saved names, one a line, the first
+                            * tried first), CLT_RESULT with their number.
+                            * CLT_WIFI_FORGET with a name as its payload then
+                            * forgets that one: -> CLT_RESULT or CLT_ERR */
 } ClaudeLinkType;
 
 /* Error codes carried in ClaudeLinkErr.code. */

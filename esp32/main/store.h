@@ -21,6 +21,7 @@ void store_set_api_key(const char *key);
 bool store_get_wifi(int i, char *ssid, size_t ssid_cap, char *psk, size_t psk_cap);
 void store_set_wifi(const char *ssid, const char *psk);
 void store_clear_wifi(void);
+bool store_forget_wifi(const char *ssid);     /* false: not saved */
 
 /* Settings the calculator can change (CLT_CFG_SET; the keys are listed in
  * claude_link.h). Unknown keys are refused. */

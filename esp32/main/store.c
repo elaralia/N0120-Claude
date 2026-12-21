@@ -43,7 +43,7 @@ static void set_str(const char *key, const char *val) {
 bool store_get_api_key(char *out, size_t cap) { return get_str("api_key", out, cap); }
 void store_set_api_key(const char *key) { set_str("api_key", (key && key[0]) ? key : NULL); }
 
-/* Networks, the latest first: ssid/psk, ssid1/psk1, ... */
+/* Networks, the first tried first: ssid/psk, ssid1/psk1, ... */
 static void wifi_keys(int i, char ks[8], char kp[8]) {
   if (i) { snprintf(ks, 8, "ssid%d", i % 10); snprintf(kp, 8, "psk%d", i % 10); }
   else { strcpy(ks, "ssid"); strcpy(kp, "psk"); }
@@ -54,8 +54,29 @@ bool store_get_wifi(int i, char *ssid, size_t sc, char *psk, size_t pc) {
   if (i < 0 || i >= STORE_NETWORKS) return false;
   wifi_keys(i, ks, kp);
   if (!get_str(ks, ssid, sc)) return false;
-  if (!get_str(kp, psk, pc) && pc) psk[0] = '\0';   /* open network */
+  if (pc && !get_str(kp, psk, pc)) psk[0] = '\0';   /* open network */
   return true;
+}
+
+static void put_wifi(int i, const char *ssid, const char *psk) {
+  char ks[8], kp[8];
+  wifi_keys(i, ks, kp);
+  set_str(ks, ssid);
+  set_str(kp, psk);
+}
+
+bool store_forget_wifi(const char *ssid) {
+  char s[33], p[65];
+  bool found = false;
+  int n = 0;
+  for (int i = 0; i < STORE_NETWORKS; i++) {
+    if (!store_get_wifi(i, s, sizeof(s), p, sizeof(p))) continue;
+    if (strcmp(s, ssid) == 0) { found = true; continue; }
+    if (n != i) put_wifi(n, s, p);
+    n++;
+  }
+  for (; n < STORE_NETWORKS; n++) put_wifi(n, NULL, NULL);
+  return found;
 }
 
 void store_set_wifi(const char *ssid, const char *psk) {
@@ -70,23 +91,12 @@ void store_set_wifi(const char *ssid, const char *psk) {
     n++;
   }
   /* The new one, then the others in their order; the oldest falls out. */
-  set_str("ssid", ssid);
-  set_str("psk", psk);
-  for (int i = 1; i < STORE_NETWORKS; i++) {
-    char ks[8], kp[8];
-    wifi_keys(i, ks, kp);
-    set_str(ks, i <= n ? s[i - 1] : NULL);
-    set_str(kp, i <= n ? p[i - 1] : NULL);
-  }
+  put_wifi(0, ssid, psk);
+  for (int i = 1; i < STORE_NETWORKS; i++) put_wifi(i, i <= n ? s[i - 1] : NULL, i <= n ? p[i - 1] : NULL);
 }
 
 void store_clear_wifi(void) {
-  for (int i = 0; i < STORE_NETWORKS; i++) {
-    char ks[8], kp[8];
-    wifi_keys(i, ks, kp);
-    set_str(ks, NULL);
-    set_str(kp, NULL);
-  }
+  for (int i = 0; i < STORE_NETWORKS; i++) put_wifi(i, NULL, NULL);
 }
 
 #else
@@ -95,6 +105,7 @@ void store_set_api_key(const char *key) { (void)key; }
 bool store_get_wifi(int i, char *s, size_t sc, char *p, size_t pc) { (void)i; (void)s; (void)sc; (void)p; (void)pc; return false; }
 void store_set_wifi(const char *s, const char *p) { (void)s; (void)p; }
 void store_clear_wifi(void) {}
+bool store_forget_wifi(const char *s) { (void)s; return false; }
 #endif
 
 /* ---- settings ---- */

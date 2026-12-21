@@ -105,7 +105,8 @@ static bool starts_with(const char *s, const char *prefix) {
 static bool takes_fallbacks(const char *model) {
   return starts_with(model, "claude-fable-5") ||
          starts_with(model, "claude-opus-5") ||
-         starts_with(model, "claude-sonnet-5-5");
+         starts_with(model, "claude-sonnet-5-5") ||
+         starts_with(model, "claude-sonnet-5-6");
 }
 
 /* Claude Fable always thinks first and can take minutes on a hard question. */
@@ -118,7 +119,7 @@ static int request_once(claude_request *r, bool fallbacks);
 int claude_api_request(claude_request *r) {
   if (!claude_api_have_key()) { r->error = CLE_NO_API_KEY; return -1; }
   if (!r->prompt || r->prompt_len == 0) { r->error = CLE_BAD_REQUEST; return -1; }
-  const char *model = r->model ? r->model : "claude-sonnet-5-5";
+  const char *model = r->model ? r->model : "claude-sonnet-5-6";
   bool fallbacks = takes_fallbacks(model);
   int rc = request_once(r, fallbacks);
   /* Refused outright (400) before any text: try once more without the
@@ -141,7 +142,7 @@ static int request_once(claude_request *r, bool fallbacks) {
   if (maxtok > CLAUDE_API_MAX_TOKENS_CEIL) maxtok = CLAUDE_API_MAX_TOKENS_CEIL;
 
   claude_body_params bp = {
-    .model = r->model ? r->model : "claude-sonnet-5-5",
+    .model = r->model ? r->model : "claude-sonnet-5-6",
     .max_tokens = maxtok,
     .stream = r->stream,
     .system = r->system,

@@ -51,6 +51,30 @@ bool bridge_ext_dispatch(uint8_t type, const uint8_t *p, uint16_t len) {
     case CLT_CERT_LIST:   certs_list(); return true;
     case CLT_CERT_DELETE: certs_delete(p, len); return true;
 
+    case CLT_WIFI_SAVED: {
+      uint8_t out[4 + STORE_NETWORKS * 34] = {0};
+      char ssid[33];
+      unsigned n = 0;
+      size_t k = 4;
+      for (int i = 0; i < STORE_NETWORKS; i++) {
+        if (!store_get_wifi(i, ssid, sizeof(ssid), NULL, 0)) continue;
+        k += (size_t)snprintf((char *)out + k, sizeof(out) - k, "%s\n", ssid);
+        n++;
+      }
+      if (n) link_send(CLT_WEB_BODY, out, (uint16_t)k);
+      bridge_send_result(n, 0, 0);
+      return true;
+    }
+
+    case CLT_WIFI_FORGET: {
+      char ssid[33] = "";
+      if (len == 0) return false;                    /* all of them: bridge.c */
+      memcpy(ssid, p, len < sizeof(ssid) ? len : sizeof(ssid) - 1u);
+      if (wifi_forget_one(ssid)) bridge_send_result(0, 0, 0);
+      else bridge_send_err(CLE_BAD_REQUEST, 0, "that network is not saved");
+      return true;
+    }
+
     case CLT_WIFI_SAVE: {
       ClaudeLinkWifiConnect c;
       if (len < sizeof(c)) { bridge_send_err(CLE_BAD_REQUEST, 0, "short Wi-Fi settings"); return true; }
