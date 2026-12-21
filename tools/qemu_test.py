@@ -7,7 +7,8 @@ over Wi-Fi, rollback and crash handling. See docs/esp32-stamp.md.
 BUILD_A and BUILD_B are build folders of the BRIDGE_QEMU variant with
 different build numbers; CERT_DIR holds srv.pem and srv.key, signed by the CA
 the build trusts. Runs a DNS server (port 53) and an HTTPS server (443) on
-127.0.0.1, so it needs root.
+127.0.0.1, so it needs root. The certs group makes a second, unknown CA
+with openssl; its server is private.test.
 """
 import hashlib
 import http.server
@@ -302,6 +303,73 @@ def t_web(q, a, b):
     x.stop()
 
 
+def private_ca(d):
+    """Two CAs of our own, and a server certificate for private.test."""
+    def ssl_(*a):
+        subprocess.run(["openssl", *a], check=True, capture_output=True, cwd=d)
+    for n in ("one", "two"):
+        ssl_("req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "3000", "-subj", f"/O=Test/CN=Private CA {n}",
+             "-keyout", n + ".key", "-out", n + ".pem")
+    ssl_("req", "-newkey", "rsa:2048", "-nodes", "-subj", "/CN=private.test", "-keyout", "p.key", "-out", "p.csr")
+    open(d + "/ext", "w").write("subjectAltName=DNS:private.test")
+    ssl_("x509", "-req", "-in", "p.csr", "-CA", "one.pem", "-CAkey", "one.key", "-CAcreateserial", "-days", "3000",
+         "-extfile", "ext", "-out", "p.pem")
+    ssl_("x509", "-in", "one.pem", "-outform", "DER", "-out", "one.der")
+
+
+def t_certs(q, a, b):
+    d = tempfile.mkdtemp(prefix="stamp-ca-")
+    private_ca(d)
+    ctx2 = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx2.load_cert_chain(d + "/p.pem", d + "/p.key")
+
+    def sni(sock, name, _):
+        if name in ("private.test", "wrong.test"):
+            sock.context = ctx2
+    CTX.sni_callback = sni
+    one, two = (open(f"{d}/{n}.pem", "rb").read() for n in ("one", "two"))
+    der = open(d + "/one.der", "rb").read()
+    no = "could not reach the server"
+
+    x = Board(q, a, "certs").start()
+    check(x.up()["features"] & 64, "hello")
+    b_ = x.b
+    get = lambda host="private.test": err(b_.web, f"https://{host}/json")[0]
+    check(b_.certs() == [], "none at first")
+    check(get() == no, "private server refused")
+    check(b_.cert_add(two) == 1 and get() == no, "another CA does not help")
+    check(b_.cert_add(b"# school\n" + one) == 2, "PEM added")
+    check([c[0] for c in b_.certs()] == ["Private CA two", "Private CA one"], "listed", b_.certs())
+    check(get() == "no error", "private server accepted", get())
+    check(get("wrong.test") == no, "its name is still checked")
+    check(get("ota.test") == "no error", "public server still accepted")
+    ota["/fw/private.json"] = manifest(b, 99)
+    check(err(b_.ota_check, "https://private.test/fw/private.json")[0] != "no error", "not trusted for updates")
+    check(b_.cert_add(one) == 2 and b_.cert_add(der) == 2, "the same one again is not kept twice")
+    check("not a certificate" in err(b_.cert_add, b"hello" * 300)[0], "nonsense refused")
+    check(err(b_.cert_add, one[:700])[0] != "no error", "half a certificate refused")
+    b_.restart()
+    x.wait_log("ready", 30, 2)
+    x.up()
+    check(get() == "no error" and len(b_.certs()) == 2, "kept after a restart")
+    b_.cert_delete(1)
+    check(get() == no and len(b_.certs()) == 1, "refused once deleted")
+    check(b_.cert_add(der) == 2 and get() == "no error", "DER added")
+    b_.cert_delete()
+    check(get() == no and b_.certs() == [], "all deleted")
+    check(err(b_.cert_delete, 3)[0] == "no such certificate", "deleting a missing one")
+    more = b""
+    for i in range(9):
+        subprocess.run(["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes",
+                        "-days", "99", "-subj", f"/CN=Many {i}", "-keyout", d + "/k", "-out", d + "/c"], check=True, capture_output=True)
+        more += open(d + "/c", "rb").read()
+    check("no room" in err(b_.cert_add, more)[0] and b_.certs() == [], "nine at once refused, none half kept", b_.certs())
+    b_.cfg("setup_id", -5)
+    b_.wifi_save("Name", "password")
+    check(b_.cfg("setup_id") == (-5, False), "setup id")
+    x.stop()
+
+
 def manifest(build_dir, number, sha=None, size=None):
     img = open(build_dir + "/claude_esp32.bin", "rb").read()
     ota["/fw/claude.bin"] = img
@@ -423,7 +491,7 @@ def build_no(d):
 
 
 def main():
-    global ONLINE
+    global ONLINE, CTX
     q, a, b, certs = sys.argv[1:5]
     import re
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "shared", "claude_link.h"), encoding="utf-8").read()
@@ -431,13 +499,13 @@ def main():
     names = re.findall(r"^\s*(CLW_\w+)", names, re.M)
     ONLINE = names.index("CLW_CONNECTED")
     threading.Thread(target=dns_server, daemon=True).start()
-    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx = CTX = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx.load_cert_chain(certs + "/srv.pem", certs + "/srv.key")
     http.server.ThreadingHTTPServer.handle_error = lambda *a: None
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 443), H)
     srv.socket = ctx.wrap_socket(srv.socket, server_side=True, do_handshake_on_connect=False)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    groups = sys.argv[5:] or ["web", "ota", "rollback", "crash", "speed"]
+    groups = sys.argv[5:] or ["web", "certs", "ota", "rollback", "crash", "speed"]
 
     def run(g):
         try:

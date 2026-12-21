@@ -11,6 +11,10 @@ calculator's battery) and run, for example:
     bridge_usb.py get https://xkcd.com/info.0.json --json title num
     bridge_usb.py cfg idle_s [VALUE]        read or change a setting
     bridge_usb.py update [URL]              update over Wi-Fi from ota.json
+    bridge_usb.py wifi NAME                 save a network (asks for its password)
+    bridge_usb.py certs                     certificates added to the built-in ones
+    bridge_usb.py cert-add FILE ...         trust these too (PEM or DER)
+    bridge_usb.py cert-delete NUMBER|all
     bridge_usb.py previous                  go back to the firmware before
     bridge_usb.py download                  USB download mode, for esptool
 
@@ -229,6 +233,22 @@ class Bridge:
         _, default, v = struct.unpack("<15sBi", p)
         return v, bool(default)
 
+    def wifi_save(self, ssid, password):
+        self.call("WIFI_SAVE", struct.pack("<33s64s", ssid.encode(), password.encode()), 5)
+
+    def cert_add(self, data):
+        """Add the certificates of a PEM or DER file; returns how many are kept."""
+        for off in range(0, len(data), 500):
+            got = self.call("CERT_PUT", struct.pack("<HH", off, len(data)) + data[off:off + 500], 5)
+        return struct.unpack_from("<I", got[-1][1])[0]
+
+    def certs(self):
+        text = self.join(self.call("CERT_LIST", quiet=5)).decode("utf-8", "replace")
+        return [tuple(line.split("\t")) for line in text.splitlines()]
+
+    def cert_delete(self, index=0xFF):
+        self.call("CERT_DELETE", bytes([index]), 5)
+
     def ota_check(self, url):
         p = self.call("OTA_CHECK", url.encode(), 40, end=("OTA_INFO",))[-1][1]
         return struct.unpack("<IIII", p)      # running, available, size, done
@@ -307,6 +327,17 @@ def main():
         b.close()
         b, h = wait_back(a.port)
         print("now running build", h["build"])
+    elif a.command == "wifi":
+        import getpass
+        b.wifi_save(a.args[0], getpass.getpass("Password (empty for an open network): "))
+    elif a.command == "cert-add":
+        for f in a.args:
+            print(f, "added;", b.cert_add(open(f, "rb").read()), "kept")
+    elif a.command == "certs":
+        for i, (name, until) in enumerate(b.certs()):
+            print(f"{i}: {name}, valid until {until}")
+    elif a.command == "cert-delete":
+        b.cert_delete(0xFF if a.args[0] == "all" else int(a.args[0]))
     elif a.command == "previous":
         b.restart(1)
         b.close()

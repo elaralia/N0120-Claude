@@ -18,7 +18,7 @@
 
 #include <string.h>
 #include "esp_http_client.h"
-#include "esp_crt_bundle.h"
+#include "certs.h"
 #include "esp_timer.h"
 #include "esp_log.h"
 
@@ -158,7 +158,7 @@ static int request_once(claude_request *r, bool fallbacks) {
   esp_http_client_config_t cfg = {
     .url = API_URL,
     .method = HTTP_METHOD_POST,
-    .crt_bundle_attach = esp_crt_bundle_attach,
+    .crt_bundle_attach = certs_attach,
     .timeout_ms = UPLOAD_TIMEOUT_MS,
     .buffer_size = 2048,
     .buffer_size_tx = 2048,

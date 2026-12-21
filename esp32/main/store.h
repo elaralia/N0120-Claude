@@ -15,7 +15,10 @@ void store_init(void);
 bool store_get_api_key(char *out, size_t cap);
 void store_set_api_key(const char *key);
 
-bool store_get_wifi(char *ssid, size_t ssid_cap, char *psk, size_t psk_cap);
+/* Several networks are kept, number 0 is tried first. store_set_wifi() puts
+ * one in front; the oldest falls out. */
+#define STORE_NETWORKS 4
+bool store_get_wifi(int i, char *ssid, size_t ssid_cap, char *psk, size_t psk_cap);
 void store_set_wifi(const char *ssid, const char *psk);
 void store_clear_wifi(void);
 

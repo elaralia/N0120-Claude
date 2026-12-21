@@ -30,8 +30,16 @@ static int                g_retries;
 static bool               g_ready;
 static bool               g_hinted;     /* trying the remembered access point */
 
+/* The saved networks, in the order to try them. While g_auto is set, one that
+ * can't be joined is followed by the next. */
+static struct { char ssid[33], psk[65]; } g_nets[STORE_NETWORKS];
+static int           g_net_count, g_net, g_tried;
+static bool          g_auto;
+static volatile bool g_promote;         /* joined another than the first */
+
 static void remember_ap(void);
 static void forget_hint(void);
+static bool try_next_network(void);
 
 static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data) {
   (void)arg;
@@ -50,11 +58,13 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data) {
       esp_wifi_connect();
       return;
     }
-    if (!auth && g_retries++ < 5) {                 /* transient: keep trying */
+    /* Transient: keep trying, but not long where there is another to try. */
+    if (!auth && g_retries++ < (g_auto && g_net_count > 1 ? 1 : 5)) {
       g_phase = CLW_CONNECTING;
       esp_wifi_connect();
       return;
     }
+    if (try_next_network()) return;
     g_phase = CLW_FAILED;
     xEventGroupSetBits(g_ev, BIT_FAILED);
   } else if (base == IP_EVENT && (id == IP_EVENT_STA_GOT_IP || id == IP_EVENT_ETH_GOT_IP)) {
@@ -62,6 +72,8 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data) {
     uint32_t a = e->ip_info.ip.addr;               /* network order in memory */
     memcpy(g_ip, &a, 4);
     g_retries = 0;
+    g_tried = 0;
+    if (g_auto && g_net > 0) g_promote = true;
 #if CONFIG_BRIDGE_QEMU
     esp_netif_dns_info_t dns = { .ip.type = ESP_IPADDR_TYPE_V4 };
     dns.ip.u_addr.ip4.addr = ESP_IP4TOADDR(10, 0, 2, 2);   /* tools/qemu_test.py */
@@ -113,6 +125,49 @@ static int start_connect(const char *ssid, const char *psk) {
   return start_connect_hint(ssid, psk, false);
 }
 
+static void load_networks(void) {
+  g_net_count = 0;
+  for (int i = 0; i < STORE_NETWORKS; i++)
+    if (store_get_wifi(i, g_nets[g_net_count].ssid, sizeof(g_nets[0].ssid),
+                       g_nets[g_net_count].psk, sizeof(g_nets[0].psk))) g_net_count++;
+}
+
+/* Join the first saved network, or whichever of the others answers. */
+static void rejoin(void) {
+  g_auto = false;                      /* the handler keeps out meanwhile */
+  load_networks();
+  g_net = g_tried = 0;
+  /* After a sleep the calculator is most likely where it was. */
+  for (int i = 0; i < g_net_count; i++)
+    if (s_last_ap.channel && strcmp(s_last_ap.ssid, g_nets[i].ssid) == 0) g_net = i;
+  if (g_net_count == 0) return;
+  ESP_LOGI(TAG, "joining saved network \"%s\" (%d saved)", g_nets[g_net].ssid, g_net_count);
+  g_auto = true;
+  start_connect_hint(g_nets[g_net].ssid, g_nets[g_net].psk, true);
+}
+
+/* From the event handler, when the current network can't be joined. */
+static bool try_next_network(void) {
+  if (!g_auto || ++g_tried >= g_net_count) { g_tried = 0; return false; }
+  g_net = (g_net + 1) % g_net_count;
+  ESP_LOGI(TAG, "trying saved network \"%s\"", g_nets[g_net].ssid);
+  start_connect(g_nets[g_net].ssid, g_nets[g_net].psk);
+  return true;
+}
+
+/* From the main loop: the network that worked is tried first next time. */
+static void promote(void) {
+  if (!g_promote) return;
+  g_promote = false;
+  const int i = g_net;
+  char ssid[33], psk[65];
+  strcpy(ssid, g_nets[i].ssid);
+  strcpy(psk, g_nets[i].psk);
+  store_set_wifi(ssid, psk);
+  load_networks();
+  g_net = 0;
+}
+
 #if CONFIG_BRIDGE_QEMU
 #include "esp_eth.h"
 #include "esp_eth_mac_openeth.h"
@@ -153,11 +208,7 @@ int wifi_init(void) {
   esp_wifi_set_ps(WIFI_PS_MIN_MODEM);   /* modem sleep between beacons */
   g_ready = true;
 
-  char ssid[33], psk[65];
-  if (store_get_wifi(ssid, sizeof(ssid), psk, sizeof(psk))) {
-    ESP_LOGI(TAG, "rejoining saved network \"%s\"", ssid);
-    start_connect_hint(ssid, psk, true);
-  }
+  rejoin();
   return 0;
 }
 
@@ -198,18 +249,31 @@ int wifi_scan(wifi_ap_cb cb, void *user, uint32_t timeout_ms) {
 int wifi_connect(const char *ssid, const char *psk, uint32_t timeout_ms) {
   if (!g_ready) return CLE_WIFI_DOWN;
   if (!ssid || ssid[0] == '\0') return CLE_BAD_REQUEST;
+  g_auto = false;                      /* this one or none */
   int rc = start_connect(ssid, psk);
   if (rc) return rc;
   EventBits_t b = xEventGroupWaitBits(g_ev, BIT_UP | BIT_FAILED, pdFALSE, pdFALSE,
                                       pdMS_TO_TICKS(timeout_ms));
   if (b & BIT_UP) {
     store_set_wifi(ssid, psk ? psk : "");
+    load_networks();
+    g_net = g_tried = 0;
+    g_auto = true;                     /* if it goes away, try the others */
     return 0;
   }
   return (b & BIT_FAILED) ? CLE_WIFI_AUTH : CLE_TIMEOUT;
 }
 
+void wifi_save(const char *ssid, const char *psk) {
+  store_set_wifi(ssid, psk);
+  if (!g_ready) return;                /* the emulator */
+  s_last_ap.channel = 0;               /* start with the new one */
+  rejoin();
+}
+
 void wifi_forget(void) {
+  g_auto = false;
+  g_net_count = 0;
   g_phase = CLW_IDLE;
   esp_wifi_disconnect();
   g_ssid[0] = '\0';
@@ -218,6 +282,7 @@ void wifi_forget(void) {
 }
 
 void wifi_status(wifi_status_t *out) {
+  promote();
   out->phase = g_phase;
   memcpy(out->ssid, g_ssid, sizeof(out->ssid));
   memcpy(out->ip, g_ip, sizeof(out->ip));

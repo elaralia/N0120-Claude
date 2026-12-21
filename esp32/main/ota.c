@@ -16,7 +16,8 @@
 
 #include "cJSON.h"
 #include "esp_app_desc.h"
-#include "esp_crt_bundle.h"
+#include "esp_crt_bundle.h"      /* not certs.h: an added certificate must not be
+                                * able to replace the firmware */
 #include "esp_heap_caps.h"
 #include "esp_http_client.h"
 #include "esp_log.h"

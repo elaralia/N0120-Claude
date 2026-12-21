@@ -32,6 +32,11 @@ int wifi_scan(wifi_ap_cb cb, void *user, uint32_t timeout_ms);
  * in RAM so wifi_status() can report the SSID. */
 int wifi_connect(const char *ssid, const char *psk, uint32_t timeout_ms);
 
+/* Keep this network, whether or not it is in reach, and start joining it
+ * without waiting. If it can't be joined the other saved ones are tried.
+ * (Stamp only.) */
+void wifi_save(const char *ssid, const char *psk);
+
 /* Drop the retained credentials and deauth (best effort). */
 void wifi_forget(void);
 

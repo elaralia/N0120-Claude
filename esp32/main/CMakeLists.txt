@@ -17,6 +17,7 @@ idf_component_register(
         ext.c               # ext.h: the Stamp's own calculator messages
         web.c               #   web requests written by the calculator
         ota.c               #   firmware updates over Wi-Fi
+        certs.c             #   certificates the user added
         store.c             # NVS for the API key / Wi-Fi credentials
         status_led.c        # WS2812 NeoPixel status indicator
         probe_usb.c         # USB probe mode: CMSIS-DAP v2 + CDC UART

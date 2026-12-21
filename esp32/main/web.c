@@ -19,6 +19,7 @@
 #include <strings.h>
 
 #include "cJSON.h"
+#include "certs.h"
 #include "esp_crt_bundle.h"
 #include "esp_heap_caps.h"
 #include "esp_http_client.h"
@@ -218,7 +219,7 @@ static esp_http_client_handle_t client_for(const char *url, const char *host) {
   if (g_client) { esp_http_client_cleanup(g_client); g_client = NULL; }
   esp_http_client_config_t cfg = {
     .url = url,
-    .crt_bundle_attach = esp_crt_bundle_attach,
+    .crt_bundle_attach = certs_attach,
     .timeout_ms = CONNECT_MS,
     .buffer_size = 4096,
     .buffer_size_tx = 4096,            /* URL and headers must fit */
@@ -230,6 +231,12 @@ static esp_http_client_handle_t client_for(const char *url, const char *host) {
   g_client = esp_http_client_init(&cfg);
   snprintf(g_client_host, sizeof(g_client_host), "%s", g_client ? host : "");
   return g_client;
+}
+
+/* The next request starts from scratch, certificate check included. */
+void web_forget(void) {
+  if (g_client) esp_http_client_cleanup(g_client);
+  g_client = NULL;
 }
 
 /* Apply the calculator's "Name: value" lines. After a redirect to another
@@ -668,6 +675,7 @@ static esp_err_t on_small(esp_http_client_event_t *ev) {
   return ESP_OK;
 }
 
+/* For the update manifest: added certificates (certs.c) do not count. */
 int web_get_small(const char *url, size_t max, uint8_t **out, size_t *len) {
   small d = { ps(max + 1), 0, max, false };
   if (!d.buf) return -1;

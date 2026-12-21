@@ -16,6 +16,7 @@ void web_read(const uint8_t *p, uint16_t len);
 void web_json(const uint8_t *p, uint16_t len);
 void web_image(void);
 void web_file(const uint8_t *p, uint16_t len);
+void web_forget(void);        /* drop the kept connection's TLS session */
 
 /* ota.c */
 void ota_check(const uint8_t *p, uint16_t len);

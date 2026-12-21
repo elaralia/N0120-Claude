@@ -1,6 +1,7 @@
 /* store.c — see store.h. */
 #include "store.h"
 
+#include <stdio.h>
 #include <string.h>
 #include "nvs_flash.h"
 #include "nvs.h"
@@ -42,18 +43,56 @@ static void set_str(const char *key, const char *val) {
 bool store_get_api_key(char *out, size_t cap) { return get_str("api_key", out, cap); }
 void store_set_api_key(const char *key) { set_str("api_key", (key && key[0]) ? key : NULL); }
 
-bool store_get_wifi(char *ssid, size_t sc, char *psk, size_t pc) {
-  if (!get_str("ssid", ssid, sc)) return false;
-  if (!get_str("psk", psk, pc) && pc) psk[0] = '\0';   /* open network */
+/* Networks, the latest first: ssid/psk, ssid1/psk1, ... */
+static void wifi_keys(int i, char ks[8], char kp[8]) {
+  if (i) { snprintf(ks, 8, "ssid%d", i % 10); snprintf(kp, 8, "psk%d", i % 10); }
+  else { strcpy(ks, "ssid"); strcpy(kp, "psk"); }
+}
+
+bool store_get_wifi(int i, char *ssid, size_t sc, char *psk, size_t pc) {
+  char ks[8], kp[8];
+  if (i < 0 || i >= STORE_NETWORKS) return false;
+  wifi_keys(i, ks, kp);
+  if (!get_str(ks, ssid, sc)) return false;
+  if (!get_str(kp, psk, pc) && pc) psk[0] = '\0';   /* open network */
   return true;
 }
-void store_set_wifi(const char *ssid, const char *psk) { set_str("ssid", ssid); set_str("psk", psk); }
-void store_clear_wifi(void) { set_str("ssid", NULL); set_str("psk", NULL); }
+
+void store_set_wifi(const char *ssid, const char *psk) {
+  char s[STORE_NETWORKS][33], p[STORE_NETWORKS][65];
+  int n = 0;
+  for (int i = 0; i < STORE_NETWORKS; i++) {
+    if (!store_get_wifi(i, s[n], sizeof(s[n]), p[n], sizeof(p[n]))) continue;
+    if (strcmp(s[n], ssid) == 0) {
+      if (i == 0 && strcmp(p[n], psk) == 0) return;   /* already first */
+      continue;
+    }
+    n++;
+  }
+  /* The new one, then the others in their order; the oldest falls out. */
+  set_str("ssid", ssid);
+  set_str("psk", psk);
+  for (int i = 1; i < STORE_NETWORKS; i++) {
+    char ks[8], kp[8];
+    wifi_keys(i, ks, kp);
+    set_str(ks, i <= n ? s[i - 1] : NULL);
+    set_str(kp, i <= n ? p[i - 1] : NULL);
+  }
+}
+
+void store_clear_wifi(void) {
+  for (int i = 0; i < STORE_NETWORKS; i++) {
+    char ks[8], kp[8];
+    wifi_keys(i, ks, kp);
+    set_str(ks, NULL);
+    set_str(kp, NULL);
+  }
+}
 
 #else
 bool store_get_api_key(char *out, size_t cap) { if (cap) out[0] = '\0'; return false; }
 void store_set_api_key(const char *key) { (void)key; }
-bool store_get_wifi(char *s, size_t sc, char *p, size_t pc) { (void)s; (void)sc; (void)p; (void)pc; return false; }
+bool store_get_wifi(int i, char *s, size_t sc, char *p, size_t pc) { (void)i; (void)s; (void)sc; (void)p; (void)pc; return false; }
 void store_set_wifi(const char *s, const char *p) { (void)s; (void)p; }
 void store_clear_wifi(void) {}
 #endif
@@ -78,6 +117,7 @@ static struct { const char *key; int32_t def, min, max, val; bool read, set; } g
   { .key = "cam_level",    .def = 0,                        .min = -5, .max = 5 },
   { .key = "cam_night",    .def = 0,                        .min = 0, .max = 1 },
   { .key = "cam_settle",   .def = 4,                        .min = 1, .max = 30 },
+  { .key = "setup_id",     .def = 0, .min = INT32_MIN, .max = INT32_MAX },
   { .key = "preview_be",   .def = BRIDGE_PREVIEW_RGB565_BE, .min = 0, .max = 1 },
 };
 #define N_CFG (sizeof(g_cfg) / sizeof(g_cfg[0]))

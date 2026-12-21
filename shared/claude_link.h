@@ -151,6 +151,18 @@ typedef enum {
   CLT_FILE_READ    = 0x61, /* payload: ClaudeLinkFileRead: the original JPEG of
                             * a saved photo. -> CLT_WEB_BODY*, CLT_RESULT with
                             * the photo's full size */
+
+  /* --- Networks and certificates (CLF_SETUP) --- */
+  CLT_CERT_PUT     = 0x62, /* payload: ClaudeLinkCertPut + bytes of a PEM or DER
+                            * file, in order. -> CLT_RESULT for each piece (the
+                            * last one's bytes = certificates kept) or CLT_ERR */
+  CLT_CERT_LIST    = 0x63, /* -> CLT_WEB_BODY* (lines: name, tab, valid until),
+                            * CLT_RESULT with their number */
+  CLT_CERT_DELETE  = 0x64, /* payload: uint8_t index, 0xFF = all.
+                            * -> CLT_RESULT or CLT_ERR */
+  CLT_WIFI_SAVE    = 0x65, /* payload: ClaudeLinkWifiConnect: keep this network
+                            * even if it is out of reach now, and try it first.
+                            * -> CLT_RESULT at once; ask CLT_WIFI_STATUS */
 } ClaudeLinkType;
 
 /* Error codes carried in ClaudeLinkErr.code. */
@@ -208,6 +220,13 @@ typedef struct CLT_PACKED {
 #define CLF_CONFIG  (1u << 3)
 #define CLF_SLEEP   (1u << 4)
 #define CLF_RESTART (1u << 5)    /* CLT_RESTART and CLT_FILE_READ */
+
+#define CLF_SETUP   (1u << 6)    /* CLT_CERT_*, CLT_WIFI_SAVE; several networks */
+
+typedef struct CLT_PACKED {
+  uint16_t offset;
+  uint16_t total;                /* size of the whole file, at most 20000 */
+} ClaudeLinkCertPut;
 
 /* CLT_RESTART: what to start. */
 #define CLR_AGAIN    0u          /* the same firmware */
@@ -486,6 +505,7 @@ typedef struct CLT_PACKED {
  * idle_s, photo_idle_s   seconds before deep sleep (normally / photo waiting)
  * pace_ms                gap after each picture frame at 115200 baud
  * cam_mirror, cam_flip   0/1
+ * setup_id               which stamp-setup.txt was applied last (its checksum)
  * vbat_mv, on_battery, collisions   readings, only for CFG_GET
  * cam_full               1: 2048x1536 photos, 0: 1600x1200 (more of them fit)
  * cam_quality            JPEG quality, lower is better (4-40)

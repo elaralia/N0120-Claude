@@ -16,7 +16,7 @@
 #include <string.h>
 
 #include "cJSON.h"
-#include "esp_crt_bundle.h"
+#include "certs.h"
 #include "esp_heap_caps.h"
 #include "esp_http_client.h"
 #include "esp_rom_caps.h"
@@ -95,7 +95,7 @@ static int http_get(const char *url, size_t max, uint8_t **out, size_t *len) {
   esp_http_client_config_t cfg = {
     .url = url,
     .method = HTTP_METHOD_GET,
-    .crt_bundle_attach = esp_crt_bundle_attach,
+    .crt_bundle_attach = certs_attach,
     .timeout_ms = 20000,
     .buffer_size = 4096,
     .event_handler = on_http,

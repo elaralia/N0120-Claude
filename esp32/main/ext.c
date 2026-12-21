@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "bridge_build.h"
+#include "certs.h"
 #include "claude_link.h"
 #include "esp_system.h"
 #include "link_uart.h"
@@ -13,6 +14,7 @@
 #include "store.h"
 #include "../../pico/src/bridge.h"
 #include "../../pico/src/link.h"
+#include "../../pico/src/wifi.h"
 
 void bridge_sleep_soon(uint16_t seconds);     /* main.c */
 
@@ -21,7 +23,8 @@ uint16_t bridge_ext_hello(ClaudeLinkHello base, uint8_t *out, size_t cap) {
   if (cap < sizeof(h)) return 0;
   memset(&h, 0, sizeof(h));
   h.base = base;
-  h.features = CLF_WEB | CLF_OTA | CLF_SPEED | CLF_CONFIG | CLF_SLEEP | CLF_RESTART;
+  h.features = CLF_WEB | CLF_OTA | CLF_SPEED | CLF_CONFIG | CLF_SLEEP | CLF_RESTART |
+               CLF_SETUP;
   h.build = BRIDGE_BUILD;
   strncpy(h.variant, BRIDGE_VARIANT, sizeof(h.variant) - 1);
   memcpy(out, &h, sizeof(h));
@@ -44,6 +47,21 @@ bool bridge_ext_dispatch(uint8_t type, const uint8_t *p, uint16_t len) {
     case CLT_FILE_READ: web_file(p, len); return true;
     case CLT_OTA_CHECK: ota_check(p, len); return true;
     case CLT_OTA_START: ota_start(); return true;
+    case CLT_CERT_PUT:    certs_put(p, len); return true;
+    case CLT_CERT_LIST:   certs_list(); return true;
+    case CLT_CERT_DELETE: certs_delete(p, len); return true;
+
+    case CLT_WIFI_SAVE: {
+      ClaudeLinkWifiConnect c;
+      if (len < sizeof(c)) { bridge_send_err(CLE_BAD_REQUEST, 0, "short Wi-Fi settings"); return true; }
+      memcpy(&c, p, sizeof(c));
+      c.ssid[sizeof(c.ssid) - 1] = 0;
+      c.psk[sizeof(c.psk) - 1] = 0;
+      if (!c.ssid[0]) { bridge_send_err(CLE_BAD_REQUEST, 0, "no network name"); return true; }
+      bridge_send_result(0, 0, 0);
+      wifi_save(c.ssid, c.psk);
+      return true;
+    }
 
     case CLT_LINK_SPEED: {
       ClaudeLinkSpeed s;
