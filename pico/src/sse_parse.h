@@ -28,7 +28,8 @@ typedef struct {
   uint32_t     chunk_remaining;    /* bytes left in current chunk */
   int          size_digits;        /* hex digits seen for the current size */
 
-  char         line[1200];         /* current SSE line assembly buffer */
+  char         line[8192];         /* current SSE line assembly buffer; the
+                                    * parser is too big for a stack */
   size_t       line_len;
   int          line_overflow;
 

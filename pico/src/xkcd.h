@@ -23,7 +23,11 @@ typedef struct {
  * 0 on success, else -1 (xkcd_error()). Needs Wi-Fi. */
 int xkcd_load(uint32_t num, void (*progress)(const char *line), xkcd_meta *meta);
 
-/* As gallery_render(), for the comic xkcd_load() holds. */
+/* Show a PNG or JPEG file instead of a comic. `file` must come from
+ * heap_caps_malloc() and is freed here either way. w, h: its size as held. */
+int xkcd_hold_image(uint8_t *file, size_t len, uint16_t *w, uint16_t *h);
+
+/* As gallery_render(), for the picture xkcd_load() or xkcd_hold_image() holds. */
 int xkcd_render(unsigned sx, unsigned sy, unsigned sw, unsigned sh,
                 unsigned out_w, unsigned out_h, unsigned quality,
                 const uint8_t **jpeg, size_t *len, uint16_t *img_w, uint16_t *img_h);

@@ -6,6 +6,7 @@
 #include "nvs.h"
 #include "esp_log.h"
 #include "sdkconfig.h"
+#include "bridge_config.h"
 
 static const char *TAG = "store";
 #define NS "bridge"
@@ -56,3 +57,60 @@ bool store_get_wifi(char *s, size_t sc, char *p, size_t pc) { (void)s; (void)sc;
 void store_set_wifi(const char *s, const char *p) { (void)s; (void)p; }
 void store_clear_wifi(void) {}
 #endif
+
+/* ---- settings ---- */
+#if CONFIG_BRIDGE_IDLE_SLEEP
+#define DEF_IDLE_S  CONFIG_BRIDGE_IDLE_SLEEP_S
+#define DEF_PHOTO_S CONFIG_BRIDGE_IDLE_SLEEP_PHOTO_S
+#else
+#define DEF_IDLE_S  60
+#define DEF_PHOTO_S 600
+#endif
+
+static struct { const char *key; int32_t def, min, max, val; bool read, set; } g_cfg[] = {
+  { .key = "idle_s",       .def = DEF_IDLE_S,  .min = 10, .max = 3600 },
+  { .key = "photo_idle_s", .def = DEF_PHOTO_S, .min = 10, .max = 3600 },
+  { .key = "pace_ms",      .def = 12,          .min = 0,  .max = 100 },
+  { .key = "cam_mirror",   .def = BRIDGE_CAM_HMIRROR,       .min = 0, .max = 1 },
+  { .key = "cam_flip",     .def = BRIDGE_CAM_VFLIP,         .min = 0, .max = 1 },
+  { .key = "cam_full",     .def = 1,                        .min = 0, .max = 1 },
+  { .key = "preview_be",   .def = BRIDGE_PREVIEW_RGB565_BE, .min = 0, .max = 1 },
+};
+#define N_CFG (sizeof(g_cfg) / sizeof(g_cfg[0]))
+#define CFG_NS "cfg"
+
+int32_t cfg_get(const char *key, bool *is_default) {
+  if (is_default) *is_default = true;
+  for (size_t i = 0; i < N_CFG; i++) {
+    if (strcmp(key, g_cfg[i].key) != 0) continue;
+    if (!g_cfg[i].read) {
+      nvs_handle_t h;
+      g_cfg[i].read = true;
+      if (nvs_open(CFG_NS, NVS_READONLY, &h) == ESP_OK) {
+        int32_t v;
+        if (nvs_get_i32(h, key, &v) == ESP_OK && v >= g_cfg[i].min && v <= g_cfg[i].max) {
+          g_cfg[i].val = v;
+          g_cfg[i].set = true;
+        }
+        nvs_close(h);
+      }
+    }
+    if (is_default) *is_default = !g_cfg[i].set;
+    return g_cfg[i].set ? g_cfg[i].val : g_cfg[i].def;
+  }
+  return 0;
+}
+
+bool cfg_set(const char *key, int32_t value) {
+  for (size_t i = 0; i < N_CFG; i++) {
+    if (strcmp(key, g_cfg[i].key) != 0) continue;
+    if (value < g_cfg[i].min || value > g_cfg[i].max) return false;
+    nvs_handle_t h;
+    if (nvs_open(CFG_NS, NVS_READWRITE, &h) != ESP_OK) return false;
+    bool ok = nvs_set_i32(h, key, value) == ESP_OK && nvs_commit(h) == ESP_OK;
+    nvs_close(h);
+    if (ok) { g_cfg[i].val = value; g_cfg[i].read = g_cfg[i].set = true; }
+    return ok;
+  }
+  return false;
+}

@@ -220,20 +220,63 @@ static int decode_jpeg(const uint8_t *src, size_t len, size_t max_pixels) {
   static uint8_t pool[4096];
   jpg_ctx c = { .src = src, .len = len };
   JDEC jd;
-  if (jd_prepare(&jd, jpg_in, pool, sizeof(pool), &c) != JDR_OK) return fail("Could not read the comic's JPEG.");
+  if (jd_prepare(&jd, jpg_in, pool, sizeof(pool), &c) != JDR_OK) return fail("Could not read the JPEG.");
   unsigned s = 0;
   while (s < 3 && (size_t)(jd.width >> s) * (jd.height >> s) > max_pixels) s++;
   /* TJpgDec rounds the scaled size up. */
   unsigned w = (jd.width + (1u << s) - 1u) >> s, h = (jd.height + (1u << s) - 1u) >> s;
   c.w = w;
   c.px = ps_alloc((size_t)w * h * 3u);
-  if (!c.px) return fail("The comic is too large.");
-  if (jd_decomp(&jd, jpg_out, (BYTE)s) != JDR_OK) { ps_free(c.px); return fail("Could not decode the comic."); }
+  if (!c.px) return fail("The picture is too large.");
+  if (jd_decomp(&jd, jpg_out, (BYTE)s) != JDR_OK) { ps_free(c.px); return fail("Could not decode the picture."); }
   g_px = c.px; g_w = w; g_h = h; g_bpp = 3;
   if (!c.colour) {
     for (size_t i = 0, n = (size_t)w * h; i < n; i++) g_px[i] = g_px[3 * i];
     g_bpp = 1;
   }
+  return 0;
+}
+
+/* Decode a PNG or JPEG file into g_px, and free the file. */
+static int decode_held(uint8_t *file, size_t len) {
+  static const uint8_t k_png[4] = { 0x89, 'P', 'N', 'G' };
+  bool png = len > 8 && memcmp(file, k_png, 4) == 0;
+  bool jpg = len > 4 && file[0] == 0xFF && file[1] == 0xD8;
+  if (!png && !jpg) { ps_free(file); return fail("The picture is not a PNG or JPEG."); }
+  size_t room = heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM);
+  size_t max_pixels = room > PSRAM_SPARE ? (room - PSRAM_SPARE) / 3u : 0;
+  if (max_pixels > MAX_PIXELS) max_pixels = MAX_PIXELS;
+  if (max_pixels < 64u * 1024u) { ps_free(file); return fail("Not enough memory for the picture."); }
+
+  int rc;
+  if (png) {
+    png_env env = { rom_inflate, ps_alloc, ps_free, max_pixels };
+    png_image im;
+    char err[64];
+    rc = png_decode(file, len, &env, &im, err, sizeof(err));
+    if (rc == 0) { g_px = im.pixels; g_w = im.w; g_h = im.h; g_bpp = im.bpp; }
+    else fail("Could not decode the picture: %s.", err);
+  } else {
+    rc = decode_jpeg(file, len, max_pixels);
+  }
+  ps_free(file);
+  return rc;
+}
+
+static void drop_picture(void) {
+  ps_free(g_px); g_px = NULL; g_num = 0;
+  free(g_out); g_out = NULL; g_out_len = 0;
+}
+
+int xkcd_hold_image(uint8_t *file, size_t len, uint16_t *w, uint16_t *h) {
+  /* Pictures count down from the top, so a cached view of one is never taken
+   * for another's or for a comic's. */
+  static uint32_t serial = 0xFFFFFFFFu;
+  drop_picture();
+  if (decode_held(file, len) != 0) return -1;
+  g_num = serial--;
+  *w = (uint16_t)g_w;
+  *h = (uint16_t)g_h;
   return 0;
 }
 
@@ -277,8 +320,7 @@ have_meta:
                 ends_with(img, ".gif") ? "an animation" : "interactive");
 
   /* Drop the old comic first: its memory is needed for the new one. */
-  ps_free(g_px); g_px = NULL; g_num = 0;
-  free(g_out); g_out = NULL; g_out_len = 0;
+  drop_picture();
 
   if (progress) progress("Downloading the comic...");
   uint8_t *file = NULL;
@@ -288,24 +330,7 @@ have_meta:
   if (st) return fail("Could not download the comic (%d).", st);
 
   if (progress) progress("Decoding...");
-  size_t room = heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM);
-  size_t max_pixels = room > PSRAM_SPARE ? (room - PSRAM_SPARE) / 3u : 0;
-  if (max_pixels > MAX_PIXELS) max_pixels = MAX_PIXELS;
-  if (max_pixels < 64u * 1024u) { ps_free(file); return fail("Not enough memory for the comic."); }
-
-  int rc;
-  if (png) {
-    png_env env = { rom_inflate, ps_alloc, ps_free, max_pixels };
-    png_image im;
-    char err[64];
-    rc = png_decode(file, len, &env, &im, err, sizeof(err));
-    if (rc == 0) { g_px = im.pixels; g_w = im.w; g_h = im.h; g_bpp = im.bpp; }
-    else fail("Could not decode the comic: %s.", err);
-  } else {
-    rc = decode_jpeg(file, len, max_pixels);
-  }
-  ps_free(file);
-  if (rc != 0) return -1;
+  if (decode_held(file, len) != 0) return -1;
   g_num = m->num;
   m->w = (uint16_t)g_w;
   m->h = (uint16_t)g_h;

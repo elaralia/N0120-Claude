@@ -14,6 +14,9 @@ idf_component_register(
         gallery.c           # gallery.h     : saved photos for the Photos app
         xkcd.c              # xkcd.h        : comics for the xkcd app
         png_decode.c        # PNG -> pixels for xkcd.c
+        ext.c               # ext.h: the Stamp's own calculator messages
+        web.c               #   web requests written by the calculator
+        ota.c               #   firmware updates over Wi-Fi
         store.c             # NVS for the API key / Wi-Fi credentials
         status_led.c        # WS2812 NeoPixel status indicator
         probe_usb.c         # USB probe mode: CMSIS-DAP v2 + CDC UART
@@ -32,7 +35,8 @@ idf_component_register(
     INCLUDE_DIRS "." "compat" "free_dap" "../../shared"
     REQUIRES esp_wifi esp_netif esp_event nvs_flash esp_http_client mbedtls
              esp_driver_uart esp_driver_gpio esp_driver_i2c esp_timer esp_psram
-             esp_partition json esp-tls
+             esp_partition json esp-tls app_update bootloader_support
+             esp_app_format esp_pm espcoredump esp_eth
 )
 
 # board.h (pins) is force-included first everywhere, so the shared swd.c picks
@@ -43,4 +47,5 @@ target_compile_definitions(${COMPONENT_LIB} PRIVATE
     WITH_CAMERA=1
     WITH_GALLERY=1
     WITH_XKCD=1
+    WITH_EXT=1
     BRIDGE_LOG_PREFIX="[esp32]")

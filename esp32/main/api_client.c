@@ -51,6 +51,7 @@ void claude_api_set_key(const char *key, size_t len) {
   store_set_api_key(g_api_key);
 }
 int  claude_api_have_key(void) { return g_api_key_len > 0; }
+const char *claude_api_key(void) { return g_api_key; }
 void claude_api_clear_key(void) {
   memset(g_api_key, 0, sizeof(g_api_key));
   g_api_key_len = 0;

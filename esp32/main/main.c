@@ -11,6 +11,8 @@
  *   probe:  a computer enumerating the USB-C port turns the board into a
  *           CMSIS-DAP probe + UART bridge for the calculator (probe_usb.c);
  *           unplugging returns to bridge mode.
+ *   update: a new firmware can be installed over Wi-Fi from the calculator
+ *           (ota.c); it runs on trial until the calculator has talked to it.
  *   idle:   after a while with no frame from the calculator, deep sleep
  *           (Wi-Fi, camera and LED off) until the calculator talks again: the
  *           start bit of its next frame wakes the chip (no extra wiring).
@@ -27,10 +29,15 @@
 #include "driver/i2c_master.h"
 #include "driver/rtc_io.h"
 #include "esp_attr.h"
+#include "esp_core_dump.h"
 #include "esp_sleep.h"
 #include "esp_wifi.h"
 #include "esp_log.h"
 #include "esp_timer.h"
+#include "esp_pm.h"
+#include "esp_system.h"
+#include "cJSON.h"
+#include "esp_heap_caps.h"
 #include "bridge_config.h"
 
 #include "../../pico/src/bridge.h"
@@ -41,6 +48,8 @@
 #include "../../pico/src/gallery.h"
 
 #include "api_client.h"
+#include "ext.h"
+#include "bridge_build.h"
 #include "link_uart.h"
 #include "pm1.h"
 #include "probe_usb.h"
@@ -48,6 +57,12 @@
 #include "store.h"
 
 static const char *TAG = "main";
+
+#if CONFIG_BRIDGE_QEMU
+#define BRIDGE_IN_QEMU 1           /* tests: no board hardware to bring up */
+#else
+#define BRIDGE_IN_QEMU 0
+#endif
 
 /* ---- forward ESP_LOG lines to the calculator's Bridge log ----
  * Errors and warnings from any component, plus camera-driver info lines; at
@@ -101,6 +116,9 @@ static int log_forward(const char *fmt, va_list ap) {
 #endif
 
 static int64_t s_last_rx_ms;
+/* When this run began: the chip's clock may carry over a warm restart. */
+static int64_t s_start_ms;
+static int64_t run_ms(void) { return esp_timer_get_time() / 1000 - s_start_ms; }
 /* Survives deep sleep: the gallery copy of the photo held for the next Claude
  * request, so it can be held again after waking. */
 static RTC_DATA_ATTR uint32_t s_sleep_held_photo;
@@ -118,9 +136,19 @@ static RTC_DATA_ATTR uint32_t s_wakes, s_spurious_total, s_spurious_run;
 /* How long a wake waits for a valid frame before going back to sleep. */
 #define WAKE_LISTEN_MS       2500
 
+/* Set by CLT_SLEEP_SOON when an app closes: sleep then, not a minute later. */
+static int64_t s_sleep_at_ms;
+
+void bridge_sleep_soon(uint16_t seconds) {
+  if (seconds > 600) seconds = 600;
+  s_sleep_at_ms = esp_timer_get_time() / 1000 + seconds * 1000LL;
+}
+
 static void dispatch_and_stamp(uint8_t type, const uint8_t *payload, uint16_t len,
                                void *user) {
   s_last_rx_ms = esp_timer_get_time() / 1000;
+  s_sleep_at_ms = 0;                             /* the app is back */
+  ota_confirm();                                 /* an update that can hear us stays */
   bridge_dispatch(type, payload, len, user);
   s_last_rx_ms = esp_timer_get_time() / 1000;   /* a long reply counts as busy */
 }
@@ -219,11 +247,14 @@ static void idle_tick(void) {
   int64_t now = esp_timer_get_time() / 1000;
   size_t held = 0;
   camera_held_jpeg(&held);
-  int64_t limit_s = held ? CONFIG_BRIDGE_IDLE_SLEEP_PHOTO_S : CONFIG_BRIDGE_IDLE_SLEEP_S;
-  if (now - s_last_rx_ms < limit_s * 1000) return;
+  int64_t limit_s = cfg_get(held ? "photo_idle_s" : "idle_s", NULL);
+  bool app_closed = s_sleep_at_ms && now >= s_sleep_at_ms;
+  if (!app_closed && now - s_last_rx_ms < limit_s * 1000) return;
+  if (ota_on_trial()) return;                    /* trial_tick decides */
   /* No need to save power on USB, and a USB host may be using the probe. */
   if (pm1_on_external_power() || probe_usb_host_attached()) {
     s_last_rx_ms = now;
+    s_sleep_at_ms = 0;
     return;
   }
   idle_sleep();
@@ -231,6 +262,20 @@ static void idle_tick(void) {
 #else
 static void idle_tick(void) {}
 #endif
+
+/* An update that has not heard from the calculator in this long is undone. */
+#define TRIAL_MS ((BRIDGE_IN_QEMU ? 25 : 4 * 60) * 1000)
+static void trial_tick(void) {
+  if (ota_on_trial() && run_ms() > TRIAL_MS) ota_roll_back();
+}
+
+/* There is no reset button within reach: if the main loop (or a request,
+ * which also polls the link) has been stuck for this long, start again. */
+#define HANG_MS (5 * 60 * 1000)
+static void hang_check(void *arg) {
+  (void)arg;
+  if (link_poll_age_ms() > HANG_MS && !probe_usb_host_attached()) esp_restart();
+}
 
 #if CONFIG_BRIDGE_CALC_SENSE
 /* Follow the calculator's power state on the WAKE pad (M5PM1 G4). */
@@ -262,11 +307,68 @@ static void power_tick(void) {
 static void power_tick(void) {}
 #endif
 
+/* ---- crash loops ----
+ * A confirmed firmware that keeps crashing at start could not be reached for
+ * an update any more. So after 3 crashes in a row, each within a minute of
+ * starting, leave out what the link and Wi-Fi can do without (camera, stored
+ * photos); after 6, start the previous firmware. */
+#define CRASH_MAGIC     0x43525348u
+#define CRASH_SAFE      3
+#define CRASH_PREVIOUS  6
+#define CRASH_CLEAR_MS  60000
+static RTC_NOINIT_ATTR uint32_t s_crash_magic, s_crashes;
+
+static bool count_crash(esp_reset_reason_t why) {
+  const bool crash = why == ESP_RST_PANIC || why == ESP_RST_INT_WDT ||
+                     why == ESP_RST_TASK_WDT || why == ESP_RST_WDT;
+  if (s_crash_magic != CRASH_MAGIC || !crash) s_crashes = 0;
+  s_crash_magic = CRASH_MAGIC;
+  if (crash) s_crashes++;
+  return s_crashes >= CRASH_SAFE;
+}
+
+/* Where the last crash was, for the log: look the addresses up with
+ * xtensa-esp32s3-elf-addr2line and the matching .elf. */
+static void report_crash(void) {
+  static esp_core_dump_summary_t s;
+  if (esp_core_dump_image_check() != ESP_OK) return;
+  if (esp_core_dump_get_summary(&s) == ESP_OK) {
+    char l[160];
+    int n = snprintf(l, sizeof(l), "last crash: %.15s pc %08lx, from", s.exc_task,
+                     (unsigned long)s.exc_pc);
+    for (uint32_t i = 0; i < s.exc_bt_info.depth && i < 6; i++)
+      n += snprintf(l + n, sizeof(l) - (size_t)n, " %08lx", (unsigned long)s.exc_bt_info.bt[i]);
+    bridge_log(l);
+  }
+  esp_core_dump_image_erase();
+}
+
+static void *json_alloc(size_t n) {
+  void *p = heap_caps_malloc(n, MALLOC_CAP_SPIRAM);
+  return p ? p : heap_caps_malloc(n, MALLOC_CAP_DEFAULT);
+}
+
 void app_main(void) {
+  s_start_ms = esp_timer_get_time() / 1000;
   esp_log_level_set("HTTP_CLIENT", ESP_LOG_ERROR);   /* quiet the 1 s read timeouts */
   printf("\n" BRIDGE_LOG_PREFIX " Claude bridge (Stamp-S3Bat) starting\n");
 
+  /* cJSON builds many small nodes: keep them out of the scarce internal RAM. */
+  cJSON_Hooks hooks = { json_alloc, heap_caps_free };
+  cJSON_InitHooks(&hooks);
+#if CONFIG_PM_ENABLE
+  /* Full speed while anything runs, 80 MHz while waiting. */
+  esp_pm_config_t pm = { .max_freq_mhz = 240, .min_freq_mhz = 80, .light_sleep_enable = false };
+  esp_pm_configure(&pm);
+#endif
+
   const bool from_idle = woke_from_idle_sleep();
+  /* After our own restart (an update, a rollback, a hang) the calculator is
+   * running and its USART already works: don't halt it for a bring-up. */
+  const esp_reset_reason_t why = esp_reset_reason();
+  const bool warm = why == ESP_RST_SW || why == ESP_RST_PANIC || why == ESP_RST_INT_WDT ||
+                    why == ESP_RST_TASK_WDT || why == ESP_RST_WDT;
+  const bool safe = count_crash(why);
   release_sleep_pads();
   status_led_init();
   STATUS_LED_BOOT();
@@ -283,7 +385,12 @@ void app_main(void) {
     .glitch_ignore_cnt = 7,
     .flags.enable_internal_pullup = true,
   };
+#if CONFIG_BRIDGE_QEMU
+  (void)bus; (void)bc;
+  if (0) {}
+#else
   if (i2c_new_master_bus(&bc, &bus) == ESP_OK) pm1_init(bus);
+#endif
   else ESP_LOGE(TAG, "I2C bus init failed");
 
   /* Calculator link first, so bring-up progress also reaches the calculator. */
@@ -308,7 +415,16 @@ void app_main(void) {
              (unsigned long)s_wakes, (unsigned long)s_spurious_total, pm1_vbat_mv());
     bridge_log(wl);
 #endif
-  } else {
+  } else if (warm) {
+    char rl[64];
+    snprintf(rl, sizeof(rl), "restarted (reason %d)%s", (int)why,
+             safe ? "; keeps crashing: no camera or photos" : "");
+    bridge_log(rl);
+    if (s_crashes >= CRASH_PREVIOUS) {
+      s_crashes = 0;
+      if (ota_use_previous() == NULL) esp_restart();
+    }
+  } else if (!BRIDGE_IN_QEMU) {
     STATUS_LED_SWD();
     swd_bringup_set_log(bridge_log);
     swd_bringup_set_rx_check(link_rx_check);   /* calibrate the baud on the wire */
@@ -325,26 +441,29 @@ void app_main(void) {
     bridge_log(msg);
   }
 
+  report_crash();
   claude_api_load_saved_key();
   bridge_log(wifi_init() == 0 ? "Wi-Fi radio ready" : "Wi-Fi init failed");
 
   camera_set_log(bridge_log);
   /* After an idle wake the camera is probed on the first photo instead:
    * powering the sensor up on every wake costs battery. */
-  if (!from_idle) camera_selftest();
+  if (!from_idle && !warm && !BRIDGE_IN_QEMU) camera_selftest();
 
-  if (gallery_init() == 0) {
+  if (safe) {
+    camera_fail("camera off after repeated crashes; restart the Stamp");
+  } else if (gallery_init() == 0) {
     char gl[48];
     snprintf(gl, sizeof(gl), "Photos: %u stored", gallery_count());
     bridge_log(gl);
   } else {
     bridge_log(gallery_error());
   }
-  if (from_idle) bridge_restore_held_photo(s_sleep_held_photo);
+  if (from_idle && !safe) bridge_restore_held_photo(s_sleep_held_photo);
   s_sleep_held_photo = 0;
 
   /* USB last: from here on the SWD pins may be claimed by a CMSIS-DAP host. */
-  probe_usb_start();
+  if (!BRIDGE_IN_QEMU) probe_usb_start();
 
   STATUS_LED_READY();
 #if CONFIG_BRIDGE_SINGLE_WIRE
@@ -352,11 +471,19 @@ void app_main(void) {
 #else
   bridge_log("ready; waiting for calculator");
 #endif
+  char bl[64];
+  snprintf(bl, sizeof(bl), "firmware build %lu%s", (unsigned long)BRIDGE_BUILD,
+           ota_on_trial() ? ", on trial" : "");
+  bridge_log(bl);
+  esp_timer_handle_t hang;
+  const esp_timer_create_args_t ha = { .callback = hang_check, .name = "hang" };
+  if (esp_timer_create(&ha, &hang) == ESP_OK) esp_timer_start_periodic(hang, 30 * 1000000ULL);
+
   unsigned collisions_logged = 0;
   s_last_rx_ms = esp_timer_get_time() / 1000;
 
   for (;;) {
-    if (probe_usb_host_attached()) probe_usb_run();   /* does not return */
+    if (probe_usb_host_attached()) probe_usb_run(dispatch_and_stamp);   /* does not return */
     link_poll(dispatch_and_stamp, NULL);
     if (link_collisions() != collisions_logged) {
       collisions_logged = link_collisions();
@@ -364,6 +491,9 @@ void app_main(void) {
       snprintf(cl, sizeof(cl), "single-wire: %u collisions (retried)", collisions_logged);
       bridge_log(cl);
     }
+    link_speed_tick();
+    trial_tick();
+    if (s_crashes && run_ms() > CRASH_CLEAR_MS) s_crashes = 0;
     power_tick();
     idle_tick();
     vTaskDelay(1);

@@ -1,7 +1,8 @@
 # Stamp-S3Bat: ESP32-S3-PICO-1-N8R8 (8 MB flash, 8 MB octal PSRAM)
 CONFIG_IDF_TARGET="esp32s3"
 CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
-# Own table: app + a 6 MB "photos" partition for the gallery (partitions.csv).
+# Own table: two app slots for updates over Wi-Fi + a 4.1 MB "photos"
+# partition for the gallery (partitions.csv).
 CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
 CONFIG_SPIRAM=y
@@ -9,7 +10,34 @@ CONFIG_SPIRAM_MODE_OCT=y
 CONFIG_SPIRAM_SPEED_80M=y
 CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
 CONFIG_FREERTOS_HZ=1000
-CONFIG_ESP_MAIN_TASK_STACK_SIZE=12288
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=16384
+
+# Updates over Wi-Fi: a new image runs on trial until the calculator has talked
+# to it; a crash or a restart before that goes back to the previous one.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+# A crash leaves a small dump in flash; the next start logs where it was.
+CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
+CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF=y
+CONFIG_ESP_COREDUMP_MAX_TASKS_NUM=4
+CONFIG_ESP_COREDUMP_STACK_SIZE=2048
+CONFIG_ESP_COREDUMP_LOGS=n
+
+# Speed and power. Built for speed at up to 240 MHz, dropping to 80 MHz while
+# idle (no light sleep: it would lose link bytes).
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+CONFIG_PM_ENABLE=y
+CONFIG_PM_DFS_INIT_AUTO=n
+# Shorter wake from deep sleep: no re-check of the image, no RAM test, quiet
+# bootloader.
+CONFIG_BOOTLOADER_SKIP_VALIDATE_IN_DEEP_SLEEP=y
+CONFIG_SPIRAM_MEMTEST=n
+CONFIG_BOOTLOADER_LOG_LEVEL_WARN=y
+# Quicker Wi-Fi rejoin: ask for the previous address, skip the ARP check.
+CONFIG_LWIP_DHCP_RESTORE_LAST_IP=y
+CONFIG_LWIP_DHCP_DOES_NOT_CHECK_OFFERED_IP=y
+# Asking the same server again resumes its TLS session (web.c).
+CONFIG_ESP_TLS_CLIENT_SESSION_TICKETS=y
 
 # Console/log on UART0 (G43/G44, unused by the camera). The USB-C port belongs
 # to TinyUSB (probe mode), so the USB-Serial-JTAG console is not used.

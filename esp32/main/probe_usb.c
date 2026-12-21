@@ -15,6 +15,7 @@
 #include "esp_mac.h"
 #include "esp_log.h"
 #include "esp_system.h"
+#include "soc/rtc_cntl_reg.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
@@ -153,6 +154,8 @@ void tud_vendor_rx_cb(uint8_t idx, const uint8_t *buffer, uint32_t bufsize)
 /* ------------------------------------------------------------------------ */
 static volatile bool s_attached;
 static volatile bool s_probe_mode;
+static volatile bool s_console;       /* CDC speaks the calculator's protocol */
+static volatile bool s_touch, s_download;
 
 static void usb_event(tinyusb_event_t *event, void *arg) {
   (void)arg;
@@ -168,6 +171,35 @@ static void usb_event(tinyusb_event_t *event, void *arg) {
 
 bool probe_usb_host_attached(void) { return s_attached; }
 
+/* ---- the serial port's other uses, chosen by its speed ----
+ * 1200 baud, then closed   restart in the chip's USB download mode, as
+ *                          Arduino boards do: esptool works with no button
+ * PROBE_CONSOLE_BAUD       the port carries link frames to the bridge itself,
+ *                          as if it were the calculator (tools/bridge_usb.py)
+ * anything else            raw bytes to and from the calculator's UART */
+static void cdc_coding(int itf, cdcacm_event_t *event) {
+  (void)itf;
+  const uint32_t baud = event->line_coding_changed_data.p_line_coding->bit_rate;
+  s_touch = baud == 1200;
+  s_console = baud == PROBE_CONSOLE_BAUD;
+}
+
+static void cdc_state(int itf, cdcacm_event_t *event) {
+  (void)itf;
+  if (s_touch && !event->line_state_changed_data.dtr) s_download = true;
+}
+
+void probe_usb_download_mode(void) {
+  /* The ROM sees this after the restart and stays in download mode. */
+  REG_WRITE(RTC_CNTL_OPTION1_REG, RTC_CNTL_FORCE_DOWNLOAD_BOOT);
+  tud_disconnect();
+  vTaskDelay(pdMS_TO_TICKS(100));
+  /* Hand the USB pins back to the built-in USB serial/JTAG port. */
+  CLEAR_PERI_REG_MASK(RTC_CNTL_USB_CONF_REG, RTC_CNTL_SW_HW_USB_PHY_SEL |
+                      RTC_CNTL_SW_USB_PHY_SEL | RTC_CNTL_USB_PAD_ENABLE);
+  esp_restart();
+}
+
 /* ---- CDC <-> calculator UART ---- */
 static void cdc_rx(int itf, cdcacm_event_t *event) {
   (void)event;
@@ -175,7 +207,8 @@ static void cdc_rx(int itf, cdcacm_event_t *event) {
   uint8_t buf[64];
   size_t n = 0;
   while (tinyusb_cdcacm_read((tinyusb_cdcacm_itf_t)itf, buf, sizeof(buf), &n) == ESP_OK && n) {
-    uart_write_bytes(CALC_UART, buf, n);
+    if (s_console) link_usb_rx(buf, n);
+    else uart_write_bytes(CALC_UART, buf, n);
     n = 0;
   }
 }
@@ -200,11 +233,13 @@ void probe_usb_start(void) {
   tinyusb_config_cdcacm_t acm = {
     .cdc_port = TINYUSB_CDC_ACM_0,
     .callback_rx = cdc_rx,
+    .callback_line_state_changed = cdc_state,
+    .callback_line_coding_changed = cdc_coding,
   };
   if (tinyusb_cdcacm_init(&acm) != ESP_OK) ESP_LOGE(TAG, "CDC init failed");
 }
 
-void probe_usb_run(void) {
+void probe_usb_run(link_dispatch_fn console) {
   ESP_LOGI(TAG, "USB host attached: probe mode (CMSIS-DAP + calculator UART)");
   link_pause_for_probe();
   uart_flush_input(CALC_UART);
@@ -216,7 +251,19 @@ void probe_usb_run(void) {
    * here, but that fires when the calculator battery is the main supply —
    * which is the normal case — causing an immediate restart loop. */
   uint8_t buf[256];
+  bool in_console = false;
   for (;;) {
+    if (s_download) probe_usb_download_mode();
+    if (s_console != in_console) {
+      in_console = s_console;
+      link_use_usb(in_console);
+      if (!in_console) uart_flush_input(CALC_UART);
+    }
+    if (in_console) {
+      link_poll(console, NULL);
+      vTaskDelay(1);
+      continue;
+    }
     int n = uart_read_bytes(CALC_UART, buf, sizeof(buf), pdMS_TO_TICKS(20));
     if (n > 0 && tinyusb_cdcacm_initialized(TINYUSB_CDC_ACM_0)) {
       tinyusb_cdcacm_write_queue(TINYUSB_CDC_ACM_0, buf, (size_t)n);

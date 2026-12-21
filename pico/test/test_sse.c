@@ -159,6 +159,39 @@ int main(void) {
     } else printf("ok pause_turn\n");
   }
 
+  /* Blanks between tokens change nothing, and those inside text stay. */
+  {
+    reset();
+    claude_stream_parser p;
+    claude_stream_parser_init(&p, 0, collect, NULL);
+    const char *sp =
+      "data: {\"type\": \"content_block_delta\", \"delta\": {\"type\": \"text_delta\", \"text\": \"a, b: \\\"c  d\\\" \"}}\n\n"
+      "data: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"max_tokens\"}}\n\n"
+      "data: {\"type\": \"message_stop\"}\n\n";
+    claude_stream_parser_feed(&p, (const uint8_t *)sp, strlen(sp));
+    if (strcmp(g_out, "a, b: \"c  d\" ") != 0 || !p.stopped || !p.truncated) {
+      printf("FAIL spaced json: got <%s>\n", g_out); failures++;
+    } else printf("ok spaced json\n");
+  }
+
+  /* One delta much longer than the decode buffer arrives whole. */
+  {
+    reset();
+    claude_stream_parser p;
+    claude_stream_parser_init(&p, 0, collect, NULL);
+    static char line[8000], want[4000];
+    size_t k = (size_t)sprintf(line, "data: {\"type\":\"content_block_delta\",\"delta\":{\"type\":\"text_delta\",\"text\":\"");
+    size_t w = 0;
+    for (int i = 0; i < 300; i++) {
+      k += (size_t)sprintf(line + k, "%03d\\u221a\\n", i);
+      w += (size_t)sprintf(want + w, "%03d\xE2\x88\x9A\n", i);
+    }
+    strcpy(line + k, "\"}}\n\n");
+    claude_stream_parser_feed(&p, (const uint8_t *)line, strlen(line));
+    if (strcmp(g_out, want) != 0) { printf("FAIL long delta: %u of %u bytes\n", (unsigned)g_out_len, (unsigned)w); failures++; }
+    else printf("ok long delta\n");
+  }
+
   printf(failures ? "\n%d FAILURES\n" : "\nALL PASS\n", failures);
   return failures ? 1 : 0;
 }

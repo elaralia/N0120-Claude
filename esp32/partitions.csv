@@ -1,8 +1,17 @@
-# Stamp-S3Bat (8 MB flash). nvs and phy_init keep the offsets of ESP-IDF's
-# "single app large" table, so the saved API key and Wi-Fi survive a change
-# from it; the app gets 1.9 MB and the Photos gallery the last 6 MB.
-# Name,   Type, SubType, Offset,   Size
-nvs,      data, nvs,     0x9000,   0x6000,
-phy_init, data, phy,     0xf000,   0x1000,
-factory,  app,  factory, 0x10000,  0x1F0000,
-photos,   data, 0x40,    0x200000, 0x600000,
+# Stamp-S3Bat (8 MB flash). Two app slots, so the firmware can update itself
+# over Wi-Fi and go back if the new one fails (main/ota.c).
+#
+# nvs stays where every earlier table had it, so the saved API key and Wi-Fi
+# survive the change. So does the start of "photos": earlier tables had it at
+# 0x200000 too, 6 MB long; photos past the new 4.1 MB end are lost.
+# otadata must be blank (or flashed with ota_data_initial.bin) after a cable
+# flash, or the bootloader may start an older image from the other slot.
+# Changing this table needs a cable flash; updates over Wi-Fi keep it.
+# Name,   Type, SubType,  Offset,   Size
+nvs,      data, nvs,      0x9000,   0x6000,
+phy_init, data, phy,      0xf000,   0x1000,
+ota_0,    app,  ota_0,    0x10000,  0x1E0000,
+otadata,  data, ota,      0x1F0000, 0x2000,
+coredump, data, coredump, 0x1F2000, 0xE000,
+photos,   data, 0x40,     0x200000, 0x420000,
+ota_1,    app,  ota_1,    0x620000, 0x1E0000,

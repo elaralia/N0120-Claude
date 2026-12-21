@@ -27,3 +27,4 @@ xkcd-app/output/
 epsilon-patches/epsilon/
 epsilon-patches/.venv/
 epsilon-patches/out/
+__pycache__/

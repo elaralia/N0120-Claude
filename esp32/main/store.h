@@ -8,6 +8,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 void store_init(void);
 
@@ -17,5 +18,10 @@ void store_set_api_key(const char *key);
 bool store_get_wifi(char *ssid, size_t ssid_cap, char *psk, size_t psk_cap);
 void store_set_wifi(const char *ssid, const char *psk);
 void store_clear_wifi(void);
+
+/* Settings the calculator can change (CLT_CFG_SET; the keys are listed in
+ * claude_link.h). Unknown keys are refused. */
+int32_t cfg_get(const char *key, bool *is_default);
+bool cfg_set(const char *key, int32_t value);
 
 #endif

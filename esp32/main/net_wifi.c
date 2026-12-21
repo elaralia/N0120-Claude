@@ -9,6 +9,7 @@
 #include "store.h"
 
 #include <string.h>
+#include "esp_attr.h"
 #include "esp_wifi.h"
 #include "esp_netif.h"
 #include "esp_event.h"
@@ -27,6 +28,10 @@ static char               g_ssid[33];
 static uint8_t            g_ip[4];
 static int                g_retries;
 static bool               g_ready;
+static bool               g_hinted;     /* trying the remembered access point */
+
+static void remember_ap(void);
+static void forget_hint(void);
 
 static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data) {
   (void)arg;
@@ -39,6 +44,12 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data) {
                       d->reason == WIFI_REASON_HANDSHAKE_TIMEOUT ||
                       d->reason == WIFI_REASON_NO_AP_FOUND_W_COMPATIBLE_SECURITY;
     if (g_phase == CLW_IDLE) return;                /* we asked to disconnect */
+    if (g_hinted) {                                 /* it moved: look everywhere */
+      forget_hint();
+      g_phase = CLW_CONNECTING;
+      esp_wifi_connect();
+      return;
+    }
     if (!auth && g_retries++ < 5) {                 /* transient: keep trying */
       g_phase = CLW_CONNECTING;
       esp_wifi_connect();
@@ -46,23 +57,45 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data) {
     }
     g_phase = CLW_FAILED;
     xEventGroupSetBits(g_ev, BIT_FAILED);
-  } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
+  } else if (base == IP_EVENT && (id == IP_EVENT_STA_GOT_IP || id == IP_EVENT_ETH_GOT_IP)) {
     const ip_event_got_ip_t *e = data;
     uint32_t a = e->ip_info.ip.addr;               /* network order in memory */
     memcpy(g_ip, &a, 4);
     g_retries = 0;
+#if CONFIG_BRIDGE_QEMU
+    esp_netif_dns_info_t dns = { .ip.type = ESP_IPADDR_TYPE_V4 };
+    dns.ip.u_addr.ip4.addr = ESP_IP4TOADDR(10, 0, 2, 2);   /* tools/qemu_test.py */
+    esp_netif_set_dns_info(e->esp_netif, ESP_NETIF_DNS_MAIN, &dns);
+#endif
     g_phase = CLW_CONNECTED;
+    remember_ap();
     xEventGroupSetBits(g_ev, BIT_UP);
   }
 }
 
-static int start_connect(const char *ssid, const char *psk) {
+/* Where the network was last found. Kept through deep sleep, so a wake goes
+ * straight to that access point and channel instead of scanning them all. */
+static RTC_DATA_ATTR struct {
+  char    ssid[33];
+  uint8_t bssid[6];
+  uint8_t channel;               /* 0: nothing remembered */
+} s_last_ap;
+
+static int start_connect_hint(const char *ssid, const char *psk, bool hint) {
   wifi_config_t wc;
   memset(&wc, 0, sizeof(wc));
   strncpy((char *)wc.sta.ssid, ssid, sizeof(wc.sta.ssid) - 1);
   if (psk) strncpy((char *)wc.sta.password, psk, sizeof(wc.sta.password) - 1);
   wc.sta.threshold.authmode = (psk && psk[0]) ? WIFI_AUTH_WPA_PSK : WIFI_AUTH_OPEN;
   wc.sta.pmf_cfg.capable = true;
+
+  g_hinted = hint && s_last_ap.channel && strcmp(s_last_ap.ssid, ssid) == 0;
+  if (g_hinted) {
+    memcpy(wc.sta.bssid, s_last_ap.bssid, sizeof(wc.sta.bssid));
+    wc.sta.bssid_set = true;
+    wc.sta.channel = s_last_ap.channel;
+    wc.sta.scan_method = WIFI_FAST_SCAN;
+  }
 
   g_phase = CLW_IDLE;                 /* silence the disconnect we're about to cause */
   esp_wifi_disconnect();
@@ -76,11 +109,39 @@ static int start_connect(const char *ssid, const char *psk) {
   return 0;
 }
 
+static int start_connect(const char *ssid, const char *psk) {
+  return start_connect_hint(ssid, psk, false);
+}
+
+#if CONFIG_BRIDGE_QEMU
+#include "esp_eth.h"
+#include "esp_eth_mac_openeth.h"
+
+/* The emulator has no radio: an Ethernet port stands in, always "joined". */
+static int qemu_net(void) {
+  esp_netif_config_t nc = ESP_NETIF_DEFAULT_ETH();
+  esp_netif_t *nif = esp_netif_new(&nc);
+  eth_mac_config_t mc = ETH_MAC_DEFAULT_CONFIG();
+  eth_phy_config_t pc = ETH_PHY_DEFAULT_CONFIG();
+  pc.autonego_timeout_ms = 100;
+  esp_eth_handle_t eth = NULL;
+  esp_eth_config_t ec = ETH_DEFAULT_CONFIG(esp_eth_mac_new_openeth(&mc), esp_eth_phy_new_dp83848(&pc));
+  if (esp_eth_driver_install(&ec, &eth) != ESP_OK) return -1;
+  esp_netif_attach(nif, esp_eth_new_netif_glue(eth));
+  esp_event_handler_register(IP_EVENT, IP_EVENT_ETH_GOT_IP, on_event, NULL);
+  g_phase = CLW_CONNECTING;
+  return esp_eth_start(eth) == ESP_OK ? 0 : -1;
+}
+#endif
+
 int wifi_init(void) {
   g_ev = xEventGroupCreate();
   if (esp_netif_init() != ESP_OK) return -1;
   esp_err_t e = esp_event_loop_create_default();
   if (e != ESP_OK && e != ESP_ERR_INVALID_STATE) return -1;
+#if CONFIG_BRIDGE_QEMU
+  return qemu_net();
+#endif
   esp_netif_create_default_wifi_sta();
   wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
   if (esp_wifi_init(&cfg) != ESP_OK) return -1;
@@ -95,9 +156,29 @@ int wifi_init(void) {
   char ssid[33], psk[65];
   if (store_get_wifi(ssid, sizeof(ssid), psk, sizeof(psk))) {
     ESP_LOGI(TAG, "rejoining saved network \"%s\"", ssid);
-    start_connect(ssid, psk);
+    start_connect_hint(ssid, psk, true);
   }
   return 0;
+}
+
+static void remember_ap(void) {
+  if (!g_ready) return;
+  wifi_ap_record_t ap;
+  if (esp_wifi_sta_get_ap_info(&ap) != ESP_OK) return;
+  strncpy(s_last_ap.ssid, g_ssid, sizeof(s_last_ap.ssid) - 1);
+  memcpy(s_last_ap.bssid, ap.bssid, sizeof(s_last_ap.bssid));
+  s_last_ap.channel = ap.primary;
+}
+
+static void forget_hint(void) {
+  wifi_config_t wc;
+  g_hinted = false;
+  s_last_ap.channel = 0;
+  if (esp_wifi_get_config(WIFI_IF_STA, &wc) != ESP_OK) return;
+  wc.sta.bssid_set = false;
+  wc.sta.channel = 0;
+  wc.sta.scan_method = WIFI_ALL_CHANNEL_SCAN;
+  esp_wifi_set_config(WIFI_IF_STA, &wc);
 }
 
 int wifi_scan(wifi_ap_cb cb, void *user, uint32_t timeout_ms) {

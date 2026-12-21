@@ -20,21 +20,37 @@
 #include "driver/uart.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
+#include "freertos/stream_buffer.h"
 #include "freertos/task.h"
 #include "sdkconfig.h"
+#include "tinyusb.h"
+#include "tinyusb_cdc_acm.h"
 
 #if CONFIG_BRIDGE_SINGLE_WIRE
 #include "driver/gpio.h"
 #include "esp_private/gpio.h"   /* gpio_od_enable */
 #include "esp_random.h"
-#include "esp_timer.h"
 #endif
+#include "esp_timer.h"
 
 #define LINK_UART ((uart_port_t)BOARD_CALC_UART_NUM)
 
 static ClaudeFrameDecoder g_dec;
 static SemaphoreHandle_t  g_tx_lock;
 static bool               g_paused;   /* probe mode owns the UART */
+static volatile bool      g_usb;      /* frames go over USB (link_use_usb) */
+static StreamBufferHandle_t g_usb_rx;
+
+/* Give up on a computer that has stopped reading, rather than hang. */
+static void usb_write(const uint8_t *d, size_t n) {
+  int64_t end = esp_timer_get_time() + 1000000;
+  while (n && g_usb && esp_timer_get_time() < end) {
+    size_t k = tinyusb_cdcacm_write_queue(TINYUSB_CDC_ACM_0, d, n);
+    tinyusb_cdcacm_write_flush(TINYUSB_CDC_ACM_0, 0);
+    d += k; n -= k;
+    if (n) vTaskDelay(1);
+  }
+}
 
 #if CONFIG_BRIDGE_SINGLE_WIRE
 /* ---- single wire: listen before talk, check the echo, back off ----------
@@ -141,7 +157,7 @@ void link_init(void) {
     .parity = UART_PARITY_DISABLE,
     .stop_bits = UART_STOP_BITS_1,
     .flow_ctrl = UART_HW_FLOWCTRL_DISABLE,
-    .source_clk = UART_SCLK_DEFAULT,
+    .source_clk = UART_SCLK_XTAL,        /* unaffected by CPU clock scaling */
   };
   uart_driver_install(LINK_UART, 4096, 4096, 0, NULL, 0);
   uart_param_config(LINK_UART, &c);
@@ -169,6 +185,11 @@ bool link_send(uint8_t type, const void *payload, uint16_t len) {
   size_t n = claude_frame_encode(type, payload, len, frame);
   if (n == 0) return false;
   xSemaphoreTake(g_tx_lock, portMAX_DELAY);
+  if (g_usb) {
+    usb_write(frame, n);
+    xSemaphoreGive(g_tx_lock);
+    return true;
+  }
 #if CONFIG_BRIDGE_SINGLE_WIRE
   bool ok = false;
   for (int i = 0; i < SW_TRIES && !ok; i++) {
@@ -199,33 +220,102 @@ void link_log(const char *msg) {
   link_send(CLT_LOG, msg, (uint16_t)n);
 }
 
+/* ---- link speed ---- */
+#define SPEED_PROVE_MS 1000       /* first valid frame after a switch */
+#define SPEED_QUIET_MS 3000       /* later on, while idle */
+
+static uint32_t s_baud = TGT_BAUD;
+static int      s_pace = -1;
+static bool     s_proven;
+static int64_t  s_speed_ms;       /* when it was set, or last proven */
+static volatile int64_t s_poll_ms;
+
+static int64_t ms_now(void) { return esp_timer_get_time() / 1000; }
+
+static void apply_baud(uint32_t baud) {
+  xSemaphoreTake(g_tx_lock, portMAX_DELAY);
+  uart_wait_tx_done(LINK_UART, pdMS_TO_TICKS(200));
+  uart_set_baudrate(LINK_UART, baud);
+  uart_flush_input(LINK_UART);
+  claude_frame_reset(&g_dec);
+#if CONFIG_BRIDGE_SINGLE_WIRE
+  s_stash_head = s_stash_tail = 0;
+#endif
+  xSemaphoreGive(g_tx_lock);
+  s_baud = baud;
+}
+
+void link_set_speed(uint32_t baud, int pace_ms) {
+  if (g_usb) return;
+  s_pace = pace_ms;
+  s_proven = false;
+  s_speed_ms = ms_now();
+  if (baud != s_baud) apply_baud(baud);
+}
+
+int link_pace_ms(void) { return g_usb ? 0 : s_pace; }
+int64_t link_poll_age_ms(void) { return s_poll_ms ? ms_now() - s_poll_ms : 0; }
+
+void link_speed_tick(void) {
+  if (s_baud == TGT_BAUD) return;
+  if (ms_now() - s_speed_ms < (s_proven ? SPEED_QUIET_MS : SPEED_PROVE_MS)) return;
+  s_pace = -1;
+  apply_baud(TGT_BAUD);
+}
+
 void link_poll(link_dispatch_fn cb, void *user) {
+  s_poll_ms = ms_now();
   if (g_paused) return;
   uint8_t buf[128];
   for (;;) {
+    int n;
+    if (g_usb) n = (int)xStreamBufferReceive(g_usb_rx, buf, sizeof(buf), 0);
+    else {
 #if CONFIG_BRIDGE_SINGLE_WIRE
     /* A send in progress (another task) is reading its own echo: leave the
      * receive buffer alone until it is done. The lock is not held while
      * dispatching, so handlers can send. */
     if (xSemaphoreTake(g_tx_lock, 0) != pdTRUE) return;
-    int n = stash_get(buf, sizeof(buf));
+    n = stash_get(buf, sizeof(buf));
     if (n == 0) n = uart_read_bytes(LINK_UART, buf, sizeof(buf), 0);
     if (n > 0) s_last_rx_us = esp_timer_get_time();
     xSemaphoreGive(g_tx_lock);
 #else
-    int n = uart_read_bytes(LINK_UART, buf, sizeof(buf), 0);
+    n = uart_read_bytes(LINK_UART, buf, sizeof(buf), 0);
 #endif
+    }
     if (n <= 0) return;
     for (int i = 0; i < n; i++) {
       uint8_t type;
       uint16_t len;
-      if (claude_frame_feed(&g_dec, buf[i], &type, &len)) cb(type, g_dec.payload, len, user);
+      if (claude_frame_feed(&g_dec, buf[i], &type, &len)) {
+        s_proven = true;
+        const uint32_t before = s_baud;
+        cb(type, g_dec.payload, len, user);
+        s_speed_ms = ms_now();              /* a long reply is not silence */
+        if (s_baud != before) { s_proven = false; return; }   /* buf is stale */
+      }
     }
   }
 }
 
 /* Probe mode: hand the raw UART to the USB CDC bridge (probe_usb.c). */
 void link_pause_for_probe(void) { g_paused = true; }
+
+void link_use_usb(bool on) {
+  if (on && !g_usb_rx) g_usb_rx = xStreamBufferCreate(8192, 1);
+  if (on && !g_usb_rx) return;
+  claude_frame_reset(&g_dec);
+  if (on) xStreamBufferReset(g_usb_rx);
+  g_usb = on;
+  g_paused = !on;
+}
+
+/* From the USB task: waits when the buffer is full, which holds the
+ * computer back too. */
+void link_usb_rx(const uint8_t *d, size_t n) {
+  if (g_usb) xStreamBufferSend(g_usb_rx, d, n, pdMS_TO_TICKS(2000));
+}
 
 bool link_rx_check(const uint8_t *pattern, size_t len, uint32_t timeout_ms) {
   size_t matched = 0;

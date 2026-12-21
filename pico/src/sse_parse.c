@@ -64,14 +64,17 @@ static int hex4(const char *s, uint32_t *out) {
   return 1;
 }
 
-/* Decode a JSON string body starting at s (just after the opening quote),
- * bounded by end, into out. Stops at the closing unescaped quote. */
-static size_t decode_json_string(const char *s, const char *end,
+/* Decode a JSON string body starting at *ps (just after the opening quote),
+ * bounded by end, into out. Stops at the closing unescaped quote, or when out
+ * is full; *ps is then where to go on, or NULL at the end of the string. */
+static size_t decode_json_string(const char **ps, const char *end,
                                  char *out, size_t out_cap) {
   size_t o = 0;
+  const char *s = *ps;
+  int closed = 0;
   while (s < end && o + 4 < out_cap) {
     char c = *s++;
-    if (c == '"') break;                 /* end of string */
+    if (c == '"') { closed = 1; break; }
     if (c != '\\') { out[o++] = c; continue; }
     if (s >= end) break;
     char e = *s++;
@@ -106,6 +109,7 @@ static size_t decode_json_string(const char *s, const char *end,
   }
   if (o < out_cap) out[o] = '\0';
   else if (out_cap) out[out_cap - 1] = '\0';
+  *ps = closed || s >= end ? NULL : s;
   return o;
 }
 
@@ -115,20 +119,34 @@ size_t json_find_and_decode_text(const char *json, size_t len,
   if (k < 0) return (size_t)-1;
   const char *s = json + k + 8;          /* past the opening quote */
   const char *end = json + len;
-  return decode_json_string(s, end, out, out_cap);
+  return decode_json_string(&s, end, out, out_cap);
 }
 
 /* ---- SSE line processing ---- */
 
+/* Drop the blanks between JSON tokens, so the searches below don't depend on
+ * how the server lays its events out. */
+static size_t compact_json(char *s, size_t n) {
+  size_t o = 0;
+  int in_str = 0;
+  for (size_t i = 0; i < n; i++) {
+    char c = s[i];
+    if (in_str && c == '\\' && i + 1 < n) { s[o++] = c; s[o++] = s[++i]; continue; }
+    if (c == '"') in_str = !in_str;
+    if (!in_str && (c == ' ' || c == '\t')) continue;
+    s[o++] = c;
+  }
+  return o;
+}
+
 static void process_line(claude_stream_parser *p) {
-  const char *line = p->line;
+  char *line = p->line;
   size_t n = p->line_len;
 
   /* SSE data lines look like: data: {...}   (one JSON object per line). */
   if (n < 5 || memcmp(line, "data:", 5) != 0) return;
   const char *json = line + 5;
-  size_t jn = n - 5;
-  while (jn && (*json == ' ' || *json == '\t')) { json++; jn--; }   /* skip OWS */
+  size_t jn = compact_json(line + 5, n - 5);
   if (jn == 0) return;
 
   /* Terminal markers. */
@@ -145,10 +163,13 @@ static void process_line(claude_stream_parser *p) {
   /* Only content_block_delta text_delta carries display text. */
   if (!sse_contains(json, jn, "text_delta")) return;
 
+  long k = find_idx(json, jn, "\"text\":\"");
+  if (k < 0) return;
+  const char *s = json + k + 8;          /* past the opening quote */
   char decoded[1024];
-  size_t d = json_find_and_decode_text(json, jn, decoded, sizeof(decoded));
-  if (d != (size_t)-1 && d > 0 && p->on_text) {
-    p->on_text(decoded, d, p->user);
+  while (s) {                            /* a long piece goes out in several */
+    size_t d = decode_json_string(&s, json + jn, decoded, sizeof(decoded));
+    if (d > 0 && p->on_text) p->on_text(decoded, d, p->user);
   }
 }
 

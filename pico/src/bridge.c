@@ -55,7 +55,12 @@ static void send_hello(void) {
     .role = 1,                         /* Pico */
     .max_payload = CLAUDE_LINK_MAX_PAYLOAD,
   };
+#if WITH_EXT
+  uint8_t ext[64];
+  link_send(CLT_HELLO, ext, bridge_ext_hello(h, ext, sizeof(ext)));
+#else
   link_send(CLT_HELLO, &h, sizeof(h));
+#endif
 }
 
 static void send_result(uint32_t total_text, uint16_t http_status) {
@@ -75,6 +80,17 @@ static void send_err(uint8_t code, uint16_t detail, const char *msg) {
   if (msg) strncpy(e.msg, msg, sizeof(e.msg) - 1);
   link_send(CLT_ERR, &e, sizeof(e));
 }
+
+#if WITH_EXT
+void bridge_send_err(uint8_t code, uint16_t detail, const char *msg) { send_err(code, detail, msg); }
+void bridge_send_result(uint32_t total, uint16_t status, uint16_t extra) {
+  ClaudeLinkResult res = { .total_text_bytes = total, .http_status = status, .reserved = extra };
+  link_send(CLT_RESULT, &res, sizeof(res));
+}
+void bridge_begin_request(void) { g_cancel = false; g_in_request = true; }
+void bridge_end_request(void) { g_in_request = false; }
+bool bridge_poll_cancel(void) { link_poll(bridge_dispatch, NULL); return g_cancel; }
+#endif
 
 static const char *err_text(int cle) {
   switch (cle) {
@@ -139,7 +155,11 @@ static void upload_cb(size_t sent, size_t total, void *user) {
  * draws; ~3 ms of this is still the Pico's 32-byte TX FIFO draining. Raise it
  * if the preview shows torn stripes. */
 #ifndef CAM_PREVIEW_PACE_MS
+#if WITH_EXT
+#define CAM_PREVIEW_PACE_MS bridge_pace_ms()
+#else
 #define CAM_PREVIEW_PACE_MS 12u
+#endif
 #endif
 
 /* ---- CLT_CAM_CAPTURE: capture, hold the JPEG, stream the preview ---- */
@@ -518,6 +538,9 @@ void bridge_dispatch(uint8_t type, const uint8_t *payload, uint16_t len, void *u
       break;
 
     default:
+#if WITH_EXT
+      if (bridge_ext_dispatch(type, payload, len)) break;
+#endif
       /* CLT_PONG and unknown types: ignore. */
       break;
   }

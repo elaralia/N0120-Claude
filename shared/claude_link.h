@@ -106,6 +106,51 @@ typedef enum {
   CLT_GAL_IMG_INFO = 0x47, /* payload: ClaudeLinkGalImg */
   CLT_GAL_IMG_DATA = 0x48, /* payload: ClaudeLinkCamPreviewData header + JPEG bytes */
   CLT_XKCD_INFO    = 0x49, /* payload: ClaudeLinkXkcdInfo + alt_len bytes of alt text */
+
+  /* --- Web requests made by the calculator (CLF_WEB; the Stamp) ---
+   * The calculator writes the whole request (URL, headers, body); the bridge
+   * adds only Wi-Fi and TLS. See "Web requests" below. */
+  CLT_WEB_OPEN     = 0x50, /* payload: ClaudeLinkWebOpen. -> RESULT or ERR */
+  CLT_WEB_PUT      = 0x51, /* payload: uint32_t offset + bytes of the request */
+  CLT_WEB_SEND     = 0x52, /* payload: none. -> CLT_WEB_NEED if part of the
+                            * request is missing; else the reply, by `sink`,
+                            * then CLT_RESULT or CLT_ERR */
+  CLT_WEB_READ     = 0x53, /* payload: ClaudeLinkWebRead: part of the held
+                            * reply. -> CLT_WEB_BODY*, CLT_RESULT */
+  CLT_WEB_JSON     = 0x54, /* payload: paths into the held JSON reply, one a
+                            * line. -> CLT_WEB_BODY* (the values, separated by
+                            * CLAUDE_WEB_JSON_SEP), CLT_RESULT */
+  CLT_WEB_IMAGE    = 0x55, /* payload: none. Decode the held reply (PNG or
+                            * JPEG). -> CLT_WEB_HEAD with the size in w, h, then
+                            * CLT_RESULT; view it with CLT_GAL_VIEW and id
+                            * CLAUDE_XKCD_VIEW_ID */
+  CLT_WEB_HEAD     = 0x56, /* response: ClaudeLinkWebHead */
+  CLT_WEB_BODY     = 0x57, /* response: uint32_t offset + bytes */
+  CLT_WEB_NEED     = 0x58, /* response: uint32_t offset to send again from */
+
+  /* --- Firmware update over Wi-Fi (CLF_OTA) --- */
+  CLT_OTA_CHECK    = 0x59, /* payload: URL of an update manifest (ota.json).
+                            * -> CLT_OTA_INFO or CLT_ERR */
+  CLT_OTA_INFO     = 0x5A, /* response: ClaudeLinkOtaInfo */
+  CLT_OTA_START    = 0x5B, /* payload: none; install what CHECK found.
+                            * -> CLT_OTA_INFO (progress)*, CLT_RESULT, then the
+                            * bridge restarts; or CLT_ERR */
+
+  /* --- Tuning without a new firmware (CLF_SPEED, CLF_CONFIG) --- */
+  CLT_LINK_SPEED   = 0x5C, /* payload: ClaudeLinkSpeed. -> CLT_RESULT at the old
+                            * speed, then the bridge switches */
+  CLT_CFG_SET      = 0x5D, /* payload: ClaudeLinkCfg; kept in flash.
+                            * -> CLT_RESULT or CLT_ERR */
+  CLT_CFG_GET      = 0x5E, /* payload: ClaudeLinkCfg (key only). -> CLT_CFG_SET */
+  CLT_SLEEP_SOON   = 0x5F, /* payload: uint16_t seconds: the app is closing, so
+                            * sleep after that long without another frame */
+
+  /* --- Upkeep without a cable (CLF_RESTART) --- */
+  CLT_RESTART      = 0x60, /* payload: uint8_t CLR_*. -> CLT_RESULT, then the
+                            * bridge restarts; or CLT_ERR */
+  CLT_FILE_READ    = 0x61, /* payload: ClaudeLinkFileRead: the original JPEG of
+                            * a saved photo. -> CLT_WEB_BODY*, CLT_RESULT with
+                            * the photo's full size */
 } ClaudeLinkType;
 
 /* Error codes carried in ClaudeLinkErr.code. */
@@ -147,6 +192,34 @@ typedef struct CLT_PACKED {
   uint8_t  role;          /* 0 = calculator, 1 = Pico */
   uint16_t max_payload;   /* sender's CLAUDE_LINK_MAX_PAYLOAD */
 } ClaudeLinkHello;
+
+/* What newer bridges answer HELLO with: the same four bytes, then what they
+ * can do. Older apps read only the first four. */
+typedef struct CLT_PACKED {
+  ClaudeLinkHello base;
+  uint32_t features;      /* CLF_* */
+  uint32_t build;         /* firmware build number (esp32/build_number.txt) */
+  char     variant[16];   /* "s3-1wire" or "s3-2wire" */
+} ClaudeLinkHelloExt;
+
+#define CLF_WEB     (1u << 0)
+#define CLF_OTA     (1u << 1)
+#define CLF_SPEED   (1u << 2)
+#define CLF_CONFIG  (1u << 3)
+#define CLF_SLEEP   (1u << 4)
+#define CLF_RESTART (1u << 5)    /* CLT_RESTART and CLT_FILE_READ */
+
+/* CLT_RESTART: what to start. */
+#define CLR_AGAIN    0u          /* the same firmware */
+#define CLR_PREVIOUS 1u          /* the one before the last update, on trial */
+#define CLR_DOWNLOAD 2u          /* the chip's USB download mode, for esptool;
+                                  * only with a computer on the USB port */
+
+typedef struct CLT_PACKED {
+  uint32_t id;                   /* photo id; 0 = the photo held for Claude */
+  uint32_t offset;
+  uint32_t len;                  /* 0 = to the end */
+} ClaudeLinkFileRead;
 
 typedef struct CLT_PACKED {
   char     ssid[33];      /* NUL-terminated */
@@ -325,6 +398,102 @@ typedef struct CLT_PACKED {
   uint16_t alt_len;          /* bytes of alt text after this struct */
   uint16_t reserved;
 } ClaudeLinkXkcdInfo;
+
+/* ---- Web requests ----
+ * The calculator uploads one block, url_len + headers_len + body_len bytes:
+ *   the URL            https://... (or http://...)
+ *   the headers        "Name: value\n" lines
+ *   the body           sent as it is
+ * in CLT_WEB_PUT frames, in order, then sends CLT_WEB_SEND. Frames lost on the
+ * way are asked for again with CLT_WEB_NEED.
+ *
+ * The API key never leaves the bridge: with CLW_F_API_KEY it adds the stored
+ * key as x-api-key, and only for https://api.anthropic.com/. With CLW_F_PHOTO
+ * the single byte CLAUDE_WEB_PHOTO_MARK in the body (never valid in JSON) is
+ * replaced by the held photo in base64.
+ *
+ * While the bridge waits for the server it sends CLT_PONG about every 5 s, so
+ * the calculator can tell waiting from a dead link. CLT_API_CANCEL stops it. */
+typedef enum {
+  CLW_SINK_STREAM = 0,    /* CLT_WEB_HEAD, then the reply as CLT_WEB_BODY */
+  CLW_SINK_HOLD   = 1,    /* keep the reply on the bridge; CLT_WEB_HEAD at the
+                           * end, then use WEB_READ, WEB_JSON or WEB_IMAGE */
+  CLW_SINK_CLAUDE = 2,    /* a streamed Messages API reply: only its text, as
+                           * CLT_STREAM. RESULT.reserved has CLW_STOP_*. When
+                           * the API refuses, CLT_ERR carries its message. */
+} ClaudeLinkWebSink;
+
+#define CLW_F_API_KEY     (1u << 0)
+#define CLW_F_PHOTO       (1u << 1)
+#define CLW_F_KEEP_PHOTO  (1u << 2)  /* don't drop the photo after a success */
+#define CLW_F_NO_REDIRECT (1u << 3)
+
+#define CLW_STOP_PAUSED    (1u << 0) /* server tools hit their limit of rounds */
+#define CLW_STOP_TRUNCATED (1u << 1) /* max_tokens */
+#define CLW_STOP_REFUSED   (1u << 2)
+
+#define CLAUDE_WEB_PHOTO_MARK 0x01u
+#define CLAUDE_WEB_JSON_SEP   0x1Fu
+#define CLAUDE_WEB_REQ_MAX    (256u * 1024u)
+#define CLAUDE_WEB_CHUNK      ((CLAUDE_LINK_MAX_PAYLOAD - 4u) & ~3u)
+
+typedef struct CLT_PACKED {
+  char     method[8];        /* "GET", "POST", ... NUL-terminated */
+  uint8_t  sink;             /* ClaudeLinkWebSink */
+  uint8_t  flags;            /* CLW_F_* */
+  uint16_t timeout_s;        /* longest silence from the server; 0 = 60 */
+  uint16_t url_len;
+  uint16_t headers_len;
+  uint32_t body_len;
+  uint32_t max_reply;        /* most reply bytes to take; 0 = 1 MB */
+} ClaudeLinkWebOpen;
+
+typedef struct CLT_PACKED {
+  uint32_t offset;
+  uint32_t len;              /* 0 = to the end */
+} ClaudeLinkWebRead;
+
+typedef struct CLT_PACKED {
+  uint16_t status;           /* HTTP status */
+  uint16_t w, h;             /* after CLT_WEB_IMAGE, else 0 */
+  uint16_t reserved;
+  uint32_t body_len;         /* HOLD: bytes held. STREAM: Content-Length or
+                              * 0xFFFFFFFF if the server did not say */
+  char     type[64];         /* Content-Type, NUL-terminated */
+} ClaudeLinkWebHead;
+
+/* ---- Updates ---- */
+typedef struct CLT_PACKED {
+  uint32_t running;          /* build number now running */
+  uint32_t available;        /* build number the manifest offers */
+  uint32_t size;             /* its size in bytes */
+  uint32_t done;             /* bytes installed so far (during CLT_OTA_START) */
+} ClaudeLinkOtaInfo;
+
+/* ---- Link speed ----
+ * Both ends start at 115200 baud and go back to it on their own: the bridge
+ * when no valid frame arrives within a second of the switch, or for 3 s after
+ * that while it is idle. pace_ms is the gap after each frame of a picture or
+ * reply (0xFFFF = leave it). */
+#define CLAUDE_LINK_BASE_BAUD 115200u
+typedef struct CLT_PACKED {
+  uint32_t baud;
+  uint16_t pace_ms;
+  uint16_t reserved;
+} ClaudeLinkSpeed;
+
+/* ---- Settings kept on the bridge ----
+ * idle_s, photo_idle_s   seconds before deep sleep (normally / photo waiting)
+ * pace_ms                gap after each picture frame at 115200 baud
+ * cam_mirror, cam_flip   0/1
+ * cam_full               1: 2048x1536 photos, 0: 1600x1200 (more of them fit)
+ * preview_be             0/1: byte order of the camera preview
+ * An unset key reads as its built-in default. */
+typedef struct CLT_PACKED {
+  char     key[15];          /* NUL-terminated */
+  uint8_t  is_default;       /* in the answer to CFG_GET */
+  int32_t  value;
+} ClaudeLinkCfg;
 
 /* ---- CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF, no reflection) ---- */
 static inline uint16_t claude_link_crc16(const uint8_t *data, size_t len) {

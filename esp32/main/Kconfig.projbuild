@@ -94,4 +94,12 @@ menu "Claude bridge (Stamp-S3Bat)"
             Byte order of esp32-camera's jpg2rgb565 output. VERIFY: if the
             greyscale preview looks like noise, flip this.
 
+    config BRIDGE_QEMU
+        bool "Build for the QEMU emulator (tests only)"
+        default n
+        help
+            Ethernet through QEMU's OpenCores MAC instead of Wi-Fi, and none
+            of the board's own hardware (power chip, camera, SWD, USB). For
+            tools/qemu_test.py; never flash it to a board.
+
 endmenu
