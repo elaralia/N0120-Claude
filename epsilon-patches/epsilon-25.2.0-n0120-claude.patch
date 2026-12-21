@@ -1,12 +1,13 @@
 diff --git a/epsilon/apps/algebra/Makefile b/epsilon/apps/algebra/Makefile
 new file mode 100644
-index 000000000..aa5c5e734
+index 000000000..2f518baac
 --- /dev/null
 +++ b/epsilon/apps/algebra/Makefile
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,12 @@
 +SOURCES_apps += $(addprefix $(PATH_apps)/algebra/,$(addsuffix :-test, \
 +  app.cpp \
 +  cas.cpp \
++  form.cpp \
 +  main_controller.cpp \
 +  rat_poly.cpp \
 +  algebra_icon.png \
@@ -139,12 +140,13 @@ index 000000000..9aee647c5
 +}  // namespace Algebra
 diff --git a/epsilon/apps/algebra/cas.cpp b/epsilon/apps/algebra/cas.cpp
 new file mode 100644
-index 000000000..a5c702432
+index 000000000..eb025eced
 --- /dev/null
 +++ b/epsilon/apps/algebra/cas.cpp
 @@ -0,0 +1,2489 @@
 +#include "cas.h"
 +
++#include <poincare/exception_checkpoint.h>
 +#include <poincare/src/expression/advanced_reduction.h>
 +#include <poincare/src/expression/approximation.h>
 +#include <poincare/src/expression/dimension.h>
@@ -2573,7 +2575,6 @@ index 000000000..a5c702432
 +}  // namespace Algebra
 +
 +#if !PLATFORM_DEVICE
-+#include <poincare/exception_checkpoint.h>
 +#include <stdlib.h>
 +
 +namespace Algebra {
@@ -2634,10 +2635,10 @@ index 000000000..a5c702432
 +#endif
 diff --git a/epsilon/apps/algebra/cas.h b/epsilon/apps/algebra/cas.h
 new file mode 100644
-index 000000000..f7c5662b8
+index 000000000..48c4abeaa
 --- /dev/null
 +++ b/epsilon/apps/algebra/cas.h
-@@ -0,0 +1,55 @@
+@@ -0,0 +1,70 @@
 +#pragma once
 +
 +#include <poincare/projection_context.h>
@@ -2684,6 +2685,21 @@ index 000000000..f7c5662b8
 +int ComputeMode(Mode mode, const char* text,
 +                const Poincare::ProjectionContext& context, Result* results,
 +                int maxResults);
++
++/* The value of a typed number such as 20sin(30°); NaN when it isn't one. */
++double EvaluateText(const char* text, const Poincare::SymbolContext& context,
++                    Poincare::AngleUnit angleUnit);
++void WriteNumber(double value, char* buffer, size_t size);
++
++/* Constant acceleration: s, u, v, a, t, in that order, NaN when unknown.
++ * Needs three; gives up to two solutions, and the equations used (or what is
++ * wrong) in message. */
++struct SuvatResult {
++  int solutions;
++  double value[2][5];
++  const char* message;
++};
++SuvatResult SolveSuvat(const double* known);
 +
 +/* ∫ f d(var) from a to b, exactly, or an uninitialized expression when no
 + * antiderivative is found. Must run inside an ExceptionCheckpoint. */
@@ -3568,12 +3584,978 @@ index 000000000..bcc5faab9
 +  if (cpa) return CriticalPath(out, g);
 +  Graph(out, g, start);
 +}
+diff --git a/epsilon/apps/algebra/form.cpp b/epsilon/apps/algebra/form.cpp
+new file mode 100644
+index 000000000..755747292
+--- /dev/null
++++ b/epsilon/apps/algebra/form.cpp
+@@ -0,0 +1,800 @@
++#include "form.h"
++
++#include <apps/global_preferences.h>
++#include <escher/palette.h>
++#include <poincare/context_with_parent.h>
++#include <poincare/exception_checkpoint.h>
++#include <string.h>
++
++#include <algorithm>
++#include <cmath>
++
++#include "app.h"
++
++using namespace Escher;
++using namespace Poincare;
++
++namespace Algebra {
++
++// --- What can be filled in ----------------------------------------------------
++
++namespace {
++
++constexpr Field k_suvat[] = {
++    {"s", "", "m"}, {"u", "", "m/s"}, {"v", "", "m/s"}, {"a", "", "m/s^2"}, {"t", "", "s"}};
++constexpr Field k_projectile[] = {{"Speed U", "", "m/s"},
++                                  {"Angle up", "", "°"},
++                                  {"Start height", "0", "m"},
++                                  {"g", "9.8", "m/s^2"}};
++constexpr Field k_collision[] = {{"Mass 1", "", "kg"},
++                                 {"Velocity 1", "", "m/s"},
++                                 {"Mass 2", "", "kg"},
++                                 {"Velocity 2", "", "m/s"},
++                                 {"Restitution e", "1", ""}};
++constexpr Field k_wall[] = {
++    {"Mass", "", "kg"}, {"Speed", "", "m/s"}, {"Restitution e", "1", ""}};
++
++constexpr Field k_first[] = {{"y' =", "", ""}, {"When x =", "0", ""}, {"y =", "", ""}};
++constexpr Field k_second[] = {{"y'' ×", "1", ""}, {"y' ×", "0", ""}, {"y ×", "0", ""},
++                              {"= f(x):", "0", ""}, {"y(0) =", "", ""}, {"y'(0) =", "", ""}};
++
++constexpr Field k_taylor[] = {{"f(x) =", "", ""}, {"About x =", "0", ""}};
++constexpr Field k_limit[] = {{"f(x) =", "", ""}, {"As x →", "∞", ""}};
++
++constexpr Field k_sum[] = {{"Term f(r) =", "", ""}, {"From r =", "1", ""}, {"To r =", "n", ""}};
++constexpr Field k_infinite[] = {
++    {"Term f(r) =", "", ""}, {"From r =", "1", ""}, {"To r =", "∞", ""}};
++constexpr Field k_recurrence1[] = {{"u(n) ×", "", ""},
++                                   {"Plus g(n):", "0", ""},
++                                   {"First n", "1", ""},
++                                   {"First u", "", ""}};
++constexpr Field k_recurrence2[] = {{"u(n+1) ×", "", ""}, {"u(n) ×", "", ""},
++                                   {"Plus g(n):", "0", ""}, {"u(0) =", "", ""},
++                                   {"u(1) =", "", ""}};
++
++constexpr Field k_interval[] = {
++    {"Equation", "", ""}, {"Unknown", "x", ""}, {"From", "0", ""}, {"To", "2π", ""}};
++constexpr Field k_whole[] = {{"Equation", "", ""}};
++constexpr Field k_diophantine[] = {{"x ×", "", ""}, {"y ×", "", ""}, {"=", "", ""}};
++
++constexpr Field k_newton[] = {{"f(x) =", "", ""}, {"Start x0 =", "1", ""}};
++constexpr Field k_iteration[] = {{"x(n+1) =", "", ""}, {"Start x0 =", "1", ""}};
++constexpr Field k_change[] = {{"f(x) =", "", ""}, {"From a =", "", ""}, {"To b =", "", ""}};
++constexpr Field k_strips[] = {
++    {"y =", "", ""}, {"From x =", "0", ""}, {"To x =", "1", ""}, {"Strips", "4", ""}};
++
++constexpr Choice k_graphChoices[] = {{"Vertices", nullptr, 3, 10, 4},
++                                     {"Start at", "A|B|C|D|E|F|G|H|I|J", 0, 9, 0}};
++constexpr Choice k_flowChoices[] = {{"Vertices", nullptr, 3, 10, 4}};
++constexpr Choice k_pairingChoices[] = {{"Workers", nullptr, 2, 8, 3},
++                                       {"Tasks", nullptr, 2, 8, 3},
++                                       {"Total", "least|greatest", 0, 1, 0}};
++constexpr Choice k_gameChoices[] = {{"A's plays", nullptr, 2, 5, 2},
++                                    {"B's plays", nullptr, 2, 5, 2}};
++constexpr Choice k_simplexChoices[] = {{"Variables", nullptr, 2, 4, 2},
++                                       {"Constraints", nullptr, 1, 5, 2}};
++constexpr Choice k_activityChoices[] = {{"Activities", nullptr, 2, 10, 4}};
++
++#define FIELDS(f) f, static_cast<uint8_t>(std::size(f))
++#define CHOICES(c) c, static_cast<uint8_t>(std::size(c))
++#define NO_GRID GridKind::None, 0, nullptr, 0
++
++constexpr Template k_templates[] = {
++    {Mode::Differential, "First order  y' = f(x,y)", FIELDS(k_first), "y'=@0|?y(@1)=@2",
++     NO_GRID, 'x', false},
++    {Mode::Differential, "Second order  ay''+by'+cy", FIELDS(k_second),
++     "#0*y''+#1*y'+#2*y=@3|?y(0)=@4|?y'(0)=@5", NO_GRID, 'x', false},
++
++    {Mode::Series, "Maclaurin or Taylor series", FIELDS(k_taylor), "@0|@1", NO_GRID, 'x', false},
++    {Mode::Series, "Limit", FIELDS(k_limit), "@0|@1", NO_GRID, 'x', false},
++
++    {Mode::Sums, "Sum to n", FIELDS(k_sum), "sum(@0,r,@1,@2)", NO_GRID, 'r', false},
++    {Mode::Sums, "Sum to infinity", FIELDS(k_infinite), "sum(@0,r,@1,@2)", NO_GRID, 'r', false},
++    {Mode::Sums, "u(n+1) = a u(n) + g(n)", FIELDS(k_recurrence1),
++     "u(n+1)=#0*u(n)+#1|?u(@2)=@3", NO_GRID, 'n', false},
++    {Mode::Sums, "u(n+2) = a u(n+1) + b u(n)", FIELDS(k_recurrence2),
++     "u(n+2)=#0*u(n+1)+#1*u(n)+#2|?u(0)=@3|?u(1)=@4", NO_GRID, 'n', false},
++
++    {Mode::Matrices, "2 × 2 matrix", nullptr, 0, "", GridKind::Matrix, 2, nullptr, 0, 'k', false},
++    {Mode::Matrices, "3 × 3 matrix", nullptr, 0, "", GridKind::Matrix, 3, nullptr, 0, 'k', false},
++    {Mode::Matrices, "4 × 4 matrix", nullptr, 0, "", GridKind::Matrix, 4, nullptr, 0, 'k', false},
++
++    {Mode::Conditions, "Solve in an interval", FIELDS(k_interval), "@0|?@1≥@2|?@1≤@3", NO_GRID,
++     'x', false},
++    {Mode::Conditions, "Whole-number solutions", FIELDS(k_whole), "@0|integer", NO_GRID, 'x',
++     false},
++    {Mode::Conditions, "ax + by = c, whole numbers", FIELDS(k_diophantine),
++     "#0*x+#1*y=@2|integer", NO_GRID, 'x', false},
++
++    {Mode::Numerical, "Newton-Raphson", FIELDS(k_newton), "@0|@1", NO_GRID, 'x', false},
++    {Mode::Numerical, "Iteration  x = g(x)", FIELDS(k_iteration), "x=@0|@1", NO_GRID, 'x', false},
++    {Mode::Numerical, "Change of sign", FIELDS(k_change), "@0|@1|@2", NO_GRID, 'x', false},
++    {Mode::Numerical, "Trapezium and Simpson", FIELDS(k_strips), "int(@0,x,@1,@2)|@3", NO_GRID,
++     'x', false},
++
++    {Mode::Mechanics, "SUVAT", FIELDS(k_suvat), "?s=@0|?u=@1|?v=@2|?a=@3|?t=@4", NO_GRID, 'x',
++     true},
++    {Mode::Mechanics, "Projectile", FIELDS(k_projectile), "projectile|U=@0|angle=@1|h=@2|g=@3",
++     NO_GRID, 'x', false},
++    {Mode::Mechanics, "Collision", FIELDS(k_collision), "m1=@0|u1=@1|m2=@2|u2=@3|e=@4", NO_GRID,
++     'x', false},
++    {Mode::Mechanics, "Rebound from a wall", FIELDS(k_wall), "m1=@0|u1=@1|e=@2", NO_GRID, 'x',
++     false},
++
++    {Mode::Decision, "Networks and routes", nullptr, 0, "", GridKind::Graph, 0,
++     CHOICES(k_graphChoices), 'x', false},
++    {Mode::Decision, "Critical path", nullptr, 0, "", GridKind::Activities, 0,
++     CHOICES(k_activityChoices), 'x', false},
++    {Mode::Decision, "Linear programming", nullptr, 0, "", GridKind::Simplex, 0,
++     CHOICES(k_simplexChoices), 'x', false},
++    {Mode::Decision, "Allocation", nullptr, 0, "", GridKind::Pairing, 0,
++     CHOICES(k_pairingChoices), 'x', false},
++    {Mode::Decision, "Game theory", nullptr, 0, "", GridKind::Game, 0, CHOICES(k_gameChoices), 'x',
++     false},
++    {Mode::Decision, "Maximum flow", nullptr, 0, "", GridKind::Flow, 0, CHOICES(k_flowChoices),
++     'x', false},
++};
++
++constexpr KDCoordinate k_buttonHeight = KDFont::GlyphHeight(KDFont::Size::Small) + 4;
++constexpr KDCoordinate k_minRowHeight = KDFont::GlyphHeight(KDFont::Size::Small) + 4;
++constexpr KDCoordinate k_maxRowHeight = 40;
++constexpr KDCoordinate k_headerHeight = KDFont::GlyphHeight(KDFont::Size::Small);
++constexpr KDCoordinate k_minColumnWidth = 48;
++constexpr KDCoordinate k_margin = 5;
++
++KDSize TextSize(const char* text, KDFont::Size font) {
++  return KDFont::Font(font)->stringSize(text);
++}
++
++void Centered(KDContext* ctx, const char* text, KDRect r, KDGlyph::Style style) {
++  KDSize s = TextSize(text, style.font);
++  ctx->drawString(text,
++                  KDPoint(r.x() + (r.width() - s.width()) / 2,
++                          r.y() + (r.height() - s.height()) / 2),
++                  style);
++}
++
++}  // namespace
++
++int NumberOfTemplates(Mode mode) {
++  int n = 0;
++  for (const Template& t : k_templates) n += t.mode == mode;
++  return n;
++}
++
++const Template* TemplateAt(Mode mode, int index) {
++  for (const Template& t : k_templates) {
++    if (t.mode == mode && index-- == 0) return &t;
++  }
++  return nullptr;
++}
++
++// --- The table -----------------------------------------------------------------
++
++FormView::FormView(Responder* parentResponder, LayoutFieldDelegate* delegate)
++    : m_template(nullptr),
++      m_computed{},
++      m_choices{},
++      m_message(nullptr),
++      m_messageBuffer{},
++      m_field(parentResponder, delegate,
++              {.style = {.backgroundColor = KDColorWhite, .font = KDFont::Size::Small},
++               .horizontalAlignment = KDGlyph::k_alignCenter,
++               .verticalAlignment = KDGlyph::k_alignCenter}),
++      m_heights{},
++      m_scrollY(0),
++      m_row(0),
++      m_column(0),
++      m_firstColumn(0),
++      m_editing(false) {}
++
++void FormView::open(const Template* t) {
++  if (t != m_template) {
++    m_template = t;
++    for (int i = 0; i < k_maxFields; i++) {
++      const char* v = i < t->numberOfFields ? t->fields[i].value : "";
++      m_values[i] = v[0] ? Layout::String(v) : Layout();
++      m_computed[i] = false;
++    }
++    for (auto& row : m_grid) {
++      for (Layout& l : row) l = Layout();
++    }
++    for (int i = 0; i < t->numberOfChoices; i++) m_choices[i] = t->choices[i].initial;
++  }
++  m_editing = false;
++  m_row = 0;   // the size first, when there is one
++  m_column = 0;
++  m_firstColumn = 0;
++  m_scrollY = 0;
++  m_message = nullptr;
++  refresh();
++}
++
++int FormView::gridRows() const {
++  switch (m_template->grid) {
++    case GridKind::None:
++      return 0;
++    case GridKind::Matrix:
++      return m_template->size;
++    case GridKind::Simplex:
++      return m_choices[1] + 1;
++    default:
++      return m_choices[0];
++  }
++}
++
++int FormView::gridColumns() const {
++  switch (m_template->grid) {
++    case GridKind::Pairing:
++    case GridKind::Game:
++      return m_choices[1];
++    case GridKind::Simplex:
++      return m_choices[0] + 1;
++    case GridKind::Activities:
++      return 2;
++    default:
++      return gridRows();
++  }
++}
++
++bool FormView::hasGridHeader() const {
++  return m_template->grid != GridKind::None && m_template->grid != GridKind::Matrix;
++}
++
++int FormView::numberOfRows() const {
++  return m_template->numberOfChoices + m_template->numberOfFields + gridRows() + 1;
++}
++
++bool FormView::isBlocked(int i, int j) const {
++  return ((m_template->grid == GridKind::Graph || m_template->grid == GridKind::Flow) && i == j) ||
++         (m_template->grid == GridKind::Simplex && i == gridRows() - 1 && j == gridColumns() - 1);
++}
++
++bool FormView::isOnValue() const {
++  if (isOnButton() || isOnChoice()) return false;
++  return !isGridRow(m_row) || !isBlocked(m_row - firstGridRow(), m_column);
++}
++
++Layout* FormView::cell(int row, int column) {
++  return isGridRow(row) ? &m_grid[row - firstGridRow()][column]
++                        : &m_values[row - m_template->numberOfChoices];
++}
++
++void FormView::cellText(int row, int column, char* buffer, size_t size) const {
++  buffer[0] = 0;
++  const Layout* l = cell(row, column);
++  if (!l->isUninitialized()) l->serialize(std::span<char>(buffer, size));
++}
++
++// --- Moving and editing
++
++bool FormView::move(int rows, int columns) {
++  int row = m_row + rows;
++  if (row < 0 || row >= numberOfRows()) return false;
++  int column = isGridRow(row) ? m_column + columns : 0;
++  if (columns && (!isGridRow(row) || column < 0 || column >= gridColumns())) return false;
++  m_row = row;
++  m_column = std::min(column, std::max(0, gridColumns() - 1));
++  refresh();
++  return true;
++}
++
++void FormView::next() {
++  // To the next value, over blocked cells; the button comes last.
++  do {
++    if (isGridRow(m_row) && m_column + 1 < gridColumns()) {
++      m_column++;
++    } else if (!isOnButton()) {
++      m_row++;
++      m_column = 0;
++    }
++  } while (!isOnButton() && !isOnChoice() && !isOnValue());
++  /* In a symmetrical table, below the diagonal is filled in already. */
++  if (m_template->grid == GridKind::Graph && isGridRow(m_row) &&
++      m_column < m_row - firstGridRow()) {
++    m_column = m_row - firstGridRow();
++    next();
++    return;
++  }
++  refresh();
++}
++
++void FormView::changeChoice(int by) {
++  const Choice& c = m_template->choices[m_row];
++  int n = m_choices[m_row] + by;
++  int last = c.last;
++  if (m_template->grid == GridKind::Graph && m_row == 1) last = m_choices[0] - 1;
++  m_choices[m_row] = n < c.first ? last : n > last ? c.first : n;
++  if (m_template->grid == GridKind::Graph) {
++    m_choices[1] = std::min<int8_t>(m_choices[1], m_choices[0] - 1);
++  }
++  m_firstColumn = 0;
++  refresh();
++}
++
++void FormView::clearValue() {
++  if (!isOnValue()) return;
++  *cell(m_row, m_column) = Layout();
++  if (m_template->grid == GridKind::Graph) {
++    m_grid[m_column][m_row - firstGridRow()] = Layout();
++  }
++  if (!isGridRow(m_row)) m_computed[m_row - m_template->numberOfChoices] = false;
++  m_message = nullptr;
++  fillSuvat();
++  refresh();
++}
++
++void FormView::beginEditing(bool keepContent) {
++  m_message = nullptr;
++  m_editing = true;
++  m_field.layoutView()->setFont(font());
++  Layout* l = cell(m_row, m_column);
++  const bool computed = !isGridRow(m_row) && m_computed[m_row - m_template->numberOfChoices];
++  if (keepContent && !computed && !l->isUninitialized()) {
++    m_field.setLayout(l->clone());
++  } else {
++    m_field.clearLayout();
++  }
++  refresh();
++}
++
++void FormView::endEditing(bool keepContent) {
++  if (!m_editing) return;
++  m_editing = false;
++  if (keepContent) {
++    Layout l = m_field.isEmpty() ? Layout() : m_field.layout().clone();
++    *cell(m_row, m_column) = l;
++    if (m_template->grid == GridKind::Graph) {
++      m_grid[m_column][m_row - firstGridRow()] = l;
++    }
++    if (!isGridRow(m_row)) m_computed[m_row - m_template->numberOfChoices] = false;
++  }
++  m_field.clearAndSetEditing(false);
++  fillSuvat();
++  refresh();
++}
++
++void FormView::fieldDidChangeSize() { refresh(); }
++
++void FormView::refresh() {
++  layoutSubviews();
++  markWholeFrameAsDirty();
++}
++
++/* As soon as three are known, the other two. */
++void FormView::fillSuvat() {
++  if (!m_template->suvat) return;
++  double known[5];
++  int n = 0;
++  bool readable = true;
++  char text[64];
++  for (int i = 0; i < 5; i++) {
++    known[i] = NAN;
++    if (m_computed[i]) m_values[i] = Layout();
++    m_computed[i] = false;
++    if (m_values[i].isUninitialized()) continue;
++    cellText(i, 0, text, sizeof(text));
++    known[i] = EvaluateText(text, App::app()->localContext(),
++                            GlobalPreferences::SharedGlobalPreferences()->angleUnit());
++    n++;
++    readable = readable && std::isfinite(known[i]);
++  }
++  m_message = nullptr;
++  if (!readable) {
++    m_message = "Values must be numbers";
++    return;
++  }
++  if (n < 3) return;
++  if (n > 3) {
++    m_message = "Too many: clear one first";
++    return;
++  }
++  SuvatResult r = SolveSuvat(known);
++  m_message = r.message;
++  for (int i = 0; i < 5; i++) {
++    if (!m_values[i].isUninitialized() || r.solutions == 0) continue;
++    char number[64];
++    WriteNumber(r.value[0][i], number, sizeof(number));
++    if (r.solutions == 2 && std::fabs(r.value[0][i] - r.value[1][i]) > 1e-12) {
++      strlcat(number, " or ", sizeof(number));
++      WriteNumber(r.value[1][i], number + strlen(number), sizeof(number) - strlen(number));
++    }
++    m_values[i] = Layout::String(number);
++    m_computed[i] = true;
++  }
++}
++
++// --- The text for the engine
++
++bool FormView::buildGrid(char* buffer, size_t size) {
++  const int rows = gridRows(), columns = gridColumns(), first = firstGridRow();
++  const GridKind kind = m_template->grid;
++  char text[64];
++  auto value = [&](int i, int j) {
++    cellText(first + i, j, text, sizeof(text));
++    return text[0] ? text : "0";
++  };
++  strlcpy(buffer, "[", size);
++  for (int i = 0; i < rows; i++) {
++    strlcat(buffer, "[", size);
++    if (kind == GridKind::Simplex) {
++      /* Slack variables, and the objective's coefficients on the other side. */
++      const bool objective = i == rows - 1;
++      for (int j = 0; j < columns - 1; j++) {
++        strlcat(buffer, objective ? "-(" : "(", size);
++        strlcat(buffer, value(i, j), size);
++        strlcat(buffer, "),", size);
++      }
++      for (int k = 0; k < rows - 1; k++) strlcat(buffer, k == i ? "1," : "0,", size);
++      strlcat(buffer, objective ? "0" : value(i, columns - 1), size);
++    } else if (kind == GridKind::Activities) {
++      char after[64];
++      cellText(first + i, 1, after, sizeof(after));
++      for (int j = 0; j < rows; j++) {
++        if (j) strlcat(buffer, ",", size);
++        bool follows = false;
++        for (const char* c = after; *c; c++) {
++          follows = follows || *c == 'A' + j || *c == 'a' + j || *c == '1' + j;
++        }
++        strlcat(buffer, j == i ? value(i, 0) : follows ? "1" : "0", size);
++      }
++    } else {
++      for (int j = 0; j < columns; j++) {
++        if (j) strlcat(buffer, ",", size);
++        strlcat(buffer, isBlocked(i, j) ? "0" : value(i, j), size);
++      }
++    }
++    strlcat(buffer, "]", size);
++  }
++  strlcat(buffer, "]", size);
++  switch (kind) {
++    case GridKind::Graph: {
++      char start[] = ", A";
++      start[2] += m_choices[1];
++      strlcat(buffer, start, size);
++      break;
++    }
++    case GridKind::Pairing:
++      strlcat(buffer, m_choices[2] ? ", assign, max" : ", assign", size);
++      break;
++    case GridKind::Game:
++      strlcat(buffer, ", game", size);
++      break;
++    case GridKind::Simplex:
++      strlcat(buffer, ", simplex", size);
++      break;
++    case GridKind::Activities:
++      strlcat(buffer, ", cpa", size);
++      break;
++    case GridKind::Flow:
++      strlcat(buffer, ", flow", size);
++      break;
++    default:
++      break;
++  }
++  return strlen(buffer) < size - 1;
++}
++
++bool FormView::buildText(char* buffer, size_t size) {
++  if (m_template->grid != GridKind::None) return buildGrid(buffer, size);
++  buffer[0] = 0;
++  const int base = m_template->numberOfChoices;
++  const char* p = m_template->pattern;
++  while (*p) {
++    const char* end = strchr(p, '|');
++    if (!end) end = p + strlen(p);
++    const bool optional = *p == '?';
++    if (optional) p++;
++    bool complete = true;
++    for (const char* c = p; c < end; c++) {
++      if (*c != '@' && *c != '#') continue;
++      const int f = c[1] - '0';
++      if (!m_values[f].isUninitialized() && !m_computed[f]) continue;
++      complete = false;
++      if (!optional) {
++        strlcpy(m_messageBuffer, "Missing: ", sizeof(m_messageBuffer));
++        strlcat(m_messageBuffer, m_template->fields[f].label, sizeof(m_messageBuffer));
++        m_message = m_messageBuffer;
++        m_row = base + f;
++        m_column = 0;
++        refresh();
++        return false;
++      }
++    }
++    if (complete) {
++      if (buffer[0]) strlcat(buffer, ", ", size);
++      for (const char* c = p; c < end; c++) {
++        if (*c == '@' || *c == '#') {
++          char text[200];
++          cellText(base + c[1] - '0', 0, text, sizeof(text));
++          if (*c == '#') strlcat(buffer, "(", size);
++          strlcat(buffer, text, size);
++          if (*c == '#') strlcat(buffer, ")", size);
++          c++;
++        } else {
++          char one[2] = {*c, 0};
++          strlcat(buffer, one, size);
++        }
++      }
++    }
++    p = *end ? end + 1 : end;
++  }
++  return true;
++}
++
++// --- Drawing
++
++KDFont::Size FormView::font() const {
++  return m_template->suvat ? KDFont::Size::Large : KDFont::Size::Small;
++}
++
++KDCoordinate FormView::contentHeight() const { return bounds().height() - k_buttonHeight; }
++
++KDCoordinate FormView::contentHeightOfRow(int row) const {
++  KDCoordinate content = 0;
++  if (row >= m_template->numberOfChoices) {
++    for (int j = 0; j < (isGridRow(row) ? gridColumns() : 1); j++) {
++      const Layout* l = cell(row, j);
++      if (l->isUninitialized() || (m_editing && row == m_row && j == m_column)) continue;
++      content = std::max(content, (*l)->layoutSize(font()).height());
++    }
++  }
++  if (m_editing && row == m_row) {
++    content = std::max<KDCoordinate>(content, m_field.minimalSizeForOptimalDisplay().height());
++  }
++  return content ? content + (m_template->suvat ? 1 : 6) : 0;
++}
++
++/* Few rows share out the screen; a tall one squeezes the others before
++ * anything has to scroll. */
++void FormView::updateHeights() {
++  if (!m_template || bounds().height() == 0) return;
++  const int n = numberOfRows() - 1;
++  const KDCoordinate available = contentHeight() - (hasGridHeader() ? k_headerHeight : 0);
++  KDCoordinate base = std::clamp<KDCoordinate>(available / n, k_minRowHeight, k_maxRowHeight);
++  for (int i = 0; i < n; i++) m_heights[i] = contentHeightOfRow(i);
++  for (; base > k_minRowHeight; base--) {
++    int total = 0;
++    for (int i = 0; i < n; i++) total += std::max(base, m_heights[i]);
++    if (total <= available) break;
++  }
++  for (int i = 0; i < n; i++) {
++    m_heights[i] = std::min(std::max(base, m_heights[i]), available);
++  }
++}
++
++KDCoordinate FormView::rowTop(int row) const {
++  KDCoordinate y = 0;
++  for (int i = 0; i < row; i++) y += heightOfRow(i);
++  if (hasGridHeader() && row >= firstGridRow()) y += k_headerHeight;
++  return y;
++}
++
++void FormView::gridLabel(int i, bool isRow, char* buffer) const {
++  const GridKind kind = m_template->grid;
++  const char* text = nullptr;
++  if (kind == GridKind::Activities && !isRow) {
++    text = i == 0 ? "Duration" : "After (A,B)";
++  } else if (kind == GridKind::Simplex) {
++    if (isRow) {
++      if (i == gridRows() - 1) text = "Max P =";
++    } else {
++      text = i == gridColumns() - 1 ? "≤" : nullptr;
++      if (!text) {
++        buffer[0] = 'x';
++        buffer[1] = '1' + i;
++        buffer[2] = 0;
++        return;
++      }
++    }
++  }
++  if (text) {
++    strlcpy(buffer, text, 16);
++    return;
++  }
++  const bool numbered = kind == GridKind::Simplex ||
++                        ((kind == GridKind::Pairing || kind == GridKind::Game) && !isRow);
++  buffer[0] = (numbered ? '1' : 'A') + i;
++  buffer[1] = 0;
++}
++
++KDCoordinate FormView::labelWidth() const {
++  KDCoordinate w = 0;
++  for (int i = 0; i < m_template->numberOfFields; i++) {
++    w = std::max(w, TextSize(m_template->fields[i].label, font()).width());
++  }
++  if (hasGridHeader()) {
++    char label[16];
++    for (int i = 0; i < gridRows(); i++) {
++      gridLabel(i, true, label);
++      w = std::max(w, TextSize(label, KDFont::Size::Small).width());
++    }
++  }
++  return w ? w + 2 * k_margin : 0;
++}
++
++KDCoordinate FormView::columnWidth() const {
++  KDCoordinate available = bounds().width() - labelWidth();
++  return std::max<KDCoordinate>(available / std::max(1, gridColumns()), k_minColumnWidth);
++}
++
++KDRect FormView::cellRect(int row, int column) const {
++  KDCoordinate x = labelWidth(), y = rowTop(row) - m_scrollY, h = heightOfRow(row);
++  if (isGridRow(row)) {
++    KDCoordinate w = columnWidth();
++    return KDRect(x + (column - m_firstColumn) * w, y, w, h);
++  }
++  KDCoordinate unit = 0;
++  for (int i = 0; i < m_template->numberOfFields; i++) {
++    unit = std::max(unit, TextSize(m_template->fields[i].unit, KDFont::Size::Small).width());
++  }
++  if (unit) unit += 2 * k_margin;
++  return KDRect(x, y, bounds().width() - x - unit, h);
++}
++
++void FormView::scrollToSelection() {
++  if (!m_template || bounds().height() == 0 || isOnButton()) return;
++  KDCoordinate top = rowTop(m_row), h = heightOfRow(m_row);
++  /* The grid's header stays on screen. */
++  KDCoordinate above = hasGridHeader() && isGridRow(m_row) ? k_headerHeight : 0;
++  if (top - above < m_scrollY) m_scrollY = std::max(0, top - above);
++  if (top + h > m_scrollY + contentHeight()) m_scrollY = top + h - contentHeight();
++  if (m_row == 0) m_scrollY = 0;
++  if (isGridRow(m_row)) {
++    const int visible =
++        std::max(1, (bounds().width() - labelWidth()) / columnWidth());
++    if (m_column < m_firstColumn) m_firstColumn = m_column;
++    if (m_column >= m_firstColumn + visible) m_firstColumn = m_column - visible + 1;
++  }
++}
++
++void FormView::layoutSubviews(bool force) {
++  updateHeights();
++  scrollToSelection();
++  if (!m_template || !m_editing) {
++    setChildFrame(&m_field, KDRectZero, force);
++    return;
++  }
++  KDRect r = cellRect(m_row, m_column);
++  KDCoordinate h = std::min<KDCoordinate>(
++      m_field.minimalSizeForOptimalDisplay().height(), r.height() - (m_template->suvat ? 0 : 4));
++  setChildFrame(&m_field,
++                KDRect(r.x() + 3, r.y() + (r.height() - h) / 2, r.width() - 6, h), force);
++}
++
++void FormView::drawRow(KDContext* ctx, int row) const {
++  const KDCoordinate y = rowTop(row) - m_scrollY, h = heightOfRow(row);
++  const KDCoordinate width = bounds().width(), left = labelWidth();
++  const bool selectedRow = row == m_row;
++  const KDGlyph::Style labelStyle = {.glyphColor = Palette::PurpleDark,
++                                     .backgroundColor = Palette::WallScreen,
++                                     .font = font()};
++  if (row < m_template->numberOfChoices) {
++    const Choice& c = m_template->choices[row];
++    const KDColor bg = selectedRow ? Palette::Select : Palette::WallScreen;
++    ctx->fillRect(KDRect(0, y, width, h), bg);
++    KDSize s = TextSize(c.label, KDFont::Size::Small);
++    KDGlyph::Style style = {.glyphColor = KDColorBlack, .backgroundColor = bg,
++                            .font = KDFont::Size::Small};
++    ctx->drawString(c.label, KDPoint(k_margin, y + (h - s.height()) / 2), style);
++    char text[24] = "<  ";
++    int v = m_choices[row];
++    if (c.words) {
++      const char* w = c.words;
++      while (v--) w = strchr(w, '|') + 1;
++      const char* end = strchr(w, '|');
++      size_t n = strlen(text);
++      while (*w && w != end && n < sizeof(text) - 4) text[n++] = *w++;
++      text[n] = 0;
++    } else {
++      if (v >= 10) strlcat(text, "1", sizeof(text));
++      char digit[2] = {static_cast<char>('0' + v % 10), 0};
++      strlcat(text, digit, sizeof(text));
++    }
++    strlcat(text, "  >", sizeof(text));
++    s = TextSize(text, KDFont::Size::Small);
++    ctx->drawString(text, KDPoint(width - s.width() - k_margin, y + (h - s.height()) / 2), style);
++    ctx->fillRect(KDRect(0, y + h - 1, width, 1), Palette::GrayMiddle);
++    return;
++  }
++  const bool grid = isGridRow(row);
++  const int i = row - firstGridRow();
++  const int columns = grid ? gridColumns() : 1;
++  for (int j = grid ? m_firstColumn : 0; j < columns; j++) {
++    KDRect r = cellRect(row, j);
++    if (r.x() >= width) break;
++    const bool blocked = grid && isBlocked(i, j);
++    const bool selected = selectedRow && j == m_column;
++    const bool computed = !grid && m_computed[row - m_template->numberOfChoices];
++    const KDColor bg = selected && !m_editing ? Palette::Select
++                       : blocked              ? Palette::GrayBright
++                                              : KDColorWhite;
++    ctx->fillRect(r, bg);
++    const Layout* l = cell(row, j);
++    if (!l->isUninitialized() && !blocked && !(selected && m_editing)) {
++      Layout* layout = const_cast<Layout*>(l);
++      KDFont::Size size = font();
++      KDSize s = (*l)->layoutSize(size);
++      if (s.width() > r.width() - 6) {   // "17.4 or -17.4"
++        size = KDFont::Size::Small;
++        s = (*l)->layoutSize(size);
++      }
++      KDCoordinate x = r.x() + std::max(3, (r.width() - s.width()) / 2);
++      layout->draw(ctx, KDPoint(x, r.y() + (r.height() - s.height()) / 2),
++                   LayoutStyle{{.glyphColor = computed ? Palette::Blue : KDColorBlack,
++                                .backgroundColor = bg,
++                                .font = size}});
++    }
++    ctx->strokeRect(r, selected ? Palette::Blue : Palette::GrayMiddle);
++    if (selected) {
++      ctx->strokeRect(KDRect(r.x() + 1, r.y() + 1, r.width() - 2, r.height() - 2),
++                      Palette::Blue);
++    }
++  }
++  // Over whatever overflowed from the cells.
++  if (left) {
++    ctx->fillRect(KDRect(0, y, left, h), Palette::WallScreen);
++    char label[16];
++    if (grid) {
++      gridLabel(i, true, label);
++      Centered(ctx, label, KDRect(0, y, left, h),
++               {.glyphColor = Palette::PurpleDark, .backgroundColor = Palette::WallScreen,
++                .font = KDFont::Size::Small});
++    } else {
++      const char* text = m_template->fields[row - m_template->numberOfChoices].label;
++      KDSize s = TextSize(text, font());
++      ctx->drawString(text, KDPoint(left - k_margin - s.width(), y + (h - s.height()) / 2),
++                      labelStyle);
++    }
++  }
++  if (!grid) {
++    KDRect r = cellRect(row, 0);
++    if (r.right() < width) {
++      ctx->fillRect(KDRect(r.right(), y, width - r.right(), h), Palette::WallScreen);
++      const char* unit = m_template->fields[row - m_template->numberOfChoices].unit;
++      KDSize s = TextSize(unit, KDFont::Size::Small);
++      ctx->drawString(unit, KDPoint(r.right() + k_margin, y + (h - s.height()) / 2),
++                      {.glyphColor = Palette::GrayVeryDark,
++                       .backgroundColor = Palette::WallScreen,
++                       .font = KDFont::Size::Small});
++    }
++  }
++}
++
++void FormView::drawGridHeader(KDContext* ctx) const {
++  KDCoordinate y = std::max(0, rowTop(firstGridRow()) - k_headerHeight - m_scrollY);
++  ctx->fillRect(KDRect(0, y, bounds().width(), k_headerHeight), Palette::WallScreenDark);
++  char label[16];
++  for (int j = m_firstColumn; j < gridColumns(); j++) {
++    KDRect r = cellRect(firstGridRow(), j);
++    if (r.x() >= bounds().width()) break;
++    gridLabel(j, false, label);
++    Centered(ctx, label, KDRect(r.x(), y, r.width(), k_headerHeight),
++             {.glyphColor = Palette::PurpleDark, .backgroundColor = Palette::WallScreenDark,
++              .font = KDFont::Size::Small});
++  }
++}
++
++void FormView::drawRect(KDContext* ctx, KDRect rect) const {
++  if (!m_template) return;
++  ctx->fillRect(bounds(), Palette::WallScreen);
++  for (int row = 0; row < numberOfRows() - 1; row++) {
++    KDCoordinate y = rowTop(row) - m_scrollY;
++    if (y + heightOfRow(row) > 0 && y < contentHeight()) drawRow(ctx, row);
++  }
++  if (hasGridHeader()) drawGridHeader(ctx);
++  const KDRect button(0, contentHeight(), bounds().width(), k_buttonHeight);
++  const KDColor bg = isOnButton() ? Palette::Blue : Palette::GrayMiddle;
++  ctx->fillRect(button, bg);
++  const char* text = m_message         ? m_message
++                     : !m_template->suvat ? "Calculate"
++                     : m_computed[0] || m_computed[1] || m_computed[2] || m_computed[3] ||
++                             m_computed[4]
++                         ? "Show the results"
++                         : "Fill in any three";
++  Centered(ctx, text, button,
++           {.glyphColor = isOnButton() ? KDColorWhite : KDColorBlack, .backgroundColor = bg,
++            .font = KDFont::Size::Small});
++}
++
++}  // namespace Algebra
+diff --git a/epsilon/apps/algebra/form.h b/epsilon/apps/algebra/form.h
+new file mode 100644
+index 000000000..679af0d36
+--- /dev/null
++++ b/epsilon/apps/algebra/form.h
+@@ -0,0 +1,154 @@
++#pragma once
++
++#include <escher/layout_field.h>
++#include <escher/view.h>
++#include <poincare/layout.h>
++
++#include "cas.h"
++
++/* N0120: fill-in tables for the Algebra app's modes. A template says which
++ * values a problem needs; the table writes them as the text that ComputeMode
++ * reads, so the engine only knows one kind of input. */
++
++namespace Algebra {
++
++/* A row with one value, prefilled. `unit` follows the value. */
++struct Field {
++  const char* label;
++  const char* value;
++  const char* unit;
++};
++
++/* A row with a choice between numbers from first to last, or between words
++ * separated by '|'. */
++struct Choice {
++  const char* label;
++  const char* words;
++  int8_t first, last, initial;
++};
++
++enum class GridKind : uint8_t {
++  None,
++  Matrix,    // n × n for a fixed n
++  Graph,     // choices: vertices, start; symmetrical
++  Flow,      // choices: vertices
++  Pairing,   // choices: rows, columns, least/greatest
++  Game,      // choices: rows, columns
++  Simplex,   // choices: variables, constraints
++  Activities // choices: activities; columns duration, predecessors
++};
++
++/* pattern: parts separated by '|', which end up separated by commas. @i is
++ * the text of field i, #i the same in brackets. A part starting with '?' is
++ * left out when one of its fields is empty. */
++struct Template {
++  Mode mode;
++  const char* name;
++  const Field* fields;
++  uint8_t numberOfFields;
++  const char* pattern;
++  GridKind grid;
++  uint8_t size;
++  const Choice* choices;
++  uint8_t numberOfChoices;
++  char letter;   // what the x,n,t key types
++  bool suvat;
++};
++
++int NumberOfTemplates(Mode mode);
++const Template* TemplateAt(Mode mode, int index);
++
++class FormView : public Escher::View {
++ public:
++  constexpr static int k_maxFields = 6;
++  constexpr static int k_maxGrid = 10;
++  constexpr static int k_maxChoices = 3;
++  constexpr static size_t k_textSize = 900;
++
++  FormView(Escher::Responder* parentResponder,
++           Escher::LayoutFieldDelegate* delegate);
++
++  /* Shows t; its values are kept when it is the one shown last. */
++  void open(const Template* t);
++  const Template* current() const { return m_template; }
++
++  Escher::LayoutField* field() { return &m_field; }
++  bool isEditing() const { return m_editing; }
++
++  // Moves the selection; false at the edge.
++  bool move(int rows, int columns);
++  void next();
++  bool isOnButton() const { return m_row == numberOfRows() - 1; }
++  bool isOnValue() const;
++  bool isOnChoice() const { return m_row < m_template->numberOfChoices; }
++  void changeChoice(int by);
++  void clearValue();
++
++  void beginEditing(bool keepContent);
++  // Stores the field's content in the selected cell.
++  void endEditing(bool keepContent);
++  void fieldDidChangeSize();
++
++  /* The text for ComputeMode. When a value is missing, selects it and returns
++   * false. */
++  bool buildText(char* buffer, size_t size);
++
++  void drawRect(KDContext* ctx, KDRect rect) const override;
++
++ private:
++  int numberOfSubviews() const override { return 1; }
++  Escher::View* subviewAtIndex(int index) override { return &m_field; }
++  void layoutSubviews(bool force = false) override;
++
++  int gridRows() const;
++  int gridColumns() const;
++  bool hasGridHeader() const;
++  // Choices, fields, grid rows, then the button.
++  int numberOfRows() const;
++  int firstGridRow() const {
++    return m_template->numberOfChoices + m_template->numberOfFields;
++  }
++  bool isGridRow(int row) const {
++    return row >= firstGridRow() && row < numberOfRows() - 1;
++  }
++  bool isBlocked(int i, int j) const;
++  Poincare::Layout* cell(int row, int column);
++  const Poincare::Layout* cell(int row, int column) const {
++    return const_cast<FormView*>(this)->cell(row, column);
++  }
++  void cellText(int row, int column, char* buffer, size_t size) const;
++  bool buildGrid(char* buffer, size_t size);
++
++  KDFont::Size font() const;
++  KDCoordinate labelWidth() const;
++  KDCoordinate contentHeightOfRow(int row) const;
++  KDCoordinate heightOfRow(int row) const { return m_heights[row]; }
++  void updateHeights();
++  KDCoordinate rowTop(int row) const;   // in the scrolled content
++  KDCoordinate contentHeight() const;   // visible, without the button
++  KDCoordinate columnWidth() const;
++  KDRect cellRect(int row, int column) const;
++  void gridLabel(int i, bool isRow, char* buffer) const;
++  void drawRow(KDContext* ctx, int row) const;
++  void drawGridHeader(KDContext* ctx) const;
++  void scrollToSelection();
++  void refresh();
++  void fillSuvat();
++
++  const Template* m_template;
++  Poincare::Layout m_values[k_maxFields];
++  Poincare::Layout m_grid[k_maxGrid][k_maxGrid];
++  bool m_computed[k_maxFields];
++  int8_t m_choices[k_maxChoices];
++  const char* m_message;
++  char m_messageBuffer[40];
++  Escher::LayoutField m_field;
++  KDCoordinate m_heights[k_maxChoices + k_maxFields + k_maxGrid];
++  KDCoordinate m_scrollY;
++  int8_t m_row;
++  int8_t m_column;
++  int8_t m_firstColumn;
++  bool m_editing;
++};
++
++}  // namespace Algebra
 diff --git a/epsilon/apps/algebra/further.inc b/epsilon/apps/algebra/further.inc
 new file mode 100644
-index 000000000..443397a2a
+index 000000000..ccb6879f6
 --- /dev/null
 +++ b/epsilon/apps/algebra/further.inc
-@@ -0,0 +1,2118 @@
+@@ -0,0 +1,2202 @@
 +/* N0120: the Algebra app's Further Maths modes. Included at the end of
 + * cas.cpp, inside namespace Algebra, so it can use the helpers there. Each
 + * mode reads the input as text (the layout serialised), so that notation
@@ -3588,7 +4570,7 @@ index 000000000..443397a2a
 +constexpr double k_nan = __builtin_nan("");
 +constexpr double k_pi = 3.14159265358979323846;
 +constexpr double k_e = 2.71828182845904523536;
-+constexpr int k_partSize = 200;
++constexpr int k_partSize = 600;  // a 10 × 10 matrix
 +constexpr int k_maxParts = 6;
 +constexpr int k_textSize = 700;
 +
@@ -5643,6 +6625,89 @@ index 000000000..443397a2a
 +}  // namespace Fm
 +}  // namespace
 +
++SuvatResult SolveSuvat(const double* known) {
++  const double s = known[0], u = known[1], v = known[2], a = known[3], t = known[4];
++  const bool hs = std::isfinite(s), hu = std::isfinite(u), hv = std::isfinite(v),
++             ha = std::isfinite(a), ht = std::isfinite(t);
++  SuvatResult r = {1, {{s, u, v, a, t}, {s, u, v, a, t}}, ""};
++  double* x = r.value[0];
++  enum { S, U, V, A, T };
++  if (hu && ha && ht) {
++    x[V] = u + a * t; x[S] = u * t + a * t * t / 2;
++    r.message = "v=u+at, s=ut+at^2/2";
++  } else if (hv && ha && ht) {
++    x[U] = v - a * t; x[S] = v * t - a * t * t / 2;
++    r.message = "v=u+at, s=vt-at^2/2";
++  } else if (hu && hv && ht) {
++    x[A] = (v - u) / t; x[S] = (u + v) * t / 2;
++    r.message = "v=u+at, s=(u+v)t/2";
++  } else if (hu && hv && ha) {
++    x[T] = (v - u) / a; x[S] = (v * v - u * u) / (2 * a);
++    r.message = "v=u+at, v^2=u^2+2as";
++  } else if (hs && ha && ht) {
++    x[U] = (s - a * t * t / 2) / t; x[V] = x[U] + a * t;
++    r.message = "s=ut+at^2/2, v=u+at";
++  } else if (hs && hu && ht) {
++    x[A] = 2 * (s - u * t) / (t * t); x[V] = u + x[A] * t;
++    r.message = "s=ut+at^2/2, v=u+at";
++  } else if (hs && hv && ht) {
++    x[U] = 2 * s / t - v; x[A] = (v - x[U]) / t;
++    r.message = "s=(u+v)t/2, v=u+at";
++  } else if (hs && hu && hv) {
++    x[T] = 2 * s / (u + v); x[A] = (v * v - u * u) / (2 * s);
++    r.message = "s=(u+v)t/2, v^2=u^2+2as";
++  } else if (hs && ha && (hu || hv)) {
++    // v² = u² + 2as gives both signs of the unknown speed.
++    const double known2 = hu ? u * u + 2 * a * s : v * v - 2 * a * s;
++    if (known2 < 0) {
++      return {0, {}, hu ? "u^2+2as is negative" : "v^2-2as is negative"};
++    }
++    r.solutions = known2 > 0 && a != 0 ? 2 : 1;
++    for (int i = 0; i < r.solutions; i++) {
++      double* y = r.value[i];
++      y[hu ? V : U] = (i == 0 ? 1 : -1) * std::sqrt(known2);
++      y[T] = a != 0 ? (y[V] - y[U]) / a : s / y[U];
++    }
++    // Times before the start are not physical: keep them only if all are.
++    if (r.solutions == 2 && (x[T] < -1e-12) != (r.value[1][T] < -1e-12)) {
++      if (x[T] < -1e-12) memcpy(x, r.value[1], sizeof(r.value[1]));
++      r.solutions = 1;
++    }
++    r.message = "v^2=u^2+2as, v=u+at";
++  } else {
++    return {0, {}, "Fill in any three"};
++  }
++  for (int i = 0; i < r.solutions; i++) {
++    for (double y : r.value[i]) {
++      if (!std::isfinite(y)) return {0, {}, "No single answer: check them"};
++    }
++  }
++  if (x[T] < -1e-12) r.message = "t is negative: check signs";
++  return r;
++}
++
++void WriteNumber(double value, char* buffer, size_t size) {
++  Fm::Text t;
++  Fm::AppendNumber(t, std::fabs(value) < 1e-12 ? 0 : value);
++  strlcpy(buffer, t.s, size);
++}
++
++double EvaluateText(const char* text, const SymbolContext& context,
++                    AngleUnit angleUnit) {
++  double result = Fm::k_nan;
++  ExceptionCheckpoint ecp;
++  if (ExceptionRun(ecp)) {
++    StrictUnitContext strict(&context);
++    ProjectionContext ctx = {.m_complexFormat = ComplexFormat::Real,
++                             .m_angleUnit = angleUnit,
++                             .m_symbolic = SymbolicComputation::KeepAllSymbols,
++                             .m_context = strict};
++    Fm::s_ctx = &ctx;
++    result = Fm::Value(Fm::ParseSimp(text));
++  }
++  return result;
++}
++
 +int ComputeMode(Mode mode, const char* text, const ProjectionContext& context,
 +                Result* results, int maxResults) {
 +  Output out{results, maxResults, 0};
@@ -5651,7 +6716,8 @@ index 000000000..443397a2a
 +  ProjectionContext ctx = context;
 +  ctx.m_symbolic = SymbolicComputation::KeepAllSymbols;
 +  ctx.m_complexFormat = ComplexFormat::Real;
-+  ctx.m_angleUnit = AngleUnit::Radian;  // y = A cos 2x and so on
++  // y = A cos 2x and so on; but 20sin(30) in a SUVAT value is as set.
++  if (mode != Mode::Mechanics) ctx.m_angleUnit = AngleUnit::Radian;
 +  Fm::s_ctx = &ctx;
 +  Integ::s_ctx = &ctx;
 +  char parts[Fm::k_maxParts][Fm::k_partSize];
@@ -5757,33 +6823,25 @@ index 000000000..c256c0fd6
 +AlgebraHint = "Escreva uma expressão\nou equação e prima EXE.\nOK num resultado\ncopia-o."
 diff --git a/epsilon/apps/algebra/i18n/base.universal.i18n b/epsilon/apps/algebra/i18n/base.universal.i18n
 new file mode 100644
-index 000000000..e25e45abf
+index 000000000..0b483d800
 --- /dev/null
 +++ b/epsilon/apps/algebra/i18n/base.universal.i18n
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,9 @@
 +AlgebraModeSimplify = "Algebra"
 +AlgebraModeDifferential = "Differential equations"
 +AlgebraModeSeries = "Series and limits"
 +AlgebraModeSums = "Sums and recurrences"
 +AlgebraModeMatrices = "Matrices"
 +AlgebraModeConditions = "Solve with conditions"
-+AlgebraHintDifferential = "y''+3y'+2y=e^x,\ny(0)=1, y'(0)=0\nType ' with the \" key.\n1st order: linear or\nseparable. 2nd order:\nconstant coefficients."
-+AlgebraHintSeries = "f(x): Maclaurin series,\nlimits at 0 and ∞.\nf(x), a: Taylor series\nand limit at a (a can be ∞)."
-+AlgebraHintSums = "Σ (toolbox): closed form,\nmethod of differences,\nsum to ∞. Recurrences:\nu(n+1)=2u(n)+3, u(0)=1"
-+AlgebraHintMatrices = "A square matrix (toolbox):\neigenvalues, eigenvectors,\nM=PDP^-1, M^n, invariant\nlines of a 2×2 matrix."
-+AlgebraHintConditions = "sin(x)=1/2, 0<x<2π\nx^3=x, integer\nx and y with integer:\n3x+5y=7, integer"
 +AlgebraModeNumerical = "Numerical methods"
 +AlgebraModeMechanics = "Mechanics"
 +AlgebraModeDecision = "Decision"
-+AlgebraHintNumerical = "f(x), x0: Newton-Raphson\nx=g(x), x0: iteration\nf(x), a, b: sign change\n∫ (toolbox), n: trapezium,\nSimpson, mid-ordinate"
-+AlgebraHintMechanics = "SUVAT: u=0, a=9.8, t=3\nU=20, angle=30, h=5:\nprojectile (degrees)\nm1=2, u1=4, m2=1, u2=-2,\ne=0.5: collision"
-+AlgebraHintDecision = "Matrix (toolbox), 0 = no\nedge: MST, Dijkstra, Floyd,\nroute inspection, TSP.\nThen , assign  , simplex\n, game  , flow  or  , cpa"
 diff --git a/epsilon/apps/algebra/main_controller.cpp b/epsilon/apps/algebra/main_controller.cpp
 new file mode 100644
-index 000000000..6911eb220
+index 000000000..d65a3d965
 --- /dev/null
 +++ b/epsilon/apps/algebra/main_controller.cpp
-@@ -0,0 +1,316 @@
+@@ -0,0 +1,560 @@
 +#include "main_controller.h"
 +
 +#include <apps/global_preferences.h>
@@ -5862,13 +6920,51 @@ index 000000000..6911eb220
 +                Palette::GrayMiddle);
 +}
 +
++// MenuView
++
++void MenuView::setMode(Mode mode) {
++  m_mode = mode;
++  m_selected = 0;
++  markWholeFrameAsDirty();
++}
++
++bool MenuView::select(int row) {
++  if (row < 0 || row >= NumberOfTemplates(m_mode)) return false;
++  m_selected = row;
++  markWholeFrameAsDirty();
++  return true;
++}
++
++void MenuView::setActive(bool active) {
++  m_active = active;
++  markWholeFrameAsDirty();
++}
++
++void MenuView::drawRect(KDContext* ctx, KDRect rect) const {
++  ctx->fillRect(bounds(), Palette::WallScreen);
++  const int n = NumberOfTemplates(m_mode);
++  if (n == 0 || bounds().height() == 0) return;
++  const KDCoordinate glyph = KDFont::GlyphHeight(KDFont::Size::Small);
++  const KDCoordinate h = std::min<KDCoordinate>(bounds().height() / n, 36);
++  for (int i = 0; i < n; i++) {
++    const KDColor bg = m_active && i == m_selected ? Palette::Select : KDColorWhite;
++    ctx->fillRect(KDRect(0, i * h, bounds().width(), h - 1), bg);
++    const KDGlyph::Style style = {.glyphColor = KDColorBlack, .backgroundColor = bg,
++                                  .font = KDFont::Size::Small};
++    ctx->drawString(TemplateAt(m_mode, i)->name, KDPoint(8, i * h + (h - 1 - glyph) / 2), style);
++    ctx->drawString(">", KDPoint(bounds().width() - 18, i * h + (h - 1 - glyph) / 2), style);
++    ctx->fillRect(KDRect(0, (i + 1) * h - 1, bounds().width(), 1), Palette::GrayMiddle);
++  }
++}
++
 +// ContentView
 +
 +MainController::ContentView::ContentView(MainController* controller)
 +    : m_list(controller, controller, controller),
 +      m_hint(k_hintFormat),
 +      m_header(k_headerFormat),
-+      m_inputBar(controller, controller) {
++      m_inputBar(controller, controller),
++      m_form(controller, controller) {
 +  m_list.resetMargins();
 +  setMode(Mode::Simplify);
 +}
@@ -5880,21 +6976,20 @@ index 000000000..6911eb220
 +    I18n::Message::AlgebraModeMatrices,     I18n::Message::AlgebraModeConditions,
 +    I18n::Message::AlgebraModeNumerical,    I18n::Message::AlgebraModeMechanics,
 +    I18n::Message::AlgebraModeDecision};
-+constexpr I18n::Message k_modeHints[] = {
-+    I18n::Message::AlgebraHint,           I18n::Message::AlgebraHintDifferential,
-+    I18n::Message::AlgebraHintSeries,     I18n::Message::AlgebraHintSums,
-+    I18n::Message::AlgebraHintMatrices,   I18n::Message::AlgebraHintConditions,
-+    I18n::Message::AlgebraHintNumerical,  I18n::Message::AlgebraHintMechanics,
-+    I18n::Message::AlgebraHintDecision};
 +}  // namespace
 +
-+void MainController::ContentView::setMode(Mode mode) {
-+  int i = static_cast<int>(mode);
-+  char text[48] = "<  ";
-+  strlcat(text, I18n::translate(k_modeNames[i]), sizeof(text));
-+  strlcat(text, "  >", sizeof(text));
++void MainController::ContentView::setTitle(const char* title, bool arrows) {
++  char text[48];
++  strlcpy(text, arrows ? "<  " : "", sizeof(text));
++  strlcat(text, title, sizeof(text));
++  if (arrows) strlcat(text, "  >", sizeof(text));
 +  m_header.setText(text);
-+  m_hint.setText(I18n::translate(k_modeHints[i]));
++}
++
++void MainController::ContentView::setMode(Mode mode) {
++  setTitle(I18n::translate(k_modeNames[static_cast<int>(mode)]), true);
++  m_hint.setText(I18n::translate(I18n::Message::AlgebraHint));
++  m_menu.setMode(mode);
 +}
 +
 +View* MainController::ContentView::subviewAtIndex(int index) {
@@ -5905,6 +7000,10 @@ index 000000000..6911eb220
 +      return &m_hint;
 +    case 2:
 +      return &m_header;
++    case 3:
++      return &m_menu;
++    case 4:
++      return &m_form;
 +    default:
 +      return &m_inputBar;
 +  }
@@ -5915,13 +7014,21 @@ index 000000000..6911eb220
 +  KDCoordinate headerHeight = KDFont::GlyphHeight(KDFont::Size::Small) + 2;
 +  setChildFrame(&m_header, KDRect(0, 0, bounds().width(), headerHeight),
 +                force);
-+  KDRect main(0, headerHeight, bounds().width(),
-+              bounds().height() - inputHeight - headerHeight);
-+  setChildFrame(&m_list, m_showHint ? KDRectZero : main, force);
-+  setChildFrame(&m_hint, m_showHint ? main : KDRectZero, force);
++  const bool bar = m_screen == Screen::Input || m_screen == Screen::Menu;
++  if (!bar) inputHeight = 0;
++  const KDRect main(0, headerHeight, bounds().width(),
++                    bounds().height() - inputHeight - headerHeight);
++  const bool list = m_screen == Screen::Results || (m_screen == Screen::Input && !m_showHint);
++  auto place = [&](View* view, bool shown) {
++    setChildFrame(view, shown ? main : KDRectZero, force);
++  };
++  place(&m_list, list);
++  place(&m_hint, m_screen == Screen::Input && m_showHint);
++  place(&m_menu, m_screen == Screen::Menu);
++  place(&m_form, m_screen == Screen::Table);
 +  setChildFrame(&m_inputBar,
-+                KDRect(0, bounds().height() - inputHeight, bounds().width(),
-+                       inputHeight),
++                bar ? KDRect(0, bounds().height() - inputHeight, bounds().width(), inputHeight)
++                    : KDRectZero,
 +                force);
 +}
 +
@@ -5945,17 +7052,50 @@ index 000000000..6911eb220
 +  m_numberOfResults = 0;
 +  m_contentView.setShowHint(true);
 +  m_contentView.list()->reloadData();
++  show(mode == Mode::Simplify ? Screen::Input : Screen::Menu);
++}
++
++void MainController::changeMode(int by) {
++  const int n = static_cast<int>(Mode::NumberOfModes);
++  setMode(static_cast<Mode>((static_cast<int>(s_mode) + n + by) % n));
++}
++
++/* Lays the screen out and gives the focus to what the keys act on. */
++void MainController::show(Screen screen) {
++  m_screen = screen;
++  m_contentView.setScreen(screen);
++  const Template* t = m_contentView.form()->current();
++  if (screen == Screen::Table || screen == Screen::Results) {
++    m_contentView.setTitle(t->name, false);
++  } else {
++    m_contentView.setTitle(I18n::translate(k_modeNames[static_cast<int>(s_mode)]), true);
++  }
++  m_contentView.menu()->setActive(screen == Screen::Menu);
 +  m_contentView.reload();
++  if (screen == Screen::Input) {
++    focusField();
++  } else if (screen == Screen::Results) {
++    m_contentView.list()->selectCell(0);
++    m_contentView.list()->scrollToCell(0);
++    App::app()->setFirstResponder(m_contentView.list());
++  } else {
++    m_contentView.layoutField()->setEditing(false);
++    App::app()->setFirstResponder(this);
++  }
 +}
 +
 +void MainController::viewWillAppear() {
++  if (m_screen == Screen::Input && s_mode != Mode::Simplify) {
++    m_screen = Screen::Menu;
++    m_contentView.setScreen(m_screen);
++  }
 +  m_contentView.reload();
 +  m_contentView.list()->reloadData();
 +}
 +
 +void MainController::handleResponderChainEvent(ResponderChainEvent event) {
 +  if (event.type == ResponderChainEventType::HasBecomeFirst) {
-+    focusField();
++    if (m_screen == Screen::Input) focusField();
 +  } else {
 +    ViewController::handleResponderChainEvent(event);
 +  }
@@ -5963,20 +7103,38 @@ index 000000000..6911eb220
 +
 +void MainController::focusField() {
 +  m_contentView.list()->deselectTable();
++  m_contentView.menu()->setActive(false);
 +  m_contentView.layoutField()->setEditing(true);
 +  App::app()->setFirstResponder(m_contentView.layoutField());
 +}
 +
++// --- Keys
++
 +bool MainController::handleEvent(Ion::Events::Event event) {
++  if (m_screen == Screen::Menu) return handleMenuEvent(event);
++  if (m_screen == Screen::Table) return handleTableEvent(event);
 +  // Events the results list did not use.
 +  int row = selectedRow();
 +  if ((event == Ion::Events::OK || event == Ion::Events::EXE) && row >= 0 &&
 +      row < m_numberOfResults && !m_layouts[row].isUninitialized()) {
 +    // Copy this form into the input, to keep working on it.
-+    m_contentView.layoutField()->setLayout(m_layouts[row].clone());
++    Layout copy = m_layouts[row].clone();
++    // Not lines of text such as "AC, CB, BD; weight 11".
++    if (!isAcceptableLayout(copy, m_contentView.layoutField()->context())) return true;
++    if (m_screen == Screen::Results) setMode(Mode::Simplify);
++    m_contentView.layoutField()->setLayout(copy);
 +    focusField();
 +    m_contentView.reload();
 +    return true;
++  }
++  if (m_screen == Screen::Results) {
++    if (event == Ion::Events::Back || event == Ion::Events::Left) {
++      m_numberOfResults = 0;
++      m_contentView.list()->deselectTable();
++      show(Screen::Table);
++      return true;
++    }
++    return false;
 +  }
 +  if (event == Ion::Events::Down || event == Ion::Events::Back) {
 +    focusField();
@@ -5985,19 +7143,140 @@ index 000000000..6911eb220
 +  return false;
 +}
 +
-+bool MainController::layoutFieldDidReceiveEvent(LayoutField* layoutField,
-+                                                Ion::Events::Event event) {
-+  if ((event == Ion::Events::Left || event == Ion::Events::Right) &&
-+      layoutField->isEmpty()) {
-+    int n = static_cast<int>(Mode::NumberOfModes);
-+    int m = static_cast<int>(s_mode) + (event == Ion::Events::Right ? 1 : n - 1);
-+    setMode(static_cast<Mode>(m % n));
++bool MainController::handleMenuEvent(Ion::Events::Event event) {
++  MenuView* menu = m_contentView.menu();
++  if (event == Ion::Events::Left || event == Ion::Events::Right) {
++    changeMode(event == Ion::Events::Right ? 1 : -1);
 +    return true;
 +  }
-+  if (event == Ion::Events::Up && m_numberOfResults > 0) {
++  if (event == Ion::Events::Up) {
++    menu->select(menu->selected() - 1);
++    return true;
++  }
++  if (event == Ion::Events::Down) {
++    if (!menu->select(menu->selected() + 1)) focusField();
++    return true;
++  }
++  if (event == Ion::Events::OK || event == Ion::Events::EXE) {
++    m_contentView.form()->open(TemplateAt(s_mode, menu->selected()));
++    show(Screen::Table);
++    return true;
++  }
++  if (event == Ion::Events::Back || event == Ion::Events::Home || event == Ion::Events::OnOff) {
++    return false;
++  }
++  // Typing goes to the input bar.
++  focusField();
++  return m_contentView.layoutField()->handleEvent(event);
++}
++
++bool MainController::handleTableEvent(Ion::Events::Event event) {
++  FormView* form = m_contentView.form();
++  if (event == Ion::Events::Back) {
++    show(Screen::Menu);
++    return true;
++  }
++  if (event == Ion::Events::Up || event == Ion::Events::Down) {
++    form->move(event == Ion::Events::Down ? 1 : -1, 0);
++    return true;
++  }
++  const bool ok = event == Ion::Events::OK || event == Ion::Events::EXE;
++  if (form->isOnButton()) {
++    if (ok) calculateTable();
++    return ok;
++  }
++  if (event == Ion::Events::Left || event == Ion::Events::Right) {
++    const int by = event == Ion::Events::Right ? 1 : -1;
++    if (form->isOnChoice()) {
++      form->changeChoice(by);
++    } else {
++      form->move(0, by);
++    }
++    return true;
++  }
++  if (event == Ion::Events::EXE) {
++    form->next();
++    return true;
++  }
++  if (form->isOnChoice()) {
++    if (ok) form->changeChoice(1);
++    return ok;
++  }
++  if (!form->isOnValue()) return false;
++  if (event == Ion::Events::Backspace || event == Ion::Events::Clear) {
++    form->clearValue();
++    return true;
++  }
++  if (event == Ion::Events::Home || event == Ion::Events::OnOff) return false;
++  // OK edits what is there; anything typed replaces it.
++  form->beginEditing(ok);
++  form->field()->setEditing(true);
++  App::app()->setFirstResponder(form->field());
++  if (ok || form->field()->handleEvent(event)) return true;
++  form->endEditing(false);
++  App::app()->setFirstResponder(this);
++  return false;
++}
++
++bool MainController::commitValue() {
++  FormView* form = m_contentView.form();
++  const bool letters = form->current()->grid == GridKind::Activities;
++  if (!letters && !isAcceptableLayout(form->field()->layout(), form->field()->context())) {
++    App::app()->displayWarning(I18n::Message::SyntaxError);
++    return false;
++  }
++  form->endEditing(true);
++  App::app()->setFirstResponder(this);
++  return true;
++}
++
++/* Keys the field had no use for: an arrow at its edge goes to the next cell. */
++bool MainController::tableFieldDidReceiveEvent(Ion::Events::Event event) {
++  FormView* form = m_contentView.form();
++  if (!form->isEditing()) return false;
++  if (event == Ion::Events::XNT && form->current()->letter != 'x') {
++    // Not one of the letters that key goes through.
++    const char letter[] = {form->current()->letter, 0};
++    form->field()->handleEventWithText(letter);
++    return true;
++  }
++  const int down = (event == Ion::Events::Down) - (event == Ion::Events::Up);
++  const int right = (event == Ion::Events::Right) - (event == Ion::Events::Left);
++  if (!down && !right) return false;
++  if (commitValue()) form->move(down, right);
++  return true;
++}
++
++void MainController::calculateTable() {
++  static char text[FormView::k_textSize];
++  if (!m_contentView.form()->buildText(text, sizeof(text))) return;
++  if (computeText(text, Layout())) show(Screen::Results);
++}
++
++bool MainController::layoutFieldDidReceiveEvent(LayoutField* layoutField,
++                                                Ion::Events::Event event) {
++  if (isTableField(layoutField)) {
++    return tableFieldDidReceiveEvent(event) ||
++           MathLayoutFieldDelegate::layoutFieldDidReceiveEvent(layoutField, event);
++  }
++  if ((event == Ion::Events::Left || event == Ion::Events::Right) &&
++      layoutField->isEmpty()) {
++    changeMode(event == Ion::Events::Right ? 1 : -1);
++    return true;
++  }
++  if (event == Ion::Events::Up && m_screen == Screen::Input && m_numberOfResults > 0) {
 +    layoutField->setEditing(false);
 +    m_contentView.list()->selectCell(m_numberOfResults - 1);
 +    App::app()->setFirstResponder(m_contentView.list());
++    return true;
++  }
++  if (s_mode != Mode::Simplify &&
++      (event == Ion::Events::Up || event == Ion::Events::Back)) {
++    // Back to the mode's tables, keeping what was typed.
++    m_numberOfResults = 0;
++    m_contentView.setShowHint(true);
++    show(Screen::Menu);
++    m_contentView.menu()->select(event == Ion::Events::Up ? NumberOfTemplates(s_mode) - 1 : 0);
 +    return true;
 +  }
 +  return MathLayoutFieldDelegate::layoutFieldDidReceiveEvent(layoutField,
@@ -6006,6 +7285,11 @@ index 000000000..6911eb220
 +
 +bool MainController::layoutFieldDidFinishEditing(LayoutField* layoutField,
 +                                                 Ion::Events::Event event) {
++  if (isTableField(layoutField)) {
++    if (!commitValue()) return false;
++    m_contentView.form()->next();
++    return true;
++  }
 +  if (layoutField->isEmpty()) {
 +    return false;
 +  }
@@ -6018,8 +7302,19 @@ index 000000000..6911eb220
 +  return true;
 +}
 +
++void MainController::layoutFieldDidAbortEditing(LayoutField* layoutField) {
++  if (isTableField(layoutField)) {
++    m_contentView.form()->endEditing(false);
++    App::app()->setFirstResponder(this);
++  }
++}
++
 +void MainController::layoutFieldDidChangeSize(LayoutField* layoutField) {
-+  m_contentView.reload();
++  if (isTableField(layoutField)) {
++    if (m_contentView.form()->isEditing()) m_contentView.form()->fieldDidChangeSize();
++  } else {
++    m_contentView.reload();
++  }
 +}
 +
 +KDCoordinate MainController::nonMemoizedRowHeight(int row) {
@@ -6034,6 +7329,15 @@ index 000000000..6911eb220
 +}
 +
 +bool MainController::compute(Layout inputLayout) {
++  char text[400];
++  text[0] = 0;
++  if (s_mode != Mode::Simplify) inputLayout.serialize(std::span<char>(text, sizeof(text)));
++  if (!computeText(text, inputLayout)) return false;
++  if (m_screen == Screen::Menu) show(Screen::Input);
++  return true;
++}
++
++bool MainController::computeText(const char* text, Layout inputLayout) {
 +  for (int i = 0; i < k_maxResults; i++) {
 +    m_layouts[i] = Layout();
 +  }
@@ -6061,8 +7365,6 @@ index 000000000..6911eb220
 +        if (s_mode == Mode::Simplify) {
 +          n = Compute(input, ctx, results, k_maxResults);
 +        } else {
-+          char text[400];
-+          inputLayout.serialize(std::span<char>(text, sizeof(text)));
 +          n = ComputeMode(s_mode, text, ctx, results, k_maxResults);
 +          failed = n == 0;
 +        }
@@ -6102,10 +7404,10 @@ index 000000000..6911eb220
 +}  // namespace Algebra
 diff --git a/epsilon/apps/algebra/main_controller.h b/epsilon/apps/algebra/main_controller.h
 new file mode 100644
-index 000000000..a9440627b
+index 000000000..260fe00b3
 --- /dev/null
 +++ b/epsilon/apps/algebra/main_controller.h
-@@ -0,0 +1,106 @@
+@@ -0,0 +1,150 @@
 +#pragma once
 +
 +#include <apps/shared/math_field_delegate.h>
@@ -6120,8 +7422,29 @@ index 000000000..a9440627b
 +#include <poincare/layout.h>
 +
 +#include "cas.h"
++#include "form.h"
 +
 +namespace Algebra {
++
++/* What fills the screen under the header. Input: the results so far (or the
++ * hint) over the input bar. Menu: the mode's fill-in tables over the input
++ * bar. Table: one of them. Results: a table's results. */
++enum class Screen : uint8_t { Input, Menu, Table, Results };
++
++/* The names of a mode's tables. */
++class MenuView : public Escher::View {
++ public:
++  void setMode(Mode mode);
++  bool select(int row);
++  int selected() const { return m_selected; }
++  void setActive(bool active);
++  void drawRect(KDContext* ctx, KDRect rect) const override;
++
++ private:
++  Mode m_mode = Mode::Simplify;
++  int8_t m_selected = 0;
++  bool m_active = true;
++};
 +
 +class ResultCell : public Escher::HighlightCell {
 + public:
@@ -6159,6 +7482,7 @@ index 000000000..a9440627b
 +                                  Ion::Events::Event event) override;
 +  bool layoutFieldDidFinishEditing(Escher::LayoutField* layoutField,
 +                                   Ion::Events::Event event) override;
++  void layoutFieldDidAbortEditing(Escher::LayoutField* layoutField) override;
 +  void layoutFieldDidChangeSize(Escher::LayoutField* layoutField) override;
 +
 +  // ListViewDataSource
@@ -6184,25 +7508,47 @@ index 000000000..a9440627b
 +    Escher::LayoutField* layoutField() {
 +      return m_inputBar.layoutField();
 +    }
++    MenuView* menu() { return &m_menu; }
++    FormView* form() { return &m_form; }
 +    void setShowHint(bool show) { m_showHint = show; }
++    void setScreen(Screen screen) { m_screen = screen; }
 +    void setMode(Mode mode);
++    void setTitle(const char* title, bool arrows);
 +    void reload();
 +
 +   private:
-+    int numberOfSubviews() const override { return 4; }
++    int numberOfSubviews() const override { return 6; }
 +    Escher::View* subviewAtIndex(int index) override;
 +    void layoutSubviews(bool force = false) override;
 +    Escher::SelectableListView m_list;
 +    Escher::BufferTextView<220> m_hint;
 +    Escher::BufferTextView<48> m_header;
 +    Escher::ExpressionInputBar m_inputBar;
++    MenuView m_menu;
++    FormView m_form;
++    Screen m_screen = Screen::Input;
 +    bool m_showHint = true;
 +  };
 +
 +  bool compute(Poincare::Layout input);
++  // Runs text through the mode's engine, or input in the Simplify mode.
++  bool computeText(const char* text, Poincare::Layout input);
 +  void setMode(Mode mode);
-+  static Mode s_mode;
++  void changeMode(int by);
++  void show(Screen screen);
 +  void focusField();
++  bool handleMenuEvent(Ion::Events::Event event);
++  bool handleTableEvent(Ion::Events::Event event);
++  bool tableFieldDidReceiveEvent(Ion::Events::Event event);
++  // False (with a warning) when the typed value can't be read.
++  bool commitValue();
++  void calculateTable();
++  bool isTableField(const Escher::LayoutField* f) {
++    return f == m_contentView.form()->field();
++  }
++
++  static Mode s_mode;
++  Screen m_screen = Screen::Input;
 +
 +  ContentView m_contentView;
 +  ResultCell m_cells[k_numberOfCells];
@@ -6214,10 +7560,10 @@ index 000000000..a9440627b
 +}  // namespace Algebra
 diff --git a/epsilon/apps/algebra/mechanics.inc b/epsilon/apps/algebra/mechanics.inc
 new file mode 100644
-index 000000000..5682ed9a6
+index 000000000..39a8add5d
 --- /dev/null
 +++ b/epsilon/apps/algebra/mechanics.inc
-@@ -0,0 +1,318 @@
+@@ -0,0 +1,280 @@
 +/* N0120: Mechanics and numerical methods. Included by further.inc inside
 + * namespace Fm. */
 +
@@ -6269,73 +7615,35 @@ index 000000000..5682ed9a6
 +void AddValue(Output* out, const char* label, double v) {
 +  if (!std::isfinite(v)) return;
 +  if (std::fabs(v) < 1e-12) v = 0;
-+  Add(out, label, Number(v), false);
++  if (std::fabs(v - std::round(v)) < 1e-9 * std::max(1.0, std::fabs(v))) {
++    return Add(out, label, Number(std::round(v)), false);
++  }
++  // Decimals, as measurements are given: not 50/49 s.
++  char b[32];
++  Poincare::Print::CustomPrintf(b, sizeof(b), "%*.*ed", v,
++                                Poincare::Preferences::PrintFloatMode::Decimal, 8);
++  TextRows(out, label, b);
 +}
 +
 +// --- SUVAT ----------------------------------------------------------------------
 +
 +void Suvat(Output* out, const Known* k, int n) {
-+  double s, u, v, a, t;
-+  bool hs = Get(k, n, "s", &s), hu = Get(k, n, "u", &u), hv = Get(k, n, "v", &v),
-+       ha = Get(k, n, "a", &a), ht = Get(k, n, "t", &t);
-+  int count = hs + hu + hv + ha + ht;
++  const char* const names[] = {"s", "u", "v", "a", "t"};
++  double known[5];
++  int count = 0;
++  for (int i = 0; i < 5; i++) {
++    known[i] = k_nan;
++    count += Get(k, n, names[i], &known[i]);
++  }
 +  if (count < 3) {
 +    return TextRows(out, "Give three of s, u, v, a, t", "e.g. u=0, a=9.8, t=3");
 +  }
-+  int solutions = 1;
-+  double S[2], U[2], V[2], A[2], T[2];
-+  if (hu && ha && ht) {
-+    U[0] = u; A[0] = a; T[0] = t; V[0] = u + a * t; S[0] = u * t + a * t * t / 2;
-+  } else if (hv && ha && ht) {
-+    V[0] = v; A[0] = a; T[0] = t; U[0] = v - a * t; S[0] = v * t - a * t * t / 2;
-+  } else if (hu && hv && ht) {
-+    U[0] = u; V[0] = v; T[0] = t; A[0] = (v - u) / t; S[0] = (u + v) * t / 2;
-+  } else if (hu && hv && ha) {
-+    U[0] = u; V[0] = v; A[0] = a; T[0] = (v - u) / a; S[0] = (v * v - u * u) / (2 * a);
-+  } else if (hs && ha && ht) {
-+    S[0] = s; A[0] = a; T[0] = t; U[0] = (s - a * t * t / 2) / t; V[0] = U[0] + a * t;
-+  } else if (hs && hu && ht) {
-+    S[0] = s; U[0] = u; T[0] = t; A[0] = 2 * (s - u * t) / (t * t); V[0] = u + A[0] * t;
-+  } else if (hs && hv && ht) {
-+    S[0] = s; V[0] = v; T[0] = t; U[0] = 2 * s / t - v; A[0] = (v - U[0]) / t;
-+  } else if (hs && hu && hv) {
-+    S[0] = s; U[0] = u; V[0] = v; T[0] = 2 * s / (u + v); A[0] = (v - u) / T[0];
-+  } else if (hs && hu && ha) {
-+    // v² = u² + 2as: v = ±√(...), t = (v - u)/a
-+    double v2 = u * u + 2 * a * s;
-+    if (v2 < 0) return TextRows(out, "No solution", "u^2 + 2as < 0");
-+    solutions = v2 > 0 ? 2 : 1;
-+    for (int i = 0; i < solutions; i++) {
-+      S[i] = s; U[i] = u; A[i] = a;
-+      V[i] = (i == 0 ? 1 : -1) * std::sqrt(v2);
-+      T[i] = (V[i] - u) / a;
-+    }
-+  } else if (hs && hv && ha) {
-+    double u2 = v * v - 2 * a * s;
-+    if (u2 < 0) return TextRows(out, "No solution", "v^2 - 2as < 0");
-+    solutions = u2 > 0 ? 2 : 1;
-+    for (int i = 0; i < solutions; i++) {
-+      S[i] = s; V[i] = v; A[i] = a;
-+      U[i] = (i == 0 ? 1 : -1) * std::sqrt(u2);
-+      T[i] = (v - U[i]) / a;
-+    }
-+  } else {
-+    return;
-+  }
-+  // Times before the start are not physical: keep them only if all are.
-+  if (solutions == 2 && (T[0] < -1e-12) != (T[1] < -1e-12)) {
-+    if (T[0] < -1e-12) {
-+      S[0] = S[1]; U[0] = U[1]; V[0] = V[1]; A[0] = A[1]; T[0] = T[1];
-+    }
-+    solutions = 1;
-+  }
-+  for (int i = 0; i < solutions; i++) {
-+    if (solutions == 2) TextRows(out, i == 0 ? "First solution" : "Second solution", "");
-+    AddValue(out, "s", S[i]);
-+    AddValue(out, "u", U[i]);
-+    AddValue(out, "v", V[i]);
-+    AddValue(out, "a", A[i]);
-+    AddValue(out, "t", T[i]);
++  SuvatResult r = SolveSuvat(known);
++  if (r.solutions == 0) return TextRows(out, "No solution", r.message);
++  TextRows(out, "Using", r.message);
++  for (int i = 0; i < r.solutions; i++) {
++    if (r.solutions == 2) TextRows(out, i == 0 ? "First solution" : "Second solution", "");
++    for (int j = 0; j < 5; j++) AddValue(out, names[j], r.value[i][j]);
 +  }
 +}
 +

@@ -140,6 +140,23 @@ these things:
 
     **Further Maths modes.** With the input empty, Left and Right switch
     between modes, shown in a bar at the top (`apps/algebra/further.inc`).
+
+    Each mode except the first opens on a menu of **fill-in tables**
+    (`apps/algebra/form.cpp`), with the usual values already there (g = 9.8,
+    from 0 to 2π, 4 strips...). Type over a value to replace it, **OK** edits
+    it, **EXE** or the arrows go to the next, backspace clears it, and
+    **Calculate** at the bottom gives the results; **Back** returns to the
+    table with its values.
+    - **SUVAT** fills in the other two as soon as three are known, in blue,
+      with the equations it used.
+    - **Networks** need each distance once: the other half fills itself in.
+    - **Linear programming** takes the constraints and the objective as in
+      the question, and adds the slack variables itself.
+    - **Critical path** takes each activity's duration and the letters of
+      those it comes after.
+
+    A question can still be typed in the bar under the menu, in the formats
+    below.
     Each reads the input as text, so y'' and u(n+1) can be rewritten
     before parsing; conditions follow the main input after commas. Trig
     in the answers is in radians whatever the angle setting.
