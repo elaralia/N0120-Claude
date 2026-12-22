@@ -1,4 +1,4 @@
-/* Runs the examples in the Physics tables through the app's own solver, then
+/* Runs the examples in the Physics and Maths tables through the app's own solver, then
  * tries each table with every way of leaving values out: whatever it finds
  * must agree with the example. Built by check.sh. */
 #include <math.h>
@@ -6,9 +6,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <initializer_list>
+
 #include "engine.h"
 
-using namespace Physics;
+using namespace Tables;
 
 struct Pair {
   int quantity;
@@ -24,13 +26,17 @@ struct Example {
 };
 #include "tests.inc"
 
-static Solver s;
+static Node nodes[Solver::k_maxNodes];
+static Solver s(nodes, Solver::k_maxNodes);
 static int failures;
 
 static const Table* TableAt(int index) {
-  for (int t = 0; t < k_numberOfTopics; t++) {
-    if (index < k_topics[t].numberOfTables) return &k_topics[t].tables[index];
-    index -= k_topics[t].numberOfTables;
+  for (const Library* l : {&k_physics, &k_maths}) {
+    s.setExact(l->exact);
+    for (int t = 0; t < l->numberOfTopics; t++) {
+      if (index < l->topics[t].numberOfTables) return &l->topics[t].tables[index];
+      index -= l->topics[t].numberOfTables;
+    }
   }
   return nullptr;
 }
@@ -45,7 +51,8 @@ static void Dump() {
     static const char* const states[] = {"-", "given", "prefilled", "found"};
     char v[40], w[40] = "";
     const int unit = t->quantities[i].unit;
-    WriteValue(Solver::FromSI(t, i, unit, s.value(i)), v, sizeof(v), 5);
+    const double shown = Solver::FromSI(t, i, unit, s.value(i));
+    if (!s.isExact(i, unit) || !WriteExact(shown, v, sizeof(v))) WriteValue(shown, v, sizeof(v), 5);
     if (s.numberOfSolutions() == 2) {
       WriteValue(Solver::FromSI(t, i, unit, s.value(i, 1)), w, sizeof(w), 5);
     }
@@ -186,6 +193,7 @@ int main(int argc, char** argv) {
   }
   // Every table must load.
   for (int i = 0; const Table* t = TableAt(i); i++) {
+    if (t->isLink()) continue;
     if (!s.load(t)) {
       printf("FAIL {%s}: can't be loaded\n", t->name);
       failures++;

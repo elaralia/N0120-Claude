@@ -1,0 +1,592 @@
+# Complex numbers: arguments in radians, -π < arg z ≤ π.
+[FM: Complex numbers]
+
+{Modulus and argument}
+~ z = a + bi |z| arg z argand diagram modulus-argument form polar form exponential form re^iθ cartesian real imaginary part conjugate z*
+a : real part, number:
+b : imag. part, number:
+r : modulus, number:, + ; |z|, distance from 0
+θ : argument, rad ; -π < arg z ≤ π
+p : z z*, number:, + ; z times its conjugate a - bi
+= r = sqrt(a^2 + b^2)
+= θ = atan2(b, a)
+= a = r*cos(θ)
+= b = r*sin(θ)
+= p = r^2
+= p = a^2 + b^2
+> a=1 b=√3 => r=2 θ=π/3 p=4
+> a=-3 b=4 => r=5 θ=2.214297 p=25
+> r=6 θ=-3π/4 => a=-3√2 b=-3√2
+> a=2 r=√13 => b=3 p=13
+> a=-5 b=0 => r=5 θ=π
+
+{Multiply: (a + bi)(c + di)}
+~ product complex numbers times expand find z w
+a : of a + bi, number:
+b : of a + bi, number:
+c : of c + di, number:
+d : of c + di, number:
+p : real part, number: ; of the product
+q : imag. part, number: ; of the product
+= p = a*c - b*d
+= q = a*d + b*c
+> a=3 b=2 c=1 d=-4 => p=11 q=-10
+> a=2 b=-1 p=8 q=1 => c=3 d=2
+> a=2 b=3 c=4 p=17 => d=-3 q=6
+
+{Divide: (a + bi)/(c + di)}
+~ quotient complex numbers realise the denominator times conjugate fraction z/w
+a : of a + bi, number:
+b : of a + bi, number:
+c : of c + di, number:
+d : of c + di, number:
+p : real part, number: ; of the quotient
+q : imag. part, number: ; of the quotient
+= p = (a*c + b*d)/(c^2 + d^2)
+= q = (b*c - a*d)/(c^2 + d^2)
+= a = p*c - q*d
+= b = p*d + q*c
+> a=5 b=1 c=2 d=-3 => p=7/13 q=17/13
+> a=7 b=-4 c=1 d=2 => p=-1/5 q=-18/5
+> p=1 q=2 c=3 d=-1 => a=5 b=5
+
+{Square and reciprocal of z}
+~ z^2 z² 1/z squared one over inverse
+a : real part, number:
+b : imag. part, number:
+s : Re z², number: ; real part of z²
+t : Im z², number: ; imaginary part of z²
+u : Re 1/z, number: ; real part of 1/z
+v : Im 1/z, number: ; imaginary part of 1/z
+= s = a^2 - b^2
+= t = 2*a*b
+= u = a/(a^2 + b^2)
+= v = -b/(a^2 + b^2)
+= a = u/(u^2 + v^2)
+= b = -v/(u^2 + v^2)
+> a=2 b=1 => s=3 t=4 u=2/5 v=-1/5
+> a=3 b=-4 => s=-7 t=-24 u=3/25 v=4/25
+> u=0.2 v=0.1 => a=4 b=-2 s=12 t=-16
+
+{Square roots of c + di}
+~ find the square roots of a complex number z^2 = z² solve
+c : real part, number:
+d : imag. part, number:
+r : modulus, number:, + ; of c + di
+a : root real, number:, + ; the roots are ±(a + bi)
+b : root imag, number: ; the roots are ±(a + bi)
+= r = sqrt(c^2 + d^2)
+= a = sqrt((r + c)/2)
+= d = 2*a*b
+= c = a^2 - b^2
+= r = a^2 + b^2
+> c=3 d=4 => r=5 a=2 b=1
+> c=5 d=-12 => r=13 a=3 b=-2
+> c=-9 d=0 => a=0 b=3
+> c=0 d=2 => a=1 b=1
+> a=4 b=-1 => c=15 d=-8
+
+{Multiply in polar form}
+~ product modulus-argument exponential form re^iθ multiply moduli add arguments rotation enlargement
+r : |z|, number:, +
+θ : arg z, rad
+s : |w|, number:, +
+φ : arg w, rad
+R : |zw|, number:, + ; multiply the moduli
+α : arg zw, rad ; add; ±2π to be in -π to π
+= R = r*s
+= α = θ + φ - 2*π*ceil((θ + φ)/(2*π) - 0.5)
+= θ = α - φ - 2*π*ceil((α - φ)/(2*π) - 0.5)
+= φ = α - θ - 2*π*ceil((α - θ)/(2*π) - 0.5)
+> r=3 θ=π/4 s=2 φ=π/3 => R=6 α=7π/12
+> r=2 θ=5π/6 s=5 φ=2π/3 => R=10 α=-π/2
+> R=12 α=-3π/4 r=4 θ=2π/3 => s=3 φ=7π/12
+
+{Divide in polar form}
+~ quotient modulus-argument exponential form re^iθ divide moduli subtract arguments
+r : |z|, number:, +
+θ : arg z, rad
+s : |w|, number:, +
+φ : arg w, rad
+R : |z/w|, number:, + ; divide the moduli
+α : arg z/w, rad ; subtract; ±2π for -π to π
+= R = r/s
+= α = θ - φ - 2*π*ceil((θ - φ)/(2*π) - 0.5)
+= θ = α + φ - 2*π*ceil((α + φ)/(2*π) - 0.5)
+= φ = θ - α - 2*π*ceil((θ - α)/(2*π) - 0.5)
+> r=6 θ=π/3 s=2 φ=π/4 => R=3 α=π/12
+> r=1 θ=-2π/3 s=4 φ=3π/4 => R=1/4 α=7π/12
+> R=√2 α=π/4 s=3 φ=5π/6 => r=3√2 θ=-11π/12
+
+{De Moivre: power of z}
+~ z^n (a + bi)^n power modulus-argument de moivres theorem cis real positive integer
+a : real part, number:, * ; of z
+b : imag. part, number:, * ; of z
+r : |z|, number:, +
+θ : arg z, rad, *
+n : power, number:, #
+R : |z^n|, number:, +
+α : n × arg z, rad ; before adding ±2π
+p : Re z^n, number: ; real part of the power
+q : Im z^n, number: ; imaginary part of the power
+= R = r^n
+= α = n*θ
+= p = R*cos(α)
+= q = R*sin(α)
+= r = sqrt(a^2 + b^2)
+= θ = atan2(b, a)
+= a = r*cos(θ)
+= b = r*sin(θ)
+= R = sqrt(p^2 + q^2)
+> a=√3 b=1 n=4 => r=2 θ=π/6 R=16 α=2π/3 p=-8 q=8√3
+> a=1 b=√3 n=5 => r=2 θ=π/3 R=32 α=5π/3 p=16 q=-16√3
+> a=-1 b=1 n=8 => R=16 p=16 q=0
+> r=2 θ=π/12 n=6 => p=0 q=64
+> R=81 n=4 θ=π/8 => r=3 p=0 q=81
+
+{nth roots of c + di}
+~ solve z^n = w roots de moivre cube roots fourth fifth regular polygon argand
+c : real part, number: ; w = c + di, to be rooted
+d : imag. part, number:
+r : modulus, number:, + ; of c + di
+θ : argument, rad, * ; of c + di
+n : root, number:, +, # ; 3 for cube roots
+s : |roots|, number:, + ; all are on this circle
+g : between, rad, + ; angle between neighbours
+k : which root, number:, 0, #, * ; 0, 1 ... n-1 (or negative)
+φ : its arg, rad, *
+a : its Re, number:
+b : its Im, number:
+= s = r^(1/n)
+= φ = (θ + 2*π*k)/n
+= g = 2*π/n
+= r = sqrt(c^2 + d^2)
+= θ = atan2(d, c)
+= c = r*cos(θ)
+= d = r*sin(θ)
+= a = s*cos(φ)
+= b = s*sin(φ)
+= s = sqrt(a^2 + b^2)
+> c=4√2 d=4√2 n=3 => r=8 θ=π/4 s=2 g=2π/3 φ=π/12 a=1.931852 b=0.5176381
+> c=4√2 d=4√2 n=3 k=1 => r=8 θ=π/4 s=2 g=2π/3 φ=3π/4 a=-√2 b=√2
+> c=-16 d=0 n=4 => r=16 θ=π s=2 φ=π/4 a=√2 b=√2
+> c=0 d=32 n=5 k=-1 => φ=-3π/10 a=1.175571 b=-1.618034
+> s=2 n=6 θ=0 => r=64 g=π/3 c=64 d=0
+
+{Roots of unity, polygons}
+~ z^n = 1 regular polygon vertices argand triangle square pentagon hexagon side length area perimeter omega ω
+n : sides, number:, +, #
+R : |roots|, number:, +, 1 ; 1 for roots of unity
+g : angle, rad, + ; from a vertex to the next
+l : side, number:, + ; distance between neighbours
+P : perimeter, number:, +
+A : area, number:, + ; of the regular polygon
+= g = 2*π/n
+= l = 2*R*sin(π/n)
+= P = n*l
+= A = 1/2*n*R^2*sin(2*π/n)
+> n=6 => g=π/3 l=1 P=6 A=3√3/2
+> n=5 R=2 => l=2.351141 A=9.510565
+> n=3 A=12√3 => R=4 l=4√3
+
+{Rotate, enlarge in Argand}
+~ multiply by e^iθ i rotation argand diagram vertices of a square equilateral triangle regular polygon next vertex centre
+a : point Re, number:, *
+b : point Im, number:, *
+c : centre Re, number:, 0
+d : centre Im, number:, 0
+θ : angle, rad, * ; anticlockwise; 2π/n: n-gon
+k : enlarge by, number:, +, 1
+p : image Re, number:
+q : image Im, number:
+= p = c + k*((a - c)*cos(θ) - (b - d)*sin(θ))
+= q = d + k*((a - c)*sin(θ) + (b - d)*cos(θ))
+> a=3 b=1 θ=π/2 => p=-1 q=3
+> a=4 b=2 c=1 d=1 θ=2π/3 => p=-1.366025 q=3.098076
+> θ=π/4 k=√2 p=2 q=6 => a=4 b=2
+
+{Quadratic: complex roots}
+~ solve quadratic negative discriminant conjugate pair p ± qi az^2 bz c real coefficients
+a : of z², number:, 1
+b : of z, number:
+c : constant, number:
+D : discrim., number: ; b² - 4ac, negative
+p : real part, number: ; the roots are p ± qi
+q : imag. part, number:, + ; the roots are p ± qi
+r : modulus, number:, + ; of both roots
+θ : argument, rad, + ; of p + qi; the other is -θ
+! The roots are real
+= D = b^2 - 4*a*c
+= p = -b/(2*a)
+= q = sqrt(-D)/(2*abs(a))
+= c = a*(p^2 + q^2)
+= r = sqrt(p^2 + q^2)
+= θ = atan2(q, p)
+= p = r*cos(θ)
+= q = r*sin(θ)
+> b=4 c=13 => D=-36 p=-2 q=3 r=√13 θ=2.158799
+> b=-4 c=13 => D=-36 p=2 q=3 r=√13 θ=0.9827937
+> a=2 b=6 c=5 => p=-3/2 q=1/2
+> p=-1 q=√3 => b=2 c=4 r=2 θ=2π/3
+> a=1 b=5 c=6 => none
+
+{Cubic: a complex root}
+~ given that p + qi is a root find the other roots real coefficients conjugate quadratic factor f(z) = 0
+p : root Re, number: ; p + qi, and so p - qi
+q : root Im, number:, + ; p + qi, and so p - qi
+s : real root, number:
+a : of z³, number:, 1
+b : of z², number:
+c : of z, number:
+d : constant, number:
+u : factor's z, number: ; z² + uz + v has roots p ± qi
+v : its const., number:, + ; z² + uz + v has roots p ± qi
+= u = -2*p
+= v = p^2 + q^2
+= b = a*(u - s)
+= c = a*(v - s*u)
+= d = -a*s*v
+> p=2 q=3 d=-52 => s=4 b=-8 c=29 u=-4 v=13
+> p=3 q=1 b=-4 => s=-2 c=-2 d=20
+> a=2 s=1/2 p=-1 q=2 => b=3 c=8 d=-5
+
+{Quartic: a complex root}
+~ given that p + qi is a root find the other roots real coefficients conjugate quadratic factor f(z) = 0 four roots
+p : root Re, number: ; p + qi, and so p - qi
+q : root Im, number:, + ; p + qi, and so p - qi
+b : of z³, number: ; of z⁴ is 1
+c : of z², number:
+d : of z, number:
+e : constant, number:
+u : 2nd fact. z, number: ; other factor z² + uz + v
+v : its const., number: ; other factor z² + uz + v
+D : its discr., number: ; negative: roots s ± ti
+s : others Re, number: ; D < 0: other roots s ± ti
+t : others Im, number:, + ; D ≥ 0: other roots s ± t
+= b = u - 2*p
+= c = v - 2*p*u + p^2 + q^2
+= d = u*(p^2 + q^2) - 2*p*v
+= e = v*(p^2 + q^2)
+= D = u^2 - 4*v
+= s = -u/2
+= t = sqrt(abs(D))/2
+> p=1 q=2 b=4 c=3 d=10 e=50 => u=6 v=10 D=-4 s=-3 t=1
+> p=0 q=2 b=2 e=-60 => v=-15 u=2 s=-1 t=4 c=-11 d=8
+
+{Quartic: 2 complex pairs}
+~ given two roots find the coefficients p + qi s + ti conjugate pairs real
+p : 1st root Re, number: ; roots p ± qi
+q : 1st root Im, number:, + ; roots p ± qi
+s : 2nd root Re, number: ; roots s ± ti
+t : 2nd root Im, number:, + ; roots s ± ti
+b : of z³, number: ; of z⁴ is 1
+c : of z², number:
+d : of z, number:
+e : constant, number:
+= b = -2*p - 2*s
+= c = p^2 + q^2 + s^2 + t^2 + 4*p*s
+= d = -2*p*(s^2 + t^2) - 2*s*(p^2 + q^2)
+= e = (p^2 + q^2)*(s^2 + t^2)
+> p=1 q=1 s=-2 t=3 => b=2 c=7 d=-18 e=26
+> p=3 q=1 b=-10 e=50 => s=2 t=1 c=39 d=-70
+
+{Solve w z + v z* = c + di}
+~ equation with conjugate compare equate real and imaginary parts z = x + iy
+p : of z Re, number: ; (p+qi)z + (s+ti)z* = c+di
+q : of z Im, number:, 0
+s : of z* Re, number: ; (p+qi)z + (s+ti)z* = c+di
+t : of z* Im, number:, 0
+c : right Re, number:
+d : right Im, number:
+x : z's Re, number:
+y : z's Im, number:
+= (p + s)*x + (t - q)*y = c
+= (q + t)*x + (p - s)*y = d
+> p=3 s=2 c=15 d=4 => x=3 y=4
+> p=1 q=0 s=0 t=2 c=4 d=5 => x=2 y=1
+> p=2 q=1 s=3 t=-1 x=1 y=-2 c=9 => d=2
+
+{Circle: max and min |z|}
+~ locus loci |z - a| = r maximum minimum modulus of z distance from origin argand |z - w|
+c : centre Re, number:, * ; circle |z - (c+di)| = r
+d : centre Im, number:, *
+r : radius, number:, +
+u : from Re, number:, 0, * ; for |z - (u + vi)|; else 0
+v : from Im, number:, 0, *
+D : to centre, number:, + ; from there to the centre
+M : greatest, number:, + ; greatest |z - (u + vi)|
+m : least, number:, +
+= M = D + r
+= m = abs(D - r)
+= D = sqrt((c - u)^2 + (d - v)^2)
+> c=3 d=-4 r=2 => D=5 M=7 m=3
+> c=5 d=12 r=4 u=2 v=8 => D=5 M=9 m=1
+> c=2 d=3 M=√13+1 => r=1 m=√13-1
+
+{Circle: max and min arg z}
+~ locus loci |z - a| = r maximum minimum argument tangent from origin argand
+c : centre Re, number: ; circle |z - (c+di)| = r
+d : centre Im, number:
+r : radius, number:, +
+D : |centre|, number:, + ; distance from 0
+θ : arg centre, rad
+β : either side, rad, + ; to the tangents from 0
+M : greatest, rad ; greatest arg z
+m : least, rad ; least arg z
+l : tangent, number:, + ; length from 0 to the circle
+! 0 is inside: every arg z
+= M = θ + β
+= m = θ - β
+= sin(β) = r/D
+= D = sqrt(c^2 + d^2)
+= θ = atan2(d, c)
+= c = D*cos(θ)
+= d = D*sin(θ)
+= l = sqrt(D^2 - r^2)
+> c=0 d=6 r=3 => D=6 θ=π/2 β=π/6 M=2π/3 m=π/3 l=3√3
+> c=5 d=5√3 r=5 => D=10 θ=π/3 β=π/6 M=π/2 m=π/6 l=5√3
+> M=π/2 m=π/6 r=1 => θ=π/3 β=π/6 D=2 c=1 d=√3
+> c=1 d=1 r=3 => none
+
+{Perp. bisector |z-a|=|z-b|}
+~ locus loci perpendicular bisector cartesian equation line equidistant argand least |z|
+a : 1st Re, number: ; |z-(a+bi)| = |z-(c+di)|
+b : 1st Im, number:
+c : 2nd Re, number:
+d : 2nd Im, number:
+X : midpoint Re, number:
+Y : midpoint Im, number:
+m : gradient, number: ; none if b = d: x = X
+k : y-intercept, number: ; line y = mx + k
+L : least |z|, number:, + ; from 0 to the line
+= m = (a - c)/(d - b)
+= X = (a + c)/2
+= Y = (b + d)/2
+= Y = m*X + k
+= L = abs(c^2 + d^2 - a^2 - b^2)/(2*sqrt((c - a)^2 + (d - b)^2))
+> a=2 b=0 c=0 d=4 => X=1 Y=2 m=1/2 k=3/2 L=1.341641
+> a=3 b=-1 c=-1 d=1 => m=2 k=-2 L=2/√5
+> a=6 b=0 c=0 d=0 => X=3 Y=0 L=3
+> a=1 b=2 X=3 Y=1 => c=5 d=0 m=2 k=-5
+
+{Half-line arg(z - a) = θ}
+~ locus loci half line ray cartesian equation y = argand least |z|
+a : start Re, number:, * ; arg(z - (a + bi)) = θ
+b : start Im, number:, *
+θ : angle, rad, * ; from the positive real way
+m : gradient, number: ; none if vertical
+k : y-intercept, number: ; line y = mx + k
+t : distance, number:, + ; along it from the start
+x : point Re, number:
+y : point Im, number:
+L : line to 0, number:, + ; perpendicular distance
+= m = tan(θ)
+= b = m*a + k
+= x = a + t*cos(θ)
+= y = b + t*sin(θ)
+= y = m*x + k
+= t = sqrt((x - a)^2 + (y - b)^2)
+= θ = atan2(y - b, x - a)
+= L = abs(k*cos(θ))
+> a=2 b=1 θ=π/4 t=3√2 => m=1 k=-1 x=5 y=4 L=1/√2
+> a=-4 b=0 θ=π/3 x=0 => t=8 y=4√3 L=2√3
+> a=3 b=0 x=0 y=3 => θ=3π/4 t=3√2 m=-1 k=3
+
+{Half-line and circle}
+~ loci intersection arg |z - c| = r meet points shaded region both satisfy line chord argand
+a : start Re, number: ; arg(z - (a + bi)) = θ
+b : start Im, number:
+θ : angle, rad
+c : centre Re, number: ; |z - (c + di)| = r
+d : centre Im, number:
+r : radius, number:, +
+δ : apart, number:, + ; centre to the line
+h : half chord, number:, +
+s : to 1st pt, number: ; along; negative: not on it
+t : to 2nd pt, number: ; along; negative: not on it
+x : 2nd Re, number:
+y : 2nd Im, number:
+! They don't meet
+= δ = abs((c - a)*sin(θ) - (d - b)*cos(θ))
+= h = sqrt(r^2 - δ^2)
+= s = (c - a)*cos(θ) + (d - b)*sin(θ) - h
+= t = (c - a)*cos(θ) + (d - b)*sin(θ) + h
+= x = a + t*cos(θ)
+= y = b + t*sin(θ)
+> a=1 b=2 θ=π/6 c=6 d=3 r=3 => δ=1.633975 h=2.515974 s=2.314153 t=7.346101 x=7.36191 y=5.673051
+> a=-2 b=0 θ=π/4 c=0 d=0 r=2 => δ=√2 h=√2 t=2√2 y=2
+> a=0 b=0 θ=π/6 c=4 d=1 r=5 => t=8.833814 δ=1.133975
+> a=0 b=0 θ=π/2 c=5 d=1 r=3 => none
+
+{Circle |z - a| = k|z - b|}
+~ locus loci apollonius twice the distance cartesian equation centre radius argand transformation
+k : ratio, number:, + ; not 1
+a : 1st Re, number:, * ; |z-(a+bi)| = k|z-(c+di)|
+b : 1st Im, number:, *
+c : 2nd Re, number:, *
+d : 2nd Im, number:, *
+X : centre Re, number:, *
+Y : centre Im, number:, *
+r : radius, number:, +
+= r = k*sqrt((a - c)^2 + (b - d)^2)/abs(1 - k^2)
+= X = (a - k^2*c)/(1 - k^2)
+= Y = (b - k^2*d)/(1 - k^2)
+> k=2 a=6 b=0 c=0 d=3 => X=-2 Y=4 r=√20
+> k=3 a=0 b=4 c=0 d=-4 => X=0 Y=-5 r=3
+> k=√2 X=4 Y=-2 c=1 d=1 => a=-2 b=4 r=6
+
+{Arc: arg (z-a)/(z-b) = θ}
+~ locus loci arc of a circle arg(z - a) - arg(z - b) = θ angle in a segment centre radius
+a : a Re, number:, * ; arg((z-(a+bi))/(z-(c+di)))
+b : a Im, number:, *
+c : b Re, number:, * ; arg((z-(a+bi))/(z-(c+di)))
+d : b Im, number:, *
+θ : angle, rad, * ; π/2 gives a semicircle
+r : radius, number:, +
+X : centre Re, number:, *
+Y : centre Im, number:, *
+= r = sqrt((a - c)^2 + (b - d)^2)/(2*sin(θ))
+= X = (a + c)/2 - (b - d)*cos(θ)/(2*sin(θ))
+= Y = (b + d)/2 + (a - c)*cos(θ)/(2*sin(θ))
+> a=7 b=3 c=3 d=1 θ=π/3 => r=2.581989 X=4.42265 Y=3.154701
+> a=4 b=0 c=0 d=0 θ=π/4 => r=2√2 X=2 Y=2
+> a=2 b=0 c=-2 d=0 θ=π/3 => r=4/√3 X=0 Y=2/√3
+> a=0 b=6 c=0 d=0 θ=π/2 => r=3 X=0 Y=3
+
+{cos nθ from cos θ}
+~ de moivre multiple angle identities cos 2θ cos 3θ cos 4θ cos 5θ cos 6θ express in terms of powers binomial expansion
+θ : angle, rad, *
+c : cos θ, number:, *
+C2 : cos 2θ, number:, * ; 2c² - 1
+C3 : cos 3θ, number:, * ; 4c³ - 3c
+C4 : cos 4θ, number:, * ; 8c⁴ - 8c² + 1
+C5 : cos 5θ, number:, * ; 16c⁵ - 20c³ + 5c
+C6 : cos 6θ, number:, * ; 32c⁶ - 48c⁴ + 18c² - 1
+= c = cos(θ)
+= C2 = 2*c^2 - 1
+= C3 = 4*c^3 - 3*c
+= C4 = 8*c^4 - 8*c^2 + 1
+= C5 = 16*c^5 - 20*c^3 + 5*c
+= C6 = 32*c^6 - 48*c^4 + 18*c^2 - 1
+> θ=0.7 => c=0.7648422 C2=0.1699671 C3=-0.5048461 C4=-0.9422223 C5=-0.9364567 C6=-0.4902608
+> c=2/3 => C2=-1/9 C3=-0.8148148 C5=-0.4855967
+
+{sin nθ from sin θ}
+~ de moivre multiple angle identities sin 3θ sin 5θ sin 7θ express in terms of powers binomial expansion
+θ : angle, rad, *
+s : sin θ, number:, *
+S3 : sin 3θ, number:, * ; 3s - 4s³
+S5 : sin 5θ, number:, * ; 16s⁵ - 20s³ + 5s
+S7 : sin 7θ, number:, * ; 7s - 56s³ + 112s⁵ - 64s⁷
+C2 : cos 2θ, number:, * ; 1 - 2s²
+C4 : cos 4θ, number:, * ; 1 - 8s² + 8s⁴
+= s = sin(θ)
+= S3 = 3*s - 4*s^3
+= S5 = 16*s^5 - 20*s^3 + 5*s
+= S7 = 7*s - 56*s^3 + 112*s^5 - 64*s^7
+= C2 = 1 - 2*s^2
+= C4 = 1 - 8*s^2 + 8*s^4
+> θ=0.1 => s=0.09983342 S3=0.2955202 S5=0.4794255 S7=0.6442177 C2=0.9800666 C4=0.921061
+> θ=0.4 => s=0.3894183 S3=0.9320391 S5=0.9092974 S7=0.3349882 C2=0.6967067 C4=-0.02919952
+> s=1/4 => S3=11/16 S5=0.953125 C2=7/8
+
+{tan nθ from tan θ}
+~ de moivre multiple angle identities tan 2θ tan 3θ tan 4θ tan 5θ express in terms of powers
+θ : angle, rad, *
+t : tan θ, number:, *
+T2 : tan 2θ, number: ; 2t/(1-t²)
+T3 : tan 3θ, number: ; (3t-t³)/(1-3t²)
+T4 : tan 4θ, number: ; (4t-4t³)/(1-6t²+t⁴)
+T5 : tan 5θ, number: ; (5t-10t³+t⁵)/(1-10t²+5t⁴)
+= t = tan(θ)
+= T2 = 2*t/(1 - t^2)
+= T3 = (3*t - t^3)/(1 - 3*t^2)
+= T4 = (4*t - 4*t^3)/(1 - 6*t^2 + t^4)
+= T5 = (5*t - 10*t^3 + t^5)/(1 - 10*t^2 + 5*t^4)
+> θ=0.2 => t=0.20271 T2=0.4227932 T3=0.6841368 T4=1.029639 T5=1.557408
+> t=1/2 => T2=4/3 T3=11/2 T4=-24/7 T5=-1.078947
+
+{Powers of cos θ as cos nθ}
+~ de moivre cos^3 cos^4 cos^5 cos^6 multiple angles z + 1/z integrate express powers
+θ : angle, rad, *
+c : cos θ, number:, *
+P2 : cos²θ, number: ; (cos2θ+1)/2
+P3 : cos³θ, number:, * ; (cos3θ+3cosθ)/4
+P4 : cos⁴θ, number: ; (cos4θ+4cos2θ+3)/8
+P5 : cos⁵θ, number:, * ; (cos5θ+5cos3θ+10cosθ)/16
+P6 : cos⁶θ, number: ; in the working
+= c = cos(θ)
+= P2 = c^2
+= P3 = c^3
+= P4 = c^4
+= P5 = c^5
+= P6 = c^6
+= P2 = (cos(2*θ) + 1)/2
+= P3 = (cos(3*θ) + 3*cos(θ))/4
+= P4 = (cos(4*θ) + 4*cos(2*θ) + 3)/8
+= P5 = (cos(5*θ) + 5*cos(3*θ) + 10*cos(θ))/16
+= P6 = (cos(6*θ) + 6*cos(4*θ) + 15*cos(2*θ) + 10)/32
+> θ=π/3 => c=1/2 P2=1/4 P3=1/8 P4=1/16 P5=1/32 P6=1/64
+> P3=0.512 => c=0.8 P2=0.64 P4=0.4096
+
+{Powers of sin θ as nθ}
+~ de moivre sin^3 sin^4 sin^5 sin^6 multiple angles z - 1/z integrate express powers
+θ : angle, rad, *
+s : sin θ, number:, *
+P2 : sin²θ, number: ; (1-cos2θ)/2
+P3 : sin³θ, number:, * ; (3sinθ-sin3θ)/4
+P4 : sin⁴θ, number: ; (cos4θ-4cos2θ+3)/8
+P5 : sin⁵θ, number:, * ; (sin5θ-5sin3θ+10sinθ)/16
+P6 : sin⁶θ, number: ; in the working
+= s = sin(θ)
+= P2 = s^2
+= P3 = s^3
+= P4 = s^4
+= P5 = s^5
+= P6 = s^6
+= P2 = (1 - cos(2*θ))/2
+= P3 = (3*sin(θ) - sin(3*θ))/4
+= P4 = (cos(4*θ) - 4*cos(2*θ) + 3)/8
+= P5 = (sin(5*θ) - 5*sin(3*θ) + 10*sin(θ))/16
+= P6 = (10 - 15*cos(2*θ) + 6*cos(4*θ) - cos(6*θ))/32
+> θ=π/6 => s=1/2 P2=1/4 P3=1/8 P4=1/16 P5=1/32 P6=1/64
+> P5=0.07776 => s=0.6 P2=0.36 P3=0.216
+
+{C + iS: sum of cos or sin}
+~ cos θ + cos 2θ + ... + cos nθ series geometric de moivre sum to n terms
+α : first angle, rad
+β : step, rad ; added to the angle each time
+n : terms, number:, +, #
+L : last angle, rad
+C : cos sum, number: ; cos α + cos(α+β) + ...
+S : sin sum, number: ; sin α + sin(α+β) + ...
+= C = sin(n*β/2)/sin(β/2)*cos(α + (n - 1)*β/2)
+= S = sin(n*β/2)/sin(β/2)*sin(α + (n - 1)*β/2)
+= L = α + (n - 1)*β
+> α=0.3 β=0.3 n=5 => C=2.835377 S=3.573024 L=1.5
+> α=π/9 β=2π/9 L=7π/9 => n=4 C=1/2 S=2.835641
+
+{C + iS: sum to infinity}
+~ cos θ + 1/2 cos 2θ + 1/4 cos 3θ series geometric infinite de moivre ratio
+α : first angle, rad
+β : step, rad ; added to the angle each time
+r : multiplier, number: ; of each term; -1 < r < 1
+C : cos sum, number: ; cos α + r cos(α+β) + ...
+S : sin sum, number: ; sin α + r sin(α+β) + ...
+= C = (cos(α) - r*cos(α - β))/(1 - 2*r*cos(β) + r^2)
+= S = (sin(α) - r*sin(α - β))/(1 - 2*r*cos(β) + r^2)
+> α=0.5 β=0.5 r=0.5 => C=1.013869 S=1.287334
+> α=0 β=π/3 r=1/3 => C=1.071429 S=0.3711537
+> α=0 β=π/2 C=4/5 => r=1/2 S=2/5
+
+{C + iS: binomial sum}
+~ 1 + nC1 cos θ + nC2 cos 2θ + ... binomial coefficients de moivre (1 + e^iθ)^n
+n : power, number:, +, # ; nCr cos rθ, for r = 0 to n
+θ : angle, rad, *
+C : cos sum, number: ; 1 + n cos θ + ... + cos nθ
+S : sin sum, number: ; n sin θ + ... + sin nθ
+= C = (2*cos(θ/2))^n*cos(n*θ/2)
+= S = (2*cos(θ/2))^n*sin(n*θ/2)
+> n=4 θ=0.6 => C=4.829287 S=12.42166
+> n=6 θ=π/3 => C=-27 S=0
+> n=2 C=0 => θ=π/2 S=2

@@ -1,15 +1,15 @@
-# The Physics app's tables
+# The tables of the Physics and Maths apps
 
-`tables/*.txt` hold every calculation the Physics app can do. Each table is one
-kind of exam question: the student fills in what the question gives, and the
-app works out **every other value it can, in any direction**, and shows the
-working. `gen_physics.py` turns the files into C++; `check.sh` tests them with
-the app's own solver.
+`physics/*.txt` and `maths/*.txt` hold every calculation the two apps can do.
+Each table is one kind of exam question: the student fills in what the question
+gives, and the app works out **every other value it can, in any direction**,
+and shows the working. `gen_tables.py` turns the files into C++; `check.sh`
+tests them with the app's own solver.
 
 ```bash
-export ENGINE=/path/to/epsilon/apps/physics   # the folder with engine.cpp
-./check.sh tables/30_waves.txt        # check one file
-./check.sh -v tables/30_waves.txt     # and see every example worked through
+export ENGINE=/path/to/epsilon/apps/tables   # the folder with engine.cpp
+./check.sh physics/16_waves.txt       # check one file
+./check.sh -v physics/16_waves.txt    # and see every example worked through
 ./check.sh                            # everything
 ```
 
@@ -41,7 +41,7 @@ Ek : max. Ek, eV
 - `symbol name` together: **at most 13 characters**; `check.sh` enforces it. The
   description: at most 28 (shown at the bottom when the row is selected; use it
   whenever the short name isn't completely clear).
-- Unit: one from `tables/00_units.txt`. It sets the unit shown first; the
+- Unit: one from `units.txt`. It sets the unit shown first; the
   student can switch through the others in the group. Pick the one exam
   questions use (nm for light, °C or K as usual). `group:unit` picks a group
   when a name is in several (`astro:ly`, `length:m`). For no unit leave the
@@ -108,3 +108,54 @@ greatest order of a diffraction grating only works one way).
 - Prefer several clear tables to one enormous one, but do include multi-step
   ones for the standard long questions.
 - British spelling and A-level terms and symbols.
+
+## Maths tables
+
+Files in `maths/` follow the same rules, with these differences.
+
+- **Quantities may be negative** unless marked `+` (lengths, probabilities,
+  variances, numbers of terms). Mark those: it removes false second answers.
+- `#`: a whole number (terms, trials, successes). A result that isn't whole
+  counts as "no possible answer".
+- **The only constant is π.** `e`, `g`, `k`, `c`... are ordinary symbols; for
+  e^x write `exp(x)`. In mechanics give g a row: `g : gravity, m/s², 9.8`.
+- Use `number:` for quantities without a unit; mechanics has the usual units.
+  Angles: `°` where questions use degrees, `rad` where they use radians
+  (sectors, calculus, complex numbers, polars); in `rad` tables the answers
+  come out as multiples of π. The student can switch.
+- **Answers are written exactly where possible**: 5√3/2, 2π/3, -7/12, (1+√5)/2.
+- More functions:
+  - `sinh cosh tanh asinh acosh atanh`, `fact(n)`, `ceil(x)`;
+  - `atan2(y, x)` for arguments and directions in all four quadrants;
+  - `nCr(n, r)`, `mod(a, m)`, `gcd(a, b)`, `powmod(a, b, m)` = a^b mod m;
+  - `Φ(z)` (normal, P(Z<z)), `invΦ(p)`, `binpdf(k, n, p)`, `bincdf(k, n, p)`,
+    `poipdf(k, λ)`, `poicdf(k, λ)`, `tcdf(t, ν)`, `invt(p, ν)`,
+    `chicdf(x, ν)`, `invchi(p, ν)`, `fcdf(x, ν1, ν2)`, `invf(p, ν1, ν2)`; the
+    inverses take the area to the *left*;
+  - `if(a, b, c)`: b when a ≥ 0, otherwise c.
+  Only Φ, the hyperbolics and the functions listed further up can be turned
+  round exactly; the others are solved numerically when an unknown is inside,
+  which works but shows no rearranged formula. `floor`, `ceil`, `mod`, `gcd`
+  only work forwards.
+- **Values in examples can be exact**: `θ=π/3 => x=5√3/2 r=2/3 y=e^2 z=ln(3)`,
+  `D=sqrt(7)+1`.
+- Only one or two unknowns at a time are solved for together. For a system with
+  three (r, θ and l of a sector from its area and perimeter), add an equation
+  without the third (`= P = r*θ + 2*r`), and for simultaneous linear equations
+  write out the solution (Cramer's rule).
+- **Links** open another part of the app from a topic, for what needs a function
+  or a grid typed in. No quantities or equations; the text after `;` is shown
+  at the bottom of the list:
+
+```
+{Maclaurin, Taylor series}
+~ expansion polynomial
+@ form Taylor series ; type f(x)
+```
+
+  `form` and the name of one of the forms in `apps/algebra/form.cpp`, `test`
+  and one of the tests in `apps/hypothesis`, or `algebra` for free input. The
+  links are already in `maths/00_links.txt`; don't add any for things it has.
+
+Use the notation of the exam boards' formula booklets, and cover AQA, Edexcel
+and OCR (A and MEI). `maths_example.txt` shows most of this.

@@ -1,0 +1,137 @@
+# Links to the parts of the app where a function, an equation or a grid is
+# typed in. A topic here continues in the file with the same topic name; the
+# order of the topics is the order they first appear in, so this file sets it.
+
+[Algebra and functions]
+{Simplify, factorise, solve}
+~ expand rearrange make the subject partial fractions derivative differentiate integral integrate complete the square surds indices cas roots polynomial
+@ algebra ; type any expression
+{Solve in an interval}
+~ trig equation solutions range between
+@ form Solve in an interval ; type an equation
+
+[Coordinate geometry]
+[Sequences and series]
+{Sum to n}
+~ sigma standard results method of differences series r r^2 r^3
+@ form Sum to n ; type the term f(r)
+{Sum to infinity}
+~ sigma infinite series converge
+@ form Sum to infinity ; type the term f(r)
+
+[Exponentials and logs]
+[Trigonometry]
+[Differentiation]
+[Integration]
+{Trapezium rule: any f(x)}
+~ simpson numerical integration area strips
+@ form Trapezium and Simpson ; type y = f(x)
+
+[Numerical methods]
+{Newton-Raphson}
+~ iteration root numerical
+@ form Newton-Raphson ; type f(x)
+{Iteration x = g(x)}
+~ fixed point staircase cobweb root numerical
+@ form Iteration  x = g(x) ; type g(x)
+{Change of sign}
+~ root interval locate numerical
+@ form Change of sign ; type f(x)
+
+[Vectors]
+[Data and averages]
+[Probability]
+[Distributions]
+[Hypothesis tests]
+{Binomial test}
+~ critical region significance proportion
+@ test Binomial test ; the whole question, worked
+{Normal mean test}
+~ critical region significance sample mean
+@ test Normal mean test ; the whole question, worked
+{Correlation (PMCC) test}
+~ product moment coefficient critical value
+@ test Correlation (PMCC) test ; the whole question, worked
+
+[Kinematics]
+[Forces]
+[Moments]
+[Projectiles]
+[FM: Complex numbers]
+[FM: Matrices]
+{2 × 2 matrix}
+~ inverse determinant eigenvalues eigenvectors diagonalise powers invariant lines
+@ form 2 × 2 matrix ; everything about one matrix
+{3 × 3 matrix}
+~ inverse determinant eigenvalues eigenvectors diagonalise powers
+@ form 3 × 3 matrix ; everything about one matrix
+{4 × 4 matrix}
+~ inverse determinant eigenvalues eigenvectors
+@ form 4 × 4 matrix ; everything about one matrix
+
+[FM: Roots of polynomials]
+[FM: Series]
+{Maclaurin, Taylor series}
+~ expansion polynomial approximation
+@ form Maclaurin or Taylor series ; type f(x)
+{Limits}
+~ l'hopital tends to infinity
+@ form Limit ; type f(x)
+
+[FM: Vectors]
+[FM: Hyperbolic functions]
+[FM: Polar coordinates]
+[FM: Further calculus]
+[FM: Differential equations]
+{First-order equations}
+~ integrating factor separable particular solution
+@ form First order  y' = f(x,y) ; type the right-hand side
+{Second-order equations}
+~ auxiliary equation complementary function particular integral
+@ form Second order  ay''+by'+cy ; type the coefficients
+
+[FM: Further pure]
+{First-order recurrences}
+~ difference equation recurrence relation closed form
+@ form u(n+1) = a u(n) + g(n) ; type the coefficients
+{Second-order recurrences}
+~ difference equation recurrence relation fibonacci closed form
+@ form u(n+2) = a u(n+1) + b u(n) ; type the coefficients
+{Whole-number solutions}
+~ integer diophantine
+@ form Whole-number solutions ; type an equation
+{ax + by = c, whole numbers}
+~ integer diophantine bezout
+@ form ax + by = c, whole numbers ; type the coefficients
+
+[FM: Further statistics]
+{Poisson test}
+~ critical region significance mean rate hypothesis
+@ test Poisson test ; the whole question, worked
+{Geometric test}
+~ critical region significance hypothesis
+@ test Geometric test ; the whole question, worked
+{Central limit theorem}
+~ sample mean sum normal approximation
+@ test Central limit theorem ; mean and sum of a sample
+
+[FM: Further mechanics]
+[FM: Decision]
+{Networks and routes}
+~ dijkstra prim kruskal floyd route inspection travelling salesman minimum spanning tree shortest path graph
+@ form Networks and routes ; type the distances
+{Critical path}
+~ activity network gantt float early late times cpa
+@ form Critical path ; type the activities
+{Linear programming}
+~ simplex tableau objective constraints maximise
+@ form Linear programming ; type the constraints
+{Allocation}
+~ hungarian algorithm assignment
+@ form Allocation ; type the costs
+{Game theory}
+~ zero sum saddle point play safe mixed strategy payoff
+@ form Game theory ; type the payoffs
+{Maximum flow}
+~ minimum cut source sink labelling capacity
+@ form Maximum flow ; type the capacities

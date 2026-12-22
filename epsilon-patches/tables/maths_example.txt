@@ -1,0 +1,81 @@
+# A sample of what the Maths tables can use; not part of the app.
+[Sample]
+
+{Quadratic: roots}
+~ discriminant formula parabola
+a : of x², number:, 1
+b : of x, number:
+c : constant, number:
+D : discrim., number: ; b² - 4ac
+x1 : root, number: ; the smaller root when a > 0
+x2 : root, number:
+! No real roots: b² - 4ac < 0
+= D = b^2 - 4*a*c
+= x1 = (-b - sqrt(D))/(2*a)
+= x2 = (-b + sqrt(D))/(2*a)
+= x1 + x2 = -b/a
+= x1*x2 = c/a
+> a=1 b=-1 c=-1 => D=5 x1=(1-√5)/2 x2=(1+√5)/2
+> a=2 b=3 c=5 => none
+> x1=-2 x2=3 a=1 => b=-1 c=-6
+
+{Arithmetic series}
+a : first term, number:
+d : difference, number:
+n : terms, number:, +, #
+l : last term, number:
+S : sum, number:
+= S = n/2*(2*a + (n - 1)*d)
+= S = n/2*(a + l)
+= l = a + (n - 1)*d
+> a=3 d=4 n=20 => l=79 S=820
+> a=3 d=4 S=820 => n=20 l=79
+
+{Normal distribution}
+μ : mean, number:, 0
+σ : s.d., number:, 1, +
+x : value, number:
+z : std value, number:
+P : P(X<x), number:, +
+Q : P(X>x), number:, +
+= P = Φ((x - μ)/σ)
+= z = (x - μ)/σ
+= P = Φ(z)
+= Q = 1 - P
+> μ=100 σ=15 x=120 => z=4/3 P=0.9088 Q=0.0912
+> μ=50 σ=4 P=0.95 => x=56.58
+> P=0.8 x=30 σ=5 => μ=25.79
+
+{Binomial}
+n : trials, number:, +, #
+p : P(success), number:, +
+k : successes, number:, +, #
+P : P(X=k), number:, +
+F : P(X≤k), number:, +
+G : P(X≥k), number:, +
+m : mean, number:, +
+v : variance, number:, +
+= P = binpdf(k, n, p)
+= F = bincdf(k, n, p)
+= G = 1 - bincdf(k - 1, n, p)
+= m = n*p
+= v = n*p*(1 - p)
+> n=10 p=0.3 k=3 => P=0.2668 F=0.6496 G=0.6172 m=3 v=2.1
+> n=20 p=0.25 F=0.2252 => k=3
+> m=6 v=4.2 => p=0.3 n=20
+
+{Sector}
+r : radius, number:, +
+θ : angle, rad, +
+l : arc length, number:, +
+A : area, number:, +
+P : perimeter, number:, +
+= l = r*θ
+= A = 1/2*r^2*θ
+= P = l + 2*r
+= P = r*θ + 2*r
+> r=6 θ=π/3 => l=2π A=6π P=18.283
+> A=10 P=14 => r=5 θ=0.8
+
+{Matrices}
+@ form 2×2 matrix ; inverse, eigenvalues, powers
