@@ -502,9 +502,10 @@ def t_app(q, a, b):
     check(len(tries) == 2 and "output_config" not in tries[1], "refused request tried once more, plainer", tries)
     app.key("back")
     app.pick(menu, "Take photo")
-    app.wait("Photo failed")
+    check("800x600" in app.wait("use photo", 40), "photo taken, with its preview")
     app.key("back")
-    check(True, "still talking after a failed photo and speed change")
+    app.wait(menu)
+    check(True, "still talking after a photo and speed change")
 
     def web(url):
         app.pick(menu, "Open web address")
