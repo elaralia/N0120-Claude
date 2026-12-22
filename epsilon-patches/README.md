@@ -299,7 +299,7 @@ these things:
 [numworks/epsilon](https://github.com/numworks/epsilon). Epsilon is NumWorks'
 code, so this directory has the patch and a build script, no binaries.
 14. **Physics: every A-level calculation as a table** (`apps/physics/`).
-    Hidden in exam mode. Topics cover AQA, OCR and Edexcel, with the AQA
+    772 tables in 39 topics; hidden in exam mode. Topics cover AQA, OCR and Edexcel, with the AQA
     options (astrophysics, medical, engineering, turning points,
     electronics). Type letters on any list to search all the tables; no
     Alpha needed.
@@ -307,6 +307,8 @@ code, so this directory has the patch and a build script, no binaries.
       appears in blue straight away, whichever way round the equations have
       to be used. Grey values are prefilled (g, the Earth's mass, the speed
       of light in air...); type over them if the question says otherwise.
+      If the given values contradict one, it is worked out instead and turns
+      orange; to find a particular grey value, clear it first.
     - **Left and Right change the unit** of the selected row: nm, μm, m;
       eV, MeV, J... A typed number stays as typed, a calculated one is
       converted.
