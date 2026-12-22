@@ -284,6 +284,15 @@ def main():
             o += [f"static constexpr Topic k_{library}Topics[] = {{", *mine, "};"]
         o.append(f"const Library k_{library} = {{{c_str(title)}, {f'k_{library}Topics' if mine else 'nullptr'}, "
                  f"{len(mine)}, {'true' if library == 'maths' else 'false'}}};\n")
+    # What is allowed in an exam: the hypothesis tests alone.
+    allowed = [row for t in topics for b in t["tables"] if b["link"] and b["link"].startswith("test ")
+               for row in [f"    {{{c_str(b['name'])}, {c_str(' '.join(b['keys']) or None)}, nullptr, "
+                           f"{c_str(b['link'])}, {c_str(b['problem'])}, 0}},"]]
+    if allowed:
+        o += ["static constexpr Table k_examTables[] = {", *allowed, "};",
+              f'static constexpr Topic k_examTopics[] = {{{{"Hypothesis tests", k_examTables, {len(allowed)}}}}};']
+    o.append(f'const Library k_mathsExam = {{"Maths (exam mode)", {"k_examTopics" if allowed else "nullptr"}, '
+             f'{int(bool(allowed))}, false}};')
     o += ["", "}  // namespace Tables", ""]
     open(args[0], "w").write("\n".join(o))
     if tests:

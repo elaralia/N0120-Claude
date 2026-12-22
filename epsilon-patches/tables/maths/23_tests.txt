@@ -1,0 +1,219 @@
+# Numbers for hypothesis tests; the whole tests are links (00_links.txt).
+decimals
+
+[Hypothesis tests]
+
+{Normal test: z and p-value}
+~ hypothesis test statistic sample mean known variance significance critical value one two tailed
+μ : mean if H0, number: ; the value in H0
+σ : s.d., number:, + ; of single values
+n : sample, number:, +, #
+m : sample mean, number:
+s : std error, number:, + ; σ/√n
+z : z statistic, number:
+L : lower p, number:, + ; for H1: μ < ...
+U : upper p, number:, + ; for H1: μ > ...
+T : two-tail p, number:, + ; for H1: μ ≠ ...
+= z = (m - μ)/s
+= s = σ/sqrt(n)
+= L = Φ(z)
+= U = 1 - Φ(z)
+= T = 2*Φ(-abs(z))
+= z = (m - μ)*sqrt(n)/σ
+> μ=50 σ=6 n=25 m=52.1 => s=1.2 z=1.75 L=0.959941 U=0.0400592 T=0.0801183
+> μ=120 σ=15 n=36 z=-2.2 => m=114.5 L=0.0139034 T=0.0278069
+> μ=20 σ=4 m=21 z=1.5 => n=36
+
+{Normal test: critical mean}
+~ hypothesis test critical region acceptance region sample mean significance level critical values one two tailed
+μ : mean if H0, number:
+σ : s.d., number:, + ; of single values
+n : sample, number:, +, #
+α : level, percentage:%, 5, + ; significance level
+z1 : 1-tail z, number:, +
+L1 : below this, number: ; reject H0; H1: μ < ...
+U1 : above this, number: ; reject H0; H1: μ > ...
+z2 : 2-tail z, number:, +
+L2 : low limit, number: ; 2-tail: reject below this
+U2 : high limit, number: ; 2-tail: reject above this
+= U1 = μ + z1*σ/sqrt(n)
+= L1 = μ - z1*σ/sqrt(n)
+= U2 = μ + z2*σ/sqrt(n)
+= L2 = μ - z2*σ/sqrt(n)
+= z1 = invΦ(1 - α)
+= z2 = invΦ(1 - α/2)
+= μ = (L1 + U1)/2
+= μ = (L2 + U2)/2
+> μ=50 σ=6 n=25 => z1=1.64485 L1=48.0262 U1=51.9738 z2=1.95996 L2=47.648 U2=52.352
+> μ=200 σ=8 n=16 U1=204.6527 => α=1 z1=2.32635 z2=2.57583
+> L2=96.08 U2=103.92 α=5 n=25 => μ=100 σ=10
+
+{Normal test: least n}
+~ hypothesis test sample size smallest n to reject H0 significant evidence mean
+D : difference, number:, +, * ; sample mean - H0 mean
+σ : s.d., number:, +, *
+α : level, percentage:%, 5, +, * ; significance level
+x1 : 1-tail n, number:, +, * ; exact, before rounding up
+n1 : 1-tail, number:, +, #, *
+x2 : 2-tail n, number:, +, * ; exact, before rounding up
+n2 : 2-tail, number:, +, #, *
+= x1 = (invΦ(1 - α)*σ/D)^2
+= x2 = (invΦ(1 - α/2)*σ/D)^2
+= n1 = ceil(x1)
+= n2 = ceil(x2)
+> D=1.5 σ=6 => x1=43.2887 n1=44 x2=61.4633 n2=62
+> D=2 σ=10 α=1 => n1=136 n2=166
+
+{Binomial test: p-value}
+~ hypothesis test proportion probability significance one two tailed X ≤ x X ≥ x compare
+n : trials, number:, +, #
+p : p if H0, number:, + ; the value in H0
+x : observed, number:, +, # ; number of successes
+E : expected, number:, + ; np
+L : P(X≤x), number:, + ; for H1: p < ...
+U : P(X≥x), number:, + ; for H1: p > ...
+T : two tails, number:, + ; double the smaller one
+= L = bincdf(x, n, p)
+= U = 1 - bincdf(x - 1, n, p)
+= E = n*p
+= T = 2*min(L, U)
+> n=20 p=0.3 x=2 => E=6 L=0.0354831 U=0.992363 T=0.0709663
+> n=30 p=0.45 x=19 => U=0.033444 T=0.066888
+> n=25 p=0.2 L=0.0273897 => x=1
+
+{Binomial: critical values}
+~ hypothesis test critical region check actual significance level one tailed lower upper next value
+n : trials, number:, +, #
+p : p if H0, number:, +
+a : lower c.v., number:, +, # ; critical region X ≤ a
+A : P(X≤a), number:, + ; at most the level needed
+A2 : P(X≤a+1), number:, + ; more than the level needed
+b : upper c.v., number:, +, # ; critical region X ≥ b
+B : P(X≥b), number:, + ; at most the level needed
+B2 : P(X≥b-1), number:, + ; more than the level needed
+S : both tails, number:, + ; actual level, 2-tailed test
+= A = bincdf(a, n, p)
+= B = 1 - bincdf(b - 1, n, p)
+= A2 = bincdf(a + 1, n, p)
+= B2 = 1 - bincdf(b - 2, n, p)
+= S = A + B
+> n=30 p=0.4 a=6 b=18 => A=0.017183 A2=0.0435241 B=0.0212399 B2=0.0481117 S=0.0384229
+> n=20 p=0.25 B=0.0409252 => b=9 B2=0.101812
+
+{Binomial test: least n}
+~ hypothesis test smallest number of trials for a critical region to exist all none successes
+p : p if H0, number:, +, *
+α : tail level, percentage:%, 5, +, * ; halve it if 2-tailed
+x0 : if none, number:, +, * ; exact, for (1-p)^n = level
+n0 : least n, number:, +, # ; 0 successes rejects H0
+x1 : if all, number:, +, * ; exact, for p^n = level
+n1 : least n, number:, +, # ; n successes rejects H0
+= n0 = ceil(x0)
+= n1 = ceil(x1)
+= x0 = ln(α)/ln(1 - p)
+= x1 = ln(α)/ln(p)
+> p=0.3 => x0=8.39905 n0=9 x1=2.48821 n1=3
+> p=0.5 α=1 => n0=7 n1=7
+
+{Correlation test: r and t}
+~ PMCC product moment correlation coefficient hypothesis test critical value p-value rho zero significance
+r : PMCC, number:
+n : pairs, number:, +, #
+t : t statistic, number:
+P : one-tail p, number:, + ; for H1: ρ > 0 or ρ < 0
+T : two-tail p, number:, + ; for H1: ρ ≠ 0
+α : level, percentage:%, 5, + ; significance level
+c1 : 1-tail r, number:, + ; critical value of r
+c2 : 2-tail r, number:, + ; critical value of r
+= t = r*sqrt((n - 2)/(1 - r^2))
+= P = tcdf(-abs(t), n - 2)
+= T = 2*P
+= c1 = invt(1 - α, n - 2)/sqrt(n - 2 + invt(1 - α, n - 2)^2)
+= c2 = invt(1 - α/2, n - 2)/sqrt(n - 2 + invt(1 - α/2, n - 2)^2)
+> r=0.65 n=10 => t=2.41926 P=0.0209493 T=0.0418985 c1=0.5494 c2=0.6319
+> n=20 α=1 => c1=0.5155 c2=0.5614
+> n=12 t=-2.5 => r=-0.620174
+
+{Type I, II: mean, H1: μ >}
+~ type I II errors power of a test normal distribution sample mean beta wrongly accept reject H0 critical value one tailed increased
+μ0 : mean if H0, number:
+μ1 : true mean, number: ; the actual mean
+σ : s.d., number:, + ; of single values
+n : sample, number:, +, #
+c : critical, number: ; reject H0 above this mean
+α : P(Type I), percentage:%, + ; reject H0 when it is true
+β : P(Type II), percentage:%, + ; keep H0 when it is false
+W : power, percentage:%, + ; 1 - P(Type II)
+= α = 1 - Φ((c - μ0)*sqrt(n)/σ)
+= c = μ0 + invΦ(1 - α)*σ/sqrt(n)
+= β = Φ((c - μ1)*sqrt(n)/σ)
+= W = 1 - β
+> μ0=50 μ1=53 σ=6 n=16 α=5 => c=52.4673 β=36.124 W=63.876
+> μ0=100 μ1=104 σ=10 n=25 c=103.5 => α=4.00592 β=40.1294
+> μ0=30 σ=5 n=20 α=5 β=10 => μ1=33.2718
+
+{Type I, II: mean, H1: μ <}
+~ type I II errors power of a test normal distribution sample mean beta wrongly accept reject H0 critical value one tailed decreased
+μ0 : mean if H0, number:
+μ1 : true mean, number: ; the actual mean
+σ : s.d., number:, + ; of single values
+n : sample, number:, +, #
+c : critical, number: ; reject H0 below this mean
+α : P(Type I), percentage:%, + ; reject H0 when it is true
+β : P(Type II), percentage:%, + ; keep H0 when it is false
+W : power, percentage:%, + ; 1 - P(Type II)
+= α = Φ((c - μ0)*sqrt(n)/σ)
+= c = μ0 - invΦ(1 - α)*σ/sqrt(n)
+= β = 1 - Φ((c - μ1)*sqrt(n)/σ)
+= W = 1 - β
+> μ0=20 μ1=18.5 σ=3 n=25 α=1 => c=18.6042 β=43.1069
+> μ0=65 μ1=62 σ=8 n=40 c=63 => α=5.69231 W=78.5402
+
+{Type II: 2-tailed mean}
+~ power of a test normal distribution sample mean beta two tailed acceptance region not equal
+μ0 : mean if H0, number:
+μ1 : true mean, number:, * ; the actual mean
+σ : s.d., number:, + ; of single values
+n : sample, number:, +, #
+α : P(Type I), percentage:%, 5, + ; significance level
+L : low limit, number: ; reject H0 below this mean
+U : high limit, number: ; reject H0 above this mean
+β : P(Type II), percentage:%, + ; keep H0 when it is false
+W : power, percentage:%, + ; 1 - P(Type II)
+= L = μ0 - invΦ(1 - α/2)*σ/sqrt(n)
+= U = μ0 + invΦ(1 - α/2)*σ/sqrt(n)
+= β = Φ((U - μ1)*sqrt(n)/σ) - Φ((L - μ1)*sqrt(n)/σ)
+= W = 1 - β
+= μ0 = (L + U)/2
+> μ0=100 μ1=103 σ=8 n=36 => L=97.3867 U=102.613 β=38.5882
+> L=49 U=51 μ1=51.2 σ=4 n=50 => μ0=50 α=7.70999 β=36.1786
+
+{Type I, II: binomial X ≤ c}
+~ power of a test size significance level beta error critical region lower tail proportion decreased
+n : trials, number:, +, #
+p0 : p if H0, number:, +
+c : critical, number:, +, # ; reject H0 when X ≤ c
+p1 : true p, number:, + ; the actual value
+α : P(Type I), number:, + ; the size of the test
+β : P(Type II), number:, +
+W : power, number:, + ; 1 - P(Type II)
+= α = bincdf(c, n, p0)
+= β = 1 - bincdf(c, n, p1)
+= W = 1 - β
+> n=20 p0=0.3 c=2 p1=0.15 => α=0.0354831 β=0.595104 W=0.404896
+> n=30 p0=0.5 α=0.0493686 p1=0.3 => c=10 W=0.73037
+
+{Type I, II: binomial X ≥ c}
+~ power of a test size significance level beta error critical region upper tail proportion increased
+n : trials, number:, +, #
+p0 : p if H0, number:, +
+c : critical, number:, +, # ; reject H0 when X ≥ c
+p1 : true p, number:, + ; the actual value
+α : P(Type I), number:, + ; the size of the test
+β : P(Type II), number:, +
+W : power, number:, + ; 1 - P(Type II)
+= α = 1 - bincdf(c - 1, n, p0)
+= β = bincdf(c - 1, n, p1)
+= W = 1 - β
+> n=20 p0=0.3 c=10 p1=0.5 => α=0.0479619 β=0.411901 W=0.588099
+> n=15 p0=0.4 α=0.0338333 p1=0.6 => c=10 β=0.596784

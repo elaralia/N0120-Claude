@@ -52,8 +52,7 @@ these things:
    the steps stay readable while you follow them in the other apps. Other
    apps can use the same block.
 5. **Home screen order for A-level Maths and Further Maths.** Calculation,
-   Grapher, Equations, Distributions, Hypothesis, Claude, Algebra, Physics, 3D graphs,
-   Statistics,
+   Grapher, Equations, Distributions, Claude, Maths, Physics, Statistics,
    Inference, Regression, Sequences, Photos, xkcd, Python, Finance,
    Elements, then Settings last. External apps are placed by name
    (`apps/home/controller.cpp`); an app that isn't installed is left out,
@@ -111,7 +110,22 @@ these things:
    `notes/gen_notes.py`, which stops on any character the calculator font
    doesn't have, so edit it and rebuild.
    Notes don't open in exam mode.
-10. **Algebra: a CAS app.** Type an expression or an equation and press
+10. **Maths: A level Maths and Further Maths in one app** (`apps/maths/`),
+    made like Physics (14): topics, type-to-search, and tables where you
+    fill in what the question gives. @@COUNT@@
+    - **Exact answers.** Values without a unit are shown as fractions,
+      surds and multiples of π, with the decimal at the bottom and in the
+      working.
+    - **Links.** Some lines of the lists open a part of the app where a
+      function, an equation or a grid is typed instead: the fill-in forms
+      (matrices, series, differential equations, recurrences, networks,
+      linear programming...), and the hypothesis tests (13).
+    - **Free algebra.** Start typing with x,n,t, the toolbox, − or . on the
+      list of topics (or open "Simplify, factorise, solve") to type any
+      expression, as described next.
+    - In exam mode only the hypothesis tests are left.
+
+    **The CAS** (`apps/algebra/`). Type an expression or an equation and press
     EXE. Depending on what you type it lists: the simplified and expanded
     forms; factorised (over the rationals, then with surds); partial
     fractions and their integral (linear, repeated and one quadratic
@@ -135,28 +149,24 @@ these things:
     (5/√2)·arctan(tan(x/2)/√2). Every answer is checked by differentiating
     it numerically at a dozen points before it is shown, so a wrong one is
     never displayed; integrals with no elementary answer (e^(−x²), sin x/x)
-    show none. The app is hidden in exam mode, as calculators with a CAS
+    show none. It can't be opened in exam mode, as calculators with a CAS
     aren't allowed in UK exams.
 
-    **Further Maths modes.** With the input empty, Left and Right switch
-    between modes, shown in a bar at the top (`apps/algebra/further.inc`).
-
-    Each mode except the first opens on a menu of **fill-in tables**
-    (`apps/algebra/form.cpp`), with the usual values already there (g = 9.8,
-    from 0 to 2π, 4 strips...). Type over a value to replace it, **OK** edits
-    it, **EXE** or the arrows go to the next, backspace clears it, and
+    **Forms** (`apps/algebra/form.cpp`, worked out in
+    `apps/algebra/further.inc`) have the usual values already there (from 0
+    to 2π, 4 strips...). Type over a value to replace it, **OK** edits it,
+    **EXE** or the arrows go to the next, backspace clears it, and
     **Calculate** at the bottom gives the results; **Back** returns to the
-    table with its values.
-    - **SUVAT** fills in the other two as soon as three are known, in blue,
-      with the equations it used.
+    form with its values.
     - **Networks** need each distance once: the other half fills itself in.
     - **Linear programming** takes the constraints and the objective as in
       the question, and adds the slack variables itself.
     - **Critical path** takes each activity's duration and the letters of
       those it comes after.
 
-    A question can still be typed in the bar under the menu, in the formats
-    below.
+    The same questions can be typed as free algebra, in the formats below:
+    y'' or y', u(n+1), a sum, a matrix, or conditions after a comma say
+    which kind it is.
     Each reads the input as text, so y'' and u(n+1) can be rewritten
     before parsing; conditions follow the main input after commas. Trig
     in the answers is in radians whatever the angle setting.
@@ -201,14 +211,6 @@ these things:
       bisection. ∫ from the toolbox with a number of strips n after a
       comma: trapezium, mid-ordinate and Simpson's rules, the exact value
       and the trapezium rule's percentage error.
-    - **Mechanics.** Letters with values, separated by commas:
-      any three of s, u, v, a, t give the other two (both roots when there
-      are two, dropping a negative time); U, angle (degrees), optional h
-      and g give a projectile's components, greatest height, time of
-      flight, range, landing speed and angle, and the path's equation;
-      m1, u1, m2, u2, e give velocities after a direct collision, the
-      impulse and the kinetic energy lost (without m2, a collision with a
-      wall).
     - **Decision.** A matrix from the toolbox, rows and columns lettered
       A, B, .... As a distance matrix (0 = no edge): Prim and Kruskal
       (with the order edges are added or rejected), Dijkstra from A (or
@@ -237,30 +239,33 @@ these things:
     Epsilon's order). The list now uses small text
     so that names such as Hypergeometric fit with the bigger font.
 
-12. **3D graphs: surfaces and solids of revolution** (`apps/graph3d/`).
-    Type up to 3 entries; EXE plots them.
-    - An expression in x and y, or z = f(x,y), is a surface over
-      −3 ≤ x, y ≤ 3, coloured by height.
+12. **Grapher draws in 3D when it needs to** (`apps/graph3d/`). Type these
+    in the list like anything else, and "Plot graph" opens the 3D view.
+    - An equation with z and x or y is a **surface**: z = f(x,y); a plane,
+      x+2y+3z = 6; or anything with only z and z² in it, such as the sphere
+      x²+y²+z² = 9 or a hyperboloid. An expression in x and y gets z= put
+      in front of it.
     - An integral from the toolbox (Calculus > Integral), ∫ from a to b of
-      f(x) dx, is the solid made by turning y = f(x), a ≤ x ≤ b, about the
-      x-axis. A function of y alone (∫ g(y) dx, or dy) turns x = g(y) about
-      the y-axis, drawn upright. Its volume π∫f² is shown, exactly when the
-      Algebra app's integrator finds an antiderivative (∫₀² x² dx gives
+      f(x) dx, is the **solid of revolution** made by turning y = f(x),
+      a ≤ x ≤ b, about the x-axis. A function of y alone (∫ g(y) dx, or dy)
+      turns x = g(y) about the y-axis, drawn upright. Its volume π∫f² is
+      shown, exactly when the CAS finds an antiderivative (∫₀² x² dx gives
       V = 32π/5 ≈ 20.1062) and numerically (Simpson's rule) otherwise; the
       exact value is only shown if it agrees with the numerical one.
-    - In the graph: arrows turn it, + and − zoom, × and ÷ widen or narrow
-      the x, y range of surfaces, OK switches between shaded with mesh,
-      shaded, and mesh only, 0 resets the view, Back returns to the list.
-      In the list, ⌫ on an entry deletes it.
-    - Faces are drawn back to front (painter's algorithm) on a 23 × 23 grid,
-      lit by one light. Solids alone keep their true proportions; with a
-      surface, each axis is scaled to the box. Heights of surfaces use
-      mean ± 3σ of the values, so a pole doesn't squash the rest.
-    - On the home screen it comes right after Algebra. Unlike Algebra, it
-      stays available in exam mode.
+    - In the 3D view: arrows turn it, + and − zoom, × and ÷ widen or narrow
+      the x, y range, OK switches between shaded with mesh, shaded, and
+      mesh only, 0 resets the view, Back returns to the list. With 2D graphs
+      in the list as well, 2 shows those.
+    - Up to 3 surfaces at once; a sphere counts as 2. Rows switched off in
+      their options are left out. Closed surfaces set their own range.
+    - Equations in z alone are still Argand diagrams (7).
+    - It is an app of its own, without an icon, because it and Grapher do
+      not fit in the memory for apps together: Grapher opens it
+      (`AppsContainer::openAppLater`). Faces are drawn back to front on a
+      23 × 23 grid whose edge points move in to where the surface ends.
 
-13. **Hypothesis tests** (`apps/hypothesis/`), allowed in exam mode.
-    Choose the test, then H1 (<, > or ≠), then the parameters; "Do the
+13. **Hypothesis tests** (`apps/hypothesis/`), in the Maths app and allowed
+    in exam mode. Choose the test, then H1 (<, > or ≠), then the parameters; "Do the
     test" lists the whole answer, one step per row:
     - **Binomial (B(n, p)) and Poisson (Po(λ)):** H0 and H1, the test
       statistic's distribution under H0, the significance level (halved
@@ -298,7 +303,8 @@ these things:
 ("build: version 25.2.0") on the `version-25` branch of
 [numworks/epsilon](https://github.com/numworks/epsilon). Epsilon is NumWorks'
 code, so this directory has the patch and a build script, no binaries.
-14. **Physics: every A-level calculation as a table** (`apps/physics/`).
+14. **Physics: every A-level calculation as a table** (`apps/physics/`; the
+    shared part is `apps/tables/`).
     772 tables in 39 topics; hidden in exam mode. Topics cover AQA, OCR and Edexcel, with the AQA
     options (astrophysics, medical, engineering, turning points,
     electronics). Type letters on any list to search all the tables; no
@@ -323,12 +329,13 @@ code, so this directory has the patch and a build script, no binaries.
       3.00×10⁸, e = 1.60×10⁻¹⁹, 1 u = 931.5 MeV), so that answers match mark
       schemes.
 
-    The tables are text files in [`physics/tables/`](physics/tables/); their
-    format is in [`physics/FORMAT.md`](physics/FORMAT.md).
-    `gen_physics.py` turns them into `apps/physics/data.cpp` (run it after a
-    change, then rebuild), and `check.sh` solves every example in them, and
-    every table again with values left out in every way, with the app's own
-    solver (`apps/physics/engine.cpp`).
+    The tables of both apps are text files, in [`tables/physics/`](tables/physics/)
+    and [`tables/maths/`](tables/maths/); their format is in
+    [`tables/FORMAT.md`](tables/FORMAT.md). `gen_tables.py` turns them into
+    `apps/tables/data.cpp` (run it after a change, then rebuild), and
+    `check.sh` solves every example in them, and every table again with
+    values left out in every way, with the apps' own solver
+    (`apps/tables/engine.cpp`).
 
     The fonts gain ⁰¹³⁴⁵⁶⁷⁸⁹⁻ (drawn from the smaller digits by the
     rasteriser), ², Φ, φ, τ, ▸ and ◂.
@@ -341,7 +348,7 @@ code, so this directory has the patch and a build script, no binaries.
     installed apps stay. Pop-ups are also larger, to fit the bigger text.
     **Update mode** restarts into the bootloader's DFU; `tools/update.py`
     asks for the same over USB (`Ion::Reset::coreWithRequest`).
-16. **No flicker in Algebra and Physics.** They draw into memory, a strip at
+16. **No flicker in Maths and Physics.** They draw into memory, a strip at
     a time, and only finished strips go to the display
     (`apps/shared/strips.h`).
 

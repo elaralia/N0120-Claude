@@ -1,0 +1,548 @@
+# Mechanics: motion in a line, speed-time graphs, i-j vectors, calculus of motion.
+decimals
+[Kinematics]
+
+{SUVAT}
+~ constant uniform acceleration equations of motion distance speed time brakes decelerates
+s : displac., m ; displacement, + one way only
+u : start, m/s ; velocity at the start
+v : final, m/s ; velocity at the end
+a : accel., m/s² ; -9.8 when up is positive
+t : time, s, +
+= v = u + a*t
+= s = (u + v)*t/2
+= v^2 = u^2 + 2*a*s
+= s = u*t + a*t^2/2
+= s = v*t - a*t^2/2
+> u=5 a=2 t=6 => v=17 s=66
+> s=60 u=8 v=22 => t=4 a=3.5
+> s=-10 u=14 a=-9.8 => v=-19.799 t=3.44888
+> s=100 v=5 t=8 => u=20 a=-1.875
+
+{Thrown up}
+~ vertical motion under gravity greatest height ground projected vertically upwards ball stone tower balloon speed hits the ground
+u : thrown up, m/s, + ; speed upwards at the start
+H : greatest, m, + ; greatest height above ground
+t1 : to the top, s, +
+V : lands at, m/s, + ; speed as it hits the ground
+T : lands after, s, + ; from the throw to the ground
+g : gravity, m/s², 9.8, +
+h : starts at, m, 0, + ; height above ground at start
+= u = g*t1
+= H = h + u^2/(2*g)
+= V^2 = u^2 + 2*g*h
+= V^2 = 2*g*H
+= V = g*T - u
+= h = g*T^2/2 - u*T
+> u=14 h=2 => H=12 t1=1.42857 V=15.3362 T=2.99349
+> h=1.5 H=11.5 => u=14 V=15.0133
+> u=21 T=5 => h=17.5 V=28
+> T=4 => u=19.6 H=19.6
+
+{Thrown up: at a height}
+~ vertical motion gravity time above a height at least passes the point twice how long total time
+u : thrown up, m/s, + ; speed upwards at the start
+y : height, m ; above where it was thrown
+v : speed there, m/s, + ; the same going up and down
+t1 : going up, s ; time it is there going up
+t2 : going down, s, + ; time it is there again
+D : above it, s, + ; time spent higher than that
+g : gravity, m/s², 9.8, +
+! It never gets that high
+= v^2 = u^2 - 2*g*y
+= t1 = (u - v)/g
+= t2 = (u + v)/g
+= D = 2*v/g
+= D = t2 - t1
+= y = u*t1 - g*t1^2/2
+= y = u*t2 - g*t2^2/2
+= y = g*t1*t2/2
+> u=21 y=17.5 => v=9.89949 t1=1.1327 t2=3.15301 D=2.02031
+> y=10 D=2 => v=9.8 u=17.0892
+> t1=1 t2=3 => y=14.7 u=19.6
+> u=10 y=6 => none
+
+{Dropped or thrown down}
+~ vertical motion gravity falls from rest cliff well tower released
+h : falls, m, + ; distance fallen
+t : time, s, +
+v : final, m/s, + ; speed after falling that far
+g : gravity, m/s², 9.8, +
+u : start, m/s, 0, + ; downwards; 0 if dropped
+= h = u*t + g*t^2/2
+= v = u + g*t
+= v^2 = u^2 + 2*g*h
+= h = (u + v)*t/2
+> h=40 => t=2.85714 v=28
+> h=30 t=2 => u=5.2 v=24.8
+> v=21 => h=22.5 t=2.14286
+
+{Two stones thrown}
+~ vertical motion two particles collide meet same height dropped and thrown up later gravity
+h : A starts at, m ; height above B's start
+uA : A upwards, m/s ; 0 if dropped, - if down
+uB : B upwards, m/s
+t : they meet, s, + ; time after B is thrown
+y : meet at, m ; height above B's start
+vA : A then, m/s ; upwards; - when falling
+vB : B then, m/s ; upwards; - when falling
+g : gravity, m/s², 9.8, +
+T : B later by, s, 0 ; B is let go this much later
+= y = h + uA*(t + T) - g*(t + T)^2/2
+= y = uB*t - g*t^2/2
+= h + uA*(t + T) - g*(t + T)^2/2 = uB*t - g*t^2/2
+= vA = uA - g*(t + T)
+= vB = uB - g*t
+> h=40 uA=0 uB=20 => t=2 y=20.4 vA=-19.6 vB=0.4
+> h=0 uA=19.6 uB=24.5 T=1 => t=1 y=19.6
+> h=60 uA=0 t=3 => uB=20 y=15.9
+
+{Speed-time: trapezium}
+~ velocity time graph accelerates from rest constant speed then decelerates to rest train stations three stages
+V : top speed, m/s, + ; the constant speed
+T : total time, s, +
+S : distance, m, + ; the whole distance
+a : speeds up, m/s², + ; acceleration from rest
+t1 : speeds up, s, +
+t2 : steady, s, + ; time at the constant speed
+b : slows, m/s², + ; deceleration to rest
+t3 : slows, s, +
+s1 : dist. 1, m, + ; while speeding up
+s2 : dist. 2, m, + ; at the constant speed
+s3 : dist. 3, m, + ; while slowing down
+k : b/a, number:, + ; 2 if it slows twice as fast
+= S = V*(T + t2)/2
+= T = t1 + t2 + t3
+= V = a*t1
+= V = b*t3
+= s1 = V*t1/2
+= s2 = V*t2
+= s3 = V*t3/2
+= S = s1 + s2 + s3
+= b = k*a
+= t1 = k*t3
+= S = V*T - V^2/(2*a) - V^2/(2*b)
+= S = V*T - V*(t1 + t3)/2
+> V=25 a=0.5 t2=60 b=1.25 => t1=50 t3=20 T=130 s1=625 s2=1500 s3=250 S=2375 k=2.5
+> S=1200 T=80 V=20 k=3 => t2=40 t1=30 t3=10 a=0.666667 b=2
+> S=2000 T=120 a=0.5 b=1 => V=23.6701
+
+{Speed-time: 2 stages}
+~ velocity time graph triangle accelerates from rest then decelerates immediately to rest no constant speed
+V : top speed, m/s, + ; greatest speed
+T : total time, s, +
+S : distance, m, + ; the whole distance
+a : speeds up, m/s², +
+t1 : speeds up, s, +
+b : slows, m/s², + ; deceleration to rest
+t2 : slows, s, +
+s1 : dist. 1, m, + ; while speeding up
+s2 : dist. 2, m, + ; while slowing down
+k : b/a, number:, + ; 2 if it slows twice as fast
+= S = V*T/2
+= T = t1 + t2
+= V = a*t1
+= V = b*t2
+= V^2 = 2*a*s1
+= V^2 = 2*b*s2
+= s1 = V*t1/2
+= s2 = V*t2/2
+= S = s1 + s2
+= b = k*a
+= t1 = k*t2
+= s1 = k*s2
+= S = V^2/(2*a) + V^2/(2*b)
+= T = V/a + V/b
+> a=0.4 b=0.6 S=300 => V=12 T=50 t1=30 t2=20 s1=180 s2=120 k=1.5
+> T=40 S=500 k=3 => V=25 t1=30 t2=10 a=0.833333 b=2.5
+
+{Speed-time: not from rest}
+~ velocity time graph three stages accelerates from one speed to another constant decelerates trapezium
+V : steady, m/s, + ; the constant speed
+T : total time, s, +
+S : distance, m, + ; the whole distance
+a : speeds up, m/s², +
+t1 : speeds up, s, +
+t2 : steady, s, + ; time at the constant speed
+b : slows, m/s², + ; deceleration
+t3 : slows, s, +
+s1 : dist. 1, m, + ; while speeding up
+s2 : dist. 2, m, + ; at the constant speed
+s3 : dist. 3, m, + ; while slowing down
+u : start, m/s, 0, + ; speed at the very start
+w : end, m/s, 0, + ; speed at the very end
+= S = s1 + s2 + s3
+= T = t1 + t2 + t3
+= V = u + a*t1
+= w = V - b*t3
+= s1 = (u + V)*t1/2
+= s2 = V*t2
+= s3 = (V + w)*t3/2
+= V^2 = u^2 + 2*a*s1
+= V^2 = w^2 + 2*b*s3
+= S = V*T - (V - u)*t1/2 - (V - w)*t3/2
+= S = V*T - (V - u)^2/(2*a) - (V - w)^2/(2*b)
+> u=10 a=2 t1=5 t2=30 b=4 w=8 => V=20 t3=3 T=38 s1=75 s2=600 s3=42 S=717
+> u=12 V=30 S=1110 T=40 t1=6 t2=30 => t3=4 s1=126 s2=900 w=12 a=3 b=4.5
+> S=720 V=30 T=30 a=3 => t1=10 t3=2 b=15 t2=18
+
+{Overtaking or meeting}
+~ two particles cars catches up police motorcycle same distance level passes meets delay later
+u1 : P start, m/s ; P's velocity at its start
+a1 : P accel., m/s²
+u2 : Q start, m/s ; negative if towards P
+a2 : Q accel., m/s²
+t : they meet, s, + ; time after P starts
+s1 : P travels, m
+s2 : Q travels, m
+v1 : P then, m/s ; P's velocity as they meet
+v2 : Q then, m/s ; Q's velocity as they meet
+d : Q ahead by, m, 0 ; when they start
+T : P later by, s, 0 ; P starts this long after Q
+= s1 = s2 + d
+= s1 = u1*t + a1*t^2/2
+= s2 = u2*(t + T) + a2*(t + T)^2/2
+= u1 + a1*t/2 = (d + u2*(t + T) + a2*(t + T)^2/2)/t
+= v1 = u1 + a1*t
+= v2 = u2 + a2*(t + T)
+= s1 = (u1 + v1)*t/2
+= s2 = (u2 + v2)*(t + T)/2
+> u1=0 a1=4 u2=20 a2=0 T=6 => t=14.2195 s2=404.391 v1=56.8782
+> u1=0 a1=2 u2=15 a2=0 => t=15 s1=225 v1=30
+> u1=8 a1=1 u2=-6 a2=-2 d=100 => t=4.73782
+> u1=0 u2=12 a2=0 t=8 => a1=3 v1=24
+
+{Greatest gap}
+~ two cars furthest apart maximum distance between before overtaking equal speeds chase
+u1 : P start, m/s ; P is the one behind
+a1 : P accel., m/s²
+u2 : Q start, m/s
+a2 : Q accel., m/s²
+t : same speed, s, + ; the gap is greatest then
+V : speed then, m/s ; both have this speed
+G : greatest, m ; greatest distance apart
+d : Q ahead by, m, 0 ; when they start
+= u1 + a1*t = u2 + a2*t
+= V = u1 + a1*t
+= V = u2 + a2*t
+= G = d + (u2 - u1)*t/2
+> u1=0 a1=2 u2=15 a2=0 => t=7.5 V=15 G=56.25
+> u1=0 a1=3 u2=18 a2=0 d=20 => t=6 G=74
+> u1=0 u2=20 a2=0 G=80 => t=8 a1=2.5
+
+{Passes A, B and C}
+~ constant acceleration two distances two times three points travels between lamp posts consecutive intervals
+x : AB, m ; distance from A to B
+t1 : A to B, s, +
+y : BC, m ; distance from B to C
+t2 : B to C, s, +
+a : accel., m/s²
+uA : at A, m/s ; velocity
+uB : at B, m/s ; velocity
+uC : at C, m/s ; velocity
+= x = uA*t1 + a*t1^2/2
+= y = uB*t2 + a*t2^2/2
+= y/t2 - x/t1 = a*(t1 + t2)/2
+= uB = uA + a*t1
+= uC = uB + a*t2
+= uC = uA + a*(t1 + t2)
+= x = (uA + uB)*t1/2
+= y = (uB + uC)*t2/2
+= uB^2 = uA^2 + 2*a*x
+= uC^2 = uB^2 + 2*a*y
+= uC^2 = uA^2 + 2*a*(x + y)
+> x=30 t1=2 y=78 t2=3 => a=4.4 uA=10.6 uB=19.4 uC=32.6
+> uA=5 uC=17 x=24 y=42 => a=2 uB=11 t1=3 t2=3
+
+{Distance in the nth second}
+~ travelled during fifth second last second of fall constant acceleration
+n : which, number:, +, # ; 5 for the fifth second
+d : in it, m ; distance in that second
+S : by its end, m ; total after n seconds
+u : start, m/s, 0 ; velocity at the start
+a : accel., m/s², 9.8 ; 9.8 if it falls
+= d = u + a*(n - 1/2)
+= S = u*n + a*n^2/2
+> u=3 a=2 n=5 => d=12 S=40
+> n=4 => d=34.3 S=78.4
+> u=0 n=6 d=22 => a=4 S=72
+> u=0 a=9.8 d=20 => none
+
+{Average speed}
+~ average velocity displacement total distance over total time there and back two parts of a journey
+d1 : part 1, m ; displacement, + one way only
+t1 : time 1, s, +
+d2 : part 2, m ; negative if it goes back
+t2 : time 2, s, +
+D : distance, m, + ; total distance travelled
+s : displac., m ; from the start to the end
+T : total time, s, +
+U : av. speed, m/s, +
+V : av. vel., m/s
+= U = D/T
+= V = s/T
+= D = abs(d1) + abs(d2)
+= s = d1 + d2
+= T = t1 + t2
+> d1=120 t1=40 d2=-60 t2=50 => D=180 s=60 T=90 U=2 V=0.666667
+> D=500 t1=30 t2=20 => U=10
+
+{Speed, direction (i, j)}
+~ velocity vector magnitude bearing angle components unit vectors north east parallel
+x : i part, m/s ; east, or to the right
+y : j part, m/s ; north, or upwards
+v : speed, m/s, + ; magnitude of the vector
+θ : from i, ° ; anticlockwise from i
+β : bearing, °, + ; from north (j), clockwise
+= v^2 = x^2 + y^2
+= θ = atan2(y, x)
+= x = v*cos(θ)
+= y = v*sin(θ)
+= β = π + atan2(-x, -y)
+= x = v*sin(β)
+= y = v*cos(β)
+> x=5 y=-12 => v=13 θ=-67.3801 β=157.38
+> v=20 β=300 => x=-10√3 y=10
+> v=8 θ=30 => x=4√3 y=4 β=60
+
+{Position r = r0 + vt}
+~ constant velocity vector i j position vector ship due north due east distance from the origin lighthouse
+x0 : i start, m ; position when t = 0
+y0 : j start, m ; position when t = 0
+u : i velocity, m/s ; or km/h, with t in hours
+w : j velocity, m/s
+t : time, s, +
+x : i then, m ; 0 when due north or south
+y : j then, m ; 0 when due east or west
+v : speed, m/s, +
+D : from O, m, + ; distance from O then
+= x = x0 + u*t
+= y = y0 + w*t
+= D^2 = x^2 + y^2
+= v^2 = u^2 + w^2
+> x0=2 y0=-3 x=10 y=9 t=4 => u=2 w=3 v=sqrt(13) D=sqrt(181)
+> x0=-4 y0=6 u=3 w=-2 t=5 => x=11 y=-4 v=sqrt(13) D=sqrt(137)
+> x0=-12 y0=5 u=4 w=1 x=0 => t=3 y=8 D=8
+
+{Vector SUVAT (i, j)}
+~ constant acceleration vectors v = u + at r = ut + 1/2 at^2 displacement velocity speed position
+p : u along i, m/s ; velocity at the start
+q : u along j, m/s
+a : a along i, m/s² ; acceleration
+b : a along j, m/s²
+t : time, s, +
+c : v along i, m/s ; velocity at time t
+d : v along j, m/s
+x : r along i, m ; position at time t
+y : r along j, m
+v : speed, m/s, + ; at time t
+D : from O, m, + ; distance from O then
+x0 : start i, m, 0 ; position when t = 0
+y0 : start j, m, 0 ; position when t = 0
+= c = p + a*t
+= d = q + b*t
+= x = x0 + p*t + a*t^2/2
+= y = y0 + q*t + b*t^2/2
+= x = x0 + (p + c)*t/2
+= y = y0 + (q + d)*t/2
+= v^2 = c^2 + d^2
+= D^2 = x^2 + y^2
+> p=2 q=3 a=1 b=2 t=4 => c=6 d=11 v=sqrt(157) x=16 y=28 D=32.249
+> p=1 q=4 c=9 d=-8 t=4 => a=2 b=-3 x=20 y=-8
+> p=3 q=0 x0=1 y0=2 x=11 y=14 t=2 => a=2 b=6 v=13.8924
+
+{Moving parallel to mi + nj}
+~ velocity i j direction when is it moving north east parallel to i + j constant acceleration
+p : u along i, m/s ; velocity at the start
+q : u along j, m/s
+a : a along i, m/s² ; acceleration
+b : a along j, m/s²
+m : along i, number: ; the direction m i + n j
+n : along j, number: ; 1 and 1 for north-east
+t : time, s, + ; when it moves that way
+c : v along i, m/s ; velocity then
+d : v along j, m/s
+v : speed, m/s, + ; then
+! Never: check the direction
+= (p + a*t)*n = (q + b*t)*m
+= c = p + a*t
+= d = q + b*t
+= c*n = d*m
+= v^2 = c^2 + d^2
+> p=1 q=7 a=3 b=1 m=1 n=1 => t=3 c=10 d=10 v=14.1421
+> p=4 q=-6 b=2 t=5 m=1 n=2 => d=4 c=2 a=-0.4
+
+{Two ships at time t}
+~ particles vectors i j relative position distance apart due north collide meet intercept interception aeroplanes AB
+a : A start i, m ; or km, with km/h and hours
+b : A start j, m
+p : A speed i, m/s ; A's velocity
+q : A speed j, m/s
+c : B start i, m
+d : B start j, m
+r : B speed i, m/s ; B's velocity
+s : B speed j, m/s
+t : time, s, +
+X : A to B i, m ; 0: north-south; both 0: meet
+Y : A to B j, m ; 0 if one is due east
+D : apart, m, + ; the distance AB
+= X = c - a + (r - p)*t
+= Y = d - b + (s - q)*t
+= D^2 = X^2 + Y^2
+> a=0 b=2 p=3 q=4 c=10 d=-4 r=-1 s=5 t=2 => X=2 Y=-4 D=4.47214
+> a=0 b=0 p=4 q=3 c=12 d=20 r=1 X=0 Y=0 => t=4 s=-2 D=0
+> a=5 b=1 p=2 q=2 c=-3 d=9 r=6 s=0 X=0 => t=2 Y=4
+
+{Closest approach}
+~ two ships particles vectors i j shortest least minimum distance apart nearest relative velocity
+a : A start i, m ; or km, with km/h and hours
+b : A start j, m
+p : A speed i, m/s ; A's velocity
+q : A speed j, m/s
+c : B start i, m
+d : B start j, m
+r : B speed i, m/s ; B's velocity
+s : B speed j, m/s
+U : rel. i, m/s ; velocity of B relative to A
+W : rel. j, m/s
+t : closest, s ; - if it was before the start
+D : least, m, + ; shortest distance apart
+= U = r - p
+= W = s - q
+= t = -((c - a)*U + (d - b)*W)/(U^2 + W^2)
+= D = abs((c - a)*W - (d - b)*U)/sqrt(U^2 + W^2)
+> a=0 b=0 p=5 q=2 c=10 d=0 r=2 s=6 => U=-3 W=4 t=1.2 D=8
+> a=2 b=-3 p=3 q=0 c=8 d=1 r=0 s=2 => t=0.769231 D=6.6564
+
+{s = pt³ + qt² + rt + c}
+~ displacement variable acceleration differentiate velocity at rest calculus polynomial position instantaneously
+p : of t³, number:, 0 ; coefficients of s
+q : of t², number:
+r : of t, number:
+c : constant, number:, 0 ; displacement when t = 0
+t : time, s, +
+s : displac., m
+v : velocity, m/s ; ds/dt; give 0 for "at rest"
+a : accel., m/s² ; dv/dt; 0: greatest/least v
+= s = p*t^3 + q*t^2 + r*t + c
+= v = 3*p*t^2 + 2*q*t + r
+= a = 6*p*t + 2*q
+> p=1 q=-6 r=9 c=2 t=4 => s=6 v=9 a=12
+> p=1 q=-6 r=9 c=0 v=0 => t=1 s=4 a=-6
+> p=1 q=-6 r=9 c=0 v=0 => t=3 s=0 a=6
+> p=2 q=-9 r=4 a=0 => t=1.5 v=-9.5
+
+{v = pt³ + qt² + rt + c}
+~ velocity variable acceleration integrate displacement calculus polynomial at rest greatest speed
+p : of t³, number:, 0 ; coefficients of v
+q : of t², number:, 0
+r : of t, number:
+c : constant, number: ; velocity when t = 0
+t : time, s, +
+v : velocity, m/s ; give 0 for "at rest"
+a : accel., m/s² ; dv/dt; 0: greatest/least v
+s : displac., m ; s0 + the integral of v
+s0 : start, m, 0 ; displacement when t = 0
+= v = p*t^3 + q*t^2 + r*t + c
+= a = 3*p*t^2 + 2*q*t + r
+= s = p*t^4/4 + q*t^3/3 + r*t^2/2 + c*t + s0
+> p=2 q=3 r=4 c=1 s0=5 t=2 => v=37 a=40 s=31
+> q=3 r=-12 c=9 s0=5 t=4 => v=9 a=12 s=9
+> q=1 r=-7 c=10 v=0 => t=2 a=-3 s=8.66667
+> q=-2 r=8 c=0 a=0 => t=2 v=8 s=10.6667
+
+{a = pt² + qt + r}
+~ acceleration variable integrate twice velocity displacement calculus polynomial
+p : of t², number:, 0 ; coefficients of a
+q : of t, number:
+r : constant, number:
+u : start, m/s ; velocity when t = 0
+t : time, s, +
+a : accel., m/s²
+v : velocity, m/s ; give 0 for "at rest"
+s : displac., m ; from where it was at t = 0
+= a = p*t^2 + q*t + r
+= v = u + p*t^3/3 + q*t^2/2 + r*t
+= s = u*t + p*t^4/12 + q*t^3/6 + r*t^2/2
+> p=0 q=6 r=-4 u=3 t=2 => a=8 v=7 s=6
+> q=-2 r=8 u=0 v=0 => t=8 a=-8 s=85.3333
+> q=2 r=1 t=3 v=20 => u=8 s=37.5
+
+{Distance: v = pt² + qt + r}
+~ total distance travelled turns round changes direction at rest variable acceleration integrate quadratic velocity
+p : of t², number:, * ; coefficients of v; not 0
+q : of t, number:, *
+r : constant, number:, *
+T1 : at rest, s, * ; first time it is at rest
+T2 : at rest, s, * ; second time it is at rest
+A : from, s, 0, * ; start of the interval
+B : until, s, * ; end of the interval
+M : turns, s, * ; goes back from this time
+N : until, s, * ; to this time (inside A to B)
+R : goes back, m, +, * ; distance in that time
+s : displac., m, * ; from A to B
+D : distance, m, +, * ; total distance from A to B
+! Never at rest: D = |s|
+= T1 + T2 = -q/p
+= T1*T2 = r/p
+= T1 = -q/(2*p) - sqrt(q^2 - 4*p*r)/abs(2*p)
+= T2 = -q/(2*p) + sqrt(q^2 - 4*p*r)/abs(2*p)
+= s = p*(B^3 - A^3)/3 + q*(B^2 - A^2)/2 + r*(B - A)
+= M = if(T1 - A, if(B - T1, T1, B), A)
+= N = if(T2 - A, if(B - T2, T2, B), A)
+= R = -p/abs(p)*(p*(N^3 - M^3)/3 + q*(N^2 - M^2)/2 + r*(N - M))
+= D = p/abs(p)*s + 2*R
+> p=1 q=-7 r=10 A=3 B=4 => T1=2 T2=5 s=-2.16667 D=2.16667
+> p=1 q=-7 r=10 B=4 => T1=2 T2=5 s=5.33333 D=12
+> p=3 q=-12 r=9 B=4 => T1=1 T2=3 s=4 R=4 D=12
+> p=-1 q=2 r=3 A=1 B=6 => T2=3 D=32.3333
+> p=1 q=0 r=4 B=3 => none
+
+{r in i-j, with t³, t², t}
+~ vectors variable acceleration calculus differentiate position velocity speed force parallel to i
+p : i: t³, number:, 0 ; i part: p t³ + q t² + r t
+q : i: t², number:, 0
+r : i: t, number:, 0
+P : j: t³, number:, 0 ; j part: P t³ + Q t² + R t
+Q : j: t², number:, 0
+R : j: t, number:, 0
+t : time, s, +
+c : v along i, m/s ; velocity; 0 if parallel to j
+d : v along j, m/s ; velocity; 0 if parallel to i
+v : speed, m/s, +
+X : a along i, m/s²
+Y : a along j, m/s²
+a : accel., m/s², + ; magnitude of acceleration
+= c = 3*p*t^2 + 2*q*t + r
+= d = 3*P*t^2 + 2*Q*t + R
+= v^2 = c^2 + d^2
+= X = 6*p*t + 2*q
+= Y = 6*P*t + 2*Q
+= a^2 = X^2 + Y^2
+> p=1 q=2 r=3 P=2 Q=1 R=-9 t=2 => c=23 d=19 v=29.8329 X=16 Y=26 a=30.5287
+> p=1 r=-12 Q=2 R=1 c=0 => t=2 d=9 v=9 X=12 Y=4
+> q=3 P=1 Q=-6 R=0 d=0 t=4 => c=24 v=24
+
+{v in i-j, with t², t}
+~ vectors variable acceleration calculus integrate position velocity speed
+p : i: t², number:, 0, * ; i part of v: p t² + q t + r
+q : i: t, number:, 0, *
+r : i: const., number:, 0, *
+P : j: t², number:, 0, * ; j part of v: P t² + Q t + R
+Q : j: t, number:, 0, *
+R : j: const., number:, 0, *
+t : time, s, +, *
+c : v along i, m/s, * ; velocity; 0 if parallel to j
+d : v along j, m/s, * ; velocity; 0 if parallel to i
+v : speed, m/s, +
+x : r along i, m, * ; position at time t
+y : r along j, m, *
+x0 : start i, m, 0 ; position when t = 0
+y0 : start j, m, 0 ; position when t = 0
+= c = p*t^2 + q*t + r
+= d = P*t^2 + Q*t + R
+= x = x0 + p*t^3/3 + q*t^2/2 + r*t
+= y = y0 + P*t^3/3 + Q*t^2/2 + R*t
+= v^2 = c^2 + d^2
+> p=3 q=2 r=1 P=1 Q=4 R=3 t=2 x0=1 y0=5 => c=17 d=15 v=22.6716 x=15 y=21.6667
+> p=6 r=-4 Q=8 t=1 x=3 y=4 => x0=5 y0=0 c=2 d=8 v=8.24621

@@ -1,0 +1,1097 @@
+[Trigonometry]
+
+{Right-angled triangle}
+~ pythagoras sohcahtoa soh cah toa hypotenuse opposite adjacent area perimeter missing side angle
+a : opposite, number:, + ; the side opposite angle A
+b : adjacent, number:, + ; next to A, not hypotenuse
+c : hypotenuse, number:, + ; the longest side
+A : angle, °, +
+B : other angle, °, + ; 90° - A
+S : area, number:, +
+P : perimeter, number:, +
+! Hypotenuse must be longest
+= c^2 = a^2 + b^2
+= sin(A) = a/c
+= cos(A) = b/c
+= tan(A) = a/b
+= A + B = π/2
+= S = a*b/2
+= P = a + b + c
+= c = P/2 - 2*S/P
+> a=3 b=4 => c=5 A=36.87 B=53.13 S=6 P=12
+> c=10 A=30 => a=5 b=5√3 B=60
+> P=30 S=30 => c=13
+
+{Sine rule}
+~ triangle opposite sides angles missing a/sin A ASA AAS two angles and a side law of sines
+a : side, number:, + ; opposite angle A
+A : angle, °, +
+b : side, number:, + ; opposite angle B
+B : angle, °, + ; acute one; or 180° - B
+c : side, number:, + ; opposite angle C
+C : angle, °, +
+S : area, number:, +
+! No triangle: check angles
+= a/sin(A) = b/sin(B)
+= A + B + C = π
+= a/sin(A) = c/sin(C)
+= b/sin(B) = c/sin(C)
+= S = a*b*sin(C)/2
+= S = b*c*sin(A)/2
+= S = a*c*sin(B)/2
+> a=8 A=40 B=65 => C=75 b=11.28 c=12.022 S=43.581
+> a=12 b=7 A=100 => B=35.063 C=44.937
+> S=20 a=8 b=6 => C=56.443
+> b=5 B=30 a=12 => none
+
+{Sine rule: two triangles}
+~ ambiguous case SSA obtuse angle acute two possible values of angle both triangles
+a : side, number:, + ; opposite the given angle A
+b : side, number:, + ; the other given side, b > a
+A : angle, °, + ; given, acute
+B1 : acute B, °, +
+C1 : then C, °, +
+c1 : then c, number:, +
+S1 : area, number:, + ; when B is acute
+B2 : obtuse B, °, + ; 180° - B1
+C2 : then C, °, +
+c2 : then c, number:, +
+S2 : area, number:, + ; when B is obtuse
+! Not two triangles
+= sin(B1) = b*sin(A)/a
+= B1 + B2 = π
+= A + B1 + C1 = π
+= A + B2 + C2 = π
+= c1 = a*sin(C1)/sin(A)
+= c2 = a*sin(C2)/sin(A)
+= S1 = a*b*sin(C1)/2
+= S2 = a*b*sin(C2)/2
+= c1 + c2 = 2*b*cos(A)
+> a=6 b=7 A=50 => B1=63.344 B2=116.66 c1=7.1913 c2=1.8077 S1=19.281 S2=4.8468
+> a=5 b=7 A=35 => c1=8.7139 c2=2.7542
+> B2=120 a=6 A=40 => B1=60 b=8.0838 C2=20 c2=3.1925
+> a=9 b=7 A=35 => none
+
+{Cosine rule}
+~ triangle SAS SSS three sides included angle law of cosines
+a : opp. side, number:, + ; opposite angle A
+b : side, number:, + ; next to angle A
+c : side, number:, + ; next to angle A
+A : angle, °, + ; between b and c
+S : area, number:, +
+P : perimeter, number:, +
+k : cos A, number:
+! No triangle has these sides
+= a^2 = b^2 + c^2 - 2*b*c*cos(A)
+= k = (b^2 + c^2 - a^2)/(2*b*c)
+= k = cos(A)
+= P = a + b + c
+= S = b*c*sin(A)/2
+> b=5 c=8 A=60 => a=7 S=10√3 P=20 k=1/2
+> a=7 b=3 c=5 => A=120 k=-1/2 S=15√3/4
+> a=7 b=5 A=60 => c=8
+> a=9 b=3 c=5 => none
+
+{Any triangle}
+~ solve sides angles sine cosine rule SSS SAS ASA AAS SSA everything area perimeter heron
+a : side, number:, + ; opposite angle A
+b : side, number:, + ; opposite angle B
+c : side, number:, + ; opposite angle C
+A : angle, °, +
+B : angle, °, +
+C : angle, °, +
+S : area, number:, +
+P : perimeter, number:, +
+! No triangle has these values
+= a^2 = b^2 + c^2 - 2*b*c*cos(A)
+= b^2 = a^2 + c^2 - 2*a*c*cos(B)
+= c^2 = a^2 + b^2 - 2*a*b*cos(C)
+= A + B + C = π
+= P = a + b + c
+= S = a*b*sin(C)/2
+= S = b*c*sin(A)/2
+= S = a*c*sin(B)/2
+= a/sin(B + C) = b/sin(A + C)
+= b/sin(A + C) = c/sin(A + B)
+= a/sin(B + C) = c/sin(A + B)
+> a=7 b=8 c=9 => A=48.19 B=58.412 C=73.398 S=12√5 P=24
+> a=10 B=50 C=70 => A=60 b=8.8455 c=10.851
+> a=5 b=7 A=35 => c=2.7542 B=126.58
+> a=5 b=7 A=35 => c=8.7139 B=53.418
+> a=1 b=2 c=4 => none
+
+{Area of a triangle}
+~ half ab sin C included angle obtuse acute two possible angles
+a : side, number:, +
+b : side, number:, +
+C : acute angle, °, + ; between the two sides
+C2 : or obtuse, °, + ; 180° - C, the same area
+S : area, number:, +
+c : third side, number:, + ; when the angle is acute
+c2 : or, number:, + ; when the angle is obtuse
+! Area at most half of a × b
+= S = a*b*sin(C)/2
+= C + C2 = π
+= c^2 = a^2 + b^2 - 2*a*b*cos(C)
+= c2^2 = a^2 + b^2 - 2*a*b*cos(C2)
+> a=6 b=9 C=40 => S=17.355 c=5.8538 C2=140 c2=14.133
+> a=8 b=5 S=10 => C=30 C2=150 c=4.4405 c2=12.581
+> S=15 C2=135 a=10 => b=3√2
+
+{Bearings: two-leg journey}
+~ ship walker sails then navigation distance bearing from start return triangle north east
+p : 1st leg, number:, + ; distance A to B
+α : 1st bearing, °, +, * ; from A to B, 0° to 360°
+q : 2nd leg, number:, + ; distance B to C
+β : 2nd bearing, °, +, * ; from B to C, 0° to 360°
+d : distance AC, number:, +
+θ : C from A, °, + ; bearing of C from A
+φ : A from C, °, + ; bearing to go straight back
+E : east, number: ; how far C is east of A
+N : north, number: ; how far C is north of A
+= E = p*sin(α) + q*sin(β)
+= N = p*cos(α) + q*cos(β)
+= d^2 = E^2 + N^2
+= θ = atan2(E, N) + if(E, 0, 2*π)
+= φ = θ + if(θ - π, -π, π)
+= θ = φ + if(φ - π, -π, π)
+= N = d*cos(θ)
+= E = d*sin(θ)
+> p=12 α=20 q=5 β=80 => d=15.133 θ=36.627 φ=216.63
+> p=10 α=200 q=6 β=310 => d=9.7446 θ=235.35
+> d=20 φ=250 => θ=70 E=18.794 N=6.8404
+
+{Bearings: P and Q from O}
+~ two ships boats lighthouse distance between bearing of from navigation cosine rule
+p : distance OP, number:, +
+α : bearing P, °, +, * ; of P from O
+q : distance OQ, number:, +
+β : bearing Q, °, +, * ; of Q from O
+γ : angle POQ, °, +
+d : distance PQ, number:, +
+θ : Q from P, °, + ; bearing of Q from P
+φ : P from Q, °, + ; bearing of P from Q
+S : area OPQ, number:, +
+! These can't make a triangle
+= d^2 = p^2 + q^2 - 2*p*q*cos(γ)
+= γ = acos(cos(β - α))
+= S = p*q*sin(γ)/2
+= θ = atan2(q*sin(β) - p*sin(α), q*cos(β) - p*cos(α)) + if(q*sin(β) - p*sin(α), 0, 2*π)
+= φ = θ + if(θ - π, -π, π)
+= θ = φ + if(φ - π, -π, π)
+> p=7 α=40 q=12 β=110 => γ=70 d=11.642 θ=144.4 φ=324.4 S=39.467
+> p=5 q=8 d=7 => γ=60 S=10√3
+
+{Height from two angles}
+~ angle of elevation tower cliff building tree surveyor two points depression
+α : far angle, °, + ; smaller angle of elevation
+β : near angle, °, + ; larger angle of elevation
+d : between, number:, + ; between the two points
+h : height, number:, +
+x : to the foot, number:, + ; near point to the foot
+y : to the foot, number:, + ; far point to the foot
+! The near angle is the larger
+= h = d*sin(α)*sin(β)/sin(β - α)
+= tan(β) = h/x
+= tan(α) = h/y
+= y = x + d
+> α=30 β=60 d=20 => h=10√3 x=10 y=30
+> α=25 β=40 d=50 => h=52.479 x=62.543
+> h=30 α=20 β=35 => d=39.58
+
+{Cuboid: diagonals, angles}
+~ 3D trigonometry pythagoras space diagonal box angle between line and plane base
+l : length, number:, +
+w : width, number:, +
+h : height, number:, +
+p : base diag., number:, + ; diagonal of the base
+d : diagonal, number:, + ; corner to opposite corner
+θ : with base, °, + ; diagonal d with the base
+φ : with length, °, + ; diagonal d with the edge l
+V : volume, number:, +
+A : surface, number:, + ; total surface area
+! The diagonal must be longer
+= d^2 = l^2 + w^2 + h^2
+= p^2 = l^2 + w^2
+= d^2 = p^2 + h^2
+= sin(θ) = h/d
+= tan(θ) = h/p
+= cos(φ) = l/d
+= V = l*w*h
+= A = 2*(l*w + l*h + w*h)
+> l=12 w=4 h=3 => d=13 p=4√10 θ=13.342 φ=22.62 V=144 A=192
+> l=6 w=8 θ=30 => p=10 h=10√3/3 d=20√3/3
+> d=7 l=2 w=3 => h=6 V=36
+
+{Pyramid}
+~ 3D trigonometry square based rectangular base slant height edge angle face plane
+a : base side, number:, +
+b : base side, number:, + ; the same if it is square
+h : height, number:, + ; vertical, above the centre
+p : base diag., number:, + ; diagonal of the base
+e : edge, number:, + ; sloping edge
+θ : edge-base, °, + ; angle of an edge with base
+m : slant ht, number:, + ; top to midpoint of a side a
+φ : face-base, °, + ; face on side a with base
+V : volume, number:, +
+! The edge is too short
+= e^2 = h^2 + p^2/4
+= p^2 = a^2 + b^2
+= tan(θ) = 2*h/p
+= sin(θ) = h/e
+= m^2 = h^2 + b^2/4
+= tan(φ) = 2*h/b
+= sin(φ) = h/m
+= e^2 = m^2 + a^2/4
+= V = a*b*h/3
+> a=6 b=6 h=4 => p=6√2 e=5.831 θ=43.314 m=5 φ=53.13 V=48
+> a=6 b=8 e=13 => h=12 V=192 θ=67.38
+> a=10 b=10 φ=60 => h=5√3 m=10
+
+{Slope: angle of a path}
+~ wedge ramp prism greatest slope line and plane 3D diagonal hill skier road
+l : run, number:, + ; along the ground, up slope
+w : width, number:, + ; along the bottom edge
+h : height, number:, +
+s : slope, number:, + ; up a line of greatest slope
+θ : slope, °, + ; slope to the horizontal
+d : path, number:, + ; diagonal path on the slope
+φ : path, °, + ; the path with the horizontal
+γ : between, °, + ; path and greatest slope
+! Not possible on this slope
+= sin(φ) = h/d
+= tan(θ) = h/l
+= s^2 = l^2 + h^2
+= sin(θ) = h/s
+= d^2 = s^2 + w^2
+= tan(γ) = w/s
+= cos(γ) = s/d
+= sin(φ) = sin(θ)*cos(γ)
+> l=4 h=3 w=12 => s=5 d=13 θ=36.87 φ=13.342 γ=67.38
+> θ=30 γ=45 => φ=20.705
+> θ=20 φ=10 d=100 => h=17.365 s=50.771
+
+{Degrees and radians}
+~ convert conversion pi multiple
+d : degrees, °
+r : radians, number:
+m : × π, number: ; the angle is m times π
+= r = d
+= r = m*π
+> d=150 => r=5π/6 m=5/6
+> r=1.2 => d=68.755
+> m=7/4 => d=315
+
+{Sector: arc and area}
+~ circle radius arc length perimeter radians rθ half r squared theta
+r : radius, number:, +
+θ : angle, rad, +
+l : arc length, number:, +
+A : area, number:, +
+P : perimeter, number:, + ; arc and two radii
+= l = r*θ
+= A = 1/2*r^2*θ
+= A = l*r/2
+= P = l + 2*r
+= P = r*θ + 2*r
+> r=6 θ=π/3 => l=2π A=6π P=18.283
+> A=10 P=14 => r=5 θ=0.8 l=4
+> A=10 P=14 => r=2 θ=5 l=10
+> θ=1.5 A=27 => r=6 l=9 P=21
+
+{Segment of a circle}
+~ chord sector minus triangle radians shaded area perimeter minor major
+r : radius, number:, +
+θ : angle, rad, + ; at the centre
+l : arc, number:, +
+c : chord, number:, +
+A : sector, number:, + ; area
+T : triangle, number:, + ; area of the triangle
+S : segment, number:, + ; area of the segment
+P : perimeter, number:, + ; arc and chord
+M : major seg., number:, + ; area of the rest of circle
+! No such segment
+= S = 1/2*r^2*(θ - sin(θ))
+= l = r*θ
+= A = 1/2*r^2*θ
+= S = A - T
+= T = 1/2*r^2*sin(θ)
+= c = 2*r*sin(θ/2)
+= P = l + c
+= M = π*r^2 - S
+> r=8 θ=1.2 => l=9.6 c=9.0343 A=38.4 T=29.825 S=8.5747 P=18.634 M=192.49
+> r=6 c=6 => θ=π/3 S=3.2611
+> r=10 S=50 => θ=1.9346
+
+{Two tangents and a sector}
+~ tangent kite circle shaded region outside touches logo pendant
+r : radius, number:, +
+θ : angle, rad, + ; at the centre, between radii
+t : tangent, number:, + ; length of each tangent
+d : to point, number:, + ; centre to where they meet
+K : kite, number:, + ; area of the kite
+A : sector, number:, + ; area
+S : shaded, number:, + ; between tangents and arc
+P : perimeter, number:, + ; of the shaded region
+= tan(θ/2) = t/r
+= d^2 = r^2 + t^2
+= cos(θ/2) = r/d
+= K = r*t
+= A = 1/2*r^2*θ
+= S = K - A
+= P = 2*t + r*θ
+= S = r^2*(tan(θ/2) - θ/2)
+> r=6 θ=2π/3 => t=6√3 d=12 K=36√3 A=12π S=24.655 P=33.351
+> r=5 d=13 => t=12 θ=2.352 K=60 S=30.6
+
+{Between two arcs}
+~ sector annulus ring shaded region windscreen wiper same centre two radii
+R : big radius, number:, +
+r : small rad., number:, +
+θ : angle, rad, +
+A : area, number:, + ; between the two arcs
+P : perimeter, number:, + ; both arcs, both ends
+L : long arc, number:, +
+l : short arc, number:, +
+w : width, number:, + ; R - r
+= A = 1/2*(R^2 - r^2)*θ
+= P = (R + r)*θ + 2*(R - r)
+= L = R*θ
+= l = r*θ
+= w = R - r
+= P = L + l + 2*w
+= A = (L + l)*w/2
+> R=10 r=6 θ=0.75 => A=24 P=20 L=7.5 l=4.5 w=4
+> R=8 r=5 A=39 => θ=2 P=32
+> r=4 θ=1.5 P=26 => R=8
+
+{Triangle minus a sector}
+~ shaded region sector cut from triangle circle centre at vertex arc inside area perimeter
+a : side, number:, + ; from the sector's centre
+b : side, number:, + ; from the sector's centre
+θ : angle, rad, + ; between them
+r : radius, number:, + ; of the sector
+c : third side, number:, + ; opposite the sector
+T : triangle, number:, + ; its area
+A : sector, number:, + ; its area
+S : shaded, number:, + ; triangle minus sector
+P : perimeter, number:, + ; of the shaded region
+! Not possible
+= S = T - A
+= T = 1/2*a*b*sin(θ)
+= A = 1/2*r^2*θ
+= c^2 = a^2 + b^2 - 2*a*b*cos(θ)
+= P = a + b - 2*r + r*θ + c
+> a=8 b=8 θ=π/3 r=4 => c=8 T=16√3 A=8.3776 S=19.335 P=20.189
+> a=10 b=7 θ=0.8 S=15 => A=10.107 r=5.0268
+
+{Two overlapping circles}
+~ common area lens intersecting circles chord shaded region segments
+r : radius, number:, +
+R : radius, number:, + ; of the other circle
+d : centres, number:, + ; distance between centres
+α : at centre, rad, + ; half the angle, circle r
+β : at centre, rad, + ; half the angle, circle R
+c : chord, number:, + ; the common chord
+A : common area, number:, +
+P : perimeter, number:, + ; of the common region
+! The circles don't cross
+= cos(α) = (r^2 + d^2 - R^2)/(2*r*d)
+= cos(β) = (R^2 + d^2 - r^2)/(2*R*d)
+= c = 2*r*sin(α)
+= A = r^2*(α - sin(2*α)/2) + R^2*(β - sin(2*β)/2)
+= P = 2*r*α + 2*R*β
+> r=6 R=6 d=6 => α=π/3 β=π/3 c=6√3 A=44.221 P=8π
+> r=5 R=12 d=13 => c=9.2308 A=26.25
+> r=5 R=12 c=120/13 => d=13
+
+{Small angles}
+~ approximation small-angle sin θ ≈ θ cos 1 - θ²/2 tan percentage error radians
+θ : angle, rad, + ; must be small
+s : sin θ ≈, number:, + ; approximation: θ
+k : cos θ ≈, number: ; approximation: 1 - θ²/2
+t : tan θ ≈, number:, + ; approximation: θ
+S : sin θ, number:, + ; exact
+C : cos θ, number: ; exact
+T : tan θ, number:, + ; exact
+Es : sin error, %, + ; percentage error of θ
+Ek : cos error, %, + ; percentage error of 1 - θ²/2
+! The angle is too big
+= k = 1 - θ^2/2
+= s = θ
+= t = θ
+= S = sin(θ)
+= C = cos(θ)
+= T = tan(θ)
+= Es = abs(s - S)/S
+= Ek = abs(k - C)/C
+> θ=0.2 => s=0.2 k=0.98 t=0.2 S=0.19867 C=0.98007 Es=0.66979 Ek=0.0067932
+> θ=5° => k=0.99619
+> k=0.955 => θ=0.3 C=0.95534
+
+{Small angles: any sum}
+~ approximation small-angle expression p + q θ + r θ² cos tan sin show that coefficients
+D : constant, number:, 0
+A : × cos aθ, number:, 0 ; number in front of cos aθ
+a : in cos aθ, number:, 1, +
+B : × sin bθ, number:, 0 ; number in front of sin bθ
+b : in sin bθ, number:, 1, +
+C : × tan cθ, number:, 0 ; number in front of tan cθ
+c : in tan cθ, number:, 1, +
+p : constant, number: ; of p + qθ + rθ²
+q : × θ, number: ; of p + qθ + rθ²
+r : × θ², number: ; of p + qθ + rθ²
+θ : angle, rad ; a value to try, if you like
+v : value ≈, number: ; of p + qθ + rθ²
+= v = p + q*θ + r*θ^2
+= p = D + A
+= q = B*b + C*c
+= r = -A*a^2/2
+> D=5 A=4 a=3 B=-2 b=1 C=1 c=5 θ=0.1 => p=9 q=3 r=-18 v=9.12
+> A=1 a=4 D=0 B=3 b=2 => p=1 q=6 r=-8
+> D=1 r=-8 a=2 B=0 C=0 => A=4 p=5
+
+{Small angles: fraction}
+~ approximation small-angle limit (1 - cos aθ)/(θ sin bθ) expression constant value
+P : × top, number:, 1 ; in front of (1 - cos aθ)
+a : in cos aθ, number:, +
+Q : × bottom, number:, 1 ; in front of θ sin bθ
+b : in sin bθ, number:, + ; or in tan bθ
+L : ≈ value, number: ; P(1-cos aθ)/(Qθ sin bθ)
+T : top ×θ², number: ; the top is about Tθ²
+B : bottom ×θ², number: ; the bottom is about Bθ²
+= L = P*a^2/(2*Q*b)
+= T = P*a^2/2
+= B = Q*b
+= L = T/B
+> a=4 Q=2 b=3 => L=4/3 T=8 B=6
+> a=6 L=9 Q=1 => b=2
+
+{All ratios from one}
+~ exact value sin cos tan sec cosec cot given quadrant obtuse reflex acute identity pythagorean surd
+Q : quadrant, number:, +, # ; 1, 2, 3 or 4: picks one
+s : sin θ, number:
+c : cos θ, number:
+t : tan θ, number:
+k : sec θ, number: ; 1/cos θ
+u : cosec θ, number: ; 1/sin θ
+v : cot θ, number: ; 1/tan θ
+θ : angle, °, + ; from 0° to 360°
+! Check values and quadrant
+= t = s/c
+= s^2 + c^2 = 1
+= c^2 = 1/(1 + t^2)
+= k = 1/c
+= u = 1/s
+= v = 1/t
+= Q = if(s, if(c, 1, 2), if(c, 4, 3))
+= θ = atan2(s, c) + if(s, 0, 2*π)
+> s=3/5 => c=4/5 t=3/4 k=5/4 u=5/3 v=4/3 θ=36.87
+> s=1/3 Q=2 => c=-0.94281 t=-0.35355 θ=160.53
+> t=2 Q=3 => s=-2√5/5 c=-√5/5 θ=243.43
+> k=-3 Q=2 => s=2√2/3 t=-2√2
+> c=5/13 Q=4 => s=-12/13 t=-12/5
+> c=1/3 s=-2√2/3 => Q=4 t=-2√2
+
+{Double angles}
+~ sin 2A cos 2A tan 2A exact value from sin cos tan quadrant formula 1 - 2 sin² 2 cos² - 1
+Q : quadrant, number:, +, # ; of A, 1 to 4: picks one
+s : sin A, number:
+c : cos A, number:
+t : tan A, number:
+S : sin 2A, number:
+C : cos 2A, number:
+T : tan 2A, number:
+! Check values and quadrant
+= S = 2*s*c
+= C = 2*c^2 - 1
+= s^2 + c^2 = 1
+= C = 1 - 2*s^2
+= t = s/c
+= 1 + t^2 = 1/c^2
+= T = 2*t/(1 - t^2)
+= T = S/C
+= Q = if(s, if(c, 1, 2), if(c, 4, 3))
+> s=3/5 => c=4/5 S=24/25 C=7/25 T=24/7
+> t=-1/2 Q=2 => S=-4/5 C=3/5 T=-4/3
+> C=-7/9 => s=2√2/3 c=1/3 t=2√2 S=4√2/9
+
+{Half angles}
+~ sin cos tan of A/2 exact value from cos A formula 15° 22.5°
+C : cos A, number:
+S : sin A, number:, + ; A from 0° to 180°
+s : sin A/2, number:, +
+c : cos A/2, number:, +
+t : tan A/2, number:, +
+A : angle, °, + ; 0° to 180°
+! cos is between -1 and 1
+= s = sqrt((1 - C)/2)
+= c = sqrt((1 + C)/2)
+= C = cos(A)
+= t = s/c
+= t = (1 - C)/S
+= S = sqrt(1 - C^2)
+= S = 2*s*c
+> C=7/25 => s=3/5 c=4/5 t=3/4 S=24/25
+> C=√3/2 => A=30 s=0.25882 c=0.96593 t=0.26795
+> s=1/3 => C=7/9 S=4√2/9 c=2√2/3
+
+{Triple angles}
+~ sin 3A cos 3A exact value 3 sin A - 4 sin³ A 4 cos³ A - 3 cos A
+A : angle, °, *
+s : sin A, number:, *
+c : cos A, number:, *
+S : sin 3A, number:
+C : cos 3A, number:
+= S = 3*s - 4*s^3
+= C = 4*c^3 - 3*c
+= s = sin(A)
+= c = cos(A)
+> s=1/3 => S=23/27 C=0.52378
+> c=3/4 => C=-9/16
+
+{sin, cos, tan (A ± B)}
+~ compound angle addition formulae exact value sin(A+B) cos(A-B) tan(A+B) given sin A cos B quadrant
+P : quadrant A, number:, 1, +, # ; of A: 90° to 180° is 2
+Q : quadrant B, number:, 1, +, # ; of B: 90° to 180° is 2
+sA : sin A, number:
+cA : cos A, number:
+tA : tan A, number:
+sB : sin B, number:
+cB : cos B, number:
+tB : tan B, number:
+SP : sin(A+B), number:
+CP : cos(A+B), number:
+TP : tan(A+B), number:
+SM : sin(A-B), number:
+CM : cos(A-B), number:
+TM : tan(A-B), number:
+! sin and cos are at most 1
+= SP = sA*cB + cA*sB
+= CP = cA*cB - sA*sB
+= SM = sA*cB - cA*sB
+= CM = cA*cB + sA*sB
+= sA = if(5/2 - P, 1, -1)*sqrt(1 - cA^2)
+= tA = sA/(if(abs(P - 5/2) - 1, 1, -1)*sqrt(1 - sA^2))
+= cA = if(abs(P - 5/2) - 1, 1, -1)/sqrt(1 + tA^2)
+= sB = if(5/2 - Q, 1, -1)*sqrt(1 - cB^2)
+= tB = sB/(if(abs(Q - 5/2) - 1, 1, -1)*sqrt(1 - sB^2))
+= cB = if(abs(Q - 5/2) - 1, 1, -1)/sqrt(1 + tB^2)
+= tA = sA/cA
+= tB = sB/cB
+= TP = SP/CP
+= TM = SM/CM
+= P = if(sA, if(cA, 1, 2), if(cA, 4, 3))
+= Q = if(sB, if(cB, 1, 2), if(cB, 4, 3))
+> sA=3/5 cB=12/13 => SP=56/65 CP=33/65 SM=16/65 CM=63/65 TP=56/33 TM=16/63
+> sA=3/5 P=2 sB=5/13 => SP=0.24615 CP=-0.96923 SM=0.86154 CM=-0.50769 TM=-1.697
+> tA=2 tB=1/3 => TP=7 TM=1
+
+{tan(A ± B)}
+~ compound angle addition formula angle between two lines find tan x
+a : tan A, number:
+b : tan B, number:
+P : tan(A+B), number:
+M : tan(A-B), number:
+= P = (a + b)/(1 - a*b)
+= M = (a - b)/(1 + a*b)
+> a=1/2 b=1/3 => P=1 M=1/7
+> P=3 b=1 => a=1/2
+> M=1/3 a=2 => b=1
+
+{a cos θ + b sin θ}
+~ R cos(θ - α) harmonic form addition formulae maximum minimum greatest least value rcos
+a : × cos θ, number:, +
+b : × sin θ, number:, +
+R : amplitude, number:, + ; R cos(θ - α)
+α : angle, °, + ; R cos(θ - α), α acute
+M : maximum, number:
+θM : max at, °, + ; smallest positive θ
+m : minimum, number:
+θm : min at, °, + ; smallest positive θ
+= R^2 = a^2 + b^2
+= tan(α) = b/a
+= a = R*cos(α)
+= b = R*sin(α)
+= M = R
+= θM = α
+= m = -R
+= θm = α + π
+> a=5 b=12 => R=13 α=67.38 M=13 θM=67.38 m=-13 θm=247.38
+> R=2 α=60 => a=1 b=√3
+> a=3 R=5 => b=4
+
+{a cos θ - b sin θ}
+~ R cos(θ + α) harmonic form addition formulae maximum minimum greatest least value rcos
+a : × cos θ, number:, +
+b : × -sin θ, number:, + ; the number after the minus
+R : amplitude, number:, + ; R cos(θ + α)
+α : angle, °, + ; R cos(θ + α), α acute
+M : maximum, number:
+θM : max at, °, + ; smallest positive θ
+m : minimum, number:
+θm : min at, °, + ; smallest positive θ
+= R^2 = a^2 + b^2
+= tan(α) = b/a
+= a = R*cos(α)
+= b = R*sin(α)
+= M = R
+= θM = 2*π - α
+= m = -R
+= θm = π - α
+> a=7 b=24 => R=25 α=73.74 M=25 θM=286.26 m=-25 θm=106.26
+> R=4 α=30 => a=2√3 b=2 θm=150
+
+{a sin θ + b cos θ}
+~ R sin(θ + α) harmonic form addition formulae maximum minimum greatest least value rsin
+a : × sin θ, number:, +
+b : × cos θ, number:, +
+R : amplitude, number:, + ; R sin(θ + α)
+α : angle, °, + ; R sin(θ + α), α acute
+M : maximum, number:
+θM : max at, °, + ; smallest positive θ
+m : minimum, number:
+θm : min at, °, + ; smallest positive θ
+= R^2 = a^2 + b^2
+= tan(α) = b/a
+= a = R*cos(α)
+= b = R*sin(α)
+= M = R
+= θM = π/2 - α
+= m = -R
+= θm = 3*π/2 - α
+> a=√3 b=1 => R=2 α=30 M=2 θM=60 m=-2 θm=240
+> R=√13 a=3 => b=2 α=33.69
+
+{a sin θ - b cos θ}
+~ R sin(θ - α) harmonic form addition formulae maximum minimum greatest least value rsin
+a : × sin θ, number:, +
+b : × -cos θ, number:, + ; the number after the minus
+R : amplitude, number:, + ; R sin(θ - α)
+α : angle, °, + ; R sin(θ - α), α acute
+M : maximum, number:
+θM : max at, °, + ; smallest positive θ
+m : minimum, number:
+θm : min at, °, + ; smallest positive θ
+= R^2 = a^2 + b^2
+= tan(α) = b/a
+= a = R*cos(α)
+= b = R*sin(α)
+= M = R
+= θM = π/2 + α
+= m = -R
+= θm = 3*π/2 + α
+> a=5 b=3 => R=5.831 α=30.964 θM=120.96 θm=300.96
+> θM=135 b=2 => α=45 a=2 R=2√2
+
+{Max and min using R}
+~ harmonic form greatest least value constant reciprocal fraction 1 over squared a cos θ + b sin θ
+a : × cos θ, number:
+b : × sin θ, number:
+R : amplitude, number:, + ; √(a² + b²)
+p : constant, number:, 0 ; p + a cos θ + b sin θ
+G : greatest, number: ; of p + a cos θ + b sin θ
+L : least, number: ; of p + a cos θ + b sin θ
+k : top, number:, 1 ; k/(p + a cos θ + b sin θ)
+GF : greatest, number: ; of the fraction, if p > R
+LF : least, number: ; of the fraction, if p > R
+GS : squared, number:, + ; most of (a cos θ + b sin θ)²
+= R^2 = a^2 + b^2
+= G = p + R
+= L = p - R
+= GF = k/(p - R)
+= LF = k/(p + R)
+= GS = R^2
+> a=3 b=4 p=10 k=30 => R=5 G=15 L=5 GF=6 LF=2 GS=25
+> a=5 G=20 L=-6 => R=13 p=7 b=12
+
+{a cos θ + b sin θ = c}
+~ solve equation R cos(θ - α) harmonic form solutions interval a sin θ + b cos θ
+a : × cos θ, number:
+b : × sin θ, number:
+c : equals, number:
+R : amplitude, number:, + ; √(a² + b²)
+α : angle, ° ; R cos(θ - α) = c
+δ : cos⁻¹(c/R), °, + ; θ - α = ±this
+θ1 : solution, °, + ; the two from 0° to 360°
+θ2 : solution, °, +
+! No solutions: |c| > R
+= R^2 = a^2 + b^2
+= α = atan2(b, a)
+= cos(δ) = c/R
+= θ1 = min(α + δ - 2*π*floor((α + δ)/(2*π)), α - δ - 2*π*floor((α - δ)/(2*π)))
+= θ2 = max(α + δ - 2*π*floor((α + δ)/(2*π)), α - δ - 2*π*floor((α - δ)/(2*π)))
+> a=5 b=12 c=6 => R=13 α=67.38 θ1=4.8666 θ2=129.89
+> a=3 b=-4 c=2 => θ1=13.292 θ2=240.45
+> R=2 δ=60 => c=1
+> a=1 b=1 c=2 => none
+
+{sin(ax + b) = k}
+~ solve trig equation solutions in interval principal value next all solutions cosec degrees quadratic
+k : equals, number:, * ; for cosec = c, type 1/c
+a : × x, number:, 1, *
+b : + b, °, 0, *
+L : from, °, 0 ; start of the interval
+α : sin⁻¹ k, °, * ; the calculator's answer
+p : from α, ° ; ax + b = α + 360° n
+q : other, ° ; ax + b = 180° - α + 360° n
+T : period, °, + ; they repeat after this
+x1 : solution, ° ; the first in the interval
+x2 : solution, ° ; ignore those past the end
+x3 : solution, °
+x4 : solution, °
+x5 : solution, °
+x6 : solution, °
+! No solutions: k is over 1
+= sin(α) = k
+= T = 2*π/max(a, -a)
+= p = (α - b)/a - T*floor(((α - b)/a - L)/T)
+= q = (π - α - b)/a - T*floor(((π - α - b)/a - L)/T)
+= x1 = min(p, q)
+= x2 = max(p, q)
+= x3 = x1 + T
+= x4 = x2 + T
+= x5 = x3 + T
+= x6 = x4 + T
+> k=0.4 a=2 b=30 => x1=63.211 x2=176.79 x3=243.21 x4=356.79 α=23.578 T=180
+> k=-0.7 a=3 b=-20 L=-180 => x1=-158.52 x2=-128.14 x3=-38.524 x4=-8.1423 x5=81.476 x6=111.86
+> k=1/2 L=-180 => x1=30 x2=150
+> k=0.3 a=-2 b=60 => x1=21.271 x2=128.73 x3=201.27 x4=308.73
+> α=30 => k=1/2 x1=30 x2=150
+> k=1.2 => none
+
+{cos(ax + b) = k}
+~ solve trig equation solutions in interval principal value next all solutions sec degrees quadratic
+k : equals, number:, * ; for sec = c, type 1/c
+a : × x, number:, 1, *
+b : + b, °, 0, *
+L : from, °, 0 ; start of the interval
+α : cos⁻¹ k, °, * ; the calculator's answer
+p : from α, ° ; ax + b = α + 360° n
+q : other, ° ; ax + b = -α + 360° n
+T : period, °, + ; they repeat after this
+x1 : solution, ° ; the first in the interval
+x2 : solution, ° ; ignore those past the end
+x3 : solution, °
+x4 : solution, °
+x5 : solution, °
+x6 : solution, °
+! No solutions: k is over 1
+= cos(α) = k
+= T = 2*π/max(a, -a)
+= p = (α - b)/a - T*floor(((α - b)/a - L)/T)
+= q = (-α - b)/a - T*floor(((-α - b)/a - L)/T)
+= x1 = min(p, q)
+= x2 = max(p, q)
+= x3 = x1 + T
+= x4 = x2 + T
+= x5 = x3 + T
+= x6 = x4 + T
+> k=0.6 a=2 b=-40 => x1=46.565 x2=173.43 x3=226.57 x4=353.43 α=53.13 T=180
+> k=-0.25 a=3 b=10 => x1=31.493 x2=81.841 x3=151.49
+> k=-1/2 => x1=120 x2=240
+> α=45 => k=√2/2 x2=315
+> k=-3 => none
+
+{tan(ax + b) = k}
+~ solve trig equation solutions in interval principal value next all solutions cot degrees quadratic
+k : equals, number:, * ; for cot = c, type 1/c
+a : × x, number:, 1, *
+b : + b, °, 0, *
+L : from, °, 0 ; start of the interval
+α : tan⁻¹ k, °, * ; the calculator's answer
+p : from α, ° ; ax + b = α + 360° n
+T : apart, °, + ; between one and the next
+x1 : solution, ° ; the first in the interval
+x2 : solution, ° ; ignore those past the end
+x3 : solution, °
+x4 : solution, °
+x5 : solution, °
+= tan(α) = k
+= T = π/max(a, -a)
+= p = (α - b)/a
+= x1 = p - T*floor((p - L)/T)
+= x2 = x1 + T
+= x3 = x2 + T
+= x4 = x3 + T
+= x5 = x4 + T
+> k=3 a=2 b=-30 => x1=50.783 x2=140.78 x3=230.78 x4=320.78 α=71.565 T=90
+> k=-1.5 a=3 L=-90 => x1=-78.77 x2=-18.77 x3=41.23 x4=101.23
+> k=1/4 => x1=14.036 x2=194.04 x3=374.04 x4=554.04
+> α=60 => k=√3 x2=240
+
+{sin(ax + b) = k, radians}
+~ solve trig equation solutions in interval principal value next all solutions cosec radian pi quadratic
+k : equals, number:, * ; for cosec = c, type 1/c
+a : × x, number:, 1, *
+b : + b, rad, 0, *
+L : from, rad, 0 ; start of the interval
+α : sin⁻¹ k, rad, * ; the calculator's answer
+p : from α, rad ; ax + b = α + 2π n
+q : other, rad ; ax + b = π - α + 2π n
+T : period, rad, + ; they repeat after this
+x1 : solution, rad ; the first in the interval
+x2 : solution, rad ; ignore those past the end
+x3 : solution, rad
+x4 : solution, rad
+x5 : solution, rad
+x6 : solution, rad
+! No solutions: k is over 1
+= sin(α) = k
+= T = 2*π/max(a, -a)
+= p = (α - b)/a - T*floor(((α - b)/a - L)/T)
+= q = (π - α - b)/a - T*floor(((π - α - b)/a - L)/T)
+= x1 = min(p, q)
+= x2 = max(p, q)
+= x3 = x1 + T
+= x4 = x2 + T
+= x5 = x3 + T
+= x6 = x4 + T
+> k=0.3 a=2 b=π/6 => x1=1.1567 x2=3.0321 x3=4.2982 x4=6.1737 α=0.30469 T=π
+> k=-0.5 L=-π => x1=-2.618 x2=-0.5236
+> α=π/6 => k=1/2 x1=π/6 x2=5π/6
+> k=1.2 => none
+
+{cos(ax + b) = k, radians}
+~ solve trig equation solutions in interval principal value next all solutions sec radian pi quadratic
+k : equals, number:, * ; for sec = c, type 1/c
+a : × x, number:, 1, *
+b : + b, rad, 0, *
+L : from, rad, 0 ; start of the interval
+α : cos⁻¹ k, rad, * ; the calculator's answer
+p : from α, rad ; ax + b = α + 2π n
+q : other, rad ; ax + b = -α + 2π n
+T : period, rad, + ; they repeat after this
+x1 : solution, rad ; the first in the interval
+x2 : solution, rad ; ignore those past the end
+x3 : solution, rad
+x4 : solution, rad
+x5 : solution, rad
+x6 : solution, rad
+! No solutions: k is over 1
+= cos(α) = k
+= T = 2*π/max(a, -a)
+= p = (α - b)/a - T*floor(((α - b)/a - L)/T)
+= q = (-α - b)/a - T*floor(((-α - b)/a - L)/T)
+= x1 = min(p, q)
+= x2 = max(p, q)
+= x3 = x1 + T
+= x4 = x2 + T
+= x5 = x3 + T
+= x6 = x4 + T
+> k=0.2 a=3 b=-π/3 => x1=0.80555 x2=1.987 x3=2.8999 x4=4.0814 x5=4.9943 x6=6.1758 α=1.3694 T=2π/3
+> k=1/2 a=2 => x1=0.5236 x2=2.618 x3=3.6652 x4=5.7596
+> α=π/4 => k=√2/2 x2=7π/4
+> k=-3 => none
+
+{tan(ax + b) = k, radians}
+~ solve trig equation solutions in interval principal value next all solutions cot radian pi quadratic
+k : equals, number:, * ; for cot = c, type 1/c
+a : × x, number:, 1, *
+b : + b, rad, 0, *
+L : from, rad, 0 ; start of the interval
+α : tan⁻¹ k, rad, * ; the calculator's answer
+p : from α, rad ; ax + b = α + 2π n
+T : apart, rad, + ; between one and the next
+x1 : solution, rad ; the first in the interval
+x2 : solution, rad ; ignore those past the end
+x3 : solution, rad
+x4 : solution, rad
+x5 : solution, rad
+= tan(α) = k
+= T = π/max(a, -a)
+= p = (α - b)/a
+= x1 = p - T*floor((p - L)/T)
+= x2 = x1 + T
+= x3 = x2 + T
+= x4 = x3 + T
+= x5 = x4 + T
+> k=2 a=2 b=π/4 => x1=0.16088 x2=1.7317 x3=3.3025 x4=4.8733 α=1.1071 T=π/2
+> k=-1 L=-π => x1=-0.7854 x2=2.3562 x3=5.4978
+> α=π/3 => k=√3 x2=4π/3
+
+{Model: a + b sin(ct + d)}
+~ modelling height depth temperature hours of daylight tide wave wheel graph amplitude period maximum minimum first time
+a : mean, number:
+b : × sin, number: ; amplitude, or - amplitude
+c : × t, rad, + ; inside sin: 30 for sin(30t)°
+d : + d, rad, 0, * ; inside sin
+t : time, number:, * ; any time
+y : value, number: ; at time t
+M : maximum, number:
+m : minimum, number:
+T : period, number:, +
+tM : 1st max at, number:, + ; first time it is greatest
+k : reaches, number: ; a value: when is it reached?
+α : principal, rad ; sin⁻¹((k - a)/b)
+t1 : 1st time, number:, + ; it reaches k first
+t2 : 2nd time, number:, + ; then again; + T for the next
+! It never has that value
+= y = a + b*sin(c*t + d)
+= T = 2*π/c
+= M = a + abs(b)
+= m = a - abs(b)
+= a = (M + m)/2
+= k = a + b*sin(α)
+= tM = (if(b, π/2, -π/2) - d)/c - T*floor((if(b, π/2, -π/2) - d)/(2*π))
+= t1 = min((α - d)/c - T*floor((α - d)/(2*π)), (π - α - d)/c - T*floor((π - α - d)/(2*π)))
+= t2 = max((α - d)/c - T*floor((α - d)/(2*π)), (π - α - d)/c - T*floor((π - α - d)/(2*π)))
+> a=8 b=3 c=0.5 d=0.4 t=2 k=9 => y=10.956 M=11 m=5 T=4π tM=2.3416 t1=4.8035 t2=12.446
+> a=12 b=-4.5 c=30° d=20° k=10 t=0 => y=10.461 M=16.5 m=7.5 T=12 tM=8.3333 t1=0.21293 t2=4.4537
+> M=14 m=6 T=12 t=4 => a=10 b=4 c=π/6 y=13.464
+> a=8 b=3 c=0.5 k=12 => none
+
+{Model: a + b cos(ct + d)}
+~ modelling height depth temperature hours of daylight tide wave wheel graph amplitude period maximum minimum first time R cos
+a : mean, number:
+b : × cos, number: ; amplitude, or - amplitude
+c : × t, rad, + ; inside cos: 30 for cos(30t)°
+d : + d, rad, 0, * ; -α for cos(ct - α)
+t : time, number:, * ; any time
+y : value, number: ; at time t
+M : maximum, number:
+m : minimum, number:
+T : period, number:, +
+tM : 1st max at, number:, + ; first time it is greatest
+k : reaches, number: ; a value: when is it reached?
+α : principal, rad ; cos⁻¹((k - a)/b)
+t1 : 1st time, number:, + ; it reaches k first
+t2 : 2nd time, number:, + ; then again; + T for the next
+! It never has that value
+= y = a + b*cos(c*t + d)
+= T = 2*π/c
+= M = a + abs(b)
+= m = a - abs(b)
+= a = (M + m)/2
+= k = a + b*cos(α)
+= tM = (if(b, 0, π) - d)/c - T*floor((if(b, 0, π) - d)/(2*π))
+= t1 = min((α - d)/c - T*floor((α - d)/(2*π)), (-α - d)/c - T*floor((-α - d)/(2*π)))
+= t2 = max((α - d)/c - T*floor((α - d)/(2*π)), (-α - d)/c - T*floor((-α - d)/(2*π)))
+> a=5 b=2 c=0.5 d=0.4 t=3 k=6 => y=4.3534 M=7 m=3 T=4π tM=11.766 t1=1.2944 t2=9.672
+> a=6 b=2.5 c=0.5 d=-1.1 t=5 k=7 => y=6.4249 M=8.5 m=3.5 T=4π tM=2.2 t1=4.5186 t2=12.448
+> a=11 b=-10 c=80° k=15 => M=21 m=1 T=4.5 tM=2.25 t1=1.4197 t2=3.0803
+> M=9 m=3 T=12.5 t=2 => a=6 b=3 y=7.6075
+
+{Model: a cos ct + b sin ct}
+~ modelling R cos(ct - α) harmonic form first time maximum minimum height temperature period
+a : × cos ct, number:
+b : × sin ct, number:
+c : × t, rad, + ; 30 for cos(30t)°
+p : constant, number:, 0 ; added on
+R : amplitude, number:, + ; p + R cos(ct - α)
+α : angle, rad ; p + R cos(ct - α)
+M : maximum, number:
+m : minimum, number:
+T : period, number:, +
+tM : 1st max at, number:, +
+tm : 1st min at, number:, +
+t : time, number:, * ; any time
+y : value, number: ; at time t
+= R^2 = a^2 + b^2
+= α = atan2(b, a)
+= a = R*cos(α)
+= b = R*sin(α)
+= T = 2*π/c
+= M = p + R
+= m = p - R
+= R = (M - m)/2
+= tM = (α + if(α, 0, 2*π))/c
+= tm = tM + if(tM - T/2, -T/2, T/2)
+= y = p + a*cos(c*t) + b*sin(c*t)
+> a=3 b=4 c=0.4 p=9 t=1 => R=5 α=0.9273 M=14 m=4 T=5π tM=2.3182 tm=10.172 y=13.321
+> a=-5 b=12 c=15° p=20 => R=13 M=33 m=7 T=24 tM=7.508 tm=19.508
+> M=16 m=6 a=3 => p=11 R=5 b=4
+
+{Tides: high and low water}
+~ modelling harbour depth of water boat ship enter leave cos hours above daylight sunrise temperature
+H : highest, number: ; the greatest value
+L : lowest, number: ; the least value
+M : mean, number: ; halfway between them
+A : amplitude, number:, +
+T : period, number:, + ; one high to the next, hours
+t0 : high at, number: ; time when it is highest
+tl : low at, number: ; the next time it is lowest
+t : time, number: ; any time
+h : height, number: ; at time t
+k : needed, number: ; a value: when is it reached?
+t1 : falls to, number: ; the time it falls to k
+t2 : rises to, number: ; the time it is back at k
+W : above for, number:, + ; time above k in each period
+! It never has that value
+= h = M + A*cos(2*π*(t - t0)/T)
+= M = (H + L)/2
+= A = (H - L)/2
+= H = M + A
+= L = M - A
+= tl = t0 + T/2
+= t1 = t0 + T/(2*π)*acos((k - M)/A)
+= t1 + t2 = 2*t0 + T
+= W = T + t1 - t2
+= W = 2*(t1 - t0)
+> H=10 L=4 T=12.4 t0=2 t=5 k=6 => M=7 A=3 tl=8.2 h=7.1519 t1=5.7707 t2=10.629 W=7.5414
+> M=8 A=2.5 t0=1 tl=7 k=8 => T=12 H=10.5 L=5.5 t1=4 t2=10 W=6
+
+{Big wheel}
+~ ferris wheel modelling height above ground passenger capsule starts at the bottom cos rotation time above
+r : radius, number:, +
+c : centre, number:, + ; height of the centre
+B : bottom, number: ; lowest height
+H : top, number: ; greatest height
+T : one turn, number:, + ; time for one turn
+t : time, number:, + ; since being at the bottom
+h : height, number: ; at time t
+k : reaches, number: ; a height: when reached?
+t1 : on way up, number:, + ; first time at that height
+t2 : way down, number:, + ; second time at that height
+W : above for, number:, + ; time above k in each turn
+! It never gets there
+= h = c - r*cos(2*π*t/T)
+= B = c - r
+= H = c + r
+= r = (H - B)/2
+= c = (H + B)/2
+= t1 = T/(2*π)*acos((c - k)/r)
+= t2 = T - t1
+= W = t2 - t1
+= W = T - 2*t1
+> r=65 c=70 T=30 t=4 k=100 => B=5 H=135 h=26.507 t1=9.7905 t2=20.209 W=10.419
+> H=42 B=2 T=4 h=32 => r=20 c=22 t=4/3
+> r=10 c=12 k=17 W=5 => T=15 t1=5 t2=10
+
+{arcsin x and arccos x}
+~ inverse trig sin⁻¹ cos⁻¹ principal value cos(arcsin x) sum is π/2
+x : value, number: ; from -1 to 1
+S : arcsin x, rad ; from -π/2 to π/2
+C : arccos x, rad, + ; from 0 to π
+c : cos arcsin, number:, + ; cos(arcsin x)
+s : sin arccos, number:, + ; sin(arccos x)
+t : tan arcsin, number: ; tan(arcsin x)
+! x must be from -1 to 1
+= S = asin(x)
+= C = acos(x)
+= S + C = π/2
+= c = sqrt(1 - x^2)
+= s = c
+= t = tan(S)
+> x=1/2 => S=π/6 C=π/3 c=√3/2 s=√3/2 t=√3/3
+> S=-π/4 => x=-√2/2 C=3π/4
+> x=2 => none
+
+{arctan x + arctan y}
+~ inverse trig tan⁻¹ sum difference compound angle
+x : value, number:
+y : other value, number:
+A : arctan x, rad
+B : arctan y, rad
+P : sum, rad ; arctan x + arctan y
+M : difference, rad ; arctan x - arctan y
+p : tan of sum, number: ; (x + y)/(1 - xy)
+m : tan of dif., number: ; (x - y)/(1 + xy)
+= A = atan(x)
+= B = atan(y)
+= P = A + B
+= M = A - B
+= p = (x + y)/(1 - x*y)
+= m = (x - y)/(1 + x*y)
+> x=1/2 y=1/3 => P=π/4 p=1 m=1/7 M=0.1419
+> P=π/4 x=2/3 => y=1/5

@@ -1,0 +1,488 @@
+# Statistics: data, averages, spread, coding, histograms, regression, sampling.
+decimals
+
+[Data and averages]
+
+{Mean, s.d. from Σx, Σx²}
+~ variance standard deviation summary statistics sums sigma x squared Sxx sample average
+n : values, number:, +, #
+Σx : sum of x, number:
+Σx² : sum of x², number:, + ; each squared, then added
+m : mean, number:
+v : variance, number:, + ; dividing by n
+σ : s.d., number:, + ; dividing by n
+Sxx : Σ(x-m)², number:, +
+s : sample s.d., number:, + ; dividing by n - 1
+= m = Σx/n
+= v = Σx²/n - m^2
+= σ = sqrt(v)
+= Sxx = Σx² - n*m^2
+= v = Sxx/n
+= s^2*(n - 1) = Sxx
+> n=20 Σx=316 Σx²=5128 => m=15.8 v=6.76 σ=2.6 Sxx=135.2 s=2.66754
+> n=12 m=7.5 σ=2 => Σx=90 Σx²=723 Sxx=48
+> n=10 Σx=50 Σx²=200 => none
+
+{Mean, s.d. of a list}
+~ average standard deviation variance data set up to 8 values sample small raw
+x1 : 1st value, number:, ?
+x2 : 2nd value, number:, ?
+x3 : 3rd value, number:, ?
+x4 : 4th value, number:, ?
+x5 : 5th value, number:, ?
+x6 : 6th value, number:, ?
+x7 : 7th value, number:, ?
+x8 : 8th value, number:, ? ; leave out those not needed
+n : values, number:, +, #
+Σx : total, number:
+Σx² : sum of x², number:, +
+m : mean, number:
+σ : s.d., number:, + ; dividing by n
+s : sample s.d., number:, + ; dividing by n - 1
+= m = Σx/n
+= Σx = sum(x1, x2, x3, x4, x5, x6, x7, x8)
+= Σx² = sum(x1^2, x2^2, x3^2, x4^2, x5^2, x6^2, x7^2, x8^2)
+= n = count(x1, x2, x3, x4, x5, x6, x7, x8)
+= σ = sqrt(Σx²/n - m^2)
+= s^2*(n - 1) = Σx² - n*m^2
+> x1=12 x2=15 x3=9 x4=20 x5=14 x6=11 => n=6 Σx=81 m=13.5 σ=3.5 s=3.83406
+> x1=4 x2=7 x3=8 x4=11 x5=10 => n=5 m=8 σ=2.44949 s=2.73861
+
+{Missing value from a mean}
+~ list average find the unknown number total given
+x1 : 1st value, number:, ?
+x2 : 2nd value, number:, ?
+x3 : 3rd value, number:, ?
+x4 : 4th value, number:, ?
+x5 : 5th value, number:, ?
+x6 : 6th value, number:, ?
+x7 : 7th value, number:, ? ; leave out the missing one
+n : values, number:, +, # ; with the missing one
+Σx : total, number:
+m : mean, number:
+= Σx = n*m
+= Σx = sum(x1, x2, x3, x4, x5, x6, x7)
+= n = count(x1, x2, x3, x4, x5, x6, x7)
+> x1=4 x2=7 x3=8 x4=11 n=5 m=8 => x5=10 Σx=40
+> x1=2.5 x2=3.1 x3=1.9 x4=2.8 => n=4 Σx=10.3 m=2.575
+
+{Mean, s.d.: frequencies}
+~ frequency table discrete average standard deviation variance Σfx missing frequency
+x1 : 1st value, number:
+f1 : 1st freq., number:, +
+x2 : 2nd value, number:
+f2 : 2nd freq., number:, +
+x3 : 3rd value, number:
+f3 : 3rd freq., number:, +
+x4 : 4th value, number:, 0
+f4 : 4th freq., number:, 0, + ; to find it, clear the 0
+x5 : 5th value, number:, 0
+f5 : 5th freq., number:, 0, +
+n : total freq., number:, +
+Σfx : total, number: ; sum of f × x
+m : mean, number:
+σ : s.d., number:, +
+= m = Σfx/n
+= n = f1 + f2 + f3 + f4 + f5
+= Σfx = f1*x1 + f2*x2 + f3*x3 + f4*x4 + f5*x5
+= m*(f1 + f2 + f3 + f4 + f5) = f1*x1 + f2*x2 + f3*x3 + f4*x4 + f5*x5
+= σ = sqrt((f1*x1^2 + f2*x2^2 + f3*x3^2 + f4*x4^2 + f5*x5^2)/n - m^2)
+> x1=0 f1=4 x2=1 f2=9 x3=2 f3=12 x4=3 f4=8 x5=4 f5=3 => n=36 Σfx=69 m=1.91667 σ=1.11492
+> x1=1 f1=5 x2=2 f2=7 x3=3 x4=4 f4=2 m=2.25 => f3=6 n=20
+
+{Mean, s.d.: grouped data}
+~ grouped frequency table midpoints class boundaries estimate average standard deviation variance
+b0 : lowest, number: ; start of the 1st class
+b1 : boundary, number: ; between classes 1 and 2
+f1 : 1st freq., number:, +
+b2 : boundary, number: ; end of class 2
+f2 : 2nd freq., number:, +
+b3 : boundary, number: ; end of class 3
+f3 : 3rd freq., number:, +
+b4 : boundary, number:, 0 ; end of class 4
+f4 : 4th freq., number:, 0, +
+b5 : boundary, number:, 0 ; end of class 5
+f5 : 5th freq., number:, 0, +
+n : total freq., number:, +
+m : est. mean, number: ; using midpoints
+σ : est. s.d., number:, + ; using midpoints
+= m = (f1*(b0 + b1)/2 + f2*(b1 + b2)/2 + f3*(b2 + b3)/2 + f4*(b3 + b4)/2 + f5*(b4 + b5)/2)/n
+= n = f1 + f2 + f3 + f4 + f5
+= σ = sqrt((f1*(b0 + b1)^2 + f2*(b1 + b2)^2 + f3*(b2 + b3)^2 + f4*(b3 + b4)^2 + f5*(b4 + b5)^2)/(4*n) - m^2)
+> b0=0 b1=10 f1=6 b2=20 f2=14 b3=30 f3=20 b4=50 f4=8 b5=80 f5=2 => n=50 m=23.8 σ=13.2121
+> b0=0 b1=5 f1=8 b2=10 f2=12 b3=20 n=30 => f3=10 m=8.66667
+
+{Combined mean and s.d.}
+~ combining two groups sets data sets merged pooled overall average standard deviation variance boys girls
+n1 : group 1, number:, +, # ; how many in group 1
+m1 : its mean, number:
+s1 : its s.d., number:, +
+n2 : group 2, number:, +, # ; how many in group 2
+m2 : its mean, number:
+s2 : its s.d., number:, +
+n : all, number:, +, #
+m : mean of all, number:
+s : s.d. of all, number:, +
+= n*m = n1*m1 + n2*m2
+= n = n1 + n2
+= (n1 + n2)*m = n1*m1 + n2*m2
+= n*(s^2 + m^2) = n1*(s1^2 + m1^2) + n2*(s2^2 + m2^2)
+> n1=12 m1=30 s1=4 n2=18 m2=35 s2=5 => n=30 m=33 s=5.2345
+> n1=20 m1=62 n=50 m=68 => n2=30 m2=72
+> n1=12 m1=30 m2=35 m=33 => n2=18
+
+{Two unknown data values}
+~ find a and b missing numbers mean variance simultaneous given
+n : values, number:, +, # ; altogether, with a and b
+S : known sum, number: ; adding the known values
+T : known Σx², number:, + ; adding their squares
+m : mean, number: ; of all n
+v : variance, number:, + ; of all n
+σ : s.d., number:, +
+a : unknown 1, number:
+b : unknown 2, number:
+! No such values: check them
+= a + b = n*m - S
+= a^2 + b^2 = n*(v + m^2) - T
+= σ = sqrt(v)
+> n=5 S=17 T=101 m=6 v=6 => a=3 b=10
+> n=5 S=17 T=101 a=3 b=10 => m=6 v=6
+
+{Add a value}
+~ extra new data value joins include mean variance standard deviation changes
+n : values, number:, +, # ; before
+m : old mean, number:
+σ : old s.d., number:, +
+x : new value, number:
+n2 : new number, number:, +, #
+m2 : new mean, number:
+σ2 : new s.d., number:, +
+= m2 = (n*m + x)/n2
+= n2 = n + 1
+= (n + 1)*m2 = n*m + x
+= n2*(σ2^2 + m2^2) = n*(σ^2 + m^2) + x^2
+> n=9 m=20 σ=3 x=30 => n2=10 m2=21 σ2=4.13521
+> n=24 m=61 m2=61.4 => x=71 n2=25
+
+{Remove a value}
+~ take away leaves outlier removed deleted data mean variance standard deviation changes
+n : values, number:, +, # ; before
+m : old mean, number:
+σ : old s.d., number:, +
+x : taken out, number:
+n2 : new number, number:, +, #
+m2 : new mean, number:
+σ2 : new s.d., number:, +
+= m2 = (n*m - x)/n2
+= n2 = n - 1
+= (n - 1)*m2 = n*m - x
+= n2*(σ2^2 + m2^2) = n*(σ^2 + m^2) - x^2
+> n=10 m=21 σ=4.13521 x=30 => n2=9 m2=20 σ2=3
+> n=30 m=48 m2=47 => x=77 n2=29
+
+{Correct a wrong value}
+~ mistake recorded incorrectly error misread should have been mean variance standard deviation
+n : values, number:, +, #
+m : wrong mean, number: ; with the mistake in it
+σ : wrong s.d., number:, +
+w : wrong value, number:
+x : right value, number:
+m2 : right mean, number:
+σ2 : right s.d., number:, +
+= m2 = m + (x - w)/n
+= σ2^2 + m2^2 = σ^2 + m^2 + (x^2 - w^2)/n
+> n=15 m=14.2 σ=5 w=32 x=23 => m2=13.6 σ2=2.94618
+> n=20 m=35 w=53 m2=34.1 => x=35
+
+{Coding y = (x - a)/b}
+~ coded data linear transformation mean standard deviation variance change of units
+a : subtracted, number:, 0
+b : divided by, number:, 1
+mx : mean of x, number:
+my : mean of y, number:
+sx : s.d. of x, number:, +
+sy : s.d. of y, number:, +
+vx : variance x, number:, +
+vy : variance y, number:, +
+= my = (mx - a)/b
+= sy = sx/abs(b)
+= vx = sx^2
+= vy = sy^2
+> a=100 b=5 my=3.2 sy=1.4 => mx=116 sx=7 vx=49 vy=1.96
+> mx=52 sx=8 a=40 b=4 => my=3 sy=2
+
+{Coding with Σ(x - a)}
+~ coded sums Σ(x-a)² Σy Σy² mean standard deviation variance summary statistics
+n : values, number:, +, #
+Σy : Σ(x - a), number: ; or Σy, y = (x - a)/b
+Σy² : Σ(x - a)², number:, + ; or Σy²
+a : subtracted, number:
+b : divided by, number:, 1, +
+my : coded mean, number:
+sy : coded s.d., number:, +
+m : mean of x, number:
+σ : s.d. of x, number:, +
+v : variance x, number:, +
+Σx : sum of x, number:
+= m = a + b*Σy/n
+= my = Σy/n
+= m = a + b*my
+= sy = sqrt(Σy²/n - my^2)
+= σ = b*sy
+= v = σ^2
+= Σx = n*m
+> n=20 Σy=48 Σy²=620 a=50 => my=2.4 m=52.4 sy=5.02394 σ=5.02394 v=25.24 Σx=1048
+> n=10 a=100 m=97 σ=4 => Σy=-30 Σy²=250
+
+{Linear interpolation}
+~ median quartile percentile estimate grouped data cumulative frequency interquartile range decile Q1 Q2 Q3
+L : class from, number: ; lower class boundary
+U : class to, number: ; upper class boundary
+F : cum. before, number:, + ; total frequency before it
+f : class freq., number:, + ; frequency in this class
+n : total, number:, + ; total frequency
+p : percentile, %, 50, + ; 25 for Q1, 50 for median
+r : position, number:, + ; counted from the bottom
+Q : value, number: ; median, quartile, ...
+A : above it, number:, + ; how many are bigger
+= Q = L + (r - F)/f*(U - L)
+= r = p*n
+= A = n - r
+> L=20 U=30 F=18 f=15 n=60 => r=30 Q=28 A=30
+> L=40 U=60 F=52 f=16 n=80 p=75 => r=60 Q=50
+> L=20 U=30 F=18 f=15 n=60 Q=24 => r=24 p=40 A=36
+
+{Outliers: IQR rule}
+~ box plot interquartile range 1.5 times quartiles limits fences boxplot
+Q1 : lower qu., number:
+Q3 : upper qu., number:
+k : multiple, number:, 1.5, + ; of the IQR
+IQR : Q3 - Q1, number:, +
+L : low limit, number: ; below this is an outlier
+H : high limit, number: ; above this is an outlier
+= IQR = Q3 - Q1
+= L = Q1 - k*IQR
+= H = Q3 + k*IQR
+= L = Q1 - k*(Q3 - Q1)
+= H = Q3 + k*(Q3 - Q1)
+> Q1=24 Q3=36 => IQR=12 L=6 H=54
+> L=1 H=41 => Q1=16 Q3=26 IQR=10
+
+{Outliers: s.d. rule}
+~ mean plus minus 2 standard deviations limits sigma
+m : mean, number:
+σ : s.d., number:, +
+k : multiple, number:, 2, + ; of the s.d.
+L : low limit, number: ; below this is an outlier
+H : high limit, number: ; above this is an outlier
+x : a value, number:
+z : its s.d.s, number: ; how many s.d. from the mean
+= L = m - k*σ
+= H = m + k*σ
+= x = m + z*σ
+> m=54 σ=6.5 x=69 => L=41 H=67 z=2.30769
+> L=12 H=36 => m=24 σ=6
+
+{Frequency density}
+~ histogram class width area bar height frequency
+f : frequency, number:, +
+L : class from, number: ; lower class boundary
+U : class to, number: ; upper class boundary
+w : class width, number:, +
+k : scale, number:, 1, + ; frequency = k × area
+d : freq. dens., number:, + ; height of the bar
+= f = k*w*d
+= w = U - L
+> f=24 L=10 U=25 => w=15 d=1.6
+> d=3.5 L=40 U=48 => f=28
+> f=36 L=0 U=10 d=1.8 => k=2
+
+{Histogram bars in cm}
+~ drawn width height of bar on paper area proportional frequency class
+w1 : class 1, number:, + ; width of class 1
+f1 : its freq., number:, +
+b1 : bar width, cm, +
+h1 : bar height, cm, +
+w2 : class 2, number:, + ; width of class 2
+f2 : its freq., number:, +
+b2 : bar width, cm, +
+h2 : bar height, cm, +
+= b2/w2 = b1/w1
+= h2*b2/f2 = h1*b1/f1
+= h2*w2/f2 = h1*w1/f1
+> w1=5 f1=20 b1=2.5 h1=8 w2=15 f2=18 => b2=7.5 h2=2.4
+> w1=10 f1=30 b1=2 h1=6 b2=3 h2=5 => w2=15 f2=37.5
+
+{Part of a histogram bar}
+~ estimate number between values in a class proportion linear interpolation area
+L : class from, number:
+U : class to, number:
+f : class freq., number:, +
+a : from, number: ; inside the class
+b : to, number: ; inside the class
+N : number, number:, + ; estimated between a and b
+d : freq. dens., number:, +
+= N = f*(b - a)/(U - L)
+= d = f/(U - L)
+= N = d*(b - a)
+> L=20 U=40 f=36 a=25 b=40 => N=27 d=1.8
+> L=0 U=50 f=80 a=0 N=24 => b=15
+
+{Skewness: mean and median}
+~ pearson coefficient positive negative skew 3(mean - median)/s.d.
+m : mean, number:
+M : median, number:
+σ : s.d., number:, +
+k : multiplier, number:, 3
+S : skewness, number: ; above 0: positive skew
+= S = k*(m - M)/σ
+> m=52.4 M=49 σ=8.5 => S=1.2
+> S=-0.6 M=70 σ=10 => m=68
+
+{Skewness: quartiles}
+~ positive negative symmetrical skew Q3 - Q2 box plot bowley
+Q1 : lower qu., number:
+Q2 : median, number:
+Q3 : upper qu., number:
+l : Q2 - Q1, number:, +
+u : Q3 - Q2, number:, + ; more than l: positive skew
+S : skewness, number: ; above 0: positive skew
+= l = Q2 - Q1
+= u = Q3 - Q2
+= S = (u - l)/(u + l)
+= S = (Q1 - 2*Q2 + Q3)/(Q3 - Q1)
+> Q1=12 Q2=15 Q3=24 => l=3 u=9 S=0.5
+> Q1=30 Q3=50 S=-0.2 => Q2=42
+
+{Regression, PMCC from sums}
+~ line of best fit least squares y on x correlation coefficient Sxx Syy Sxy gradient intercept Σxy
+n : pairs, number:, +, #
+Σx : sum of x, number:
+Σy : sum of y, number:
+Σx² : sum of x², number:, +
+Σy² : sum of y², number:, +
+Σxy : sum of xy, number:
+mx : mean of x, number:
+my : mean of y, number:
+Sxx : , number:, + ; Σx² - (Σx)²/n
+Syy : , number:, + ; Σy² - (Σy)²/n
+Sxy : , number: ; Σxy - ΣxΣy/n
+b : gradient, number: ; of y = a + bx
+a : intercept, number: ; of y = a + bx
+r : PMCC, number: ; correlation coefficient
+= b = Sxy/Sxx
+= a = my - b*mx
+= r = Sxy/sqrt(Sxx*Syy)
+= Sxx = Σx² - n*mx^2
+= Syy = Σy² - n*my^2
+= Sxy = Σxy - n*mx*my
+= mx = Σx/n
+= my = Σy/n
+> n=6 Σx=36 Σy=150 Σx²=258 Σy²=4142 Σxy=1027 => mx=6 my=25 b=3.02381 a=6.85714 r=0.989774 Sxx=42 Sxy=127
+> n=8 mx=12 my=30 Sxx=200 Σxy=2520 Syy=60 => Σx=96 Sxy=-360 b=-1.8 a=51.6
+> n=10 Sxx=250 Sxy=120 Syy=90 mx=4 my=11 => b=0.48 a=9.08 r=0.8
+
+{Regression: Sxx, Syy, Sxy}
+~ line of best fit least squares y on x correlation coefficient PMCC gradient intercept estimate prediction
+Sxx : , number:, +
+Syy : , number:, +
+Sxy : , number:
+mx : mean of x, number:
+my : mean of y, number:
+b : gradient, number: ; of y = a + bx
+a : intercept, number: ; of y = a + bx
+r : PMCC, number: ; correlation coefficient
+x : new x, number: ; to estimate y at
+y : estimate, number: ; of y there
+= b = Sxy/Sxx
+= a = my - b*mx
+= r = Sxy/sqrt(Sxx*Syy)
+= y = a + b*x
+= y = my + b*(x - mx)
+> Sxx=250 Syy=90 Sxy=120 mx=4 my=11 x=6 => b=0.48 a=9.08 r=0.8 y=11.96
+> Sxx=64 Syy=100 r=-0.95 mx=20 my=33 => Sxy=-76 b=-1.1875 a=56.75
+
+{Regression line: estimate}
+~ predict y = a + bx residual interpolation extrapolation gradient intercept mean point
+a : intercept, number:
+b : gradient, number:
+x : x, number:
+y : predicted, number: ; from the line
+Y : observed, number: ; the actual y
+e : residual, number: ; observed - predicted
+mx : mean of x, number:
+my : mean of y, number: ; the line goes through it
+= y = a + b*x
+= e = Y - y
+= my = a + b*mx
+> a=9.08 b=0.48 x=6 Y=12.5 mx=4 => y=11.96 e=0.54 my=11
+> b=1.6 mx=20 my=47 y=55 => a=15 x=25
+
+{Regression with coding}
+~ coded regression line y on x change variables t p uncoded equation
+p : off x, number:, 0 ; X = (x - p)/q
+q : divides x, number:, 1
+r : off y, number:, 0 ; Y = (y - r)/s
+s : divides y, number:, 1
+A : coded int., number: ; Y = A + BX
+B : coded grad., number:
+b : gradient, number: ; of y = a + bx
+a : intercept, number: ; of y = a + bx
+= b = B*s/q
+= a = r + s*A - b*p
+> p=20 q=5 r=100 s=1 A=3.5 B=2.4 => b=0.48 a=93.9
+> a=12 b=0.3 q=10 p=50 => B=3 A=27
+
+{Regression: y = ax^n}
+~ log log graph power law model linear form gradient intercept logs reduction non-linear data
+B : log base, number:, 10, + ; write e for ln
+c : intercept, number: ; of log y against log x
+n : gradient, number: ; the same as the power
+a : multiplier, number:, +
+x : x, number:, +
+y : y, number:, +
+= a = B^c
+= y = a*x^n
+> c=0.6 n=1.5 x=4 => a=3.98107 y=31.8486
+> a=5 n=-0.4 y=2 => c=0.69897 x=9.88212
+
+{Regression: y = kb^x}
+~ log y against x graph exponential growth decay model linear form gradient intercept logs non-linear data
+B : log base, number:, 10, + ; write e for ln
+c : intercept, number: ; of log y against x
+m : gradient, number: ; of log y against x
+k : multiplier, number:, +
+b : base, number:, + ; growth factor
+x : x, number:
+y : y, number:, +
+= k = B^c
+= b = B^m
+= y = k*b^x
+> c=2.4 m=-0.05 x=12 => k=251.189 b=0.891251 y=63.0957
+> k=30 b=1.2 y=100 => c=1.47712 m=0.0791812 x=6.60357
+
+{Stratified sample}
+~ sampling strata proportional population quota
+N : population, number:, +
+n : sample, number:, + ; whole sample size
+S : stratum, number:, + ; how many are in the group
+s : from it, number:, + ; round to a whole number
+f : fraction, number:, + ; sampling fraction
+= s = n*S/N
+= f = n/N
+= s = f*S
+> N=750 n=50 S=240 => s=16 f=1/15
+> N=1200 S=210 s=14 => n=80
+
+{Systematic sample}
+~ sampling every kth interval random start sampling frame
+N : population, number:, +
+n : sample, number:, +, #
+k : interval, number:, + ; take every kth; round down
+a : start, number:, + ; random, from 1 to k
+i : which one, number:, +, # ; 1st, 2nd... chosen
+x : its number, number:, + ; in the numbered list
+= k = N/n
+= x = a + (i - 1)*k
+> N=600 n=40 a=7 i=5 => k=15 x=67
+> k=12 n=25 a=3 x=99 => N=300 i=9

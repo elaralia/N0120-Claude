@@ -1,0 +1,426 @@
+# Matrices: column vectors, the matrix on the left. Rows are read across.
+[FM: Matrices]
+
+{Multiply 2 × 2 matrices}
+~ product AB matrix multiplication successive transformations combined second first BA
+a : 1st a11, number: ; first matrix: (a b; c d)
+b : 1st a12, number:
+c : 1st a21, number:
+d : 1st a22, number:
+e : 2nd a11, number: ; second matrix: (e f; g h)
+f : 2nd a12, number:
+g : 2nd a21, number:
+h : 2nd a22, number:
+p : product 11, number: ; product: (p q; r s)
+q : product 12, number:
+r : product 21, number:
+s : product 22, number:
+= p = a*e + b*g
+= q = a*f + b*h
+= r = c*e + d*g
+= s = c*f + d*h
+= e = (d*p - b*r)/(a*d - b*c)
+= f = (d*q - b*s)/(a*d - b*c)
+= g = (a*r - c*p)/(a*d - b*c)
+= h = (a*s - c*q)/(a*d - b*c)
+= a = (p*h - q*g)/(e*h - f*g)
+= b = (q*e - p*f)/(e*h - f*g)
+= c = (r*h - s*g)/(e*h - f*g)
+= d = (s*e - r*f)/(e*h - f*g)
+> a=2 b=1 c=3 d=4 e=1 f=5 g=-2 h=3 => p=0 q=13 r=-5 s=27
+> a=2 b=1 c=5 d=3 p=4 q=1 r=11 s=2 => e=1 f=1 g=2 h=-1
+> a=3 b=-1 d=2 e=1 f=0 g=4 h=5 r=6 => c=-2 p=-1 q=-5 s=10
+
+{Inverse of 2 × 2, det}
+~ det inverse matrix M^-1 singular non-singular find k
+a : top left, number: ; the matrix (a b; c d)
+b : top right, number:
+c : bottom left, number:
+d : bot. right, number:
+D : determinant, number: ; 0: singular, no inverse
+p : inverse 11, number: ; the inverse (p q; r s)
+q : inverse 12, number:
+r : inverse 21, number:
+s : inverse 22, number:
+= D = a*d - b*c
+= p = d/D
+= q = -b/D
+= r = -c/D
+= s = a/D
+= 1/D = p*s - q*r
+> a=4 b=3 c=2 d=5 => D=14 p=5/14 q=-3/14 r=-1/7 s=2/7
+> a=3 b=-2 c=6 D=0 => d=-4
+> p=1 q=2 r=-3 s=-4 => D=1/2 a=-2 b=-1 c=3/2 d=1/2
+
+{Singular matrix: find k}
+~ determinant zero no inverse unknown constant values of k a p quadratic 2 × 2 non-singular
+k : unknown, number: ; there may be two values
+a : top left, number:, 0 ; top left = a + a' k
+a' : of k, number:, 0
+b : top right, number:, 0 ; top right = b + b' k
+b' : of k, number:, 0
+c : bottom left, number:, 0 ; bottom left = c + c' k
+c' : of k, number:, 0
+d : bot. right, number:, 0 ; bottom right = d + d' k
+d' : of k, number:, 0
+D : determinant, number:, 0 ; 0 when singular
+= D = (a + a'*k)*(d + d'*k) - (b + b'*k)*(c + c'*k)
+> a'=1 b=3 c=2 d=-1 d'=1 => k=3
+> a'=1 b=3 c=2 d=-1 d'=1 => k=-2
+> a=2 a'=1 b=4 c=1 d'=1 D=20 => k=4
+
+{Determinant of 3 × 3}
+~ det singular minors cofactors expand find k volume scale factor scalar triple product
+a : row 1 1st, number: ; rows: a b c, d e f, g h i
+b : row 1 2nd, number:
+c : row 1 3rd, number:
+d : row 2 1st, number:
+e : row 2 2nd, number:
+f : row 2 3rd, number:
+g : row 3 1st, number:
+h : row 3 2nd, number:
+i : row 3 3rd, number:
+A : minor of a, number: ; ei - fh
+B : minor of b, number: ; di - fg
+C : minor of c, number: ; dh - eg
+D : determinant, number: ; 0: singular, no inverse
+= D = a*A - b*B + c*C
+= A = e*i - f*h
+= B = d*i - f*g
+= C = d*h - e*g
+> a=2 b=1 c=3 d=4 e=5 f=1 g=1 h=2 i=6 => D=42 A=28 B=23 C=3
+> b=2 c=-1 d=3 e=0 f=4 g=1 h=5 i=2 D=0 => a=-0.95
+
+{Determinant rules}
+~ det(AB) det(kA) det of inverse power product transpose scale factor
+A : det of A, number:
+B : det of B, number:
+n : order, number:, +, #, 2 ; 2 for 2 × 2, 3 for 3 × 3
+k : multiplier, number:
+P : det of AB, number: ; also of BA
+K : det of kA, number:
+J : det of A⁻¹, number: ; inverse of A
+S : det of A², number:, +
+= P = A*B
+= K = k^n*A
+= J = 1/A
+= S = A^2
+> A=3 B=4 k=2 n=3 => P=12 K=24 J=1/3 S=9
+> P=-10 A=5 K=45 => B=-2 k=3 J=1/5
+
+{Solve 2 linear equations}
+~ simultaneous equations matrix inverse method unique solution ax + by = e intersection of lines
+a : 1st of x, number: ; ax + by = e
+b : 1st of y, number:
+e : 1st right, number:
+c : 2nd of x, number: ; cx + dy = f
+d : 2nd of y, number:
+f : 2nd right, number:
+D : determinant, number: ; 0: no unique solution
+x : x, number:
+y : y, number:
+= D = a*d - b*c
+= x = (d*e - b*f)/D
+= y = (a*f - c*e)/D
+= a*x + b*y = e
+= c*x + d*y = f
+> a=3 b=2 e=16 c=5 d=-1 f=5 => D=-13 x=2 y=5
+> a=2 b=7 e=4 c=4 d=-3 f=25 => x=5.5 y=-1
+> a=1 b=3 c=2 d=-1 x=4 y=-2 => e=-2 f=10
+
+{3 planes: not one point}
+~ three equations three unknowns consistent inconsistent sheaf prism unique solution find a and b singular simultaneous
+a : 1st of x, number: ; 1st: ax + by + cz = p
+b : 1st of y, number:
+c : 1st of z, number:
+p : 1st right, number:
+d : 2nd of x, number: ; 2nd: dx + ey + fz = q
+e : 2nd of y, number:
+f : 2nd of z, number:
+q : 2nd right, number:
+g : 3rd of x, number: ; 3rd: gx + hy + iz = r
+h : 3rd of y, number:
+i : 3rd of z, number:
+r : 3rd right, number:
+D : determinant, number:, 0 ; not 0: they meet in 1 point
+N : consistent, number:, 0 ; 0 too: sheaf, else prism
+= D = a*(e*i - f*h) - b*(d*i - f*g) + c*(d*h - e*g)
+= N = p*(e*i - f*h) - b*(q*i - f*r) + c*(q*h - e*r)
+> a=1 b=2 c=3 p=4 d=2 e=1 f=1 q=3 g=1 h=5 i=2 r=6 => D=18 N=15
+> a=1 b=1 c=1 p=2 d=2 e=-1 f=3 q=5 g=4 h=1 => i=5 r=9
+> a=1 b=1 c=1 p=2 d=2 e=-1 f=3 q=5 g=4 h=1 r=7 => i=5 N=-8
+
+{Transform a point}
+~ image of a point under matrix position vector inverse find original
+a : top left, number: ; the matrix (a b; c d)
+b : top right, number:
+c : bottom left, number:
+d : bot. right, number:
+x : point x, number:
+y : point y, number:
+X : image x, number:
+Y : image y, number:
+= X = a*x + b*y
+= Y = c*x + d*y
+= x = (d*X - b*Y)/(a*d - b*c)
+= y = (a*Y - c*X)/(a*d - b*c)
+> a=2 b=1 c=-1 d=3 x=4 y=5 => X=13 Y=11
+> a=2 b=1 c=5 d=3 X=7 Y=18 => x=3 y=1
+> a=0 b=-1 c=1 d=0 X=-3 Y=0 => x=0 y=3
+> a=3 c=1 x=2 y=1 X=4 Y=6 => b=-2 d=4
+
+{Matrix from two images}
+~ find the matrix images of two points unit vectors transformation maps to (1,0) (0,1)
+x : 1st point x, number:, 1 ; (1, 0) gives 1st column
+y : 1st point y, number:, 0
+p : its image x, number:
+q : its image y, number:
+s : 2nd point x, number:, 0 ; (0, 1) gives 2nd column
+t : 2nd point y, number:, 1
+u : its image x, number:
+v : its image y, number:
+a : matrix 11, number: ; the matrix (a b; c d)
+b : matrix 12, number:
+c : matrix 21, number:
+d : matrix 22, number:
+= p = a*x + b*y
+= u = a*s + b*t
+= q = c*x + d*y
+= v = c*s + d*t
+= a = (p*t - u*y)/(x*t - s*y)
+= b = (u*x - p*s)/(x*t - s*y)
+= c = (q*t - v*y)/(x*t - s*y)
+= d = (v*x - q*s)/(x*t - s*y)
+> x=1 y=2 p=8 q=7 s=3 t=1 u=9 v=1 => a=2 b=3 c=-1 d=4
+> p=0 q=-1 u=1 v=0 => a=0 b=1 c=-1 d=0
+
+{Rotation matrix}
+~ transformation anticlockwise clockwise angle enlargement scale factor describe fully cos sin about the origin
+θ : anticlock., ° ; negative: clockwise
+k : enlargement, number:, +, 1 ; 1 for a rotation only
+a : top left, number: ; k cos θ
+b : top right, number: ; -k sin θ
+c : bottom left, number: ; k sin θ
+d : bot. right, number: ; k cos θ
+D : determinant, number:, + ; k²
+= c = k*sin(θ)
+= b = -k*sin(θ)
+= a = k*cos(θ)
+= d = k*cos(θ)
+= k = sqrt(a^2 + c^2)
+= θ = atan2(c, a)
+= D = k^2
+> θ=30 => a=√3/2 b=-1/2 c=1/2 d=√3/2 D=1
+> a=-1/√2 b=-1/√2 c=1/√2 d=-1/√2 => θ=135 k=1
+> a=3 b=4 c=-4 d=3 => k=5 θ=-53.1301 D=25
+
+{Reflection in y = x tan θ}
+~ transformation mirror line y = mx matrix cos 2θ sin 2θ describe fully
+θ : line at, °, * ; angle from the x-axis
+m : gradient, number: ; line y = mx
+α : 2θ, °, *
+a : top left, number: ; cos 2θ
+b : top right, number: ; sin 2θ
+c : bottom left, number: ; sin 2θ
+d : bot. right, number: ; -cos 2θ
+= b = sin(α)
+= a = cos(α)
+= α = 2*θ
+= c = b
+= d = -a
+= m = tan(θ)
+= m = b/(1 + a)
+= α = atan2(b, a)
+> θ=30 => α=60 m=1/√3 a=1/2 b=√3/2 c=√3/2 d=-1/2
+> m=2 => a=-3/5 b=4/5 c=4/5 d=3/5 θ=63.43495
+> a=0 b=-1 c=-1 d=0 => θ=-45 m=-1
+
+{Stretch, enlargement}
+~ transformation scale factor parallel to x-axis y-axis matrix (p 0; 0 q) image area
+p : x factor, number: ; matrix (p 0; 0 q)
+q : y factor, number: ; the same as p: enlargement
+x : point x, number:
+y : point y, number:
+X : image x, number:
+Y : image y, number:
+D : determinant, number:
+A : area, number:, + ; of a shape
+B : image area, number:, +
+= X = p*x
+= Y = q*y
+= D = p*q
+= B = abs(D)*A
+> p=3 q=2 x=4 y=5 A=7 => X=12 Y=10 D=6 B=42
+> p=1 A=6 B=24 y=3 x=2 q=-4 => Y=-12 X=2 D=-4
+
+{Shear}
+~ transformation shear matrix (1 k; 0 1) invariant line x-axis y-axis factor angle
+k : factor, number: ; matrix (1 k; 0 1)
+x : point x, number:
+y : point y, number:
+X : new x, number: ; image (X, y): x-axis fixed
+Y : or new y, number: ; image (x, Y) if y-axis fixed
+φ : shear angle, ° ; how far (0, 1) turns
+= X = x + k*y
+= Y = y + k*x
+= k = tan(φ)
+> k=3 x=2 y=4 => X=14 Y=10 φ=71.56505
+> x=1 y=2 X=9 => k=4 Y=6
+
+{Rotate about x, y, z axis}
+~ 3D rotation three dimensions 3 × 3 matrix transformation coordinate axes image
+θ : angle, ° ; anticlockwise
+x : point x, number:
+y : point y, number:
+z : point z, number:
+A : x-axis: y, number: ; new y: y cos θ - z sin θ
+B : x-axis: z, number: ; new z; x stays
+C : y-axis: x, number: ; new x: x cos θ + z sin θ
+D : y-axis: z, number: ; new z; y stays
+E : z-axis: x, number: ; new x: x cos θ - y sin θ
+F : z-axis: y, number: ; new y; z stays
+= A = y*cos(θ) - z*sin(θ)
+= B = y*sin(θ) + z*cos(θ)
+= C = x*cos(θ) + z*sin(θ)
+= D = z*cos(θ) - x*sin(θ)
+= E = x*cos(θ) - y*sin(θ)
+= F = x*sin(θ) + y*cos(θ)
+> θ=30 x=2 y=4 z=1 => A=2.964102 B=2.866025 C=2.232051 D=-0.1339746 E=-0.2679492 F=4.464102
+> θ=90 A=-5 B=3 F=2 => y=3 z=5 x=2 E=-3 C=5 D=-2
+
+{Area scale factor}
+~ determinant area of image triangle square transformation 2 × 2 matrix repeated n times
+a : top left, number: ; the matrix (a b; c d)
+b : top right, number:
+c : bottom left, number:
+d : bot. right, number:
+D : determinant, number: ; negative: also reflected
+A : area, number:, +
+n : times used, number:, +, #, 1
+B : image area, number:, +
+= B = abs(D)^n*A
+= D = a*d - b*c
+> a=3 b=1 c=2 d=4 A=6 => D=10 B=60
+> a=2 b=-1 c=1 D=7 A=5 n=2 => d=3 B=245
+> A=12 B=108 => D=9
+
+{Volume scale factor}
+~ determinant volume of image cube tetrahedron transformation 3 × 3 matrix repeated n times
+D : determinant, number: ; of the 3 × 3 matrix
+V : volume, number:, +
+n : times used, number:, +, #, 1
+W : image vol., number:, +
+= W = abs(D)^n*V
+> D=-6 V=4 => W=24
+> V=5 W=80 n=2 => D=4
+
+{Invariant lines y = mx}
+~ invariant line through the origin gradient y = mx + c eigenvector transformation maps to itself
+a : top left, number:, * ; the matrix (a b; c d)
+b : top right, number:, * ; 0: x = 0 is invariant too
+c : bottom left, number:
+d : bot. right, number:, *
+m1 : gradient, number:, * ; y = m1 x + k too if s2 = 1
+m2 : gradient, number:, * ; y = m2 x + k too if s1 = 1
+s1 : along m1, number:, * ; stretch; 1: points fixed
+s2 : along m2, number:, * ; stretch; 1: points fixed
+! None; if b = 0, x = 0 is one
+= s1 = (a + d + sqrt((a - d)^2 + 4*b*c))/2
+= s2 = (a + d - sqrt((a - d)^2 + 4*b*c))/2
+= m1 = (s1 - a)/b
+= m2 = (s2 - a)/b
+> a=2 b=3 c=2 d=1 => m1=2/3 m2=-1 s1=4 s2=-1
+> a=4 b=1 c=-2 d=1 => m1=-1 m2=-2 s1=3 s2=2
+> a=0 b=1 c=1 d=0 => m1=1 m2=-1 s1=1 s2=-1
+> m1=2 m2=-1 s1=5 s2=2 => b=1 a=3 d=4 c=2
+> a=0 b=-1 c=1 d=0 => none
+
+{Line of invariant points}
+~ invariant points fixed points y = mx transformation eigenvalue 1
+a : top left, number: ; the matrix (a b; c d)
+b : top right, number:
+c : bottom left, number:
+d : bot. right, number:
+m : gradient, number: ; no agreement: only (0, 0)
+= m = (1 - a)/b
+= m = c/(1 - d)
+> a=3 b=-1 c=4 d=-1 => m=2
+> a=-1 b=2 d=1/2 => c=1/2 m=1
+> a=2 b=1 c=1 d=4 => none
+
+{Image of a line y = mx + k}
+~ transformation maps line onto equation of the image
+a : top left, number: ; the matrix (a b; c d)
+b : top right, number:
+c : bottom left, number:
+d : bot. right, number:
+m : gradient, number: ; the line y = mx + k
+k : y-intercept, number:
+M : gradient', number: ; the image y = Mx + K
+K : intercept', number:
+= M = (c + d*m)/(a + b*m)
+= K = (a*d - b*c)*k/(a + b*m)
+> a=3 b=1 c=2 d=4 m=2 k=1 => M=2 K=2
+> a=1 b=2 c=0 d=1 M=1/3 K=2 => m=1 k=6
+
+{Eigenvalues of 2 × 2}
+~ eigenvector characteristic equation trace determinant diagonalise λ
+a : top left, number: ; the matrix (a b; c d)
+b : top right, number:
+c : bottom left, number:
+d : bot. right, number:
+T : trace, number: ; a + d, sum of eigenvalues
+D : determinant, number: ; product of eigenvalues
+λ1 : eigenvalue, number: ; the smaller
+λ2 : eigenvalue, number: ; the larger
+m1 : λ1's y/x, number: ; eigenvector (1, m1)
+m2 : λ2's y/x, number: ; eigenvector (1, m2)
+! The eigenvalues are complex
+= T = a + d
+= D = a*d - b*c
+= λ1 = (T - sqrt(T^2 - 4*D))/2
+= λ2 = (T + sqrt(T^2 - 4*D))/2
+= T = λ1 + λ2
+= D = λ1*λ2
+= m1 = (λ1 - a)/b
+= m2 = (λ2 - a)/b
+> a=4 b=1 c=2 d=3 => T=7 D=10 λ1=2 λ2=5 m1=-2 m2=1
+> a=2 b=3 c=2 d=1 => λ1=-1 λ2=4 m1=-1 m2=2/3
+> λ1=-2 λ2=3 a=1 b=2 => d=0 c=3 T=1 D=-6
+> a=1 b=-2 c=3 d=1 => none
+
+{Cayley-Hamilton, 2 × 2}
+~ characteristic equation M² = pM + qI inverse cube M^3 powers trace determinant
+T : trace, number: ; a + d
+D : determinant, number: ; ad - bc
+p : M²: of M, number: ; M² = pM + qI
+q : M²: of I, number:
+r : M³: of M, number: ; M³ = rM + sI
+s : M³: of I, number:
+u : M⁻¹: of M, number: ; M⁻¹ = uM + vI
+v : M⁻¹: of I, number:
+= p = T
+= q = -D
+= r = T^2 - D
+= s = -T*D
+= u = -1/D
+= v = T/D
+> T=7 D=10 => p=7 q=-10 r=39 s=-70 u=-1/10 v=7/10
+> p=3 q=4 => D=-4 T=3 r=13 s=12 u=1/4 v=-3/4
+
+{Eigenvalues of 3 × 3}
+~ characteristic equation third eigenvalue trace determinant sum product
+T : trace, number: ; sum of the leading diagonal
+M : minors sum, number: ; ei-fh + ai-cg + ae-bd
+D : determinant, number: ; product of eigenvalues
+λ1 : known one, number:
+λ2 : another, number:
+λ3 : another, number:
+= T = λ1 + λ2 + λ3
+= D = λ1*λ2*λ3
+= M = λ1*λ2 + λ2*λ3 + λ1*λ3
+= λ2*λ3 = M - λ1*(T - λ1)
+= λ2 + λ3 = T - λ1
+> T=6 M=11 D=6 λ1=1 => λ2=2 λ3=3
+> λ1=4 λ2=-1 T=5 => λ3=2 D=-8 M=2
+> λ1=2 λ2=5 D=-30 => λ3=-3 T=4 M=-11

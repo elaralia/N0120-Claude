@@ -1,0 +1,650 @@
+[Coordinate geometry]
+
+{Line through two points}
+~ equation of a straight line gradient y = mx + c y - y1 = m(x - x1) linear model
+x1 : 1st point, number:
+y1 : 1st point, number:
+x2 : 2nd point, number:
+y2 : 2nd point, number:
+m : gradient, number: ; y = mx + c
+c : y-intercept, number: ; y = mx + c
+! Upright line: x = x1
+= m = (y2 - y1)/(x2 - x1)
+= m*(x2 - x1) = y2 - y1
+= y1 = m*x1 + c
+= y2 = m*x2 + c
+> x1=-2 y1=7 x2=4 y2=-5 => m=-2 c=3
+> x1=1 y1=4 x2=7 y2=6 => m=1/3 c=11/3
+> m=3/2 x1=2 y1=5 x2=8 => y2=14 c=2
+> x1=3 y1=1 x2=3 y2=5 => none
+
+{Line: gradient and a point}
+~ equation of a straight line y = mx + c y - y1 = m(x - x1) passes through lies on crosses axes
+m : gradient, number: ; y = mx + c
+x1 : point, number:
+y1 : point, number:
+c : y-intercept, number: ; y = mx + c
+X : x-intercept, number: ; y = 0 here
+x : any x, number:
+y : y there, number:
+! Horizontal line: y = y1
+= y1 = m*x1 + c
+= X = -c/m
+= y = m*x + c
+= y - y1 = m*(x - x1)
+> m=-3 x1=2 y1=5 x=-1 => c=11 X=11/3 y=14
+> m=2/5 x1=-5 y1=3 y=9 => c=5 X=-25/2 x=10
+> c=-6 X=4 => m=3/2
+
+{Distance and midpoint}
+~ length of a line segment between two points AB coordinates
+x1 : A, number:
+y1 : A, number:
+x2 : B, number:
+y2 : B, number:
+Δx : across, number: ; x2 - x1
+Δy : up, number: ; y2 - y1
+d : length AB, number:, +
+X : midpoint x, number:
+Y : midpoint y, number:
+= d^2 = Δx^2 + Δy^2
+= Δx = x2 - x1
+= Δy = y2 - y1
+= X = (x1 + x2)/2
+= Y = (y1 + y2)/2
+> x1=-3 y1=2 x2=5 y2=-4 => d=10 Δx=8 Δy=-6 X=1 Y=-1
+> x1=1 y1=4 x2=7 y2=1 => d=3√5 X=4 Y=5/2
+> x1=2 y1=-1 X=5 Y=3 => x2=8 y2=7 d=10
+> x1=1 y1=3 y2=8 d=13 => x2=13
+> x1=1 y1=3 y2=8 d=13 => x2=-11
+
+{Line ax + by + c = 0}
+~ general form gradient intercepts axes triangle area enclosed with the coordinate axes
+a : of x, number: ; ax + by + c = 0
+b : of y, number:, 1 ; ax + by + c = 0
+c : constant, number: ; ax + by + c = 0
+m : gradient, number:
+Y : y-intercept, number:
+X : x-intercept, number:
+T : area, number:, + ; triangle made with the axes
+L : length, number:, + ; between the axes
+! It doesn't cut both axes
+= m = -a/b
+= Y = -c/b
+= X = -c/a
+= m = -Y/X
+= T = abs(X)*abs(Y)/2
+= L = sqrt(X^2 + Y^2)
+> a=3 b=4 c=-24 => m=-3/4 Y=6 X=8 T=24 L=10
+> a=2 b=-5 c=10 => m=2/5 Y=2 X=-5 T=5 L=5.385164807
+> m=-2 Y=6 b=1 => a=2 c=-6 X=3 T=9
+
+{Perpendicular from a point}
+~ line normal at right angles -1/m foot of the perpendicular shortest distance from a point to a line
+m1 : gradient, number: ; the given line y = m1 x + c1
+c1 : y-interc., number: ; the given line y = m1 x + c1
+x1 : point, number: ; the new line goes through it
+y1 : point, number:
+m2 : new grad., number: ; -1/m1
+c2 : new y-int., number: ; y = m2 x + c2
+X : lines meet, number: ; foot of the perpendicular
+Y : lines meet, number:
+d : distance, number:, + ; from the point to the line
+! One line is upright
+= m2 = -1/m1
+= y1 = m2*x1 + c2
+= X = (c2 - c1)/(m1 - m2)
+= Y = m1*X + c1
+= Y = m2*X + c2
+= d = abs(m1*x1 - y1 + c1)/sqrt(1 + m1^2)
+> m1=2 c1=-1 x1=6 y1=1 => m2=-1/2 c2=4 X=2 Y=3 d=4.472135955
+> m1=-3/4 c1=5 x1=6 y1=13 => m2=4/3 c2=5 X=0 Y=5 d=10
+> m2=3 c2=2 x1=-1 => m1=-1/3 y1=-1
+
+{Parallel through a point}
+~ parallel lines same gradient distance between
+m : gradient, number: ; the same for both
+c1 : y-interc., number: ; the given line y = mx + c1
+x1 : point, number: ; the new line goes through it
+y1 : point, number:
+c2 : new y-int., number: ; y = mx + c2
+d : distance, number:, + ; between the lines
+= y1 = m*x1 + c2
+= d = abs(c2 - c1)/sqrt(1 + m^2)
+> m=3/4 c1=-2 x1=4 y1=6 => c2=3 d=4
+> m=-2 c1=1 x1=3 y1=0 => c2=6 d=√5
+
+{Perpendicular bisector}
+~ equation of the perpendicular bisector of AB equidistant locus
+x1 : A, number:
+y1 : A, number:
+x2 : B, number:
+y2 : B, number:
+m1 : grad. AB, number:
+X : midpoint x, number:
+Y : midpoint y, number:
+m2 : gradient, number: ; the bisector y = m2 x + c2
+c2 : y-interc., number: ; the bisector y = m2 x + c2
+! AB is level or upright
+= m2 = -1/m1
+= m1 = (y2 - y1)/(x2 - x1)
+= X = (x1 + x2)/2
+= Y = (y1 + y2)/2
+= Y = m2*X + c2
+> x1=1 y1=7 x2=5 y2=-1 => m1=-2 X=3 Y=3 m2=1/2 c2=3/2
+> x1=-4 y1=1 x2=2 y2=5 => m1=2/3 X=-1 Y=3 m2=-3/2 c2=3/2
+> x1=0 y1=0 X=2 Y=6 => x2=4 y2=12 m2=-1/3 c2=20/3
+
+{Where two lines meet}
+~ intersection of lines y = mx + c perpendicular parallel simultaneous
+m1 : 1st grad., number: ; y = m1 x + c1
+c1 : 1st y-int., number: ; y = m1 x + c1
+m2 : 2nd grad., number: ; y = m2 x + c2
+c2 : 2nd y-int., number: ; y = m2 x + c2
+x : they meet, number:
+y : they meet, number:
+P : m1 × m2, number: ; -1 if perpendicular
+! They are parallel
+= y = m1*x + c1
+= y = m2*x + c2
+= x = (c2 - c1)/(m1 - m2)
+= P = m1*m2
+> m1=2 c1=-3 m2=-1/2 c2=7 => x=4 y=5 P=-1
+> m1=3 c1=4 m2=1 c2=1 => x=-3/2 y=-1/2 P=3
+> x=2 y=3 m1=4 m2=-1 => c1=-5 c2=5
+
+{Point to a line: distance}
+~ perpendicular distance shortest from a point to ax + by + c = 0
+a : of x, number:, * ; line ax + by + c = 0
+b : of y, number:, * ; line ax + by + c = 0
+c : constant, number: ; line ax + by + c = 0
+x1 : point, number:
+y1 : point, number:
+s : put in, number: ; a x1 + b y1 + c
+d : distance, number:, +
+= s = a*x1 + b*y1 + c
+= d = abs(s)/sqrt(a^2 + b^2)
+> a=3 b=-4 c=7 x1=5 y1=-2 => s=30 d=6
+> a=5 b=12 c=0 x1=1 y1=2 => d=2.230769231
+> a=4 b=3 x1=1 y1=2 d=3 => c=5
+> a=4 b=3 x1=1 y1=2 d=3 => c=-25
+
+{Triangle from its corners}
+~ area of a triangle vertices coordinates lengths of sides angle isosceles
+x1 : A, number:, *
+y1 : A, number:, *
+x2 : B, number:, *
+y2 : B, number:, *
+x3 : C, number:, *
+y3 : C, number:, *
+c : AB, number:, +, *
+a : BC, number:, +, *
+b : CA, number:, +, *
+K : 2 × area, number:, * ; - if A, B, C go clockwise
+T : area, number:, +, *
+A : angle A, °, +, *
+= K = x1*(y2 - y3) + x2*(y3 - y1) + x3*(y1 - y2)
+= T = abs(K)/2
+= c^2 = (x2 - x1)*(x2 - x1) + (y2 - y1)*(y2 - y1)
+= a^2 = (x3 - x2)*(x3 - x2) + (y3 - y2)*(y3 - y2)
+= b^2 = (x1 - x3)*(x1 - x3) + (y1 - y3)*(y1 - y3)
+= cos(A) = (b^2 + c^2 - a^2)/(2*b*c)
+= T = b*c*sin(A)/2
+> x1=1 y1=2 x2=7 y2=5 x3=3 y3=9 => c=3√5 a=4√2 b=√53 K=36 T=18 A=47.48955292
+> x1=0 y1=0 x2=6 y2=0 x3=2 T=12 => y3=4
+> x1=0 y1=0 x2=6 y2=0 x3=2 T=12 => y3=-4
+
+{Right angle at B}
+~ perpendicular AB BC prove right-angled triangle find k circle diameter angle in a semicircle Pythagoras
+x1 : A, number:, *
+y1 : A, number:, *
+x2 : B, number:, * ; the right angle is here
+y2 : B, number:, *
+x3 : C, number:, *
+y3 : C, number:, *
+p : AB, number:, +
+q : BC, number:, +
+h : AC, number:, + ; hypotenuse, or diameter
+T : area, number:, + ; of the triangle ABC
+! No right angle possible at B
+= (x1 - x2)*(x3 - x2) + (y1 - y2)*(y3 - y2) = 0
+= p^2 = (x1 - x2)*(x1 - x2) + (y1 - y2)*(y1 - y2)
+= q^2 = (x3 - x2)*(x3 - x2) + (y3 - y2)*(y3 - y2)
+= h^2 = p^2 + q^2
+= T = p*q/2
+> x1=-1 y1=4 x2=2 y2=-2 x3=8 y3=1 => p=6.708203932 q=6.708203932 h=9.486832981 T=45/2
+> x1=1 y1=6 x2=3 y2=2 x3=9 => y3=5 T=15
+> x1=0 y1=0 x3=10 y3=0 x2=2 => y2=4
+> x1=0 y1=0 x3=10 y3=0 x2=2 => y2=-4
+
+{Three points in a line}
+~ collinear same gradient lie on a straight line find k
+x1 : A, number:
+y1 : A, number:
+x2 : B, number:
+y2 : B, number:
+x3 : C, number:
+y3 : C, number:
+m : gradient, number:
+r : AC ÷ AB, number: ; + if on the same side of A
+! A and B have the same x
+= m = (y2 - y1)/(x2 - x1)
+= m = (y3 - y1)/(x3 - x1)
+= r = (x3 - x1)/(x2 - x1)
+> x1=-1 y1=3 x2=2 y2=9 x3=5 => m=2 y3=15 r=2
+> x1=1 y1=2 x2=5 x3=11 y3=-3 => y2=0 m=-1/2 r=5/2
+
+{Point dividing a line}
+~ ratio AP:PB = m:n internal division coordinates section
+x1 : A, number:
+y1 : A, number:
+x2 : B, number:
+y2 : B, number:
+m : ratio AP, number: ; AP : PB = m : n
+n : ratio PB, number: ; AP : PB = m : n
+x : P, number:
+y : P, number:
+= x = (n*x1 + m*x2)/(m + n)
+= y = (n*y1 + m*y2)/(m + n)
+> x1=-2 y1=1 x2=8 y2=11 m=2 n=3 => x=2 y=5
+> x1=4 y1=0 x=6 y=3 m=1 n=2 => x2=10 y2=9
+> x1=1 y1=1 x2=9 y2=5 x=7 n=1 => m=3 y=4
+
+{Parallelogram: 4th corner}
+~ fourth vertex rectangle rhombus ABCD diagonals bisect area
+x1 : A, number:
+y1 : A, number:
+x2 : B, number:
+y2 : B, number:
+x3 : C, number:
+y3 : C, number:
+x4 : D, number:
+y4 : D, number:
+X : middle x, number: ; where the diagonals cross
+Y : middle y, number:
+S : area, number:, +
+= x1 + x3 = x2 + x4
+= y1 + y3 = y2 + y4
+= X = (x1 + x3)/2
+= Y = (y1 + y3)/2
+= X = (x2 + x4)/2
+= Y = (y2 + y4)/2
+= S = abs((x2 - x1)*(y4 - y1) - (x4 - x1)*(y2 - y1))
+> x1=1 y1=1 x2=6 y2=2 x3=8 y3=7 => x4=3 y4=6 X=9/2 Y=4 S=23
+> x1=-2 y1=0 X=1 Y=3 x2=3 y2=1 => x3=4 y3=6 x4=-1 y4=5
+
+{Circle: centre and radius}
+~ equation of a circle x^2 + y^2 + px + qy + s = 0 expanded form complete the square (x - a)^2 + (y - b)^2 = r^2
+a : centre x, number: ; (x - a)² + (y - b)² = r²
+b : centre y, number: ; (x - a)² + (y - b)² = r²
+r : radius, number:, +
+R : r², number:, +
+p : of x, number: ; x² + y² + px + qy + s = 0
+q : of y, number: ; x² + y² + px + qy + s = 0
+s : constant, number: ; x² + y² + px + qy + s = 0
+! Not a circle: r² < 0
+= R = a^2 + b^2 - s
+= R = r^2
+= p = -2*a
+= q = -2*b
+> p=-6 q=10 s=9 => a=3 b=-5 R=25 r=5
+> a=-2 b=7 r=2√3 => p=4 q=-14 s=41 R=12
+> p=3 q=-8 r=5 => a=-3/2 b=4 s=-6.75
+> p=4 q=2 s=10 => none
+
+{Circle: centre and a point}
+~ equation of a circle passes through centre radius (x - a)^2 + (y - b)^2 = r^2 lies on
+a : centre x, number:, * ; (x - a)² + (y - b)² = r²
+b : centre y, number:, *
+x1 : point, number:, * ; on the circle
+y1 : point, number:, *
+Δx : across, number:, * ; x1 - a
+Δy : up, number:, * ; y1 - b
+r : radius, number:, +
+R : r², number:, +
+s : constant, number: ; x² + y² - 2ax - 2by + s = 0
+! The circle never gets there
+= R = Δx^2 + Δy^2
+= Δx = x1 - a
+= Δy = y1 - b
+= R = r^2
+= s = a^2 + b^2 - R
+> a=2 b=-3 x1=7 y1=9 => Δx=5 Δy=12 R=169 r=13 s=-156
+> a=1 b=4 r=√20 x1=3 => y1=8
+> a=1 b=4 r=√20 x1=3 => y1=0
+> a=0 b=2 r=3 x1=5 => none
+
+{Circle: ends of a diameter}
+~ equation of a circle AB is a diameter centre midpoint radius
+x1 : A, number:
+y1 : A, number:
+x2 : B, number:
+y2 : B, number:
+a : centre x, number: ; (x - a)² + (y - b)² = r²
+b : centre y, number:
+Δx : a to B, number: ; x2 - a
+Δy : b to B, number: ; y2 - b
+r : radius, number:, +
+R : r², number:, +
+= a = (x1 + x2)/2
+= b = (y1 + y2)/2
+= Δx = x2 - a
+= Δy = y2 - b
+= Δx = (x2 - x1)/2
+= Δy = (y2 - y1)/2
+= R = Δx^2 + Δy^2
+= R = r^2
+> x1=-1 y1=6 x2=5 y2=-2 => a=2 b=2 Δx=3 Δy=-4 r=5 R=25
+> x1=3 y1=1 a=5 b=4 => x2=7 y2=7 R=13 r=√13
+
+{Circle through 3 points}
+~ equation of a circle circumcircle circumcentre centre radius three points passes through
+x1 : 1st point, number:, *
+y1 : 1st point, number:, *
+x2 : 2nd point, number:, *
+y2 : 2nd point, number:, *
+x3 : 3rd point, number:, *
+y3 : 3rd point, number:, *
+a : centre x, number: ; (x - a)² + (y - b)² = r²
+b : centre y, number:
+r : radius, number:, +
+! The points are in a line
+= a*2*(x1*(y2 - y3) + x2*(y3 - y1) + x3*(y1 - y2)) = ((x1^2 + y1^2)*(y2 - y3) + (x2^2 + y2^2)*(y3 - y1) + (x3^2 + y3^2)*(y1 - y2))
+= b = ((x1^2 + y1^2)*(x3 - x2) + (x2^2 + y2^2)*(x1 - x3) + (x3^2 + y3^2)*(x2 - x1))/(2*(x1*(y2 - y3) + x2*(y3 - y1) + x3*(y1 - y2)))
+= r^2 = (x1 - a)*(x1 - a) + (y1 - b)*(y1 - b)
+= r^2 = (x2 - a)*(x2 - a) + (y2 - b)*(y2 - b)
+= r^2 = (x3 - a)*(x3 - a) + (y3 - b)*(y3 - b)
+> x1=4 y1=6 x2=-3 y2=5 x3=-2 y3=-2 => a=1 b=2 r=5
+> x1=0 y1=0 x2=2 y2=8 x3=10 y3=2 => a=4.578947368 b=3.105263158
+> x1=0 y1=0 x2=2 y2=2 x3=5 y3=5 => none
+
+{Circle: centre on a line}
+~ equation of a circle through two points A and B centre lies on y = mx + k perpendicular bisector
+x1 : A, number:, *
+y1 : A, number:, *
+x2 : B, number:, *
+y2 : B, number:, *
+m : gradient, number: ; centre is on y = mx + k
+k : y-intercept, number: ; centre is on y = mx + k
+a : centre x, number: ; (x - a)² + (y - b)² = r²
+b : centre y, number:
+r : radius, number:, +
+! No such circle
+= a = (x2^2 + y2^2 - x1^2 - y1^2 - 2*k*(y2 - y1))/(2*(x2 - x1 + m*(y2 - y1)))
+= b = m*a + k
+= r^2 = (x1 - a)*(x1 - a) + (y1 - b)*(y1 - b)
+= r^2 = (x2 - a)*(x2 - a) + (y2 - b)*(y2 - b)
+> x1=6 y1=4 x2=-1 y2=5 m=1 k=-1 => a=2 b=1 r=5
+> x1=1 y1=1 x2=7 y2=3 m=2 k=-5 => a=3.8 b=2.6 r=3.224903099
+
+{Tangent to a circle at P}
+~ equation of the tangent perpendicular to the radius normal triangle with the axes
+a : centre x, number:, * ; (x - a)² + (y - b)² = r²
+b : centre y, number:, *
+x1 : P, number: ; on the circle
+y1 : P, number:
+M : gradient PC, number: ; of the radius to P
+m : grad. tang., number: ; tangent y = mx + c
+c : y-intercept, number: ; tangent y = mx + c
+X : x-intercept, number: ; of the tangent
+T : area, number:, + ; tangent with the axes
+r : radius, number:, +
+! Tangent: x = x1 or y = y1
+= m = -1/M
+= M = (y1 - b)/(x1 - a)
+= y1 = m*x1 + c
+= r = sqrt((x1 - a)^2 + (y1 - b)^2)
+= X = -c/m
+= T = abs(X)*abs(c)/2
+> a=1 b=-2 x1=5 y1=1 => M=3/4 m=-4/3 c=23/3 X=23/4 T=22.04166667 r=5
+> a=0 b=0 x1=-3 y1=6 => M=-2 m=1/2 c=15/2 X=-15 r=3√5
+> a=2 b=3 m=-1/2 x1=4 => y1=7 c=9
+
+{Tangents: given gradient}
+~ line y = mx + c is a tangent to a circle find the values of c or k touches one point discriminant
+a : centre x, number:, * ; (x - a)² + (y - b)² = r²
+b : centre y, number:, *
+r : radius, number:, +, *
+m : gradient, number:, * ; tangent y = mx + c
+w : ±r√(1+m²), number:
+c : y-intercept, number: ; tangent y = mx + c
+x : touches at, number:, *
+y : touches at, number:
+= w^2 = r^2*(1 + m^2)
+= c = b - m*a + w
+= x = a - m*w/(1 + m^2)
+= y = b + w/(1 + m^2)
+= y = m*x + c
+> a=2 b=1 r=√5 m=2 => c=2 x=0 y=2 w=5
+> a=2 b=1 r=√5 m=2 => c=-8 x=4 y=0 w=-5
+> a=0 b=0 r=6 m=-1 => c=6√2 x=3√2 y=3√2
+> a=3 b=-1 m=1 c=2 => r=4.242640687
+
+{Tangents from a point}
+~ gradients of the two tangents to a circle from an external point origin y = mx touches
+a : centre x, number: ; (x - a)² + (y - b)² = r²
+b : centre y, number:
+r : radius, number:, +
+x1 : P, number:, 0 ; outside the circle
+y1 : P, number:, 0
+L : length, number:, + ; from P to where it touches
+m1 : gradient, number: ; of one tangent
+m2 : gradient, number: ; of the other tangent
+! P inside, or upright tangent
+= L = sqrt((a - x1)^2 + (b - y1)^2 - r^2)
+= m1 = ((a - x1)*(b - y1) - r*L)/((a - x1)^2 - r^2)
+= m2 = ((a - x1)*(b - y1) + r*L)/((a - x1)^2 - r^2)
+> a=7 b=1 r=5 x1=0 y1=0 => L=5 m1=-0.75 m2=1.333333333
+> a=5 b=5 r=2 x1=1 y1=-1 => L=6.92820323 m1=0.8452994616 m2=3.154700538
+> a=1 b=2 r=5 x1=2 y1=3 => none
+
+{Point and circle}
+~ length of a tangent from a point nearest furthest distance inside outside kite area angle between tangents
+a : centre x, number: ; (x - a)² + (y - b)² = r²
+b : centre y, number:
+r : radius, number:, +
+x1 : P, number:
+y1 : P, number:
+d : to centre, number:, + ; more than r: P is outside
+n : nearest, number:, + ; from P to the circle
+f : furthest, number:, + ; from P to the circle
+L : tangent, number:, + ; length from P; P outside
+K : kite area, number:, + ; P, centre, touching points
+A : angle, °, + ; between the two tangents
+! No tangent: P is inside
+= d^2 = (x1 - a)*(x1 - a) + (y1 - b)*(y1 - b)
+= n = max(d, r) - min(d, r)
+= f = d + r
+= d^2 = L^2 + r^2
+= K = L*r
+= sin(A/2) = r/d
+> a=2 b=3 r=5 x1=14 y1=8 => d=13 n=8 f=18 L=12 K=60 A=45.2397299
+> a=-1 b=0 r=2 x1=3 y1=5 => d=6.403124237 L=6.08276253
+> L=8 d=10 => r=6 K=48 n=4 f=16
+
+{Chord of a circle}
+~ length distance from the centre perpendicular bisects the chord triangle angle at centre
+r : radius, number:, +
+d : to centre, number:, +, * ; middle of chord to centre
+L : chord, number:, +, * ; its length
+θ : at centre, °, +, * ; angle between the radii
+T : area, number:, + ; triangle: chord and 2 radii
+! No chord: d > r
+= r^2 = d^2 + (L/2)^2
+= L = 2*r*sin(θ/2)
+= d = r*cos(θ/2)
+= T = L*d/2
+= T = r^2*sin(θ)/2
+> r=10 d=6 => L=16 T=48 θ=106.2602047
+> L=12 d=4 => r=7.211102551 T=24
+> r=6 θ=60 => L=6 d=3√3 T=9√3
+
+{Line meets a circle}
+~ intersection of a line and a circle points A and B chord length simultaneous equations
+a : centre x, number:, * ; (x - a)² + (y - b)² = r²
+b : centre y, number:, *
+r : radius, number:, +, *
+m : gradient, number:, * ; line y = mx + c
+c : y-intercept, number:, * ; line y = mx + c
+L : chord AB, number:, +
+x1 : A, number:, *
+y1 : A, number:, *
+x2 : B, number:
+y2 : B, number:, *
+! They don't meet
+= x1 = (a + m*(b - c) - sqrt(r^2*(1 + m^2) - (m*a - b + c)*(m*a - b + c)))/(1 + m^2)
+= x2 = (a + m*(b - c) + sqrt(r^2*(1 + m^2) - (m*a - b + c)*(m*a - b + c)))/(1 + m^2)
+= y1 = m*x1 + c
+= y2 = m*x2 + c
+= L = (x2 - x1)*sqrt(1 + m^2)
+> a=3 b=1 r=5 m=1 c=-1 => x1=-1 y1=-2 x2=6 y2=5 L=7√2
+> a=1 b=-1 r=5 m=2 c=-3 => x1=-1.236067978 y1=-5.472135955 x2=3.236067977 y2=3.472135955 L=10
+> a=0 b=0 r=2 m=1 c=8 => none
+
+{Circle meets x = k}
+~ upright vertical line y-axis crosses touches chord length intercepts
+a : centre x, number: ; (x - a)² + (y - b)² = r²
+b : centre y, number:
+r : radius, number:, +
+k : line x =, number:, 0 ; 0 for the y-axis
+e : k - a, number:
+w : half chord, number:, + ; 0 if it touches
+y1 : meets at, number:
+y2 : meets at, number:
+! They don't meet
+= r^2 = e^2 + w^2
+= e = k - a
+= y1 = b - w
+= y2 = b + w
+> a=4 b=-3 r=5 k=0 => e=-4 w=3 y1=-6 y2=0
+> a=2 b=1 r=√10 k=3 => y1=-2 y2=4 w=3
+> k=0 y1=2 y2=8 r=5 => b=5 w=3 a=4
+> k=0 y1=2 y2=8 r=5 => b=5 w=3 a=-4
+> a=6 b=1 r=4 => none
+
+{Circle meets y = k}
+~ level horizontal line x-axis crosses touches chord length intercepts
+a : centre x, number: ; (x - a)² + (y - b)² = r²
+b : centre y, number:
+r : radius, number:, +
+k : line y =, number:, 0 ; 0 for the x-axis
+e : k - b, number:
+w : half chord, number:, + ; 0 if it touches
+x1 : meets at, number:
+x2 : meets at, number:
+! They don't meet
+= r^2 = e^2 + w^2
+= e = k - b
+= x1 = a - w
+= x2 = a + w
+> a=3 b=-5 r=13 k=0 => e=5 w=12 x1=-9 x2=15
+> a=1 b=2 r=3 k=4 => x1=1-√5 x2=1+√5
+> k=0 x1=-2 x2=6 r=5 => a=2 w=4 b=3
+> k=0 x1=-2 x2=6 r=5 => a=2 w=4 b=-3
+
+{Two circles: do they meet}
+~ intersect touch externally internally inside distance between centres how many points
+x1 : 1st centre, number:, *
+y1 : 1st centre, number:, *
+r1 : 1st radius, number:, +, *
+x2 : 2nd centre, number:, *
+y2 : 2nd centre, number:, *
+r2 : 2nd radius, number:, +, *
+d : apart, number:, + ; distance between the centres
+S : r1 + r2, number:, +, * ; = d: touch from outside
+D : r1 - r2, number: ; = d or -d: touch inside
+N : points met, number:, +, #
+= d^2 = (x2 - x1)*(x2 - x1) + (y2 - y1)*(y2 - y1)
+= S = r1 + r2
+= D = r1 - r2
+= N = if(d - S, if(S - d, 1, 0), if(d - abs(D), if(abs(D) - d, 1, 2), 0))
+> x1=1 y1=2 r1=4 x2=7 y2=10 r2=7 => d=10 S=11 D=-3 N=2
+> x1=0 y1=0 r1=3 x2=6 y2=8 r2=7 => d=10 N=1
+> x1=0 y1=0 r1=2 x2=3 y2=4 r2=7 => d=5 D=-5 N=1
+> x1=0 y1=0 r1=1 x2=3 y2=4 r2=2 => N=0
+
+{Two circles that touch}
+~ touch externally point of contact find the radius common tangent
+x1 : 1st centre, number:
+y1 : 1st centre, number:
+r1 : 1st radius, number:, +
+x2 : 2nd centre, number:
+y2 : 2nd centre, number:
+r2 : 2nd radius, number:, +
+d : apart, number:, + ; distance between the centres
+X : they touch, number:
+Y : they touch, number:
+! Not possible from outside
+= d = r1 + r2
+= d^2 = (x2 - x1)*(x2 - x1) + (y2 - y1)*(y2 - y1)
+= X = x1 + r1/d*(x2 - x1)
+= Y = y1 + r1/d*(y2 - y1)
+> x1=1 y1=-2 r1=4 x2=7 y2=6 => d=10 r2=6 X=3.4 Y=1.2
+> x1=0 y1=0 r1=10 x2=9 y2=12 => r2=5 X=6 Y=8
+
+{Parametric circle, ellipse}
+~ x = a + p cos t y = b + q sin t cartesian equation parameter point
+a : middle x, number:, 0 ; x = a + p cos t
+b : middle y, number:, 0 ; y = b + q sin t
+p : by cos t, number: ; x = a + p cos t
+q : by sin t, number: ; y = b + q sin t
+t : parameter, rad
+C : cos t, number: ; (x - a)/p
+S : sin t, number: ; (y - b)/q; C² + S² = 1
+x : point x, number:
+y : point y, number:
+! The curve doesn't go there
+= x = a + p*C
+= y = b + q*S
+= C^2 + S^2 = 1
+= t = atan2(S, C)
+= C = cos(t)
+= S = sin(t)
+> a=2 b=-1 p=4 q=4 t=π/3 => x=4 y=2.464101615 C=1/2 S=√3/2
+> p=5 q=3 x=-3 y=12/5 => t=2.214297436 C=-3/5 S=4/5
+> p=5 q=3 x=4 => y=9/5
+> p=5 q=3 x=4 => y=-9/5
+
+{Parametric quadratic}
+~ x = at + b y = ct^2 + dt + e cartesian equation eliminate the parameter
+a : x: × t, number:, 1, * ; x = at + b
+b : x: number, number:, 0, * ; x = at + b
+c : y: × t², number:, 1, * ; y = ct² + dt + e
+d : y: × t, number:, 0, * ; y = ct² + dt + e
+e : y: number, number:, 0 ; y = ct² + dt + e
+t : parameter, number:, *
+x : point x, number:, *
+y : point y, number:, *
+A : of x², number:, * ; y = Ax² + Bx + C
+B : of x, number:, * ; y = Ax² + Bx + C
+C : constant, number:, * ; y = Ax² + Bx + C
+= x = a*t + b
+= y = c*t^2 + d*t + e
+= A = c/a^2
+= B = d/a - 2*b*c/a^2
+= C = c*b^2/a^2 - b*d/a + e
+> a=2 b=-1 c=4 d=2 e=3 t=2 => x=3 y=23 A=1 B=3 C=5
+> a=1 b=3 c=1 d=-2 e=0 x=5 => t=2 y=0 A=1 B=-8 C=15
+> a=3 b=1 c=2 d=0 e=5 y=23 => t=3 x=10
+
+{Parametric meets a line}
+~ curve x = f(t) y = g(t) crosses the axes intersection y = mx + k values of t
+a : x: × t², number:, 0 ; x = at² + bt + c
+b : x: × t, number:, 0 ; x = at² + bt + c
+c : x: number, number:, 0 ; x = at² + bt + c
+d : y: × t², number:, 0 ; y = dt² + et + f
+e : y: × t, number:, 0 ; y = dt² + et + f
+f : y: number, number:, 0 ; y = dt² + et + f
+m : gradient, number:, 0 ; line y = mx + k; 0: x-axis
+k : y-intercept, number:, 0 ; line y = mx + k; 0: x-axis
+t : parameter, number: ; empty: they don't meet
+x : point x, number:
+y : point y, number:
+= d*t^2 + e*t + f = m*(a*t^2 + b*t + c) + k
+= x = a*t^2 + b*t + c
+= y = m*x + k
+= y = d*t^2 + e*t + f
+> a=1 b=0 c=-1 d=0 e=2 f=3 m=1 k=1 => t=3 x=8 y=9
+> a=1 b=0 c=-1 d=0 e=2 f=3 m=1 k=1 => t=-1 x=0 y=1
+> a=1 b=1 c=0 d=1 e=-5 f=6 => t=2 x=6 y=0
+> a=1 b=1 c=0 d=1 e=-5 f=6 => t=3 x=12 y=0

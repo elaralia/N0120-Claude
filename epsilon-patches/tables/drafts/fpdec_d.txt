@@ -1,0 +1,686 @@
+# Decision and discrete maths (Edexcel D1 and D2, AQA Discrete, OCR A
+# Discrete, MEI Modelling with Algorithms), beyond the grid forms linked.
+
+[FM: Decision]
+
+{Bin packing: lower bound}
+~ first fit decreasing full bins fewest number of bins planks lengths waste
+a1 : item, number:, +, ? ; or just give the total
+a2 : item, number:, +, ?
+a3 : item, number:, +, ?
+a4 : item, number:, +, ?
+a5 : item, number:, +, ?
+a6 : item, number:, +, ?
+a7 : item, number:, +, ?
+a8 : item, number:, +, ?
+a9 : item, number:, +, ?
+T : total, number:, + ; of all the items
+C : bin size, number:, +
+L : fewest bins, number:, + ; T/C rounded up: lower bound
+B : bins used, number:, +, # ; in your packing
+W : wasted, number:, + ; empty space in those bins
+= L = ceil(T/C)
+= T = sum(a1, a2, a3, a4, a5, a6, a7, a8, a9)
+= W = B*C - T
+> a1=8 a2=7 a3=14 a4=9 a5=6 a6=9 a7=5 a8=15 a9=6 C=20 B=5 => T=79 L=4 W=21
+> T=412 C=60 B=8 => L=7 W=68
+> T=95 C=25 W=30 => B=5 L=4
+
+{Bubble sort}
+~ sorting algorithm comparisons swaps passes maximum number list
+n : in the list, number:, +, # ; how many items
+k : pass, number:, +, # ; after this many passes
+c : this pass, number:, + ; comparisons in pass k: n - k
+S : so far, number:, + ; comparisons in passes 1 to k
+P : most passes, number:, + ; n - 1
+M : in all, number:, + ; most comparisons, n(n-1)/2
+= M = n*(n - 1)/2
+= c = n - k
+= S = k*(2*n - k - 1)/2
+= P = n - 1
+> n=8 k=3 => c=5 S=18 P=7 M=28
+> M=190 => n=20 P=19
+> n=10 S=30 => k=4 c=6
+
+{Shuttle and quick sort}
+~ sorting algorithm comparisons swaps passes maximum minimum insertion pivot worst best case
+n : in the list, number:, +, # ; how many items
+P : passes, number:, + ; shuttle sort: n - 1
+A : least, number:, + ; shuttle, if in order already
+M : most, number:, + ; comparisons: n(n-1)/2
+Q : quick least, number:, + ; fewest passes of quick sort
+= M = n*(n - 1)/2
+= P = n - 1
+= A = n - 1
+= Q = ceil(ln(n + 1)/ln(2))
+> n=8 => P=7 A=7 M=28 Q=4
+> M=105 => n=15 Q=4
+
+{Binary search}
+~ algorithm most comparisons halving list look up
+n : in the list, number:, +, #, * ; how many items, in order
+C : comparisons, number:, + ; the most that can be needed
+N : longest, number:, + ; list C comparisons can do
+= C = floor(ln(n)/ln(2)) + 1
+= N = 2^C - 1
+> n=100 => C=7 N=127
+> N=1023 => C=10
+
+{Run time: order n^p}
+~ complexity of an algorithm big o scaling linear quadratic cubic time taken estimate prim kruskal dijkstra
+p : order n^p, number:, +, 2 ; 2 quadratic, 3 cubic
+n1 : size, number:, +
+t1 : time, time:s, +
+n2 : new size, number:, +
+t2 : new time, time:s, +
+r : ratio, number:, +
+= t2 = t1*(n2/n1)^p
+= r = (n2/n1)^p
+= r = t2/t1
+> n1=100 t1=0.5 n2=1000 => r=100 t2=50
+> p=3 n1=20 t1=4 t2=108 => n2=60 r=27
+> n1=50 t1=2 n2=150 t2=6 => p=1 r=3
+
+{Run time: n log n, 2^n, n!}
+~ complexity of an algorithm big o scaling exponential factorial logarithmic time taken
+n1 : size, number:, +
+t1 : time, time:s, +
+n2 : new size, number:, +
+L : if n log n, time:s, + ; new time, order n log n
+E : if 2^n, time:s, + ; new time, order 2^n
+F : if n!, time:s, + ; new time, order n!
+G : if log n, time:s, + ; new time, order log n
+= L = t1*n2*ln(n2)/(n1*ln(n1))
+= E = t1*2^(n2 - n1)
+= F = t1*fact(n2)/fact(n1)
+= G = t1*ln(n2)/ln(n1)
+> n1=10 t1=0.2 n2=12 => L=[[.2*12*log(12)/10/log(10)]] E=0.8 F=26.4 G=[[.2*log(12)/log(10)]]
+> n1=20 t1=3 E=96 => n2=25
+
+{Degrees of a graph}
+~ handshaking lemma eulerian semi-eulerian traversable odd even vertices nodes arcs edges order valency
+d1 : degree, number:, +, ? ; or just give the sum
+d2 : degree, number:, +, ?
+d3 : degree, number:, +, ?
+d4 : degree, number:, +, ?
+d5 : degree, number:, +, ?
+d6 : degree, number:, +, ?
+d7 : degree, number:, +, ?
+d8 : degree, number:, +, ?
+S : sum, number:, + ; of the degrees: 2 × edges
+E : edges, number:, +, # ; half of the degree sum
+O : odd ones, number:, + ; 0 Eulerian, 2 semi-Eulerian
+! Impossible: the sum is odd
+= S = 2*E
+= S = sum(d1, d2, d3, d4, d5, d6, d7, d8)
+= O = sum(mod(d1, 2), mod(d2, 2), mod(d3, 2), mod(d4, 2), mod(d5, 2), mod(d6, 2), mod(d7, 2), mod(d8, 2))
+> d1=3 d2=3 d3=2 d4=4 d5=2 => S=14 E=7 O=2
+> d1=3 d2=3 d3=3 => none
+> E=9 d1=4 d2=4 d3=3 d4=3 => S=18 d5=4
+
+{Euler's formula: planar}
+~ planar graph v - e + f = 2 faces regions vertices edges polyhedron connected
+V : vertices, number:, +, #
+E : edges, number:, +, #
+F : faces, number:, +, # ; regions, and the outside
+M : most edges, number:, + ; if simple and planar: 3V - 6
+! Not planar and connected
+= V - E + F = 2
+= M = 3*V - 6
+> V=8 E=12 => F=6 M=18
+> E=9 F=5 => V=6 M=12
+> V=10 F=7 => E=15
+
+{Trees and complements}
+~ spanning tree edges arcs vertices simple graph complement connected remove cycles forest
+V : vertices, number:, +, #
+E : edges, number:, +, #
+t : tree edges, number:, + ; in a spanning tree: V - 1
+r : to remove, number:, + ; edges to take out for a tree
+K : complete, number:, + ; edges of K(V): V(V-1)/2
+c : complement, number:, + ; edges of the complement
+D : degree sum, number:, + ; 2E
+! Not connected and simple
+= t = V - 1
+= r = E - t
+= K = V*(V - 1)/2
+= c = K - E
+= D = 2*E
+> V=8 E=12 => t=7 r=5 K=28 c=16 D=24
+> V=7 c=6 => E=15 r=9
+> t=9 D=30 => V=10 E=15 c=30
+
+{Complete graph K(n)}
+~ edges hamiltonian cycles tours eulerian vertices spanning trees cayley travelling salesman number of routes
+n : vertices, number:, +, #
+d : degree, number:, + ; of each; Eulerian if even
+E : edges, number:, +
+H : Ham. cycles, number:, + ; different Hamiltonian cycles
+S : span. trees, number:, + ; labelled spanning trees
+P : pairings, number:, + ; of n odd vertices, n even
+= E = n*(n - 1)/2
+= d = n - 1
+= H = fact(n - 1)/2
+= S = n^(n - 2)
+= P = fact(n)/(2^(n/2)*fact(n/2))
+> n=6 => d=5 E=15 H=60 S=1296 P=15
+> E=45 => n=10 d=9 H=181440
+> H=12 => n=5 E=10
+
+{Complete bipartite K(m,n)}
+~ edges vertices planar eulerian hamiltonian k3,3 matching sets
+m : in one set, number:, +, #
+n : in other, number:, +, #
+E : edges, number:, + ; Eulerian if m and n are even
+V : vertices, number:, +
+H : Ham. cycles, number:, + ; only when m = n
+= E = m*n
+= V = m + n
+= H = if(-abs(m - n), fact(m)*fact(n - 1)/2, 0)
+> m=3 n=3 => E=9 V=6 H=6
+> E=24 V=11 => m=3 n=8 H=0
+
+{Route inspection: 4 odd}
+~ chinese postman pairings odd nodes repeat arcs shortest route length start finish
+AB : shortest, number:, + ; between odd vertices A and B
+CD : shortest, number:, +
+AC : shortest, number:, +
+BD : shortest, number:, +
+AD : shortest, number:, +
+BC : shortest, number:, +
+N : network, number:, + ; total length of all the arcs
+p1 : AB + CD, number:, +
+p2 : AC + BD, number:, +
+p3 : AD + BC, number:, +
+r : repeat, number:, + ; the least of the three
+L : route, number:, + ; back to the start: N + r
+s : least one, number:, + ; repeat if ends may differ
+M : open route, number:, + ; best start and finish: N + s
+= L = N + r
+= p1 = AB + CD
+= p2 = AC + BD
+= p3 = AD + BC
+= r = min(p1, p2, p3)
+= s = min(AB, CD, AC, BD, AD, BC)
+= M = N + s
+> AB=12 CD=9 AC=15 BD=11 AD=8 BC=17 N=140 => p1=21 p2=26 p3=25 r=21 L=161 s=8 M=148
+> AB=5 CD=9 AC=7 BD=8 AD=6 BC=10 L=100 => r=14 N=86 M=91
+
+{Route inspection: 2 odd}
+~ chinese postman eulerian semi-eulerian repeat arcs shortest route length cost speed
+N : network, number:, + ; total length of all the arcs
+r : repeat, number:, + ; shortest between the odd two
+L : route, number:, + ; back to the start
+k : extra arc, number:, +, 0 ; new arc joining the odd two
+M : with it, number:, + ; then no repeats: N + k
+= L = N + r
+= M = N + k
+> N=350 r=42 => L=392 M=350
+> L=1210 N=1130 k=65 => r=80 M=1195
+
+{Travelling salesman bounds}
+~ tsp upper bound lower bound minimum spanning tree mst nearest neighbour delete vertex residual shortcut
+T : MST, number:, + ; whole minimum spanning tree
+s : shortcuts, number:, +, 0 ; saved by using shortcuts
+U : upper bound, number:, + ; 2 × MST - shortcuts
+R : rest's MST, number:, + ; residual: one vertex deleted
+a : shortest, number:, + ; from the deleted vertex
+b : next arc, number:, + ; 2nd shortest from there
+L : lower bound, number:, + ; this MST + a + b
+G : gap, number:, + ; tour is between L and U
+! The lower bound is too big
+= L = R + a + b
+= U = 2*T - s
+= G = U - L
+> T=68 s=21 R=55 a=11 b=14 => U=115 L=80 G=35
+> R=92 L=121 a=12 => b=17
+
+{Activity floats}
+~ critical path analysis total independent interfering free float early late event times latest start delay
+e1 : early (i), number:, + ; early time, start event
+l1 : late (i), number:, + ; late time, start event
+e2 : early (j), number:, + ; early time, end event
+l2 : late (j), number:, + ; late time, end event
+D : duration, number:, +
+F : total float, number:, + ; l2 - e1 - D; 0: critical
+I : independent, number:, + ; e2 - l1 - D, or 0 if less
+J : interfering, number:, + ; total - independent
+f : free float, number:, + ; e2 - e1 - D
+S : start by, number:, + ; latest start time, l2 - D
+E : end from, number:, + ; earliest finish, e1 + D
+d : delay, number:, +, 0 ; if it takes this much longer
+P : overrun, number:, + ; project late by this much
+! D is too long for the times
+= F = l2 - e1 - D
+= I = max(e2 - l1 - D, 0)
+= J = F - I
+= f = e2 - e1 - D
+= S = l2 - D
+= E = e1 + D
+= P = max(d - F, 0)
+> e1=5 l1=7 e2=14 l2=18 D=4 d=11 => F=9 I=3 J=6 f=5 S=14 E=9 P=2
+> e1=8 l1=11 e2=15 l2=17 D=6 => F=3 I=0 J=3 f=1 S=11
+> e1=6 l2=20 F=5 => D=9 S=11 E=15
+
+{Workers: lower bound}
+~ scheduling critical path fewest number of workers activities gantt sum of durations
+W : work, number:, + ; all the durations added up
+T : time, number:, + ; critical (minimum) time
+q : W ÷ T, number:, +
+L : fewest, number:, + ; workers: q rounded up
+n : workers, number:, +, #
+i : idle time, number:, + ; in total, if done in time T
+m : at least, number:, + ; time for n workers: W/n
+= L = ceil(q)
+= q = W/T
+= i = n*T - W
+= m = W/n
+> W=74 T=25 n=4 => q=2.96 L=3 i=26 m=18.5
+> n=3 T=30 i=11 => W=79 L=3
+
+{Crashing an activity}
+~ critical path cost reduce duration per day speeding up normal bonus
+N : normal time, number:, +
+C : crash time, number:, + ; the shortest possible
+a : normal cost, number:, +
+b : crash cost, number:, +
+k : per day, number:, + ; cost of each day saved
+x : days cut, number:, +
+c : cost now, number:, + ; of the activity
+s : saving, number:, +, 0 ; or bonus, for each day saved
+P : net gain, number: ; (saving - cost) × days cut
+= k = (b - a)/(N - C)
+= c = a + k*x
+= P = (s - k)*x
+> N=10 C=6 a=500 b=900 x=3 s=150 => k=100 c=800 P=150
+> N=8 a=240 b=420 k=60 => C=5
+> k=75 x=2 c=650 => a=500
+
+{Mixed strategy: 2×2 game}
+~ game theory zero sum payoff matrix probability value row column player play safe saddle stable
+a : row 1 col 1, number: ; payoffs to the row player
+b : row 1 col 2, number:
+c : row 2 col 1, number:
+d : row 2 col 2, number:
+p : play row 1, number:, + ; the probability
+r : play row 2, number:, + ; 1 - p
+q : play col. 1, number:, + ; the column player's
+s : play col. 2, number:, + ; 1 - q
+V : value, number: ; to the row player
+W : to columns, number: ; value to the column player
+A : maximin, number: ; row player's play-safe
+B : minimax, number: ; equal to maximin: stable
+! Stable: play safe, not mixed
+= A = max(min(a, b), min(c, d))
+= B = min(max(a, c), max(b, d))
+= V = a*p + c*(1 - p)
+= p = (d - c)/(a - b - c + d)
+= r = 1 - p
+= q = (d - b)/(a - b - c + d)
+= s = 1 - q
+= V = b*p + d*(1 - p)
+= W = -V
+> a=4 b=-2 c=-1 d=3 => p=2/5 r=3/5 q=1/2 s=1/2 V=1 W=-1 A=-1 B=3
+> a=5 b=2 c=1 d=4 => p=1/2 q=1/3 V=3 A=2 B=4
+> a=5 b=3 c=1 d=2 => none
+
+{Game: payoff of a mix}
+~ game theory mixed strategies expected payoff given probabilities best response 2×2
+a : row 1 col 1, number: ; payoffs to the row player
+b : row 1 col 2, number:
+c : row 2 col 1, number:
+d : row 2 col 2, number:
+p : play row 1, number:, + ; row 2: probability 1 - p
+q : play col. 1, number:, + ; col. 2: probability 1 - q
+E : payoff, number: ; expected, to the row player
+E1 : if col. 1, number: ; expected if col. 1 is played
+E2 : if col. 2, number: ; expected if col. 2 is played
+= E = q*E1 + (1 - q)*E2
+= E1 = a*p + c*(1 - p)
+= E2 = b*p + d*(1 - p)
+> a=4 b=-2 c=-1 d=3 p=0.3 q=0.6 => E1=0.5 E2=1.5 E=0.9
+> a=5 b=2 c=1 d=4 E1=2 => p=1/4 E2=3.5
+
+{LP: optimum at a crossing}
+~ linear programming vertex two constraints intersection objective function maximise minimise simultaneous equations feasible region
+a1 : of x (1), number: ; line 1: a1 x + b1 y = c1
+b1 : of y (1), number:
+c1 : equals (1), number:
+a2 : of x (2), number: ; line 2: a2 x + b2 y = c2
+b2 : of y (2), number:
+c2 : equals (2), number:
+x : at vertex, number:
+y : at vertex, number:
+p : P: of x, number: ; objective P = px + qy
+q : P: of y, number:
+P : objective, number: ; px + qy at the vertex
+! The lines are parallel
+= x = (c1*b2 - c2*b1)/(a1*b2 - a2*b1)
+= y = (a1*c2 - a2*c1)/(a1*b2 - a2*b1)
+= P = p*x + q*y
+= a1*x + b1*y = c1
+= a2*x + b2*y = c2
+> a1=2 b1=1 c1=20 a2=1 b2=3 c2=30 p=5 q=4 => x=6 y=8 P=62
+> a1=4 b1=5 c1=47 a2=2 b2=1 c2=16 p=3 q=2 => x=11/2 y=5 P=53/2
+> x=4 y=7 a1=3 b1=2 a2=1 b2=5 p=10 P=96 => c1=26 c2=39 q=8
+
+{LP: vertex testing}
+~ linear programming vertices method optimal point objective maximise minimise feasible region
+p : P: of x, number: ; objective P = px + qy
+q : P: of y, number:
+x1 : vertex 1, number:
+y1 : vertex 1, number:
+x2 : vertex 2, number:
+y2 : vertex 2, number:
+x3 : vertex 3, number:
+y3 : vertex 3, number:
+P1 : P there, number:
+P2 : P there, number:
+P3 : P there, number:
+M : maximum, number:
+m : minimum, number:
+= P1 = p*x1 + q*y1
+= P2 = p*x2 + q*y2
+= P3 = p*x3 + q*y3
+= M = max(P1, P2, P3)
+= m = min(P1, P2, P3)
+> p=3 q=2 x1=0 y1=10 x2=4 y2=6 x3=7 y3=0 => P1=20 P2=24 P3=21 M=24 m=20
+> p=5 x1=2 y1=9 P1=46 x2=6 y2=3 x3=10 y3=1 => q=4 P2=42 P3=54
+
+{LP: objective line's slope}
+~ linear programming gradient range of coefficient for which vertex stays optimal sensitivity ruler profit line
+a1 : of x (1), number:, + ; line 1: a1 x + b1 y = c1
+b1 : of y (1), number:, +
+a2 : of x (2), number:, + ; line 2: a2 x + b2 y = c2
+b2 : of y (2), number:, +
+q : P: of y, number:, + ; objective P = px + qy
+l : least p, number:, + ; for the vertex to be optimal
+h : greatest p, number:, + ; for the vertex to be optimal
+p : P: of x, number:, +
+m : gradient, number: ; of the objective line, -p/q
+= l = q*min(a1/b1, a2/b2)
+= h = q*max(a1/b1, a2/b2)
+= m = -p/q
+> a1=1 b1=3 a2=2 b2=1 q=6 p=5 => l=2 h=12 m=-5/6
+> p=3 m=-3/4 a1=1 b1=1 a2=5 b2=2 => q=4 l=4 h=10
+
+{Slack at a point}
+~ linear programming simplex slack surplus variable constraint inequality equation unused
+a : of x, number: ; ax + by + cz ≤ d
+b : of y, number:
+c : of z, number:, 0
+d : limit, number:
+x : x, number:
+y : y, number:
+z : z, number:, 0
+u : used, number: ; ax + by + cz
+s : slack, number: ; d - used; negative: broken
+t : surplus, number: ; if the constraint is ≥
+= s = d - u
+= u = a*x + b*y + c*z
+= t = u - d
+> a=1 b=2 c=4 d=50 x=6 y=7 s=6 => z=6 u=44
+> a=2 b=3 d=60 x=10 y=8 => u=44 s=16 t=-16
+> a=5 b=4 d=100 x=12 s=0 => y=10
+
+{Simplex: ratio test}
+~ simplex tableau pivot row theta θ values least positive entering leaving variable
+v1 : value 1, number:, ? ; right-hand side
+a1 : entry 1, number:, ? ; in the pivot column
+v2 : value 2, number:, ?
+a2 : entry 2, number:, ?
+v3 : value 3, number:, ?
+a3 : entry 3, number:, ?
+v4 : value 4, number:, ?
+a4 : entry 4, number:, ?
+R : least ratio, number: ; its row is the pivot row
+= R = min(if(a1 - 1e-9, v1/a1, 1e99), if(a2 - 1e-9, v2/a2, 1e99), if(a3 - 1e-9, v3/a3, 1e99), if(a4 - 1e-9, v4/a4, 1e99))
+> v1=24 a1=2 v2=30 a2=3 v3=8 a3=-1 => R=10
+> v1=50 a1=4 v2=36 a2=6 => R=6
+
+{Simplex: row operation}
+~ simplex tableau pivot new entry iteration row column divide
+P : pivot, number:
+r : pivot row, number: ; old entry there, same column
+c : pivot col., number: ; its row, in the pivot column
+e : old entry, number:
+n : new r, number: ; r ÷ pivot
+N : new entry, number: ; e - c × (new pivot row)
+= N = e - c*n
+= n = r/P
+> P=4 r=20 c=3 e=18 => n=5 N=3
+> P=2 r=5 c=-3 N=11/2 => n=5/2 e=-2
+
+{Cut capacity}
+~ network flow maximum flow minimum cut source sink upper lower capacities s t arcs across
+a1 : across, number:, +, ? ; upper capacity, S to T side
+a2 : across, number:, +, ?
+a3 : across, number:, +, ?
+a4 : across, number:, +, ?
+a5 : across, number:, +, ?
+a6 : across, number:, +, ?
+b1 : back, number:, +, 0 ; lower capacity, 0 if none
+b2 : back, number:, +, 0 ; arcs from the T side to S
+b3 : back, number:, +, 0
+C : cut, number: ; its capacity: flow ≤ C
+F : flow, number:, + ; the present flow
+R : room left, number: ; 0: the flow is a maximum
+= C = sum(a1, a2, a3, a4, a5, a6) - b1 - b2 - b3
+= R = C - F
+> a1=12 a2=7 a3=15 F=30 => C=34 R=4
+> a1=20 a2=14 a3=9 b1=3 F=40 => C=40 R=0
+> a1=16 a2=11 C=42 => a3=15
+
+{Flow through a node}
+~ network flow conservation in = out missing arc supersource supersink saturated
+a1 : flow in, number:, +, ?
+a2 : flow in, number:, +, ?
+a3 : flow in, number:, +, ?
+a4 : flow in, number:, +, ?
+T : through, number:, + ; total in = total out
+b1 : flow out, number:, +, ?
+b2 : flow out, number:, +, ?
+b3 : flow out, number:, +, ?
+b4 : flow out, number:, +, ?
+= T = sum(a1, a2, a3, a4)
+= T = sum(b1, b2, b3, b4)
+> a1=12 a2=9 b1=6 b2=8 => T=21 b3=7
+> T=30 a1=13 => a2=17
+
+{Dynamic programming stage}
+~ bellman stage state action value minimax maximin shortest longest route working backwards table
+c1 : cost, number:, ? ; of action 1
+f1 : then best, number:, ? ; best from where it leads
+c2 : cost, number:, ? ; of action 2
+f2 : then best, number:, ?
+c3 : cost, number:, ? ; of action 3
+f3 : then best, number:, ?
+c4 : cost, number:, ? ; of action 4
+f4 : then best, number:, ?
+S : shortest, number: ; least of cost + best
+L : longest, number: ; greatest of cost + best
+X : minimax, number: ; least of max(cost, best)
+N : maximin, number: ; greatest of min(cost, best)
+= S = min(c1 + f1, c2 + f2, c3 + f3, c4 + f4)
+= L = max(c1 + f1, c2 + f2, c3 + f3, c4 + f4)
+= X = min(max(c1, f1), max(c2, f2), max(c3, f3), max(c4, f4))
+= N = max(min(c1, f1), min(c2, f2), min(c3, f3), min(c4, f4))
+> c1=6 f1=9 c2=8 f2=5 c3=11 f3=4 => S=13 L=15 X=8 N=6
+> c1=10 f1=12 c2=15 f2=8 => S=22 L=23 X=12 N=10
+
+{Stock control: order size}
+~ eoq economic order quantity inventory holding storage cost economic batch
+D : demand, number:, + ; items needed per year
+K : order cost, number:, + ; for each order placed
+h : holding, number:, + ; cost of one item for a year
+Q : best order, number:, + ; √(2KD/h)
+N : orders, number:, + ; per year
+C : least cost, number:, + ; ordering and holding, a year
+q : your order, number:, + ; any other size
+c : its cost, number:, + ; ordering and holding, a year
+= Q = sqrt(2*K*D/h)
+= N = D/Q
+= C = h*Q
+= c = K*D/q + h*q/2
+> D=1200 K=25 h=6 q=200 => Q=100 N=12 C=600 c=750
+> Q=80 h=5 K=10 => D=1600 N=20 C=400
+
+{Queue with one server}
+~ queueing theory simulation m/m/1 traffic intensity arrivals service rate waiting time
+λ : arrivals, number:, + ; average number per hour
+μ : can serve, number:, + ; average number per hour
+ρ : busy, number:, + ; fraction of time: λ/μ
+N : in system, number:, + ; mean number, with one served
+L : in queue, number:, + ; mean number waiting
+T : time in all, number:, + ; mean hours, with the service
+W : waiting, number:, + ; mean hours in the queue
+! Arrivals too fast: endless
+= ρ = λ/μ
+= T = 1/(μ - λ)
+= N = λ*T
+= L = λ*W
+= W = T - 1/μ
+> λ=12 μ=15 => ρ=0.8 N=4 L=3.2 T=1/3 W=4/15
+> N=3 μ=20 => λ=15 T=0.2 ρ=3/4
+
+{Allocation: total cost}
+~ hungarian algorithm assignment row reduction column reductions augment lines minimum maximise subtract
+n : size, number:, +, # ; of the n × n table
+R : row cuts, number: ; row reductions added up
+C : column cuts, number: ; column reductions added up
+l : lines, number:, +, # ; fewest covering the zeros
+k : smallest, number:, + ; uncovered number, augments
+S : total, number: ; cost after this augmentation
+M : largest, number:, 0 ; if maximising: subtract from
+P : max profit, number: ; nM - total
+= S = R + C + k*(n - l)
+= P = n*M - S
+> n=4 R=62 C=7 l=3 k=2 => S=71
+> n=3 R=9 C=4 l=3 k=0 M=50 => S=13 P=137
+> n=4 S=95 C=5 l=2 k=3 => R=84
+
+{Transportation problem}
+~ stepping stone method improvement index shadow costs entering exiting cell north-west corner degenerate
+c : cell cost, number: ; of an unused cell
+R : row shadow, number: ; used cell: cost = R + K
+K : col. shadow, number:
+I : improvement, number: ; index; negative: costs less
+θ : moved, number:, + ; units moved into the cell
+A : old cost, number:
+B : new cost, number:
+m : sources, number:, +, #
+n : demands, number:, +, #
+u : cells used, number:, + ; m+n-1, else degenerate
+= I = c - R - K
+= B = A + I*θ
+= u = m + n - 1
+> c=18 R=5 K=20 θ=6 A=940 m=3 n=4 => I=-7 B=898 u=6
+> I=-4 A=500 B=460 c=11 R=3 => θ=10 K=12
+
+{Decision tree: EMV}
+~ expected monetary value expected profit chance node decision node probability payoff cost
+p1 : chance, number:, +, ?
+x1 : payoff, number:, ?
+p2 : chance, number:, +, ?
+x2 : payoff, number:, ?
+p3 : chance, number:, +, ?
+x3 : payoff, number:, ?
+p4 : chance, number:, +, ?
+x4 : payoff, number:, ?
+k : cost, number:, ? ; paid whatever happens
+E : EMV, number: ; mean payoff - cost
+= E = sum(p1*x1, p2*x2, p3*x3, p4*x4, -k)
+= sum(p1, p2, p3, p4) = 1
+> p1=0.6 x1=500 p2=0.3 x2=100 p3=0.1 x3=-400 k=50 => E=240
+> p1=0.35 x1=80 x2=-20 p2=0.65 => E=15
+> p1=0.25 x1=200 p2=0.75 E=20 => x2=-40
+
+{Expected utility}
+~ decision analysis risk averse certain equivalent utility function power square root
+r : power, number:, +, 0.5 ; utility = (money)^r
+p1 : chance, number:, +
+x1 : money, number:, +
+p2 : chance, number:, +
+x2 : money, number:, +
+p3 : chance, number:, +, 0
+x3 : money, number:, +, 0
+U : utility, number:, + ; expected utility
+M : EMV, number: ; expected money
+C : certain, number:, + ; sure amount of equal utility
+= U = p1*x1^r + p2*x2^r + p3*x3^r
+= M = p1*x1 + p2*x2 + p3*x3
+= p1 + p2 + p3 = 1
+= C = U^(1/r)
+> p1=0.5 x1=100 p2=0.3 x2=400 p3=0.2 x3=900 => U=17 M=350 C=289
+> p1=0.4 x1=2500 p2=0.6 x2=400 => U=32 M=1240 C=1024
+> p1=0.5 x1=900 p2=0.5 U=20 => x2=100 C=400
+
+{Derangements}
+~ discrete mathematics counting no item in its own place permutations arrangements
+n : items, number:, +, #
+A : in all, number:, + ; n!
+D : deranged, number:, + ; none in its own place
+P : probability, number:, + ; that none is in its place
+= D = floor(fact(n)/exp(1) + 0.5)
+= A = fact(n)
+= P = D/A
+> n=5 => A=120 D=[[derange(5)]] P=[[derange(5)/120]]
+> A=5040 => n=7 D=[[derange(7)]]
+
+{Pigeonhole principle}
+~ discrete mathematics counting guarantee at least same share
+n : items, number:, +, #, *
+h : holes, number:, +, #, * ; boxes, or possible kinds
+k : must share, number:, +, #, * ; one hole has at least this
+g : for k more, number:, + ; items to guarantee k + 1
+= k = ceil(n/h)
+= g = h*k + 1
+> n=100 h=12 => k=9 g=109
+> h=7 k=3 => g=22
+
+{Multiples of a or b}
+~ inclusion exclusion principle discrete counting divisible by integers up to n how many neither
+N : from 1 to, number:, +
+a : of a, number:, +
+b : or of b, number:, +
+l : lcm, number:, + ; of a and b
+A : multiples a, number:, +
+B : multiples b, number:, +
+C : of both, number:, + ; multiples of the lcm
+T : either, number:, + ; A + B - both
+R : neither, number:, +
+= T = A + B - C
+= A = floor(N/a)
+= B = floor(N/b)
+= l = a*b/gcd(a, b)
+= C = floor(N/l)
+= R = N - T
+> N=1000 a=6 b=4 => l=12 A=166 B=250 C=83 T=[[sum(x%6==0 or x%4==0 for x in range(1,1001))]] R=[[sum(x%6!=0 and x%4!=0 for x in range(1,1001))]]
+> A=33 B=20 C=6 N=100 => T=47 R=53
+
+{Multiples of a, b or c}
+~ inclusion exclusion principle discrete counting divisible by integers up to n how many none three
+N : from 1 to, number:, +
+a : of a, number:, +
+b : or of b, number:, +
+c : or of c, number:, +
+A : multiples a, number:, +
+B : multiples b, number:, +
+C : multiples c, number:, +
+AB : of a and b, number:, +
+BC : of b and c, number:, +
+AC : of a and c, number:, +
+D : of all, number:, + ; multiples of a, b and c
+T : any, number:, + ; of at least one
+R : none, number:, +
+= T = A + B + C - AB - BC - AC + D
+= A = floor(N/a)
+= B = floor(N/b)
+= C = floor(N/c)
+= AB = floor(N*gcd(a, b)/(a*b))
+= BC = floor(N*gcd(b, c)/(b*c))
+= AC = floor(N*gcd(a, c)/(a*c))
+= D = floor(N*gcd(a*b, gcd(b*c, a*c))/(a*b*c))
+= R = N - T
+> N=500 a=4 b=6 c=10 => A=125 B=83 C=50 AB=41 BC=16 AC=25 D=8 T=[[sum(x%6==0 or x%4==0 or x%10==0 for x in range(1,501))]] R=[[sum(x%6!=0 and x%4!=0 and x%10!=0 for x in range(1,501))]]
+> A=50 B=33 C=20 AB=16 BC=6 AC=10 D=3 N=100 => T=74 R=26

@@ -1,0 +1,433 @@
+# Roots of polynomials: Σα = α + β + ..., S2 = Σα², S3 = Σα³.
+[FM: Roots of polynomials]
+
+{Quadratic: sums of α, β}
+~ sum and product of roots symmetric functions alpha beta α² + β² α³ + β³ 1/α + 1/β α/β ax² + bx + c
+a : of x², number:, 1
+b : of x, number:
+c : constant, number:
+S : α + β, number: ; -b/a
+P : αβ, number: ; c/a
+S2 : α² + β², number: ; (α+β)² - 2αβ
+S3 : α³ + β³, number: ; (α+β)³ - 3αβ(α+β)
+S4 : α⁴ + β⁴, number: ; (α²+β²)² - 2(αβ)²
+D : (α - β)², number: ; (α+β)² - 4αβ
+R : 1/α + 1/β, number: ; (α+β)/αβ
+Q : α/β + β/α, number: ; (α²+β²)/αβ
+= S = -b/a
+= P = c/a
+= S2 = S^2 - 2*P
+= S3 = S^3 - 3*P*S
+= S4 = S2^2 - 2*P^2
+= D = S^2 - 4*P
+= R = S/P
+= Q = S2/P
+> b=-5 c=3 => S=5 P=3 S2=19 S3=80 S4=343 D=13 R=1.666667 Q=6.333333
+> a=2 b=3 c=7 => S=-3/2 P=7/2 S2=-4.75 S3=12.375 R=-0.4285714
+> S=4 S2=10 => P=3 b=-4 c=3 S3=28
+> S=6 S3=36 => P=10 c=10 b=-6
+
+{Cubic: sums of the roots}
+~ sum and product symmetric functions alpha beta gamma Σα Σαβ αβγ Σα² Σα³ 1/α ax³ + bx² + cx + d
+a : of x³, number:, 1
+b : of x², number:
+c : of x, number:
+d : constant, number:
+S : Σα, number: ; α + β + γ = -b/a
+T : Σαβ, number: ; αβ + βγ + γα = c/a
+P : αβγ, number: ; -d/a
+S2 : Σα², number: ; (Σα)² - 2Σαβ
+S3 : Σα³, number: ; (Σα)³ - 3ΣαΣαβ + 3αβγ
+R : Σ1/α, number: ; Σαβ/αβγ
+Q : Σα²β², number: ; (Σαβ)² - 2αβγΣα
+= S = -b/a
+= T = c/a
+= P = -d/a
+= S2 = S^2 - 2*T
+= S3 = S^3 - 3*S*T + 3*P
+= R = T/P
+= Q = T^2 - 2*P*S
+> b=-4 c=2 d=-5 => S=4 T=2 P=5 S2=12 S3=55 R=0.4 Q=-36
+> a=2 b=3 c=-1 d=4 => S=-3/2 T=-1/2 P=-2 S2=3.25 S3=-11.625 R=0.25
+> S=3 S2=5 S3=12 => T=2 P=1 b=-3 c=2 d=-1
+
+{Cubic: Σα^n from Σα, Σαβ}
+~ sums of powers newton Σα⁴ Σα⁵ Σ1/α² (α - β)² recurrence S_n alpha beta gamma
+S : Σα, number:, *
+T : Σαβ, number:
+P : αβγ, number:, *
+S2 : Σα², number: ; (Σα)² - 2Σαβ
+S3 : Σα³, number:, * ; SΣα² - TΣα + 3P
+S4 : Σα⁴, number:, * ; SΣα³ - TΣα² + PΣα
+S5 : Σα⁵, number:, * ; SΣα⁴ - TΣα³ + PΣα²
+R : Σ1/α, number:, * ; T/P
+R2 : Σ1/α², number: ; (T² - 2PS)/P²
+= S2 = S^2 - 2*T
+= S3 = S*S2 - T*S + 3*P
+= S4 = S*S3 - T*S2 + P*S
+= S5 = S*S4 - T*S3 + P*S2
+= R = T/P
+= R2 = (T^2 - 2*P*S)/P^2
+> S=4 T=5 P=1.5 => S2=6 S3=8.5 S4=10 S5=6.5 R=10/3 R2=5.777778
+> S=3 T=1 P=2 => S2=7 S3=24 S4=71 S5=203 R=1/2 R2=-2.75
+> S=2 S2=6 S3=8 => T=-1 P=-2 S4=18
+
+{Quartic: sums of the roots}
+~ sum and product symmetric functions alpha beta gamma delta Σα Σαβ Σαβγ αβγδ Σα² ax⁴
+a : of x⁴, number:, 1
+b : of x³, number:
+c : of x², number:
+d : of x, number:
+e : constant, number:
+S : Σα, number: ; -b/a
+T : Σαβ, number: ; c/a, six products
+U : Σαβγ, number: ; -d/a, four products
+P : αβγδ, number: ; e/a
+S2 : Σα², number: ; (Σα)² - 2Σαβ
+S3 : Σα³, number: ; S³ - 3ST + 3U
+S4 : Σα⁴, number: ; SΣα³ - TΣα² + US - 4P
+R : Σ1/α, number: ; Σαβγ/αβγδ
+= S = -b/a
+= T = c/a
+= U = -d/a
+= P = e/a
+= S2 = S^2 - 2*T
+= S3 = S^3 - 3*S*T + 3*U
+= S4 = S*S3 - T*S2 + U*S - 4*P
+= R = U/P
+> b=-2 c=1 d=-6 e=3 => S=2 T=1 U=6 P=3 S2=2 S3=20 S4=38 R=2
+> a=2 b=4 c=-3 d=1 e=6 => S2=7 S3=-18.5 S4=36.5 R=-0.1666667
+> S=1 S2=7 R=2 P=5 => T=-3 U=10 b=-1 c=-3 d=-10 e=5
+
+{Quadratic from its roots}
+~ find equation given roots α β sum product factorised one root given other root
+α : root, number:, *
+β : root, number:, *
+a : of x², number:, 1
+b : of x, number:
+c : constant, number:
+S : α + β, number:
+P : αβ, number:
+= S = α + β
+= P = α*β
+= S = -b/a
+= P = c/a
+> α=2 β=5 => b=-7 c=10 S=7 P=10
+> α=-1/2 β=4 a=2 => b=-7 c=-4
+> α=3 c=-12 => β=-4 b=1
+
+{Cubic from its roots}
+~ find equation given roots α β γ expand factorised other root third root given two
+α : root, number:, *
+β : root, number:, *
+γ : root, number:, *
+a : of x³, number:, 1
+b : of x², number:
+c : of x, number:
+d : constant, number:
+= b = -a*(α + β + γ)
+= c = a*(α*β + β*γ + γ*α)
+= d = -a*α*β*γ
+> α=1 β=2 γ=4 => b=-7 c=14 d=-8
+> α=3 β=-2 d=30 => γ=5 b=-6 c=-1
+> a=2 α=1/2 β=-3 b=1 => γ=2 c=-13 d=6
+
+{Quartic from its roots}
+~ find equation given roots α β γ δ expand factorised fourth root given three
+α : root, number:, *
+β : root, number:, *
+γ : root, number:, *
+δ : root, number:, *
+a : of x⁴, number:, 1
+b : of x³, number:
+c : of x², number:
+d : of x, number:
+e : constant, number:
+= b = -a*(α + β + γ + δ)
+= c = a*(α*β + α*γ + α*δ + β*γ + β*δ + γ*δ)
+= d = -a*(α*β*γ + α*β*δ + α*γ*δ + β*γ*δ)
+= e = a*α*β*γ*δ
+> α=1 β=2 γ=3 δ=5 => b=-11 c=41 d=-61 e=30
+> α=1 β=-1 γ=4 e=12 => δ=-3 b=-1 c=-13 d=1
+
+{Quadratic: roots kα + m}
+~ new equation transformed substitution linear transformation 2α α + 1 3α - 2 whose roots are
+a : of x², number:, 1
+b : of x, number:
+c : constant, number:
+k : times, number:, 1 ; new roots kα + m and kβ + m
+m : then add, number:, 0
+B : new y, number: ; new equation ay² + By + C
+C : new const., number: ; new equation ay² + By + C
+S : new sum, number:
+P : new product, number:
+= B = b*k - 2*a*m
+= C = c*k^2 - b*k*m + a*m^2
+= S = -B/a
+= P = C/a
+> b=-5 c=3 k=2 m=1 => B=-12 C=23 S=12 P=23
+> a=2 b=3 c=-4 k=3 m=-2 => B=17 C=-10
+> k=2 B=-6 C=20 => b=-3 c=5
+
+{Cubic: roots kα + m}
+~ new equation transformed substitution linear transformation 2α α + 1 3α - 2 α + β whose roots are
+a : of x³, number:, 1
+b : of x², number:
+c : of x, number:
+d : constant, number:
+k : times, number:, 1 ; new roots kα + m; α+β: -1
+m : then add, number:, 0 ; for α + β, β + γ, ...: -b/a
+B : new y², number: ; ay³ + By² + Cy + D
+C : new y, number: ; ay³ + By² + Cy + D
+D : new const., number: ; ay³ + By² + Cy + D
+= B = b*k - 3*a*m
+= C = c*k^2 - 2*b*k*m + 3*a*m^2
+= D = d*k^3 - c*k^2*m + b*k*m^2 - a*m^3
+> b=-3 c=4 d=-7 k=2 m=1 => B=-9 C=31 D=-79
+> a=2 b=4 c=-1 d=5 k=-1 m=-2 => B=8 C=7 D=-7
+> k=3 B=6 C=-18 D=54 => b=2 c=-2 d=2
+
+{Quartic: roots kα + m}
+~ new equation transformed substitution linear transformation 2α α + 1 3α - 2 whose roots are
+a : of x⁴, number:, 1
+b : of x³, number:
+c : of x², number:
+d : of x, number:
+e : constant, number:
+k : times, number:, 1 ; new roots kα + m
+m : then add, number:, 0
+B : new y³, number: ; ay⁴ + By³ + Cy² + Dy + E
+C : new y², number:
+D : new y, number:
+E : new const., number:
+= B = b*k - 4*a*m
+= C = c*k^2 - 3*b*k*m + 6*a*m^2
+= D = d*k^3 - 2*c*k^2*m + 3*b*k*m^2 - 4*a*m^3
+= E = e*k^4 - d*k^3*m + c*k^2*m^2 - b*k*m^3 + a*m^4
+> b=-3 c=4 d=-7 e=2 k=2 m=1 => B=-10 C=40 D=-110 E=111
+> a=2 b=4 c=-1 d=5 e=1 k=3 m=-1 => B=20 C=39 D=161 E=221
+> B=2 C=4 D=-16 E=32 k=2 => b=1 c=1 d=-2 e=2
+
+{Quadratic: roots α², β²}
+~ new equation squares of the roots transformed whose roots are
+a : of x², number:, 1, *
+b : of x, number:, *
+c : constant, number:, *
+A : new y², number:, + ; Ay² + By + C
+B : new y, number:
+C : new const., number:, +
+S : α² + β², number:
+= A = a^2
+= B = 2*a*c - b^2
+= C = c^2
+= S = -B/A
+> b=5 c=3 => A=1 B=-19 C=9 S=19
+> a=2 b=3 c=-4 => A=4 B=-25 C=16 S=6.25
+> c=6 S=13 => b=5 B=-13 C=36
+
+{Cubic: roots α², β², γ²}
+~ new equation squares of the roots transformed substitution whose roots are
+a : of x³, number:, 1, *
+b : of x², number:, *
+c : of x, number:, *
+d : constant, number:, *
+A : new y³, number:, + ; Ay³ + By² + Cy + D
+B : new y², number:
+C : new y, number:
+D : new const., number:
+= A = a^2
+= B = 2*a*c - b^2
+= C = c^2 - 2*b*d
+= D = -d^2
+> b=3 c=5 d=2 => A=1 B=1 C=13 D=-4
+> a=2 b=-1 c=4 d=-3 => A=4 B=15 C=10 D=-9
+> b=1 c=-2 d=0 => B=-5 C=4 D=0
+
+{Quadratic: roots α³, β³}
+~ new equation cubes of the roots transformed whose roots are
+a : of x², number:, 1
+b : of x, number:, *
+c : constant, number:
+A : new y², number: ; Ay² + By + C
+B : new y, number:
+C : new const., number:
+S : α³ + β³, number:
+= A = a^3
+= B = b^3 - 3*a*b*c
+= C = c^3
+= S = -B/A
+> b=5 c=3 => A=1 B=80 C=27 S=-80
+> a=2 b=3 c=-4 => A=8 B=99 C=-64
+> C=8 b=-4 => c=2 B=-40 S=40
+
+{Quadratic: α/β, β/α, 1/α²}
+~ new equation reciprocal ratio of the roots transformed 1/α² 1/β² whose roots are
+a : of x², number:, 1
+b : of x, number:, *
+c : constant, number:
+A : of y², number: ; roots α/β, β/α: Ay²+By+A
+B : of y, number: ; both new equations have this
+C : 1/α²: of y², number:, + ; roots 1/α²: Cy² + By + D
+D : its const., number:, +
+S : α/β + β/α, number:
+R : 1/α² + 1/β², number:
+= A = a*c
+= B = 2*a*c - b^2
+= C = c^2
+= D = a^2
+= S = -B/A
+= R = -B/C
+> b=5 c=3 => A=3 B=-19 C=9 D=1 S=6.333333 R=2.111111
+> a=2 b=-3 c=7 => A=14 B=19 S=-1.357143 R=-0.3877551
+> c=2 S=5/2 => b=3 B=-5
+
+{Quadratic: α + 1/β, α²β}
+~ new equation α + 1/β β + 1/α α²β αβ² transformed whose roots are
+a : of x², number:, 1
+b : of x, number:
+c : constant, number:
+A : of y², number: ; roots α+1/β, β+1/α:
+B : of y, number: ; Ay² + By + C
+C : constant, number:, +
+E : α²β: of y², number: ; roots α²β, αβ²:
+F : its y, number: ; Ey² + Fy + G
+G : its const., number:
+= A = a*c
+= B = b*(a + c)
+= C = (a + c)^2
+= E = a^3
+= F = a*b*c
+= G = c^3
+> b=5 c=3 => A=3 B=20 C=16 E=1 F=15 G=27
+> a=2 b=-3 c=4 => A=8 B=-18 C=36 E=8 F=-24 G=64
+> a=1 A=2 B=-9 => c=2 b=-3
+
+{Cubic: roots k/α, k/β, k/γ}
+~ new equation reciprocals of the roots 1/α 2/α transformed substitution whose roots are
+a : of x³, number:, 1
+b : of x², number:
+c : of x, number:
+d : constant, number:
+k : over α, number:, 1 ; new roots k/α, k/β, k/γ
+B : of y², number: ; dy³ + By² + Cy + D
+C : of y, number: ; dy³ + By² + Cy + D
+D : new const., number: ; dy³ + By² + Cy + D
+S : Σk/α, number: ; sum of the new roots
+= B = c*k
+= C = b*k^2
+= D = a*k^3
+= S = -B/d
+> b=5 c=3 d=2 => B=3 C=5 D=1 S=-3/2
+> a=2 b=-1 c=4 d=-3 k=3 => B=12 C=-9 D=54 S=4
+> d=-4 S=5 b=1 => c=20 C=1
+
+{Cubic: roots αβ, βγ, γα}
+~ new equation products of pairs of roots transformed whose roots are
+a : of x³, number:, 1, *
+b : of x², number:
+c : of x, number:
+d : constant, number:, *
+A : new y³, number:, + ; Ay³ + By² + Cy + D
+B : new y², number:
+C : new y, number:
+D : new const., number:
+= A = a^2
+= B = -a*c
+= C = b*d
+= D = -d^2
+> b=5 c=3 d=2 => A=1 B=-3 C=10 D=-4
+> a=2 b=-1 c=4 d=3 => A=4 B=-8 C=-3 D=-9
+> d=5 C=-15 B=2 => b=-3 c=-2 D=-25
+
+{Quadratic: β = kα + m}
+~ one root is twice the other roots differ by ratio difference find unknown coefficient
+α : one root, number:, *
+k : times, number:, 1 ; other root β = kα + m
+m : plus, number:, 0
+β : other root, number:, *
+a : of x², number:, 1
+b : of x, number:
+c : constant, number:
+= β = k*α + m
+= b = -a*(α + β)
+= c = a*α*β
+= b = -a*((k + 1)*α + m)
+= c = a*α*(k*α + m)
+> α=2 k=3 => β=6 b=-8 c=12
+> k=2 b=-9 => α=3 β=6 c=18
+> m=4 c=21 => α=3 β=7 b=-10
+> m=4 c=21 => α=-7 β=-3 b=10
+
+{Cubic: roots in A.P.}
+~ arithmetic progression sequence α - δ, α, α + δ find roots coefficient
+α : middle root, number: ; -b/(3a)
+δ : difference, number:, +, * ; roots α - δ, α, α + δ
+p : smallest, number:, *
+q : largest, number:, *
+a : of x³, number:, 1
+b : of x², number:
+c : of x, number:
+d : constant, number:
+= b = -3*a*α
+= c = a*(3*α^2 - δ^2)
+= d = -a*α*(α^2 - δ^2)
+= p = α - δ
+= q = α + δ
+> α=3 δ=2 => p=1 q=5 b=-9 c=23 d=-15
+> a=2 b=-9 d=12 => α=3/2 δ=5/2 p=-1 q=4 c=1
+> b=-12 c=39 => α=4 δ=3 p=1 q=7 d=-28
+
+{Cubic: roots in G.P.}
+~ geometric progression sequence α/r, α, αr find roots coefficient
+α : middle root, number: ; α³ = -d/a
+r : ratio, number:, * ; roots α/r, α, αr
+p : 1st root, number:, *
+q : 3rd root, number:, *
+a : of x³, number:, 1
+b : of x², number:
+c : of x, number:
+d : constant, number:
+= d = -a*α^3
+= b = -a*(p + α + q)
+= c = -b*α
+= p = α/r
+= q = α*r
+= b = -a*α*(1/r + 1 + r)
+> α=6 r=3 => p=2 q=18 b=-26 c=156 d=-216
+> b=-7 d=-8 => α=2 r=2 p=1 q=4 c=14
+> b=-7 d=-8 => α=2 r=1/2 p=4 q=1 c=14
+
+{Cubic: a repeated root}
+~ equal roots double root α, α, β touches the x-axis find unknown coefficient
+α : double root, number:, *
+β : other root, number:, *
+a : of x³, number:, 1
+b : of x², number:
+c : of x, number:
+d : constant, number:
+= b = -a*(2*α + β)
+= c = a*(α^2 + 2*α*β)
+= d = -a*α^2*β
+> α=1 β=4 => b=-6 c=9 d=-4
+> b=1 c=-8 => α=-2 β=3 d=-12
+> b=1 c=-8 => α=4/3 β=-11/3
+
+{Cubic: roots α, k/α, β}
+~ reciprocal roots α 1/α product of two roots given find unknown coefficient
+k : product, number:, 1 ; of the two roots α and k/α
+α : root, number:, *
+β : third root, number:
+h : k/α, number:, * ; the second root
+a : of x³, number:, 1
+b : of x², number:
+c : of x, number:
+d : constant, number:
+= d = -a*k*β
+= h = k/α
+= b = -a*(α + h + β)
+= c = a*(k + β*(α + h))
+= b = -a*(α + k/α + β)
+= c = a*(k + β*(α + k/α))
+> a=2 α=2 β=3 => h=1/2 b=-11 c=17 d=-6
+> k=6 b=0 d=30 => β=-5 α=2 h=3 c=-19
+> k=6 b=0 d=30 => β=-5 α=3 h=2 c=-19

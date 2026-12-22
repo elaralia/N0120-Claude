@@ -1,0 +1,1461 @@
+# The optional pure units of Further Maths: Edexcel FP1 and FP2, AQA, OCR A
+# Additional Pure, MEI Further Pure with Technology and Numerical Methods.
+
+[FM: Further pure]
+
+{t = tan(θ/2) formulae}
+~ half angle substitution tangent trig identities sin cos tan weierstrass dθ dt
+t : tan(θ/2), number:
+θ : angle, °
+S : sin θ, number: ; 2t/(1 + t²)
+C : cos θ, number: ; (1 - t²)/(1 + t²)
+J : dθ/dt, number:, + ; 2/(1 + t²), to integrate
+T : tan θ, number: ; 2t/(1 - t²)
+! Impossible, or tan θ is ∞
+= t = tan(θ/2)
+= S = 2*t/(1 + t^2)
+= C = (1 - t^2)/(1 + t^2)
+= J = 2/(1 + t^2)
+= T = 2*t/(1 - t^2)
+> t=1/3 => S=3/5 C=4/5 T=3/4 J=9/5 θ=36.8699
+> S=5/13 C=-12/13 => t=5 T=-5/12
+> θ=60 => t=√3/3 S=√3/2 C=1/2 T=√3
+> T=4/3 => t=1/2 S=4/5 C=3/5
+
+{a cos θ + b sin θ = c}
+~ t formulae substitution solve trig equation tan half angle quadratic in t auxiliary
+a : of cos θ, number:
+b : of sin θ, number:
+c : equals, number:
+D : a²+b²-c², number:, + ; negative: no solutions
+t1 : tan(θ/2), number: ; (a+c)t² - 2bt + (c-a) = 0
+t2 : other t, number:
+θ1 : solution, ° ; add 360° for others
+θ2 : solution, ° ; add 360° for others
+! No solutions, or θ = 180°
+= a*cos(θ1) + b*sin(θ1) = c
+= a*cos(θ2) + b*sin(θ2) = c
+= D = a^2 + b^2 - c^2
+= t1 = (b + sqrt(D))/(a + c)
+= t2 = (b - sqrt(D))/(a + c)
+= θ1 = 2*atan(t1)
+= θ2 = 2*atan(t2)
+> a=3 b=4 c=2 => D=21 t1=1.716515 θ1=119.5519 θ2=-13.29172
+> a=1 b=1 c=1 => t1=1 t2=0 θ1=90 θ2=0
+> a=5 b=12 c=14 => none
+> a=2 b=3 θ1=90 => c=3
+
+{∫ 1/(a+b cos θ+c sin θ)}
+~ t substitution tan half angle weierstrass definite integral arctan
+a : constant, number:, 1
+b : of cos θ, number:
+c : of sin θ, number:, 0
+K : a²-b²-c², number: ; must be positive here
+α : from, rad ; between -π and π
+β : to, rad ; between -π and π
+I : integral, number:
+! Needs a² > b² + c²
+= I = 2/sqrt(K)*(atan(((a - b)*tan(β/2) + c)/sqrt(K)) - atan(((a - b)*tan(α/2) + c)/sqrt(K)))
+= K = a^2 - b^2 - c^2
+> a=2 b=1 α=0 β=π/2 => K=3 I=0.6045998
+> a=5 b=0 c=4 α=0 β=π => I=0.4290007
+> a=3 b=1 c=2 α=0 β=π/2 => K=4 I=0.3217506
+> a=5 b=3 α=0 I=π/8 => β=2.214297
+
+{∫ 1/(a+b cos θ+..): ln}
+~ ∫ dθ/(a + b cos θ + c sin θ) t substitution tan half angle weierstrass definite integral ln partial fractions
+a : constant, number:, 1
+b : of cos θ, number:
+c : of sin θ, number:, 0
+K : b²+c²-a², number:, + ; must be positive here
+α : from, rad ; between -π and π
+β : to, rad ; between -π and π
+s : t at α, number: ; tan(α/2)
+t : t at β, number: ; tan(β/2)
+I : integral, number: ; if never infinite between
+! Needs a² < b² + c²
+= I = 1/sqrt(K)*ln(abs(((a - b)*t + c - sqrt(K))*((a - b)*s + c + sqrt(K))/(((a - b)*t + c + sqrt(K))*((a - b)*s + c - sqrt(K)))))
+= K = b^2 + c^2 - a^2
+= s = tan(α/2)
+= t = tan(β/2)
+> a=3 b=5 c=0 α=0 β=π/2 => K=16 s=0 t=1 I=0.2746531
+> a=0 b=1 c=1 α=0 β=π/2 => I=1.24645
+
+{Parabola y² = 4ax}
+~ conic focus directrix parametric at² 2at focal distance eccentricity 1
+a : , number:, + ; focus (a, 0), y² = 4ax
+k : 4a, number:, + ; y² = kx
+t : parameter, number: ; point (at², 2at)
+x : at², number:, +
+y : 2at, number:
+d : directrix x, number: ; the line x = -a
+s : to focus, number:, + ; also distance to directrix
+= y^2 = 4*a*x
+= k = 4*a
+= y = 2*a*t
+= x = a*t^2
+= d = -a
+= s = x + a
+> k=12 t=2 => a=3 x=12 y=12 d=-3 s=15
+> x=8 y=-8 => a=2 t=-2 s=10
+> a=5 s=25 => x=20 y=20 t=2
+
+{Parabola: tangent at P}
+~ y² = 4ax conic gradient ty = x + at² intercepts y = mx + c touches
+a : , number:, + ; y² = 4ax
+t : parameter, number: ; P(at², 2at)
+x : x of P, number:, +
+y : y of P, number:
+m : gradient, number: ; 1/t
+c : meets y at, number: ; tangent y = mx + c
+X : meets x at, number:
+A : with axes, number:, + ; area of triangle with axes
+! t = 0: the tangent is x = 0
+= y = m*x + c
+= y = 2*a*t
+= x = a*t^2
+= m = 1/t
+= c = a*t
+= X = -a*t^2
+= a = m*c
+= y^2 = 4*a*x
+= A = abs(c*X)/2
+> a=2 t=3 => x=18 y=12 m=1/3 c=6 X=-18 A=54
+> a=3 m=2 => t=1/2 c=3/2 x=3/4 y=3
+> m=1/2 c=8 => a=4 t=2 x=16 y=16
+
+{Parabola: normal at P}
+~ y² = 4ax conic perpendicular y + tx = 2at + at³ meets again Q intercepts
+a : , number:, + ; y² = 4ax
+t : parameter, number: ; P(at², 2at)
+x : x of P, number:, +
+y : y of P, number:
+m : gradient, number: ; -t
+c : meets y at, number: ; normal y = mx + c
+X : meets x at, number:, +
+A : triangle, number:, + ; tangent, normal and x-axis
+q : t at Q, number: ; where it meets curve again
+x2 : x of Q, number:, +
+y2 : y of Q, number:
+L : length PQ, number:, +
+! t = 0: the normal is y = 0
+= y + t*x = 2*a*t + a*t^3
+= y = 2*a*t
+= x = a*t^2
+= m = -t
+= c = 2*a*t + a*t^3
+= X = 2*a + a*t^2
+= A = 2*a^2*abs(t)*(1 + t^2)
+= y^2 = 4*a*x
+= q = -t - 2/t
+= x2 = a*q^2
+= y2 = 2*a*q
+= L = a*abs(t - q)*sqrt((t + q)^2 + 4)
+> a=2 t=1 => x=2 y=4 m=-1 c=6 X=6 A=16 q=-3 x2=18 y2=-12 L=16√2
+> a=1 c=12 => t=2 x=4 y=4 q=-3 x2=9 y2=-6
+> x=9 y=12 => a=4 t=3/2 X=17
+
+{Parabola: chord PQ}
+~ y² = 4ax focal chord pq = -1 locus tangents meet at R midpoint area OPQ
+a : , number:, + ; y² = 4ax
+p : t at P, number: ; P(ap², 2ap)
+q : t at Q, number: ; Q(aq², 2aq)
+k : pq, number: ; -1: through the focus
+m : gradient, number: ; 2/(p + q)
+X : meets x at, number: ; -apq
+L : length PQ, number:, +
+xm : midpoint x, number:, +
+ym : midpoint y, number:
+xr : tang. x, number: ; tangents at P, Q meet here
+yr : tang. y, number: ; tangents at P, Q meet here
+A : area OPQ, number:, +
+! p = -q: a vertical chord
+= m = 2/(p + q)
+= k = p*q
+= xr = a*p*q
+= yr = a*(p + q)
+= X = -a*k
+= xr = a*k
+= ym = a*(p + q)
+= xm = a*(p^2 + q^2)/2
+= L = a*abs(p - q)*sqrt((p + q)^2 + 4)
+= A = a^2*abs(p*q*(p - q))
+= m = 2*a/ym
+> a=2 p=3 q=1 => k=3 m=1/2 X=-6 L=8√5 xm=10 ym=8 xr=6 yr=8 A=24
+> a=3 p=2 k=-1 => q=-1/2 L=18.75 X=3 xr=-3 yr=9/2
+> a=1 xr=-6 yr=1 => p=3 q=-2 m=2
+
+{xy = c²: tangent at P}
+~ rectangular hyperbola conic ct c/t gradient intercepts triangle area 2c² asymptotes
+c : , number:, + ; xy = c²
+k : c², number:, + ; xy = k
+t : parameter, number: ; P(ct, c/t)
+x : x of P, number:
+y : y of P, number:
+m : gradient, number: ; -1/t²
+X : meets x at, number: ; tangent x + t²y = 2ct
+Y : meets y at, number:
+A : with axes, number:, + ; area of triangle, always 2c²
+= x*y = c^2
+= k = c^2
+= x = c*t
+= y = c/t
+= m = -1/t^2
+= X = 2*c*t
+= Y = 2*c/t
+= A = 2*c^2
+= m = -y/x
+> k=16 t=2 => c=4 x=8 y=2 m=-1/4 X=16 Y=4 A=32
+> x=3 y=12 => c=6 t=1/2 m=-4 X=6 Y=24 A=72
+> c=5 m=-1/9 => t=3 x=15 y=5/3
+
+{xy = c²: normal at P}
+~ rectangular hyperbola conic t³x - ty = c(t⁴ - 1) meets again Q perpendicular
+c : , number:, + ; xy = c²
+t : parameter, number: ; P(ct, c/t)
+x : x of P, number:
+y : y of P, number:
+m : gradient, number:, + ; t²
+X : meets x at, number:
+Y : meets y at, number:
+q : t at Q, number: ; -1/t³, meets curve again
+x2 : x of Q, number:
+y2 : y of Q, number:
+L : length PQ, number:, +
+= x*y = c^2
+= x = c*t
+= y = c/t
+= m = t^2
+= X = c*t - c/t^3
+= Y = c/t - c*t^3
+= q*t*t*t = -1
+= x2 = c*q
+= y2 = c/q
+= L = c*abs(t - q)*sqrt(1 + 1/(t*q)^2)
+> c=8 t=2 => x=16 y=4 m=4 X=15 Y=-60 q=-1/8 x2=-1 y2=-64 L=70.0928
+> x=3 y=12 => c=6 t=1/2 m=1/4 q=-8 x2=-48 y2=-3/4
+> c=3 q=-1/27 => t=3 x=9 y=1
+
+{xy = c²: chord PQ}
+~ rectangular hyperbola conic x + pqy = c(p + q) tangents meet at R locus midpoint
+c : , number:, + ; xy = c²
+p : t at P, number: ; P(cp, c/p)
+q : t at Q, number: ; Q(cq, c/q)
+m : gradient, number: ; -1/(pq)
+X : meets x at, number: ; c(p + q)
+Y : meets y at, number:
+L : length PQ, number:, +
+xm : midpoint x, number:
+ym : midpoint y, number:
+xr : tang. x, number: ; tangents at P, Q meet here
+yr : tang. y, number: ; tangents at P, Q meet here
+A : area OPQ, number:, +
+! p = -q: parallel tangents
+= m = -1/(p*q)
+= X = c*(p + q)
+= Y = c*(p + q)/(p*q)
+= L = c*abs(p - q)*sqrt(1 + 1/(p*q)^2)
+= xm = c*(p + q)/2
+= ym = c*(p + q)/(2*p*q)
+= A = c^2*abs(p/q - q/p)/2
+= yr = 2*c/(p + q)
+= xr = 2*c*p*q/(p + q)
+> c=6 p=1 q=3 => m=-1/3 X=24 Y=8 L=4√10 xm=12 ym=4 xr=9 yr=3 A=48
+> c=2 xr=16/5 yr=4/5 => p=4 q=1 m=-1/4
+
+{Ellipse}
+~ conic eccentricity focus foci directrix directrices semi major minor axis area x²/a² + y²/b² = 1
+a : semi-major, number:, + ; along the x-axis, a > b
+b : semi-minor, number:, +
+e : eccent., number:, + ; less than 1
+f : focus at, number:, + ; foci (±ae, 0)
+d : directrix, number:, + ; lines x = ±a/e
+l : latus rect., number:, + ; chord through focus, 2b²/a
+s : PS + PS', number:, + ; always 2a
+A : area, number:, + ; πab
+! Needs a > b and e < 1
+= b^2 = a^2*(1 - e^2)
+= f = a*e
+= d = a/e
+= f^2 = a^2 - b^2
+= f*d = a^2
+= l = 2*b^2/a
+= s = 2*a
+= A = π*a*b
+> a=5 b=3 => e=4/5 f=4 d=25/4 A=15π l=18/5 s=10
+> f=2 d=8 => a=4 e=1/2 b=2√3
+> e=1/3 b=4 => a=3√2 f=√2 d=9√2
+
+{Ellipse: point P}
+~ parametric a cos θ b sin θ eccentric angle focal distances PS focus conic
+a : semi-major, number:, + ; along the x-axis, a > b
+b : semi-minor, number:, +
+e : eccent., number:, +
+θ : parameter, rad, * ; P(a cos θ, b sin θ)
+x : x of P, number:, *
+y : y of P, number:, *
+r1 : PS, number:, +, * ; to the focus (ae, 0): a - ex
+r2 : PS', number:, +, * ; to other focus: a + ex
+! Not on the ellipse, or a < b
+= x^2/a^2 + y^2/b^2 = 1
+= cos(θ - atan2(y/b, x/a)) = 1
+= x = a*cos(θ)
+= y = b*sin(θ)
+= b^2 = a^2*(1 - e^2)
+= r1 = a - e*x
+= r2 = a + e*x
+= r1 + r2 = 2*a
+> a=5 b=3 θ=π/3 => e=4/5 x=5/2 y=3√3/2 r1=3 r2=7
+> a=10 b=6 x=-6 y=4.8 => θ=2.214297 r1=14.8 r2=5.2
+> r1=4 r2=6 e=1/2 => a=5 x=2
+
+{Ellipse: tangent, normal}
+~ conic gradient bx cos θ + ay sin θ = ab intercepts triangle area perpendicular
+a : along x, number:, +
+b : along y, number:, +
+θ : parameter, rad, * ; P(a cos θ, b sin θ)
+x : x of P, number:
+y : y of P, number:
+m : tangent, number: ; its gradient, -b²x/(a²y)
+X : tan. x-axis, number: ; tangent meets it at a²/x
+Y : tan. y-axis, number: ; tangent meets it at b²/y
+A : with axes, number:, + ; area: tangent and axes
+n : normal, number: ; its gradient
+U : nor. x-axis, number: ; normal meets it here
+V : nor. y-axis, number: ; normal meets it here
+! Off the curve, or on an axis
+= x^2/a^2 + y^2/b^2 = 1
+= cos(θ - atan2(y/b, x/a)) = 1
+= x = a*cos(θ)
+= y = b*sin(θ)
+= m = -b^2*x/(a^2*y)
+= X = a^2/x
+= Y = b^2/y
+= A = abs(X*Y)/2
+= n = -1/m
+= U = (a^2 - b^2)*x/a^2
+= V = -(a^2 - b^2)*y/b^2
+> a=5 b=3 θ=π/4 => x=5√2/2 y=3√2/2 m=-3/5 X=5√2 Y=3√2 A=15 n=5/3 U=8√2/5 V=-8√2/3
+> a=5 b=4 x=3 y=16/5 => m=-3/5 X=25/3 Y=5 n=5/3 U=27/25
+> X=6 Y=3 x=2 y=2 => a=2√3 b=√6 m=-1/2
+
+{Ellipse: y=mx+c touches}
+~ tangent condition c² = a²m² + b² conic point of contact line
+a : along x, number:, +
+b : along y, number:, +
+m : gradient, number:
+c : intercept, number:
+x : contact x, number:
+y : contact y, number:
+! No tangent like that
+= c^2 = a^2*m^2 + b^2
+= y = b^2/c
+= x = -a^2*m/c
+= y = m*x + c
+> a=4 b=3 m=1 => c=5 x=-16/5 y=9/5
+> b=2 m=1/2 c=3 => a=2√5 x=-10/3 y=4/3
+> a=3 b=2 c=1 => none
+
+{Hyperbola}
+~ conic eccentricity focus foci directrix directrices asymptotes x²/a² - y²/b² = 1
+a : along x, number:, + ; crosses the x-axis at ±a
+b : in y²/b², number:, +
+e : eccent., number:, + ; more than 1
+f : focus at, number:, + ; foci (±ae, 0)
+d : directrix, number:, + ; lines x = ±a/e
+m : asymptotes, number:, + ; y = ±mx, m = b/a
+φ : between, °, + ; angle between the asymptotes
+! Needs e > 1
+= b^2 = a^2*(e^2 - 1)
+= f = a*e
+= d = a/e
+= f^2 = a^2 + b^2
+= f*d = a^2
+= m = b/a
+= φ = 2*atan(m)
+> a=4 b=3 => e=5/4 f=5 d=16/5 m=3/4 φ=73.7398
+> f=6 e=3/2 => a=4 b=2√5 d=8/3
+> f=10 m=4/3 => a=6 b=8 e=5/3
+
+{Hyperbola: point P}
+~ parametric a sec θ b tan θ cosh sinh focal distances PS focus conic
+a : along x, number:, +
+b : in y²/b², number:, +
+e : eccent., number:, +
+x : x of P, number:, *
+y : y of P, number:, *
+θ : parameter, rad, * ; P(a sec θ, b tan θ)
+u : hyperbolic, number:, * ; P(±a cosh u, b sinh u)
+r1 : PS, number:, +, * ; to the focus (ae, 0)
+r2 : PS', number:, +, * ; to the focus (-ae, 0)
+! Not on the hyperbola
+= x^2/a^2 - y^2/b^2 = 1
+= cos(θ - atan2(a*y/(b*x), a/x)) = 1
+= x = a/cos(θ)
+= y = b*tan(θ)
+= y = b*sinh(u)
+= b^2 = a^2*(e^2 - 1)
+= r1 = abs(e*x - a)
+= r2 = abs(e*x + a)
+> a=4 b=3 θ=π/3 => e=5/4 x=8 y=3√3 r1=6 r2=14 u=1.316958
+> a=3 b=4 x=-5 y=16/3 => e=5/3 r1=11.33333 r2=16/3 θ=-2.214297
+
+{Hyperbola: tangent, normal}
+~ conic gradient intercepts bx sec θ ay tan θ asymptotes triangle perpendicular
+a : along x, number:, +
+b : in y²/b², number:, +
+θ : parameter, rad, * ; P(a sec θ, b tan θ)
+x : x of P, number:
+y : y of P, number:
+m : tangent, number: ; its gradient, b²x/(a²y)
+X : tan. x-axis, number: ; tangent meets it at a²/x
+Y : tan. y-axis, number: ; tangent meets it at -b²/y
+n : normal, number: ; its gradient
+U : nor. x-axis, number: ; normal meets it here
+V : nor. y-axis, number: ; normal meets it here
+A : asymptotes, number:, + ; area with asymptotes, ab
+! Off the curve, or y = 0
+= x^2/a^2 - y^2/b^2 = 1
+= cos(θ - atan2(a*y/(b*x), a/x)) = 1
+= x = a/cos(θ)
+= y = b*tan(θ)
+= A = a*b
+= m = b^2*x/(a^2*y)
+= X = a^2/x
+= Y = -b^2/y
+= n = -1/m
+= U = (a^2 + b^2)*x/a^2
+= V = (a^2 + b^2)*y/b^2
+> a=4 b=3 θ=π/6 => x=8√3/3 y=√3 m=3/2 X=2√3 Y=-3√3 n=-2/3 U=25√3/6 V=25√3/9 A=12
+> a=2 b=3 x=4 => y=3√3 m=√3 X=1
+> x=5 y=4 m=5/4 X=9/5 => a=3 b=3 Y=-9/4
+
+{Hyperbola: y=mx+c touches}
+~ tangent condition c² = a²m² - b² conic point of contact line
+a : along x, number:, +
+b : in y²/b², number:, +
+m : gradient, number:
+c : intercept, number:
+x : contact x, number:
+y : contact y, number:
+! No tangent like that
+= c^2 = a^2*m^2 - b^2
+= y = -b^2/c
+= x = -a^2*m/c
+= y = m*x + c
+> a=5 b=3 m=1 => c=4 x=-25/4 y=-9/4
+> a=2 m=2 c=√7 => b=3 x=-8√7/7 y=-9√7/7
+> a=4 b=3 m=1/2 => none
+
+{Euler and improved Euler}
+~ differential equation numerical step by step dy/dx = f(x,y) first order modified predictor corrector heun
+x0 : x now, number:
+y0 : y now, number:
+h : step, number:
+D : dy/dx now, number: ; f(x0, y0)
+x1 : next x, number:
+y1 : Euler y, number: ; y0 + h f(x0, y0)
+E : dy/dx there, number: ; f(x1, y1), work it out
+y2 : improved y, number: ; with the mean gradient
+= y1 = y0 + h*D
+= x1 = x0 + h
+= y2 = y0 + h/2*(D + E)
+# dy/dx = x + y², y(0) = 1, h = 0.2
+> x0=0 y0=1 h=0.2 D=1 E=1.64 => x1=0.2 y1=1.2 y2=1.264
+> x0=1 y0=2 h=0.1 D=3 => x1=1.1 y1=2.3
+> y0=2 y1=2.35 h=0.1 => D=3.5
+
+{Midpoint method}
+~ differential equation numerical step by step (y1 - y-1)/2h two step central difference gradient
+p : last y, number: ; y at x0 - h
+y0 : y now, number: ; y at x0
+D : dy/dx now, number: ; f(x0, y0)
+h : step, number:
+y1 : next y, number: ; y at x0 + h
+E : dy/dx next, number: ; f(x1, y1), work it out
+y2 : one after, number: ; y at x0 + 2h
+= y1 = p + 2*h*D
+= y2 = y0 + 2*h*E
+# dy/dx = x² - y², y(1) = 2, Euler first with h = 0.1
+> p=2 h=0.1 y0=1.6 D=-1.35 E=-1.5529 => y2=1.28942
+> p=1 y1=1.5 h=0.25 => D=1
+
+{Second-order step by step}
+~ differential equation numerical d²y/dx² central difference (y1 - 2y0 + y-1)/h² gradient second derivative
+p : last y, number: ; y at x0 - h
+y0 : y now, number: ; y at x0
+y1 : next y, number: ; y at x0 + h
+h : step, number:
+D : dy/dx, number: ; (y1 - y-1)/2h
+S : d²y/dx², number: ; (y1 - 2y0 + y-1)/h²
+= S = (y1 - 2*y0 + p)/h^2
+= D = (y1 - p)/(2*h)
+= y1 = y0 + h*D + h^2*S/2
+= p = y0 - h*D + h^2*S/2
+> y0=1 D=2 S=-3 h=0.1 => y1=1.185 p=0.785
+> p=0.9 y0=1 y1=1.12 h=0.1 => D=1.1 S=2
+> p=1 y0=1.1 S=-2 h=0.1 => y1=1.18 D=0.9
+
+{Taylor series solution}
+~ differential equation series solution maclaurin polynomial derivatives successive approximate value expansion
+a : about x =, number:, 0
+y0 : y at a, number:
+y1 : dy/dx at a, number:
+y2 : 2nd deriv., number: ; d²y/dx² at a
+y3 : 3rd deriv., number:, 0
+y4 : 4th deriv., number:, 0
+c2 : of (x-a)², number: ; coefficient, y''/2
+c3 : of (x-a)³, number: ; coefficient, y'''/6
+c4 : of (x-a)⁴, number: ; coefficient, y''''/24
+x : at x =, number:
+y : y at x, number: ; up to the terms given
+= y = y0 + y1*(x - a) + c2*(x - a)^2 + c3*(x - a)^3 + c4*(x - a)^4
+= c2 = y2/2
+= c3 = y3/6
+= c4 = y4/24
+> y0=1 y1=2 y2=3 y3=-4 x=0.1 => c2=3/2 c3=-2/3 y=1.214333
+> a=1 y0=2 y1=1 y2=-1 y3=6 x=1.2 => c3=1 y=2.188
+> c2=1 c3=1/6 c4=-1/8 y0=0 y1=1 x=0.5 => y2=2 y3=1 y4=-3 y=0.7630208
+
+{Simpson: 2 or 4 strips}
+~ simpson's rule ordinates numerical integration area even number of strips
+a : from, number: ; the lower limit
+b : to, number: ; the upper limit
+y0 : first, number: ; y at a
+y1 : 2nd, number:
+y2 : 3rd, number:
+y3 : 4th, number:
+y4 : last, number: ; y at b
+h : strip width, number: ; for 4 strips
+S : 4 strips, number: ; h/3 [y0+y4+4(y1+y3)+2y2]
+T : 2 strips, number: ; from y0, y2 and y4 only
+= S = h/3*(y0 + y4 + 4*(y1 + y3) + 2*y2)
+= h = (b - a)/4
+= T = 2*h/3*(y0 + 4*y2 + y4)
+> a=0 b=2 y0=1 y1=1.25 y2=2 y3=3.25 y4=5 => h=0.5 S=14/3 T=14/3
+> a=1 b=3 y0=1 y1=0.6666667 y2=0.5 y3=0.4 y4=0.3333333 => S=1.1 T=10/9
+> h=0.25 a=0 y0=0 y1=2 y2=3 y4=1 S=2 => b=1 y3=2.25
+
+{Simpson: 6 strips}
+~ simpson's rule ordinates numerical integration area even number of strips 7 ordinates
+a : from, number: ; the lower limit
+b : to, number: ; the upper limit
+h : strip width, number:
+y0 : first, number: ; y at a
+y1 : 2nd, number:
+y2 : 3rd, number:
+y3 : 4th, number:
+y4 : 5th, number:
+y5 : 6th, number:
+y6 : last, number: ; y at b
+O : y1+y3+y5, number: ; the odd ones
+E : y2+y4, number: ; the even ones in between
+S : integral, number: ; h/3 (ends + 4 odd + 2 even)
+= S = h/3*(y0 + y6 + 4*O + 2*E)
+= O = y1 + y3 + y5
+= E = y2 + y4
+= h = (b - a)/6
+> a=0 b=3 y0=0 y1=0.125 y2=1 y3=3.375 y4=8 y5=15.625 y6=27 => h=0.5 S=81/4
+> h=1 a=1 y0=2 y1=3 y2=5 y3=4 y4=4 y6=1 S=22 => b=7 y5=4.25
+
+{Leibniz: 2nd to 4th deriv.}
+~ leibniz's theorem product derivative of uv nth derivative
+u : u, number: ; u and its derivatives at x
+u1 : u', number:
+u2 : u'', number:
+u3 : u''', number:
+u4 : 4th of u, number:
+v : v, number: ; v and its derivatives at x
+v1 : v', number:
+v2 : v'', number:
+v3 : v''', number:
+v4 : 4th of v, number:
+A : (uv)'', number:
+B : (uv)''', number:
+C : 4th of uv, number:
+= A = u2*v + 2*u1*v1 + u*v2
+= B = u3*v + 3*u2*v1 + 3*u1*v2 + u*v3
+= C = u4*v + 4*u3*v1 + 6*u2*v2 + 4*u1*v3 + u*v4
+# x³ e^(2x) at x = 1, over e²
+> u=1 u1=3 u2=6 u3=6 u4=0 v=1 v1=2 v2=4 v3=8 v4=16 => A=22 B=86 C=304
+> u=2 u1=1 v=3 v1=-1 v2=4 A=21 => u2=5
+
+{Leibniz: (ax²+bx+c)e^(kx)}
+~ leibniz's theorem nth derivative of a product x² e^kx polynomial exponential
+a : of x², number:
+b : of x, number:, 0
+c : constant, number:, 0
+k : in e^(kx), number:, 1
+n : derivative, number:, +, # ; the nth derivative
+P : of x², number: ; result (Px² + Qx + R) e^(kx)
+Q : of x, number: ; result (Px² + Qx + R) e^(kx)
+R : constant, number: ; result (Px² + Qx + R) e^(kx)
+x : at x =, number:
+D : value there, number: ; the nth derivative at x
+= P = a*k^n
+= Q = b*k^n + 2*n*a*k^(n - 1)
+= R = c*k^n + n*b*k^(n - 1) + n*(n - 1)*a*k^(n - 2)
+= D = (P*x^2 + Q*x + R)*exp(k*x)
+> a=1 k=2 n=3 x=0 => P=8 Q=24 R=12 D=12
+> a=1 k=3 n=10 => P=59049 Q=393660 R=590490
+> a=1 b=1 c=0 k=1 R=100 => n=10 Q=21
+
+{Limits (1 + a/x)^(bx)}
+~ l'hopital's rule l'hôpital indeterminate 0/0 e exponential infinity standard limits
+a : a, number:
+b : b, number:, 1
+E : as x→∞, number:, + ; limit of (1 + a/x)^(bx)
+A : first, number: ; sin(ax)/(bx) as x→0
+B : second, number: ; (1 - cos ax)/(bx²) as x→0
+C : third, number: ; (e^(ax) - e^(bx))/x as x→0
+F : fourth, number: ; ln(1 + ax)/(bx) as x→0
+= E = exp(a*b)
+= A = a/b
+= B = a^2/(2*b)
+= C = a - b
+= F = a/b
+> a=3 b=2 => E=e^6 A=3/2 B=9/4 C=1 F=3/2
+> E=e^10 b=2 => a=5 A=5/2
+
+{∫ sin^n x, 0 to π/2}
+~ reduction formula wallis cos^n definite integral recurrence powers
+n : power, number:, +, #
+I : integral, number:, + ; 0 to π/2; same for cos^n x
+J : for n - 2, number:, + ; I(n) = (n-1)/n × I(n-2)
+K : 0 to π, number:, + ; ∫ sin^n x from 0 to π
+= I = (n - 1)/n*J
+= I = sqrt(π)/2*fact((n - 1)/2)/fact(n/2)
+= K = 2*I
+> n=6 => I=5π/32 J=3π/16 K=5π/16
+> n=5 => I=8/15 J=2/3
+> I=35π/256 => n=8
+
+{∫ sin^m x cos^n x to π/2}
+~ reduction formula beta function definite integral powers
+m : of sin x, number:, +, #
+n : of cos x, number:, +, #
+I : integral, number:, + ; 0 to π/2
+J : for m - 2, number:, + ; I(m,n)=(m-1)/(m+n) I(m-2,n)
+= I = fact((m - 1)/2)*fact((n - 1)/2)/(2*fact((m + n)/2))
+= I = (m - 1)/(m + n)*J
+> m=4 n=2 => I=π/32 J=π/16
+> m=3 n=5 => I=0.04166667 J=1/6
+> m=2 I=2/15 => n=3
+
+{∫ x^m (1 - x)^n, 0 to 1}
+~ reduction formula beta function definite integral binomial
+m : of x, number:, + ; any power from 0: 1/2 for √x
+n : of (1 - x), number:, + ; any power from 0
+I : integral, number:, +
+J : for n - 1, number:, + ; I(m,n) = n/(m+n+1) I(m,n-1)
+= I = fact(m)*fact(n)/fact(m + n + 1)
+= I = n/(m + n + 1)*J
+> m=3 n=4 => I=1/280 J=1/140
+> m=2 n=1/2 => I=16/105
+> m=5 n=1 => I=1/42 J=1/6
+> m=2 I=1/105 J=1/60 => n=4
+
+{∫ x^n e^(kx), 0 to a}
+~ reduction formula parts exponential recurrence ∫ (ln x)^n from 1 to e definite integral
+k : in e^(kx), number:, 1
+a : to, number:, 1 ; from 0
+I0 : n = 0, number: ; ∫ e^(kx)
+I1 : n = 1, number: ; ∫ x e^(kx)
+I2 : n = 2, number:
+I3 : n = 3, number:
+I4 : n = 4, number:
+I5 : n = 5, number: ; I = a^n e^(ka)/k - n/k I'
+= I1 = a*exp(k*a)/k - 1/k*I0
+= I0 = (exp(k*a) - 1)/k
+= I2 = a^2*exp(k*a)/k - 2/k*I1
+= I3 = a^3*exp(k*a)/k - 3/k*I2
+= I4 = a^4*exp(k*a)/k - 4/k*I3
+= I5 = a^5*exp(k*a)/k - 5/k*I4
+> k=1 a=1 => I0=e-1 I1=1 I2=e-2 I3=6-2*e I4=9*e-24 I5=0.3955995
+> k=-2 a=1 => I1=0.1484985 I3=0.0535787 I5=0.03105677
+> I0=e^2-1 => a=2 I2=2*e^2-2 I1=8.389056
+
+{∫ x^n e^(-ax), 0 to ∞}
+~ reduction formula gamma function improper infinite integral factorial
+n : power, number:, +
+a : in e^(-ax), number:, +, 1
+I : integral, number:, + ; n!/a^(n+1)
+J : for n - 1, number:, + ; I(n) = n/a × I(n-1)
+= I = fact(n)/a^(n + 1)
+= I = n/a*J
+> n=4 a=2 => I=3/4 J=3/8
+> n=3 I=6/81 => a=3
+> I=24 J=6 a=1 => n=4
+
+{∫ x^n cos x, 0 to π/2}
+~ reduction formula parts recurrence trig x^n sin x
+C0 : n = 0, number: ; with cos x
+C1 : n = 1, number: ; with cos x
+C2 : n = 2, number: ; C(n)=(π/2)^n - n(n-1)C(n-2)
+C3 : n = 3, number: ; with cos x
+C4 : n = 4, number: ; with cos x
+S1 : n = 1, number: ; with sin x: ∫ x sin x
+S2 : n = 2, number: ; S(n) = n C(n-1)
+S3 : n = 3, number: ; with sin x
+S4 : n = 4, number: ; with sin x
+= C2 = (π/2)^2 - 2*C0
+= C0 = sin(π/2)
+= C1 = π/2 - 1
+= C3 = (π/2)^3 - 6*C1
+= C4 = (π/2)^4 - 12*C2
+= S1 = C0
+= S2 = 2*C1
+= S3 = 3*C2
+= S4 = 4*C3
+> C0=1 => C2=0.4674011 C4=0.479255 C3=0.4510066 S1=1
+> C1=π/2-1 => S2=π-2 S3=1.402203 S4=1.804026
+
+{∫ tan^n x, 0 to a}
+~ reduction formula recurrence definite integral powers π/4
+a : to, rad, π/4 ; from 0, less than π/2
+t : tan a, number:
+I1 : n = 1, number: ; ∫ tan x = ln(sec a)
+I2 : n = 2, number: ; = tan a - a
+I3 : n = 3, number:
+I4 : n = 4, number:
+I5 : n = 5, number:
+I6 : n = 6, number: ; (tan a)⁵/5 - I4
+= I2 = t - a
+= t = tan(a)
+= I1 = -ln(cos(a))
+= I3 = t^2/2 - I1
+= I4 = t^3/3 - I2
+= I5 = t^4/4 - I3
+= I6 = t^5/5 - I4
+> a=π/4 => t=1 I1=0.3465736 I2=1-π/4 I3=0.1534264 I4=π/4-2/3 I5=0.09657359 I6=13/15-π/4
+> t=√3 => a=π/3 I3=0.8068528 I4=π/3
+
+{∫ sec^n x, 0 to a}
+~ reduction formula recurrence definite integral powers π/4 π/3
+a : to, rad, π/4 ; from 0, less than π/2
+t : tan a, number:
+s : sec a, number:
+I1 : n = 1, number: ; ln(sec a + tan a)
+I2 : n = 2, number: ; ∫ sec² x = tan a
+I3 : n = 3, number: ; (st + I1)/2
+I4 : n = 4, number:
+I5 : n = 5, number:
+I6 : n = 6, number:
+= I3 = (s*t + I1)/2
+= t = tan(a)
+= s = 1/cos(a)
+= I1 = ln(s + t)
+= I2 = t
+= I4 = (s^2*t + 2*I2)/3
+= I5 = (s^3*t + 3*I3)/4
+= I6 = (s^4*t + 4*I4)/5
+> a=π/4 => s=√2 I1=0.8813736 I3=1.147794 I4=4/3 I5=1.567952 I6=28/15
+> s=2 => a=π/3 I2=√3 I4=2√3 I5=5.256999
+
+{Arc length: y=c cosh(x/c)}
+~ catenary surface area of revolution volume length of curve hanging chain
+c : , number:, +, 1 ; lowest point is (0, c)
+a : from x =, number:, 0
+b : to x =, number:
+s : arc length, number:, +
+A : area under, number:, + ; always c × s
+S : surface, number:, + ; turned about the x-axis
+V : volume, number:, + ; turned about the x-axis
+= s = c*sinh(b/c) - c*sinh(a/c)
+= A = c*s
+= S = π*c*(b - a) + π*c^2/2*(sinh(2*b/c) - sinh(2*a/c))
+= V = c*S/2
+> c=1 a=0 b=ln(2) => s=3/4 A=3/4 S=5.122829 V=2.561415
+> c=2 a=-1 b=3 => s=5.30075 S=95.46091
+> c=3 a=0 s=4 => b=3*ln(3) A=12
+
+{Arc length: y² = 4ax}
+~ parabola surface area of revolution length of curve at² 2at reflector
+a : , number:, + ; y² = 4ax
+t : to t =, number:, + ; or y/(2a); from (0, 0)
+x : end x, number:, +
+s : arc length, number:, + ; from (0, 0)
+S : surface, number:, + ; turned about the x-axis
+= s = a*(t*sqrt(1 + t^2) + asinh(t))
+= S = 8*π*a^2/3*((1 + t^2)^1.5 - 1)
+= x = a*t^2
+> a=2 t=1 => x=2 s=4.591174 S=61.27118
+> x=9 a=1 => t=3 s=11.30528
+> a=1 S=85.28662 => t=2
+
+{Arc length: y = k x^(3/2)}
+~ semicubical parabola length of curve y² = x³
+k : , number:, +, 1 ; y = k x^(3/2)
+a : from x =, number:, +, 0
+b : to x =, number:, +
+s : arc length, number:, +
+= s = 8/(27*k^2)*((1 + 9*k^2*b/4)^1.5 - (1 + 9*k^2*a/4)^1.5)
+> k=1 a=0 b=4 => s=9.073415
+> k=2/3 a=0 b=8 => s=52/3
+> k=2/3 a=3 s=38/3 => b=8
+
+{Cycloid}
+~ arc length surface area parametric x = a(θ - sin θ) y = a(1 - cos θ) wheel arch
+a : radius, number:, + ; of the wheel
+θ : to θ =, rad, 2*π, + ; from 0; one arch is 2π
+s : arc length, number:, +
+S : surface, number:, + ; turned about the x-axis
+A : area, number:, + ; under one whole arch
+! θ is from 0 to 2π
+= s = 4*a*(1 - cos(θ/2))
+= S = π*s^2*(1 - s/(12*a))
+= A = 3*π*a^2
+> a=3 => s=24 S=192π A=27π
+> a=2 θ=π => s=8 A=12π S=134.0413
+> s=20 θ=2π => a=5/2
+
+{Division algorithm}
+~ number theory quotient remainder a = bq + r divide integers modulo
+a : a, number:, #, *
+b : divisor, number:, +, #, *
+q : quotient, number:, #, *
+r : remainder, number:, + ; 0 ≤ r < b
+= a = b*q + r
+= r = mod(a, b)
+> a=1234 b=17 => q=72 r=10
+> a=-50 b=7 => q=-8 r=6
+> b=23 q=14 r=5 => a=327
+
+{gcd and lcm}
+~ number theory highest common factor hcf lowest common multiple coprime relatively prime
+a : a, number:, +
+b : b, number:, +
+g : gcd, number:, +, # ; 1: coprime
+l : lcm, number:, +
+= g*l = a*b
+= g = gcd(a, b)
+> a=84 b=126 => g=42 l=252
+> a=35 b=64 => g=1 l=2240
+> g=12 l=360 a=72 => b=60
+
+
+
+{Modular arithmetic}
+~ number theory congruence residue clock a + b, a - b, a × b mod n least
+a : a, number:, #, *
+b : b, number:, #, *
+n : mod n, number:, +
+A : a mod n, number:, +, *
+B : b mod n, number:, +, *
+s : a + b, number:, +, * ; mod n
+d : a - b, number:, +, * ; mod n
+p : a × b, number:, +, * ; mod n
+= A = mod(a, n)
+= B = mod(b, n)
+= s = mod(a + b, n)
+= d = mod(a - b, n)
+= p = mod(a*b, n)
+> a=29 b=45 n=12 => A=5 B=9 s=2 d=8 p=9
+> a=-17 b=30 n=11 => A=5 B=8 s=2 d=8 p=7
+
+{Powers mod n}
+~ number theory a^k congruence remainder when divided by large power modular exponentiation residue
+a : base, number:, #, *
+k : power, number:, +, #, *
+n : mod n, number:, + ; must be given
+r : a^k mod n, number:, +
+= r = powmod(a, k, n)
+> a=7 k=222 n=11 => r=5
+> a=5 k=43 n=12 => r=5
+> a=3 n=17 r=13 => k=4
+
+{Repeated squaring mod n}
+~ number theory powers modulo a² a⁴ a⁸ a¹⁶ a³² successive squares large power by hand
+a : base, number:, #, *
+n : mod n, number:, +
+r1 : a mod n, number:, +, *
+r2 : a² mod n, number:, +, *
+r4 : a⁴ mod n, number:, +, *
+r8 : a⁸ mod n, number:, +, *
+r16 : a¹⁶ mod n, number:, +, *
+r32 : a³² mod n, number:, +, *
+= r1 = mod(a, n)
+= r2 = powmod(a, 2, n)
+= r4 = powmod(a, 4, n)
+= r8 = powmod(a, 8, n)
+= r16 = powmod(a, 16, n)
+= r32 = powmod(a, 32, n)
+> a=7 n=11 => r1=7 r2=5 r4=3 r8=9 r16=4 r32=5
+> a=100 n=97 => r1=3 r2=9 r4=81 r8=62 r16=61 r32=35
+> n=29 r2=5 => a=11
+
+{Last digits of a power}
+~ number theory units digit last two digits a^k mod 10 mod 100
+a : base, number:, #, *
+k : power, number:, +, #, *
+L : last digit, number:, +, * ; a^k mod 10
+M : last two, number:, +, * ; a^k mod 100; 7 means 07
+N : last three, number:, +, * ; a^k mod 1000
+= N = powmod(a, k, 1000)
+= M = powmod(a, k, 100)
+= L = powmod(a, k, 10)
+> a=7 k=2024 => L=1 M=1 N=401
+> a=3 k=100 => L=1 M=1 N=1
+
+{Fermat's little theorem}
+~ number theory prime a^(p-1) = 1 mod p reduce power congruence remainder
+a : base, number:, #, * ; not a multiple of p
+p : prime, number:, +, *
+k : power, number:, +, #, *
+q : quotient, number:, +, #, * ; k = (p - 1)q + r
+r : power left, number:, +, * ; a^k = a^r
+F : a^(p-1), number:, +, * ; mod p; not 1: p isn't prime
+R : a^k mod p, number:, +, *
+= k = (p - 1)*q + r
+= r = mod(k, p - 1)
+= R = powmod(a, r, p)
+= F = powmod(a, p - 1, p)
+> a=3 p=17 k=100 => q=6 r=4 F=1 R=13
+> a=5 p=23 k=1000 => r=10 R=9
+> p=13 q=8 r=5 a=2 => k=101 R=6
+
+{Inverse mod n}
+~ number theory multiplicative inverse reciprocal ax = 1 coprime group element
+a : a, number:, #, *
+n : mod n, number:, + ; up to 1000
+g : gcd of a n, number:, +, * ; an inverse needs 1
+x : inverse, number:, +, #, * ; ax = 1 (mod n)
+k : (ax-1)/n, number:, #, * ; so ax - kn = 1
+! No inverse: a, n not coprime
+= mod(a*x, n) = 1
+= g = gcd(a, n)
+= a*x - k*n = 1
+> a=7 n=26 => g=1 x=15 k=4
+> a=123 n=457 => x=431 g=1
+> a=6 x=11 k=5 => n=13
+
+{Linear congruence}
+~ number theory ax = b mod n solve solutions modular equation
+a : of x, number:, #, *
+b : equals, number:, #, * ; ax = b (mod n)
+n : mod n, number:, + ; up to 1000
+g : solutions, number:, +, #, * ; how many mod n: gcd(a, n)
+s : apart, number:, + ; n/g: add it for the next
+c : b/g, number:, #, * ; must be whole
+x : smallest, number:, +, #, * ; smallest solution x ≥ 0
+! No solution: b/g not whole
+= mod(a/g*x, s) = mod(c, s)
+= g = gcd(a, n)
+= s = n/g
+= c = b/g
+> a=7 b=3 n=11 => x=2 g=1 s=11
+> a=6 b=9 n=15 => g=3 s=5 x=4
+> a=4 b=7 n=10 => none
+> a=15 b=20 n=35 => x=6 g=5 s=7
+
+{Simultaneous congruences}
+~ number theory chinese remainder theorem x = a mod m, x = b mod n two three congruences system
+a : x mod m, number:, #, * ; x = a (mod m)
+m : mod m, number:, +
+b : x mod n, number:, #, * ; x = b (mod n)
+n : mod n, number:, +
+c : x mod p, number:, #, 0, * ; a third one, or 0 mod 1
+p : mod p, number:, +, 1 ; 1 if only two
+x : smallest, number:, +, # ; if up to 1000; else blank
+M : period, number:, + ; add this for the others
+= mod(x - a, m) + mod(x - b, n) + mod(x - c, p) = 0
+= M = m*n/gcd(m, n)*p/gcd(m*n/gcd(m, n), p)
+> a=2 m=5 b=3 n=7 => x=17 M=35
+> a=2 m=3 b=3 n=5 c=2 p=7 => x=23 M=105
+> a=4 m=9 b=7 n=16 => x=103 M=144
+> x=122 a=1 m=11 n=13 => b=5 M=143
+
+{Pythagorean triples}
+~ number theory primitive m n generate right-angled triangle integers
+m : m, number:, + ; m > n
+n : n, number:, + ; coprime to m, one is even
+a : m² - n², number:, +
+b : 2mn, number:, +
+c : m² + n², number:, + ; the hypotenuse
+= a = m^2 - n^2
+= b = 2*m*n
+= c = m^2 + n^2
+= a^2 + b^2 = c^2
+= c + a = 2*m^2
+= c - a = 2*n^2
+> m=5 n=2 => a=21 b=20 c=29
+> a=45 c=53 => m=7 n=2 b=28
+
+{Order of an element mod n}
+~ group theory multiplication modulo n period generator cyclic inverse subgroup generated
+a : element, number:, + ; below n and coprime to it
+n : mod n, number:, + ; must be given
+k : order, number:, +, # ; the least with a^k = 1
+i : inverse, number:, + ; a^(k - 1) mod n
+p : a², number:, + ; mod n
+q : a³, number:, + ; mod n
+= mod(min(a, n)*powmod(a, k - 1, n), n) = 1
+= i = powmod(min(a, n), k - 1, n)
+= p = powmod(min(a, n), 2, n)
+= q = powmod(min(a, n), 3, n)
+> a=3 n=7 => k=6 i=5 p=2 q=6
+> a=4 n=13 => k=6 i=10
+> a=7 n=20 => k=4 i=3 p=9 q=3
+
+{Order in a cyclic group}
+~ group theory power of generator g^m addition modulo n rotation order of an element n/gcd
+n : of group, number:, + ; order of g, or + mod n
+m : power, number:, #, * ; the element g^m, or m
+d : gcd of m n, number:, +
+k : order, number:, + ; of the element: n/gcd(m, n)
+i : inverse, number:, +, * ; g^i, or i
+= k = n/d
+= i = mod(-m, n)
+= d = gcd(m, n)
+> n=12 m=8 => d=4 k=3 i=4
+> n=20 m=9 => k=20 d=1 i=11
+> k=6 d=4 => n=24
+
+{Lagrange's theorem}
+~ group theory subgroup order divides cosets index possible orders
+G : group order, number:, +, #
+H : subgroup, number:, +, # ; its order, or an element's
+i : index, number:, +, # ; cosets of H; must be whole
+! No: |H| must divide |G|
+= i = G/H
+> G=24 H=6 => i=4
+> G=20 H=8 => none
+> H=7 i=3 => G=21
+
+{Size of the group mod n}
+~ group theory euler totient phi φ(n) coprime residues multiplication modulo elements order units
+p : prime, number:, + ; n = p^a × q^b
+a : its power, number:, +, 1
+q : 2nd prime, number:, +, 2 ; with power 0 if none
+b : its power, number:, +, 0
+n : n, number:, + ; p^a × q^b
+P : from p^a, number:, + ; p^a - p^(a-1)
+Q : from q^b, number:, + ; q^b - q^(b-1), or 1 if b = 0
+φ : elements, number:, + ; coprime to n and less than n
+= φ = P*Q
+= P = p^a*(1 - 1/p)
+= Q = if(b - 0.5, q^b*(1 - 1/q), 1)
+= n = p^a*q^b
+> p=7 a=1 q=3 b=1 => n=21 φ=12
+> p=2 a=3 q=5 b=1 => n=40 φ=16
+> p=13 => n=13 φ=12 Q=1
+> p=3 φ=54 a=3 => P=18 Q=3
+
+{Symmetry groups}
+~ group theory dihedral rotations reflections regular polygon permutation symmetric alternating
+n : sides, number:, +, # ; of a regular polygon
+α : smallest, °, + ; smallest rotation
+D : symmetries, number:, + ; rotations and reflections
+S : S(n), number:, + ; permutations of n things
+A : A(n), number:, + ; the even permutations
+= D = 2*n
+= α = 2*π/n
+= S = fact(n)
+= A = S/2
+> n=6 => α=60 D=12 S=720 A=360
+> D=10 => n=5 α=72 S=120
+
+{x*y = pxy + q(x + y) + r}
+~ group theory binary operation identity inverse element closed associative
+p : of xy, number:
+q : of x and y, number:, 1
+r : constant, number:, 0
+x : x, number:
+y : y, number:
+z : x*y, number:
+e : identity, number: ; x*e = x for every x
+i : inverse, number: ; of x: x*i = e
+R : r needed, number: ; no identity unless r is this
+! No identity or no inverse
+= z = p*x*y + q*(x + y) + r
+= e = (1 - q)/p
+= R = q*(q - 1)/p
+= i = (e - r - q*x)/(p*x + q)
+> p=1 q=2 r=2 x=3 y=4 => z=28 e=-1 R=2 i=-9/5
+> p=-1 x=3 y=1/2 => e=0 z=2 i=3/2 R=0
+> p=1 q=3 r=6 x=2 z=26 => y=14/5 e=-2
+
+{w = (az + b)/(cz + d)}
+~ complex transformation mobius bilinear image of a point z-plane w-plane 1/z
+a1 : Re a, number:, 1
+a2 : Im a, number:, 0
+b1 : Re b, number:, 0
+b2 : Im b, number:, 0
+c1 : Re c, number:, 1
+c2 : Im c, number:, 0
+d1 : Re d, number:, 0
+d2 : Im d, number:, 0
+x : Re z, number:
+y : Im z, number:
+u : Re w, number:
+v : Im w, number:
+! No image: cz + d = 0
+= u*(c1*x - c2*y + d1) - v*(c2*x + c1*y + d2) = a1*x - a2*y + b1
+= v*(c1*x - c2*y + d1) + u*(c2*x + c1*y + d2) = a2*x + a1*y + b2
+= x*(u*c1 - v*c2 - a1) + y*(a2 - u*c2 - v*c1) = b1 - u*d1 + v*d2
+= y*(u*c1 - v*c2 - a1) - x*(a2 - u*c2 - v*c1) = b2 - v*d1 - u*d2
+# w = (z + i)/(z - 2) at z = 1 + i
+> a1=1 b2=1 c1=1 d1=-2 x=1 y=1 => u=0.5 v=-1.5
+# w = (z + 3i)/(1 + iz), w = 1 + 2i
+> a1=1 a2=0 b1=0 b2=3 c1=0 c2=1 d1=1 d2=0 u=1 v=2 => x=0.4 y=-0.2
+
+{Image of |z| = r}
+~ complex transformation mobius bilinear w = (az + b)/(cz + d) circle maps to centre radius
+a1 : Re a, number:, 1 ; w = (az + b)/(cz + d)
+a2 : Im a, number:, 0
+b1 : Re b, number:, 0
+b2 : Im b, number:, 0
+c1 : Re c, number:, 1
+c2 : Im c, number:, 0
+d1 : Re d, number:, 0
+d2 : Im d, number:, 0
+r : |z|, number:, +, 1
+K : |d|²-r²|c|², number:
+u : centre, number: ; its real part
+v : centre, number: ; its imaginary part
+R : radius, number:, +
+! K = 0: the image is a line
+= R = r*sqrt((a1*d1 - a2*d2 - b1*c1 + b2*c2)^2 + (a1*d2 + a2*d1 - b1*c2 - b2*c1)^2)/abs(K)
+= K = d1^2 + d2^2 - r^2*(c1^2 + c2^2)
+= u = (b1*d1 + b2*d2 - r^2*(a1*c1 + a2*c2))/K
+= v = (b2*d1 - b1*d2 - r^2*(a2*c1 - a1*c2))/K
+# w = (z + i)/(z - 2i), |z| = 1; w = (2z + 1)/(iz + 3 + i), |z| = 2
+> b2=1 d2=-2 r=1 => u=-1 v=-0 R=1
+> a1=2 b1=1 c1=0 c2=1 d1=3 d2=1 r=2 => u=0.5 v=1.166667 R=2.027588
+
+{Image of a line}
+~ complex transformation mobius bilinear w = (az + b)/(cz + d) maps to circle centre radius real axis
+a1 : Re a, number:, 1 ; w = (az + b)/(cz + d)
+a2 : Im a, number:, 0
+b1 : Re b, number:, 0
+b2 : Im b, number:, 0
+c1 : Re c, number:, 1
+c2 : Im c, number:, 0
+d1 : Re d, number:, 0
+d2 : Im d, number:, 0
+l : of x, number:, 0 ; the line lx + my = n
+m : of y, number:, 1 ; y = 0: the real axis
+n : equals, number:, 0
+u : centre, number: ; its real part
+v : centre, number: ; its imaginary part
+R : radius, number:, +
+! The image is a line
+= u = (l*(b1*c1 + b2*c2 + a1*d1 + a2*d2) + m*(a1*d2 - a2*d1 + b2*c1 - b1*c2) + 2*n*(a1*c1 + a2*c2))/(2*(l*(d1*c1 + d2*c2) + m*(d2*c1 - d1*c2) + n*(c1^2 + c2^2)))
+= v = (l*(b2*c1 - b1*c2 + a2*d1 - a1*d2) + m*(a1*d1 + a2*d2 - b1*c1 - b2*c2) + 2*n*(a2*c1 - a1*c2))/(2*(l*(d1*c1 + d2*c2) + m*(d2*c1 - d1*c2) + n*(c1^2 + c2^2)))
+= R = sqrt(((a1*d1 - a2*d2 - b1*c1 + b2*c2)^2 + (a1*d2 + a2*d1 - b1*c2 - b2*c1)^2)*(l^2 + m^2))/(2*abs(l*(d1*c1 + d2*c2) + m*(d2*c1 - d1*c2) + n*(c1^2 + c2^2)))
+# w = (z + 1)/(z + i), real axis; w = 1/z, x = 1/2; w = (iz + 2)/(z - 1 + 2i), y = x + 3
+> b1=1 d2=1 => u=0.5 v=-0.5 R=0.7071068
+> a1=0 b1=1 l=1 m=0 n=1/2 => u=1 v=0 R=1
+> a1=0 a2=1 b1=2 d1=-1 d2=2 l=-1 m=1 n=3 => u=-0.25 v=0.5833333 R=0.4859127
+
+{Eigenvalues: 2×2 unknowns}
+~ matrix characteristic equation trace determinant λ² - Tλ + D = 0 eigenvector find a, b, c, d
+a : top left, number:
+b : top right, number:
+c : lower left, number:
+d : lower right, number:
+T : trace, number: ; λ² - Tλ + D = 0
+D : det, number:
+λ1 : eigenvalue, number:
+λ2 : eigenvalue, number:
+m1 : y/x for λ1, number: ; the eigenvector's direction
+m2 : y/x for λ2, number: ; the eigenvector's direction
+! No real λ, or b = 0
+= T = a + d
+= D = a*d - b*c
+= T = λ1 + λ2
+= D = λ1*λ2
+= λ1 = (T + sqrt(T^2 - 4*D))/2
+= λ2 = (T - sqrt(T^2 - 4*D))/2
+= m1 = (λ1 - a)/b
+= m2 = (λ2 - a)/b
+> a=4 b=1 c=2 d=3 => T=7 D=10 λ1=5 λ2=2 m1=1 m2=-2
+> a=2 b=3 λ1=5 λ2=-1 => d=2 c=3 m1=1 m2=-1
+> a=1 b=-1 c=2 d=1 => none
+
+{Cayley-Hamilton: 2×2}
+~ matrix satisfies characteristic equation A² = TA - DI powers inverse A^-1 A^n = pA + qI
+T : trace, number: ; λ² - Tλ + D = 0
+D : det, number:
+p2 : A²: of A, number: ; A² = p2 A + q2 I
+q2 : A²: of I, number:
+p3 : A³: of A, number: ; A³ = p3 A + q3 I
+q3 : A³: of I, number:
+p4 : A⁴: of A, number:
+q4 : A⁴: of I, number:
+pi : inv.: of A, number: ; A^-1 = pi A + qi I
+qi : inv.: of I, number:
+! No inverse: det = 0
+= p2 = T
+= q2 = -D
+= p3 = T^2 - D
+= q3 = -T*D
+= p4 = T^3 - 2*T*D
+= q4 = D^2 - T^2*D
+= pi = -1/D
+= qi = T/D
+# checked on the matrix 4 1; 2 3
+> T=7 D=10 => p3=39 q3=-70 p4=203 q4=-390 pi=-1/10 qi=7/10
+> q2=5 p2=4 => T=4 D=-5 p3=21 q3=20
+
+{A^n = pA + qI from λ}
+~ cayley-hamilton power of a 2×2 matrix eigenvalues diagonalise characteristic equation
+λ1 : eigenvalue, number:
+λ2 : eigenvalue, number: ; different from λ1
+n : power, number:, +, #
+E1 : λ1^n, number:
+E2 : λ2^n, number:
+p : of A, number: ; A^n = pA + qI
+q : of I, number:
+! The eigenvalues must differ
+= E1 = λ1^n
+= E2 = λ2^n
+= p = (λ1^n - λ2^n)/(λ1 - λ2)
+= q = E1 - p*λ1
+> λ1=5 λ2=2 n=4 => E1=625 E2=16 p=203 q=-390
+> λ1=3 λ2=-1 p=61 => n=5 E1=243 E2=-1 q=60
+
+{3×3 characteristic eq.}
+~ matrix eigenvalues trace determinant cayley-hamilton λ³ - Tλ² + Sλ - D = 0 cubic
+T : trace, number: ; λ³ - Tλ² + Sλ - D = 0
+S : minors, number: ; sum of the diagonal's minors
+D : det, number:
+λ1 : eigenvalue, number:
+λ2 : eigenvalue, number:
+λ3 : eigenvalue, number:
+! No more real eigenvalues
+= T = λ1 + λ2 + λ3
+= S = λ1*λ2 + λ2*λ3 + λ3*λ1
+= D = λ1*λ2*λ3
+> T=6 D=6 λ1=1 => λ2=2 λ3=3 S=11
+> λ1=2 λ2=2 λ3=-3 => T=1 S=-8 D=-12
+> T=3 S=-10 λ1=-3 => λ2=4 λ3=2 D=-24
+
+{Recurrence: u' = au + b}
+~ first order recurrence relation difference equation closed form linear u(n+1) = a u(n) + b long term limit
+a : multiplier, number: ; next = a × this + b
+b : added on, number:
+u0 : u(0), number: ; or give u(1) instead
+u1 : u(1), number:
+k : fixed value, number: ; b/(1-a): the limit if |a|<1
+A : of a^n, number: ; u(n) = k + A a^n
+n : n, number:, +
+u : u(n), number:
+! No such n, or a = 1
+= u = k + A*a^n
+= k = b/(1 - a)
+= A = u0 - k
+= u1 = a*u0 + b
+= b = k*(1 - a)
+> a=3 b=4 u0=1 n=5 => u1=7 k=-2 A=3 u=727
+> a=1.02 b=-50 u0=1000 n=12 => k=2500 A=-1500 u=597.6373
+> a=0.5 b=6 u1=20 n=4 => k=12 A=16 u0=28 u=13
+> a=2 b=3 u0=5 u=8189 => n=10
+
+{Recurrence: 2 real roots}
+~ second order recurrence relation difference equation auxiliary distinct real roots u(n+2) = p u(n+1) + q u(n) + c
+p : of u(n+1), number: ; u(n+2)=p u(n+1)+q u(n)+c
+q : of u(n), number:
+c : constant, number:, 0
+u0 : u(0), number:
+u1 : u(1), number:
+u2 : u(2), number:
+r1 : root, number: ; of r² = pr + q
+r2 : root, number:
+k : fixed value, number: ; particular: c/(1 - p - q)
+A : of r1^n, number: ; u(n) = A r1^n + B r2^n + k
+B : of r2^n, number:
+n : n, number:, +, #
+u : u(n), number:
+! Not two real roots, or p+q=1
+= u = A*r1^n + B*r2^n + k
+= r1 = (p + sqrt(p^2 + 4*q))/2
+= r2 = (p - sqrt(p^2 + 4*q))/2
+= p = r1 + r2
+= q = -r1*r2
+= k = c/(1 - p - q)
+= A = (u1 - k - r2*(u0 - k))/(r1 - r2)
+= B = u0 - k - A
+= u2 = p*u1 + q*u0 + c
+= u1 = A*r1 + B*r2 + k
+> p=5 q=-6 u0=2 u1=5 n=6 => r1=3 r2=2 A=1 B=1 u=793 u2=13 k=0
+> p=1 q=1 u0=0 u1=1 n=10 => u=55 r1=(1+√5)/2 A=√5/5
+> p=1 q=6 c=6 u1=1 u2=7 => u0=0 k=-1 A=4/5 B=1/5
+> r1=4 r2=-1 A=2 B=3 n=3 => p=3 q=4 u0=5 u1=5 u=125
+
+{Recurrence: repeated root}
+~ second order recurrence relation difference equation auxiliary repeated root (A + Bn) r^n u(n+2) = p u(n+1) + q u(n)
+p : of u(n+1), number: ; u(n+2) = p u(n+1) + q u(n)
+q : of u(n), number: ; must be -r²
+r : root, number: ; p/2, twice
+u0 : u(0), number:
+u1 : u(1), number:
+A : constant, number: ; u(n) = (A + Bn) r^n
+B : of n, number:
+n : n, number:, +, #
+u : u(n), number:
+= u = (A + B*n)*r^n
+= r = p/2
+= q = -r^2
+= A = u0
+= B = u1/r - u0
+> p=6 q=-9 u0=2 u1=9 n=4 => r=3 A=2 B=1 u=486
+> p=-4 u0=1 u1=2 n=5 => q=-4 B=-2 u=288
+> r=5 A=3 B=-1 n=2 => u=25 p=10 q=-25 u1=10
+
+{Recurrence: complex roots}
+~ second order recurrence relation difference equation auxiliary complex roots R^n (A cos nθ + B sin nθ) period oscillates
+p : of u(n+1), number: ; u(n+2) = p u(n+1) + q u(n)
+q : of u(n), number: ; negative
+R : modulus, number:, + ; of the roots of r² = pr + q
+θ : argument, rad, + ; between 0 and π
+u0 : u(0), number:
+u1 : u(1), number:
+A : of cos nθ, number: ; R^n (A cos nθ + B sin nθ)
+B : of sin nθ, number:
+n : n, number:, +, #
+u : u(n), number:
+! The roots are real
+= u = R^n*(A*cos(n*θ) + B*sin(n*θ))
+= q = -R^2
+= p = 2*R*cos(θ)
+= A = u0
+= B = (u1/R - A*cos(θ))/sin(θ)
+> p=2 q=-2 u0=1 u1=3 n=7 => R=√2 θ=π/4 A=1 B=2 u=-8
+> p=1 q=-1 u0=1 u1=2 n=5 => R=1 θ=π/3 A=1 B=√3 u=-1
+> R=2 θ=π/3 A=0 B=√3 n=4 => p=2 q=-4 u0=0 u1=3 u=-24
+
+{Sums of powers to n}
+~ sigma r r² r³ r⁴ r⁵ standard results series sum of squares cubes
+n : n, number:, +, #
+S1 : Σr, number:, + ; n(n+1)/2
+S2 : Σr², number:, + ; n(n+1)(2n+1)/6
+S3 : Σr³, number:, + ; n²(n+1)²/4
+S4 : Σr⁴, number:, +
+S5 : Σr⁵, number:, +
+= S1 = n*(n + 1)/2
+= S2 = n*(n + 1)*(2*n + 1)/6
+= S3 = n^2*(n + 1)^2/4
+= S4 = n*(n + 1)*(2*n + 1)*(3*n^2 + 3*n - 1)/30
+= S5 = n^2*(n + 1)^2*(2*n^2 + 2*n - 1)/12
+> n=12 => S1=78 S2=650 S3=6084 S4=60710 S5=630708
+> S2=2870 => n=20 S3=44100
+
+{Stationary point: Hessian}
+~ partial derivatives f(x, y) surface nature maximum minimum saddle point second derivative test
+A : fxx, number: ; second derivative in x
+B : fxy, number: ; the mixed one
+C : fyy, number: ; second derivative in y
+H : determinant, number: ; >0 max or min; <0 saddle
+M : curvature, number: ; both > 0: minimum
+N : other one, number: ; both < 0: max; else saddle
+= H = A*C - B^2
+= M = (A + C)/2 + sqrt((A - C)^2/4 + B^2)
+= N = (A + C)/2 - sqrt((A - C)^2/4 + B^2)
+> A=6 B=3 C=6 => H=27 M=9 N=3
+> A=2 B=4 C=2 => H=-12 M=6 N=-2
+> A=-4 B=2 H=8 => C=-3
+
+{Tangent plane: z = f(x, y)}
+~ partial derivatives surface normal vector approximate small change linear
+a : x at point, number:
+b : y at point, number:
+c : z at point, number: ; f(a, b)
+p : fx there, number: ; df/dx = the slope along x
+q : fy there, number: ; the slope along y
+d : constant, number: ; plane px + qy - z = d
+x : another x, number:
+y : another y, number:
+z : plane's z, number: ; approximately f(x, y)
+φ : tilt, °, + ; angle with the horizontal
+= z = c + p*(x - a) + q*(y - b)
+= d = p*a + q*b - c
+= p*x + q*y - z = d
+= cos(φ) = 1/sqrt(1 + p^2 + q^2)
+> a=1 b=2 c=5 p=2 q=4 x=1.1 y=1.9 => d=5 z=4.8 φ=77.39562
+> a=1 b=-1 p=3 q=-2 d=1 => c=4
+> a=2 b=1 c=3 p=0.5 x=2.2 y=1.1 z=3.3 => q=2
+
+{Tangent plane: g(x,y,z)=c}
+~ partial derivatives gradient grad normal line surface vector
+x : x at point, number:
+y : y at point, number:
+z : z at point, number:
+p : dg/dx, number: ; the normal is (p, q, r)
+q : dg/dy, number:
+r : dg/dz, number:
+d : constant, number: ; plane px + qy + rz = d
+s : from origin, number:, + ; distance of the plane from O
+= d = p*x + q*y + r*z
+= s = abs(d)/sqrt(p^2 + q^2 + r^2)
+# x² + 2y² + 3z² = 6 at (1, 1, 1)
+> x=1 y=1 z=1 p=2 q=4 r=6 => d=12 s=12/sqrt(56)
+> d=9 p=1 q=2 r=2 x=1 y=3 => z=1 s=3
+
+{Inequality (ax+b)/(cx+d)<k}
+~ rational function critical values asymptote multiply by square solve > greater less
+a : top: of x, number:
+b : top: 1s, number: ; the constant
+c : below: of x, number:
+d : below: 1s, number: ; the constant
+k : right side, number:
+v : asymptote, number: ; x = -d/c: a critical value
+h : horizontal, number: ; asymptote y = a/c
+x : equal at, number: ; the other critical value
+! Never equal: k = a/c
+= (a*x + b)/(c*x + d) = k
+= v = -d/c
+= h = a/c
+= x = (d*k - b)/(a - c*k)
+> a=2 b=3 c=1 d=-1 k=5 => v=1 h=2 x=8/3
+> a=1 b=0 c=1 d=2 x=4 => k=2/3 v=-2
+
+{(ax+b)/(cx+d) = px + q}
+~ rational function inequality critical values intersect line curve asymptote quadratic
+a : top: of x, number:, 0, *
+b : top: 1s, number: ; the constant
+c : below: of x, number:, 1
+d : below: 1s, number: ; the constant
+p : line: of x, number:, 1
+q : line: 1s, number:, 0 ; the constant
+D : discrim., number:, + ; negative: never equal
+v : asymptote, number: ; x = -d/c: a critical value
+x1 : equal at, number:, * ; critical value
+x2 : equal at, number:, * ; critical value
+! Never equal, or p = 0
+= x1 = (a - c*q - d*p - sqrt(D))/(2*c*p)
+= x2 = (a - c*q - d*p + sqrt(D))/(2*c*p)
+= D = (c*q + d*p - a)^2 - 4*c*p*(d*q - b)
+= v = -d/c
+# 4/(x - 3) = x; (x + 7)/(x + 1) = 2x - 1
+> b=4 d=-3 => v=3 x1=-1 x2=4 D=25
+> a=1 b=7 c=1 d=1 p=2 q=-1 => D=64 x1=-2 x2=2 v=-1
+> b=-5 d=1 => none
+
+{(ax+b)/(cx+d)=(px+q)/(..)}
+~ rational function inequality critical values two fractions asymptotes quadratic
+a : left: of x, number:
+b : left: 1s, number: ; the constant
+c : below: of x, number:
+d : below: 1s, number: ; the constant
+p : right: of x, number:
+q : right: 1s, number: ; the constant
+r : below: of x, number:
+s : below: 1s, number: ; the constant
+v : asymptote, number: ; -d/c: a critical value
+w : asymptote, number: ; -s/r: a critical value
+D : discrim., number:, + ; negative: never equal
+x1 : equal at, number: ; critical value
+x2 : equal at, number: ; critical value
+! Not equal twice
+= x1 = (p*d + q*c - a*s - b*r - sqrt(D))/(2*(a*r - p*c))
+= x2 = (p*d + q*c - a*s - b*r + sqrt(D))/(2*(a*r - p*c))
+= D = (a*s + b*r - p*d - q*c)^2 - 4*(a*r - p*c)*(b*s - q*d)
+= v = -d/c
+= w = -s/r
+# x/(x + 1) = 2/(x + 4): x² + 2x - 2 = 0
+> a=1 b=0 c=1 d=1 p=0 q=2 r=1 s=4 => v=-1 w=-4 D=12 x1=-1-√3 x2=-1+√3
+# 2x/(x - 1) = (x + 3)/(x + 2): x² + 2x + 3 = 0
+> a=2 b=0 c=1 d=-1 p=1 q=3 r=1 s=2 => none
+# (x + 1)/(x - 2) = 3x/(x + 6): 2x² - 13x - 6 = 0
+> a=1 b=1 c=1 d=-2 p=3 q=0 r=1 s=6 => x2=-0.43273 x1=6.93273 v=2 w=-6

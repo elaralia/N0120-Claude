@@ -1,0 +1,286 @@
+# Mechanics: moments, rods on supports, tilting, ladders, hinged rods, couples.
+decimals
+[Moments]
+
+{Moment of a force}
+~ turning effect about a point perpendicular distance at an angle spanner line of action
+F : force, N, +
+d : distance, m, + ; from the point to the force
+θ : angle, °, + ; between force and rod
+p : perp., m, + ; perpendicular distance
+G : moment, N m, +
+= G = F*p
+= p = d*sin(θ)
+= G = F*d*sin(θ)
+> F=12 d=3 θ=30 => p=1.5 G=18
+> F=8 d=2.5 θ=90 => p=2.5 G=20
+> G=14 F=10 d=2 => p=1.4 θ=44.427
+
+{Moment in i-j}
+~ vectors force x i + y j acts at point position vector about origin anticlockwise clockwise sense couple
+X : force i, N
+Y : force j, N
+x : acts at i, m ; point where the force acts
+y : acts at j, m
+G : moment, N m ; + anticlockwise, - clockwise
+F : its size, N, + ; magnitude of the force
+p : perp., m, + ; distance from line of action
+a : about i, m, 0 ; take moments about here
+b : about j, m, 0
+= G = (x - a)*Y - (y - b)*X
+= F^2 = X^2 + Y^2
+= p = abs(G)/F
+> X=3 Y=4 x=2 y=-1 => G=11 F=5 p=2.2
+> X=5 Y=12 x=4 y=2 a=1 b=3 => G=41 F=13 p=3.15385
+> X=2 x=3 y=5 G=-4 => Y=2
+
+{Balancing about a pivot}
+~ principle of moments equilibrium seesaw clockwise anticlockwise uniform rod plank weights or masses
+F1 : left 1, N, ? ; all weights, or all masses
+d1 : from pivot, m, + ; distance to the pivot
+F2 : left 2, N, ?
+d2 : from pivot, m, +, ?
+F3 : right 1, N, ?
+d3 : from pivot, m, + ; distance to the pivot
+F4 : right 2, N, ?
+d4 : from pivot, m, +, ?
+G : each side, N m, + ; total moment on either side
+R : pivot, N ; reaction, if all are weights
+= G = sum(F1*d1, F2*d2)
+= G = sum(F3*d3, F4*d4)
+= R = sum(F1, F2, F3, F4)
+> F1=30 d1=2 F2=20 d2=0.5 F3=50 d3=0.8 F4=25 d4=1.2 => G=70 R=125
+> F1=40 d1=1.5 F3=48 => d3=1.25 G=60 R=88
+
+{Rod on 2 supports: uniform}
+~ reactions plank beam trestles supports C and D particle placed horizontal equilibrium strings ropes tensions equal twice
+L : length AB, m, +
+M : rod, kg, + ; mass of the rod
+c : AC, m ; A to the first support, C
+d : AD, m ; A to the second support, D
+m : load, kg, + ; mass of particle or person
+y : load from A, m
+P : at C, N, + ; reaction or tension at C
+Q : at D, N, + ; reaction or tension at D
+k : P ÷ Q, number:, + ; 1 if equal, 2 if C has twice
+g : gravity, m/s², 9.8, +
+! It would tilt
+= P + Q = (M + m)*g
+= Q*(d - c) = M*g*(L/2 - c) + m*g*(y - c)
+= P*(d - c) = M*g*(d - L/2) + m*g*(d - y)
+= P*c + Q*d = M*g*L/2 + m*g*y
+= P = k*Q
+= M*(d - L/2) + m*(d - y) = k*(M*(L/2 - c) + m*(y - c))
+> L=6 M=20 c=1 d=5 m=30 y=2 => Q=171.5 P=318.5 k=1.85714
+> L=4 M=12 c=0 d=3 m=8 k=1 => y=0.75 P=98 Q=98
+> L=5 c=0.5 d=4 M=10 m=20 y=1 => Q=84
+
+{Rod: non-uniform}
+~ centre of mass distance from A reactions plank beam supports C and D strings tensions equal twice load
+M : rod, kg, + ; mass of the rod
+x : centre, m ; A to rod's centre of mass
+c : AC, m ; A to the first support, C
+d : AD, m ; A to the second support, D
+P : at C, N, + ; reaction or tension at C
+Q : at D, N, + ; reaction or tension at D
+k : P ÷ Q, number:, + ; 1 if equal, 2 if C has twice
+g : gravity, m/s², 9.8, +
+y : load from A, m, 0 ; 0 if there is no load
+m : load, kg, 0, + ; mass of particle or person
+! It would tilt
+= P + Q = (M + m)*g
+= Q*(d - c) = M*g*(x - c) + m*g*(y - c)
+= P*(d - c) = M*g*(d - x) + m*g*(d - y)
+= P*c + Q*d = M*g*x + m*g*y
+= P = k*Q
+= M*(d - x) + m*(d - y) = k*(M*(x - c) + m*(y - c))
+> M=15 x=2.5 c=1 d=4 m=5 y=3 => Q=106.167 P=89.8333 k=0.846154
+> P=80 Q=116 c=0 d=5 => M=20 x=2.95918
+> M=30 m=20 c=0 d=6 y=1 k=2 => x=2.66667 P=326.667 Q=163.333
+
+{Rod about to tilt}
+~ on the point of tilting about a support plank tips overhang greatest distance mass reaction zero uniform non-uniform
+M : rod, kg, + ; mass of the rod
+x : centre, m ; from A; middle if uniform
+c : pivot, m ; A to support it tilts about
+m : load, kg, + ; particle or person
+y : load from A, m
+R : reaction, N, + ; there; at the other it is 0
+g : gravity, m/s², 9.8, +
+! Load is on the wrong side
+= M*(c - x) = m*(y - c)
+= R = (M + m)*g
+> M=20 x=3 c=4 m=50 => y=4.4 R=686
+> M=12 x=2.5 c=1 y=0.2 => m=22.5 R=338.1
+> m=30 y=6 c=5 x=3.5 => M=20
+
+{Rod: tilts either way}
+~ non-uniform on the point of tilting about C and D loads at each end find mass and centre of mass
+c : AC, m ; A to the support C
+d : AD, m ; A to the support D
+m1 : tilts at C, kg, + ; load that just tilts it at C
+y1 : from A, m ; where that load is; 0 at A
+m2 : tilts at D, kg, + ; load that just tilts it at D
+y2 : from A, m ; where that load is
+M : rod, kg, + ; mass of the rod
+x : centre, m ; A to rod's centre of mass
+= M*(d - c) = m1*(c - y1) + m2*(y2 - d)
+= M*(x - c) = m1*(c - y1)
+= M*(d - x) = m2*(y2 - d)
+> c=1 d=4 m1=18 y1=0 m2=12 y2=5 => M=10 x=2.8
+> M=25 x=2 c=1.5 d=4.5 y1=0.5 y2=6.5 => m1=12.5 m2=31.25
+
+{Parallel forces: one force}
+~ resultant of parallel forces line of action where does it act replace system single force equivalent distance
+F1 : force 1, N ; negative if the other way
+x1 : from A, m
+F2 : force 2, N, ?
+x2 : from A, m, ?
+F3 : force 3, N, ?
+x3 : from A, m, ?
+F4 : force 4, N, ?
+x4 : from A, m, ?
+R : resultant, N
+x : acts at, m ; from A
+G : about A, N m ; total moment about A
+= R = sum(F1, F2, F3, F4)
+= G = R*x
+= G = sum(F1*x1, F2*x2, F3*x3, F4*x4)
+> F1=10 x1=0 F2=20 x2=3 F3=-5 x3=4 F4=15 x4=6 => R=40 G=130 x=3.25
+> F1=8 x1=1 x2=5 R=20 x=3.4 => F2=12 G=68
+
+{Couple}
+~ two equal opposite parallel forces turning effect no resultant moment pair of forces
+F : each force, N, +
+d : apart, m, + ; between lines of action
+G : moment, N m, + ; the same about every point
+= G = F*d
+> F=6 d=0.5 => G=3
+> G=20 d=4 => F=5
+
+{Ladder: smooth wall}
+~ rough ground uniform ladder person climbs friction limiting equilibrium how far up least coefficient moments
+L : length, m, +
+θ : to ground, °, + ; angle of ladder to ground
+M : ladder, kg, + ; its mass
+S : at wall, N, + ; normal reaction at the wall
+R : at ground, N, + ; normal reaction from ground
+F : friction, N, + ; at the ground
+μ : coeff., number:, + ; least μ; or μ, if limiting
+g : gravity, m/s², 9.8, +
+m : person, kg, 0, + ; mass on the ladder
+y : person up, m, 0, + ; up the ladder from its foot
+= S*L*sin(θ) = M*g*L/2*cos(θ) + m*g*y*cos(θ)
+= R = (M + m)*g
+= F = S
+= F = μ*R
+= μ*(M + m)*L*tan(θ) = M*L/2 + m*y
+> L=6 θ=60 M=20 m=70 y=4 => S=320.622 R=882 F=320.622 μ=0.363517
+> L=5 M=30 μ=0.25 => θ=63.4349 S=73.5 R=294
+> L=8 M=25 m=75 θ=65 μ=0.3 => y=5.52909
+
+{Ladder: rough wall}
+~ rough ground and rough wall uniform ladder limiting equilibrium at both ends about to slip friction moments
+θ : to ground, °, + ; angle of ladder to ground
+M : ladder, kg, + ; its mass; no one is on it
+μ : at ground, number:, + ; coefficient of friction
+λ : at wall, number:, + ; coefficient of friction
+S : wall, N, + ; normal reaction at the wall
+F2 : wall, N, + ; friction there, upwards
+R : ground, N, + ; normal reaction from ground
+F1 : ground, N, + ; friction at the ground
+W : weight, N, +
+g : gravity, m/s², 9.8, +
+= tan(θ) = (1 - μ*λ)/(2*μ)
+= S = F1
+= R + F2 = W
+= F1 = μ*R
+= F2 = λ*S
+= R = W/(1 + μ*λ)
+= W = M*g
+> M=20 μ=0.5 λ=0.25 => θ=41.1859 W=196 R=174.222 F1=87.1111 S=87.1111 F2=21.7778
+> θ=45 λ=0.4 M=10 => μ=0.416667 R=84
+
+{Ladder: held at its foot}
+~ horizontal force pushes the foot least greatest force to stop slipping towards the wall smooth wall person tension rope
+L : length, m, +
+θ : to ground, °, + ; angle of ladder to ground
+M : ladder, kg, + ; its mass
+μ : coeff., number:, + ; with the ground
+S : at wall, N, + ; normal reaction, smooth wall
+R : at ground, N, + ; normal reaction from ground
+F : greatest, N, + ; the most friction can be: μR
+P1 : least, N ; to stop it sliding away
+P2 : most, N, + ; before it slides to the wall
+g : gravity, m/s², 9.8, +
+m : person, kg, 0, + ; mass on the ladder
+y : person up, m, 0, + ; up the ladder from its foot
+= S*L*sin(θ) = M*g*L/2*cos(θ) + m*g*y*cos(θ)
+= R = (M + m)*g
+= F = μ*R
+= P1 = S - F
+= P2 = S + F
+> L=5 θ=55 M=15 m=60 y=4 μ=0.2 => S=380.843 R=735 F=147 P1=233.843 P2=527.843
+> L=4 θ=45 M=20 P1=58.8 => S=98 F=39.2 μ=0.2 P2=137.2
+
+{Rod hinged at a wall}
+~ horizontal rod beam smoothly hinged string attached to wall above tension force at the hinge reaction magnitude shelf
+L : length, m, +
+M : rod, kg, + ; mass of the uniform rod
+s : string at, m, + ; along the rod from the hinge
+θ : string, °, + ; its angle to the rod
+T : tension, N, +
+X : hinge along, N, + ; horizontal, away from wall
+Y : hinge up, N ; vertical force at the hinge
+R : hinge, N, + ; size of force at the hinge
+φ : above rod, ° ; direction of that force
+g : gravity, m/s², 9.8, +
+y : load at, m, 0, + ; along the rod from the hinge
+m : load, kg, 0, + ; hanging from the rod
+= T*s*sin(θ) = M*g*L/2 + m*g*y
+= X = T*cos(θ)
+= Y = (M + m)*g - T*sin(θ)
+= R^2 = X^2 + Y^2
+= φ = atan2(Y, X)
+> L=3 M=4 s=3 θ=30 m=2 y=2 => T=65.3333 X=56.5803 Y=26.1333 R=62.324 φ=24.7913
+> L=2 s=1.5 θ=53.1301 T=98 => M=12 X=58.8 Y=39.2
+> L=4 M=5 s=4 θ=30 m=3 T=140 => y=6.19048
+
+{Rod hinged: at an angle}
+~ smoothly hinged inclined rod held by a string or a force at the other end perpendicular horizontal force on hinge
+θ : rod, °, * ; its angle above horizontal
+M : rod, kg, + ; mass of the uniform rod
+φ : string, °, +, * ; its angle to rod, upper side
+T : tension, N, + ; or a force, at the free end
+X : hinge along, N ; horizontal force at hinge
+Y : hinge up, N ; vertical force at the hinge
+R : hinge, N, + ; size of force at the hinge
+g : gravity, m/s², 9.8, +
+m : at the end, kg, 0, + ; load at the free end
+= T*sin(φ) = (M/2 + m)*g*cos(θ)
+= X = T*cos(φ - θ)
+= Y = (M + m)*g - T*sin(φ - θ)
+= R^2 = X^2 + Y^2
+> θ=40 φ=40 M=5 m=2 => T=52.5563 X=52.5563 Y=68.6 R=86.4183
+> θ=30 M=6 φ=90 => T=25.4611 X=12.7306 Y=36.75 R=38.8925
+> θ=0 φ=30 T=80 m=2 => M=4.16327
+
+{Rod resting on a peg}
+~ smooth peg drum rail leaning rough ground end A uniform rod plank normal reaction perpendicular friction least coefficient
+L : length, m, +
+θ : to ground, °, + ; angle of rod to the ground
+M : rod, kg, + ; mass of the uniform rod
+d : peg at, m, + ; from foot to peg, along rod
+S : at peg, N, + ; reaction, at 90° to the rod
+R : at ground, N, + ; normal reaction from ground
+F : friction, N, + ; at the ground
+μ : coeff., number:, + ; least μ; or μ, if limiting
+g : gravity, m/s², 9.8, +
+! It would lift or tip
+= S*d = M*g*L/2*cos(θ)
+= F = S*sin(θ)
+= R + S*cos(θ) = M*g
+= F = μ*R
+= μ*(d - L/2*cos(θ)^2) = L/2*cos(θ)*sin(θ)
+> L=4 θ=30 M=10 d=3 => S=56.5803 F=28.2902 R=49 μ=0.57735
+> L=6 θ=40 M=8 S=50 => d=3.60347 F=32.1394 R=40.0978

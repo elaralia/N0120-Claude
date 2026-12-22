@@ -1,0 +1,448 @@
+# The optional pure units of Further Maths: Edexcel FP1 and FP2, AQA, OCR A
+# Additional Pure, MEI Further Pure with Technology and Numerical Methods.
+
+[FM: Further pure]
+
+{t = tan(θ/2) formulae}
+~ half angle substitution tangent trig identities sin cos tan weierstrass dθ dt
+t : tan(θ/2), number:
+θ : angle, °
+S : sin θ, number: ; 2t/(1 + t²)
+C : cos θ, number: ; (1 - t²)/(1 + t²)
+J : dθ/dt, number:, + ; 2/(1 + t²), to integrate
+T : tan θ, number: ; 2t/(1 - t²)
+! Impossible, or tan θ is ∞
+= t = tan(θ/2)
+= S = 2*t/(1 + t^2)
+= C = (1 - t^2)/(1 + t^2)
+= J = 2/(1 + t^2)
+= T = 2*t/(1 - t^2)
+> t=1/3 => S=3/5 C=4/5 T=3/4 J=9/5 θ=[[degrees(2*atan(1/3))]]
+> S=5/13 C=-12/13 => t=5 T=-5/12
+> θ=60 => t=√3/3 S=√3/2 C=1/2 T=√3
+> T=4/3 => t=1/2 S=4/5 C=3/5
+
+{a cos θ + b sin θ = c}
+~ t formulae substitution solve trig equation tan half angle quadratic in t auxiliary
+a : of cos θ, number:
+b : of sin θ, number:
+c : equals, number:
+D : a²+b²-c², number:, + ; negative: no solutions
+t1 : tan(θ/2), number: ; (a+c)t² - 2bt + (c-a) = 0
+t2 : other t, number:
+θ1 : solution, ° ; add 360° for others
+θ2 : solution, ° ; add 360° for others
+! No solutions, or θ = 180°
+= a*cos(θ1) + b*sin(θ1) = c
+= a*cos(θ2) + b*sin(θ2) = c
+= D = a^2 + b^2 - c^2
+= t1 = (b + sqrt(D))/(a + c)
+= t2 = (b - sqrt(D))/(a + c)
+= θ1 = 2*atan(t1)
+= θ2 = 2*atan(t2)
+> a=3 b=4 c=2 => D=21 t1=[[(4+sqrt(21))/5]] θ1=[[degrees(atan2(4,3)+acos(.4))]] θ2=[[degrees(atan2(4,3)-acos(.4))]]
+> a=1 b=1 c=1 => t1=1 t2=0 θ1=90 θ2=0
+> a=5 b=12 c=14 => none
+> a=2 b=3 θ1=90 => c=3
+
+{∫ 1/(a+b cos θ+c sin θ)}
+~ t substitution tan half angle weierstrass definite integral arctan
+a : constant, number:, 1
+b : of cos θ, number:
+c : of sin θ, number:, 0
+K : a²-b²-c², number: ; must be positive here
+α : from, rad ; between -π and π
+β : to, rad ; between -π and π
+I : integral, number:
+! Needs a² > b² + c²
+= I = 2/sqrt(K)*(atan(((a - b)*tan(β/2) + c)/sqrt(K)) - atan(((a - b)*tan(α/2) + c)/sqrt(K)))
+= K = a^2 - b^2 - c^2
+> a=2 b=1 α=0 β=π/2 => K=3 I=[[integ(lambda x:1/(2+cos(x)),0,pi/2)]]
+> a=5 b=0 c=4 α=0 β=π => I=[[integ(lambda x:1/(5+4*sin(x)),0,pi)]]
+> a=3 b=1 c=2 α=0 β=π/2 => K=4 I=[[integ(lambda x:1/(3+cos(x)+2*sin(x)),0,pi/2)]]
+> a=5 b=3 α=0 I=π/8 => β=[[2*atan(2*tan(pi/4))]]
+
+{∫ 1/(a+b cos θ+..): ln}
+~ ∫ dθ/(a + b cos θ + c sin θ) t substitution tan half angle weierstrass definite integral ln partial fractions
+a : constant, number:, 1
+b : of cos θ, number:
+c : of sin θ, number:, 0
+K : b²+c²-a², number:, + ; must be positive here
+α : from, rad ; between -π and π
+β : to, rad ; between -π and π
+s : t at α, number: ; tan(α/2)
+t : t at β, number: ; tan(β/2)
+I : integral, number: ; if never infinite between
+! Needs a² < b² + c²
+= I = 1/sqrt(K)*ln(abs(((a - b)*t + c - sqrt(K))*((a - b)*s + c + sqrt(K))/(((a - b)*t + c + sqrt(K))*((a - b)*s + c - sqrt(K)))))
+= K = b^2 + c^2 - a^2
+= s = tan(α/2)
+= t = tan(β/2)
+> a=3 b=5 c=0 α=0 β=π/2 => K=16 s=0 t=1 I=[[integ(lambda x:1/(3+5*cos(x)),0,pi/2)]]
+> a=0 b=1 c=1 α=0 β=π/2 => I=[[integ(lambda x:1/(cos(x)+sin(x)),0,pi/2)]]
+
+{Parabola y² = 4ax}
+~ conic focus directrix parametric at² 2at focal distance eccentricity 1
+a : , number:, + ; focus (a, 0), y² = 4ax
+k : 4a, number:, + ; y² = kx
+t : parameter, number: ; point (at², 2at)
+x : at², number:, +
+y : 2at, number:
+d : directrix x, number: ; the line x = -a
+s : to focus, number:, + ; also distance to directrix
+= y^2 = 4*a*x
+= k = 4*a
+= y = 2*a*t
+= x = a*t^2
+= d = -a
+= s = x + a
+> k=12 t=2 => a=3 x=12 y=12 d=-3 s=15
+> x=8 y=-8 => a=2 t=-2 s=10
+> a=5 s=25 => x=20 y=20 t=2
+
+{Parabola: tangent at P}
+~ y² = 4ax conic gradient ty = x + at² intercepts y = mx + c touches
+a : , number:, + ; y² = 4ax
+t : parameter, number: ; P(at², 2at)
+x : x of P, number:, +
+y : y of P, number:
+m : gradient, number: ; 1/t
+c : meets y at, number: ; tangent y = mx + c
+X : meets x at, number:
+A : with axes, number:, + ; area of triangle with axes
+! t = 0: the tangent is x = 0
+= y = m*x + c
+= y = 2*a*t
+= x = a*t^2
+= m = 1/t
+= c = a*t
+= X = -a*t^2
+= a = m*c
+= y^2 = 4*a*x
+= A = abs(c*X)/2
+> a=2 t=3 => x=18 y=12 m=1/3 c=6 X=-18 A=54
+> a=3 m=2 => t=1/2 c=3/2 x=3/4 y=3
+> m=1/2 c=8 => a=4 t=2 x=16 y=16
+
+{Parabola: normal at P}
+~ y² = 4ax conic perpendicular y + tx = 2at + at³ meets again Q intercepts
+a : , number:, + ; y² = 4ax
+t : parameter, number: ; P(at², 2at)
+x : x of P, number:, +
+y : y of P, number:
+m : gradient, number: ; -t
+c : meets y at, number: ; normal y = mx + c
+X : meets x at, number:, +
+A : triangle, number:, + ; tangent, normal and x-axis
+q : t at Q, number: ; where it meets curve again
+x2 : x of Q, number:, +
+y2 : y of Q, number:
+L : length PQ, number:, +
+! t = 0: the normal is y = 0
+= y + t*x = 2*a*t + a*t^3
+= y = 2*a*t
+= x = a*t^2
+= m = -t
+= c = 2*a*t + a*t^3
+= X = 2*a + a*t^2
+= A = 2*a^2*abs(t)*(1 + t^2)
+= y^2 = 4*a*x
+= q = -t - 2/t
+= x2 = a*q^2
+= y2 = 2*a*q
+= L = a*abs(t - q)*sqrt((t + q)^2 + 4)
+> a=2 t=1 => x=2 y=4 m=-1 c=6 X=6 A=16 q=-3 x2=18 y2=-12 L=16√2
+> a=1 c=12 => t=2 x=4 y=4 q=-3 x2=9 y2=-6
+> x=9 y=12 => a=4 t=3/2 X=17
+
+{Parabola: chord PQ}
+~ y² = 4ax focal chord pq = -1 locus tangents meet at R midpoint area OPQ
+a : , number:, + ; y² = 4ax
+p : t at P, number: ; P(ap², 2ap)
+q : t at Q, number: ; Q(aq², 2aq)
+k : pq, number: ; -1: through the focus
+m : gradient, number: ; 2/(p + q)
+X : meets x at, number: ; -apq
+L : length PQ, number:, +
+xm : midpoint x, number:, +
+ym : midpoint y, number:
+xr : tang. x, number: ; tangents at P, Q meet here
+yr : tang. y, number: ; tangents at P, Q meet here
+A : area OPQ, number:, +
+! p = -q: a vertical chord
+= m = 2/(p + q)
+= k = p*q
+= xr = a*p*q
+= yr = a*(p + q)
+= X = -a*k
+= xr = a*k
+= ym = a*(p + q)
+= xm = a*(p^2 + q^2)/2
+= L = a*abs(p - q)*sqrt((p + q)^2 + 4)
+= A = a^2*abs(p*q*(p - q))
+= m = 2*a/ym
+> a=2 p=3 q=1 => k=3 m=1/2 X=-6 L=8√5 xm=10 ym=8 xr=6 yr=8 A=24
+> a=3 p=2 k=-1 => q=-1/2 L=[[hypot(12-.75,12+3)]] X=3 xr=-3 yr=9/2
+> a=1 xr=-6 yr=1 => p=3 q=-2 m=2
+
+{xy = c²: tangent at P}
+~ rectangular hyperbola conic ct c/t gradient intercepts triangle area 2c² asymptotes
+c : , number:, + ; xy = c²
+k : c², number:, + ; xy = k
+t : parameter, number: ; P(ct, c/t)
+x : x of P, number:
+y : y of P, number:
+m : gradient, number: ; -1/t²
+X : meets x at, number: ; tangent x + t²y = 2ct
+Y : meets y at, number:
+A : with axes, number:, + ; area of triangle, always 2c²
+= x*y = c^2
+= k = c^2
+= x = c*t
+= y = c/t
+= m = -1/t^2
+= X = 2*c*t
+= Y = 2*c/t
+= A = 2*c^2
+= m = -y/x
+> k=16 t=2 => c=4 x=8 y=2 m=-1/4 X=16 Y=4 A=32
+> x=3 y=12 => c=6 t=1/2 m=-4 X=6 Y=24 A=72
+> c=5 m=-1/9 => t=3 x=15 y=5/3
+
+{xy = c²: normal at P}
+~ rectangular hyperbola conic t³x - ty = c(t⁴ - 1) meets again Q perpendicular
+c : , number:, + ; xy = c²
+t : parameter, number: ; P(ct, c/t)
+x : x of P, number:
+y : y of P, number:
+m : gradient, number:, + ; t²
+X : meets x at, number:
+Y : meets y at, number:
+q : t at Q, number: ; -1/t³, meets curve again
+x2 : x of Q, number:
+y2 : y of Q, number:
+L : length PQ, number:, +
+= x*y = c^2
+= x = c*t
+= y = c/t
+= m = t^2
+= X = c*t - c/t^3
+= Y = c/t - c*t^3
+= q*t*t*t = -1
+= x2 = c*q
+= y2 = c/q
+= L = c*abs(t - q)*sqrt(1 + 1/(t*q)^2)
+> c=8 t=2 => x=16 y=4 m=4 X=15 Y=-60 q=-1/8 x2=-1 y2=-64 L=[[hypot(17,68)]]
+> x=3 y=12 => c=6 t=1/2 m=1/4 q=-8 x2=-48 y2=-3/4
+> c=3 q=-1/27 => t=3 x=9 y=1
+
+{xy = c²: chord PQ}
+~ rectangular hyperbola conic x + pqy = c(p + q) tangents meet at R locus midpoint
+c : , number:, + ; xy = c²
+p : t at P, number: ; P(cp, c/p)
+q : t at Q, number: ; Q(cq, c/q)
+m : gradient, number: ; -1/(pq)
+X : meets x at, number: ; c(p + q)
+Y : meets y at, number:
+L : length PQ, number:, +
+xm : midpoint x, number:
+ym : midpoint y, number:
+xr : tang. x, number: ; tangents at P, Q meet here
+yr : tang. y, number: ; tangents at P, Q meet here
+A : area OPQ, number:, +
+! p = -q: parallel tangents
+= m = -1/(p*q)
+= X = c*(p + q)
+= Y = c*(p + q)/(p*q)
+= L = c*abs(p - q)*sqrt(1 + 1/(p*q)^2)
+= xm = c*(p + q)/2
+= ym = c*(p + q)/(2*p*q)
+= A = c^2*abs(p/q - q/p)/2
+= yr = 2*c/(p + q)
+= xr = 2*c*p*q/(p + q)
+> c=6 p=1 q=3 => m=-1/3 X=24 Y=8 L=4√10 xm=12 ym=4 xr=9 yr=3 A=48
+> c=2 xr=16/5 yr=4/5 => p=4 q=1 m=-1/4
+
+{Ellipse}
+~ conic eccentricity focus foci directrix directrices semi major minor axis area x²/a² + y²/b² = 1
+a : semi-major, number:, + ; along the x-axis, a > b
+b : semi-minor, number:, +
+e : eccent., number:, + ; less than 1
+f : focus at, number:, + ; foci (±ae, 0)
+d : directrix, number:, + ; lines x = ±a/e
+l : latus rect., number:, + ; chord through focus, 2b²/a
+s : PS + PS', number:, + ; always 2a
+A : area, number:, + ; πab
+! Needs a > b and e < 1
+= b^2 = a^2*(1 - e^2)
+= f = a*e
+= d = a/e
+= f^2 = a^2 - b^2
+= f*d = a^2
+= l = 2*b^2/a
+= s = 2*a
+= A = π*a*b
+> a=5 b=3 => e=4/5 f=4 d=25/4 A=15π l=18/5 s=10
+> f=2 d=8 => a=4 e=1/2 b=2√3
+> e=1/3 b=4 => a=3√2 f=√2 d=9√2
+
+{Ellipse: point P}
+~ parametric a cos θ b sin θ eccentric angle focal distances PS focus conic
+a : semi-major, number:, + ; along the x-axis, a > b
+b : semi-minor, number:, +
+e : eccent., number:, +
+θ : parameter, rad, * ; P(a cos θ, b sin θ)
+x : x of P, number:, *
+y : y of P, number:, *
+r1 : PS, number:, +, * ; to the focus (ae, 0): a - ex
+r2 : PS', number:, +, * ; to other focus: a + ex
+! Not on the ellipse, or a < b
+= x^2/a^2 + y^2/b^2 = 1
+= cos(θ - atan2(y/b, x/a)) = 1
+= x = a*cos(θ)
+= y = b*sin(θ)
+= b^2 = a^2*(1 - e^2)
+= r1 = a - e*x
+= r2 = a + e*x
+= r1 + r2 = 2*a
+> a=5 b=3 θ=π/3 => e=4/5 x=5/2 y=3√3/2 r1=3 r2=7
+> a=10 b=6 x=-6 y=4.8 => θ=[[atan2(.8,-.6)]] r1=[[hypot(14,4.8)]] r2=[[hypot(2,4.8)]]
+> r1=4 r2=6 e=1/2 => a=5 x=2
+
+{Ellipse: tangent, normal}
+~ conic gradient bx cos θ + ay sin θ = ab intercepts triangle area perpendicular
+a : along x, number:, +
+b : along y, number:, +
+θ : parameter, rad, * ; P(a cos θ, b sin θ)
+x : x of P, number:
+y : y of P, number:
+m : tangent, number: ; its gradient, -b²x/(a²y)
+X : tan. x-axis, number: ; tangent meets it at a²/x
+Y : tan. y-axis, number: ; tangent meets it at b²/y
+A : with axes, number:, + ; area: tangent and axes
+n : normal, number: ; its gradient
+U : nor. x-axis, number: ; normal meets it here
+V : nor. y-axis, number: ; normal meets it here
+! Off the curve, or on an axis
+= x^2/a^2 + y^2/b^2 = 1
+= cos(θ - atan2(y/b, x/a)) = 1
+= x = a*cos(θ)
+= y = b*sin(θ)
+= m = -b^2*x/(a^2*y)
+= X = a^2/x
+= Y = b^2/y
+= A = abs(X*Y)/2
+= n = -1/m
+= U = (a^2 - b^2)*x/a^2
+= V = -(a^2 - b^2)*y/b^2
+> a=5 b=3 θ=π/4 => x=5√2/2 y=3√2/2 m=-3/5 X=5√2 Y=3√2 A=15 n=5/3 U=8√2/5 V=-8√2/3
+> a=5 b=4 x=3 y=16/5 => m=-3/5 X=25/3 Y=5 n=5/3 U=27/25
+> X=6 Y=3 x=2 y=2 => a=2√3 b=√6 m=-1/2
+
+{Ellipse: y=mx+c touches}
+~ tangent condition c² = a²m² + b² conic point of contact line
+a : along x, number:, +
+b : along y, number:, +
+m : gradient, number:
+c : intercept, number:
+x : contact x, number:
+y : contact y, number:
+! No tangent like that
+= c^2 = a^2*m^2 + b^2
+= y = b^2/c
+= x = -a^2*m/c
+= y = m*x + c
+> a=4 b=3 m=1 => c=5 x=-16/5 y=9/5
+> b=2 m=1/2 c=3 => a=2√5 x=-10/3 y=4/3
+> a=3 b=2 c=1 => none
+
+{Hyperbola}
+~ conic eccentricity focus foci directrix directrices asymptotes x²/a² - y²/b² = 1
+a : along x, number:, + ; crosses the x-axis at ±a
+b : in y²/b², number:, +
+e : eccent., number:, + ; more than 1
+f : focus at, number:, + ; foci (±ae, 0)
+d : directrix, number:, + ; lines x = ±a/e
+m : asymptotes, number:, + ; y = ±mx, m = b/a
+φ : between, °, + ; angle between the asymptotes
+! Needs e > 1
+= b^2 = a^2*(e^2 - 1)
+= f = a*e
+= d = a/e
+= f^2 = a^2 + b^2
+= f*d = a^2
+= m = b/a
+= φ = 2*atan(m)
+> a=4 b=3 => e=5/4 f=5 d=16/5 m=3/4 φ=[[2*degrees(atan(.75))]]
+> f=6 e=3/2 => a=4 b=2√5 d=8/3
+> f=10 m=4/3 => a=6 b=8 e=5/3
+
+{Hyperbola: point P}
+~ parametric a sec θ b tan θ cosh sinh focal distances PS focus conic
+a : along x, number:, +
+b : in y²/b², number:, +
+e : eccent., number:, +
+x : x of P, number:, *
+y : y of P, number:, *
+θ : parameter, rad, * ; P(a sec θ, b tan θ)
+u : hyperbolic, number:, * ; P(±a cosh u, b sinh u)
+r1 : PS, number:, +, * ; to the focus (ae, 0)
+r2 : PS', number:, +, * ; to the focus (-ae, 0)
+! Not on the hyperbola
+= x^2/a^2 - y^2/b^2 = 1
+= cos(θ - atan2(a*y/(b*x), a/x)) = 1
+= x = a/cos(θ)
+= y = b*tan(θ)
+= y = b*sinh(u)
+= b^2 = a^2*(e^2 - 1)
+= r1 = abs(e*x - a)
+= r2 = abs(e*x + a)
+> a=4 b=3 θ=π/3 => e=5/4 x=8 y=3√3 r1=6 r2=14 u=[[asinh(sqrt(3))]]
+> a=3 b=4 x=-5 y=16/3 => e=5/3 r1=[[hypot(10,16/3)]] r2=16/3 θ=[[atan(4/3)-pi]]
+
+{Hyperbola: tangent, normal}
+~ conic gradient intercepts bx sec θ ay tan θ asymptotes triangle perpendicular
+a : along x, number:, +
+b : in y²/b², number:, +
+θ : parameter, rad, * ; P(a sec θ, b tan θ)
+x : x of P, number:
+y : y of P, number:
+m : tangent, number: ; its gradient, b²x/(a²y)
+X : tan. x-axis, number: ; tangent meets it at a²/x
+Y : tan. y-axis, number: ; tangent meets it at -b²/y
+n : normal, number: ; its gradient
+U : nor. x-axis, number: ; normal meets it here
+V : nor. y-axis, number: ; normal meets it here
+A : asymptotes, number:, + ; area with asymptotes, ab
+! Off the curve, or y = 0
+= x^2/a^2 - y^2/b^2 = 1
+= cos(θ - atan2(a*y/(b*x), a/x)) = 1
+= x = a/cos(θ)
+= y = b*tan(θ)
+= A = a*b
+= m = b^2*x/(a^2*y)
+= X = a^2/x
+= Y = -b^2/y
+= n = -1/m
+= U = (a^2 + b^2)*x/a^2
+= V = (a^2 + b^2)*y/b^2
+> a=4 b=3 θ=π/6 => x=8√3/3 y=√3 m=3/2 X=2√3 Y=-3√3 n=-2/3 U=25√3/6 V=25√3/9 A=12
+> a=2 b=3 x=4 => y=3√3 m=√3 X=1
+> x=5 y=4 m=5/4 X=9/5 => a=3 b=3 Y=-9/4
+
+{Hyperbola: y=mx+c touches}
+~ tangent condition c² = a²m² - b² conic point of contact line
+a : along x, number:, +
+b : in y²/b², number:, +
+m : gradient, number:
+c : intercept, number:
+x : contact x, number:
+y : contact y, number:
+! No tangent like that
+= c^2 = a^2*m^2 - b^2
+= y = -b^2/c
+= x = -a^2*m/c
+= y = m*x + c
+> a=5 b=3 m=1 => c=4 x=-25/4 y=-9/4
+> a=2 m=2 c=√7 => b=3 x=-8√7/7 y=-9√7/7
+> a=4 b=3 m=1/2 => none

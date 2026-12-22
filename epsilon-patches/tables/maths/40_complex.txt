@@ -138,7 +138,7 @@ q : Im z^n, number: ; imaginary part of the power
 = a = r*cos(θ)
 = b = r*sin(θ)
 = R = sqrt(p^2 + q^2)
-> a=√3 b=1 n=4 => r=2 θ=π/6 R=16 α=2π/3 p=-8 q=8√3
+> a=√3 b=1 n=2 => r=2 θ=π/6 R=4 α=π/3 p=2 q=2√3
 > a=1 b=√3 n=5 => r=2 θ=π/3 R=32 α=5π/3 p=16 q=-16√3
 > a=-1 b=1 n=8 => R=16 p=16 q=0
 > r=2 θ=π/12 n=6 => p=0 q=64
@@ -207,23 +207,23 @@ q : image Im, number:
 
 {Quadratic: complex roots}
 ~ solve quadratic negative discriminant conjugate pair p ± qi az^2 bz c real coefficients
-a : of z², number:, 1
-b : of z, number:
-c : constant, number:
+a : of z², number:, 1, *
+b : of z, number:, *
+c : constant, number:, *
 D : discrim., number: ; b² - 4ac, negative
-p : real part, number: ; the roots are p ± qi
+p : real part, number:, * ; the roots are p ± qi
 q : imag. part, number:, + ; the roots are p ± qi
 r : modulus, number:, + ; of both roots
-θ : argument, rad, + ; of p + qi; the other is -θ
+θ : argument, rad, +, * ; of p + qi; the other is -θ
 ! The roots are real
 = D = b^2 - 4*a*c
+= p = r*cos(θ)
+= q = r*sin(θ)
 = p = -b/(2*a)
 = q = sqrt(-D)/(2*abs(a))
 = c = a*(p^2 + q^2)
 = r = sqrt(p^2 + q^2)
 = θ = atan2(q, p)
-= p = r*cos(θ)
-= q = r*sin(θ)
 > b=4 c=13 => D=-36 p=-2 q=3 r=√13 θ=2.158799
 > b=-4 c=13 => D=-36 p=2 q=3 r=√13 θ=0.9827937
 > a=2 b=6 c=5 => p=-3/2 q=1/2
@@ -374,23 +374,20 @@ L : least |z|, number:, + ; from 0 to the line
 a : start Re, number:, * ; arg(z - (a + bi)) = θ
 b : start Im, number:, *
 θ : angle, rad, * ; from the positive real way
-m : gradient, number: ; none if vertical
-k : y-intercept, number: ; line y = mx + k
-t : distance, number:, + ; along it from the start
-x : point Re, number:
-y : point Im, number:
+m : gradient, number:, * ; none if vertical
+k : y-intercept, number:, * ; line y = mx + k
+x : point Re, number:, *
+y : point Im, number:, *
 L : line to 0, number:, + ; perpendicular distance
 = m = tan(θ)
 = b = m*a + k
-= x = a + t*cos(θ)
-= y = b + t*sin(θ)
 = y = m*x + k
-= t = sqrt((x - a)^2 + (y - b)^2)
 = θ = atan2(y - b, x - a)
 = L = abs(k*cos(θ))
-> a=2 b=1 θ=π/4 t=3√2 => m=1 k=-1 x=5 y=4 L=1/√2
-> a=-4 b=0 θ=π/3 x=0 => t=8 y=4√3 L=2√3
-> a=3 b=0 x=0 y=3 => θ=3π/4 t=3√2 m=-1 k=3
+> a=2 b=3 θ=π/4 x=5 => m=1 k=1 y=6 L=1/√2
+> a=2 b=1 θ=π/4 x=5 => m=1 k=-1 y=4 L=1/√2
+> a=-4 b=0 θ=π/3 x=0 => y=4√3 L=2√3
+> a=3 b=0 x=0 y=3 => θ=3π/4 m=-1 k=3
 
 {Half-line and circle}
 ~ loci intersection arg |z - c| = r meet points shaded region both satisfy line chord argand
@@ -431,6 +428,7 @@ r : radius, number:, +
 = r = k*sqrt((a - c)^2 + (b - d)^2)/abs(1 - k^2)
 = X = (a - k^2*c)/(1 - k^2)
 = Y = (b - k^2*d)/(1 - k^2)
+> k=2 a=7 b=5 c=1 d=2 => X=-1 Y=1 r=4.472136
 > k=2 a=6 b=0 c=0 d=3 => X=-2 Y=4 r=√20
 > k=3 a=0 b=4 c=0 d=-4 => X=0 Y=-5 r=3
 > k=√2 X=4 Y=-2 c=1 d=1 => a=-2 b=4 r=6

@@ -1,0 +1,893 @@
+[Algebra and functions]
+
+{Quadratic: roots}
+~ discriminant quadratic formula solve ax^2 + bx + c = 0 parabola crosses x-axis sum product factorise
+a : of x², number:, 1
+b : of x, number:
+c : constant, number:
+D : discrim., number: ; b² - 4ac
+x1 : root, number: ; the smaller one if a > 0
+x2 : root, number: ; the bigger one if a > 0
+S : sum, number: ; x1 + x2
+P : product, number: ; x1 × x2
+! No real roots: b² - 4ac < 0
+= x1 = (-b - sqrt(D))/(2*a)
+= x2 = (-b + sqrt(D))/(2*a)
+= D = b^2 - 4*a*c
+= x1 + x2 = -b/a
+= x1*x2 = c/a
+= S = x1 + x2
+= P = x1*x2
+= S = -b/a
+= P = c/a
+> a=2 b=-7 c=1 => D=41 x1=0.1492189406 x2=3.350781059 S=7/2 P=1/2
+> x1=-2 x2=3 a=1 => b=-1 c=-6 D=25
+> x1=-1/2 x2=4 a=2 => b=-7 c=-4
+> a=1 b=-6 S=6 P=4 => c=4 x1=3-√5 x2=3+√5
+> a=2 b=3 c=5 => none
+
+{Discriminant}
+~ number of real roots equal repeated distinct no real roots b^2 - 4ac nature intersect touch
+a : of x², number:
+b : of x, number:
+c : constant, number:
+D : discrim., number: ; 0 for equal roots
+N : real roots, number:, +, # ; how many different ones
+= D = b^2 - 4*a*c
+= N = if(D, if(-D, 1, 2), 0)
+> a=2 b=5 c=-4 => D=57 N=2
+> a=3 b=-6 c=3 => D=0 N=1
+> b=12 c=9 D=0 => a=4 N=1
+> a=4 c=25 D=0 => b=20 N=1
+> a=5 b=2 c=1 => D=-16 N=0
+
+{Values of k: discriminant}
+~ unknown constant p q equal roots repeated no real roots distinct set of values range kx^2 discriminant touches
+a0 : x² number, number:, 0 ; x² has a0 + a1 k in front
+a1 : × k in x², number:, 0 ; x² has a0 + a1 k in front
+b0 : x number, number:, 0 ; x has b0 + b1 k in front
+b1 : × k in x, number:, 0 ; x has b0 + b1 k in front
+c0 : constant, number:, 0 ; the rest is c0 + c1 k
+c1 : × k there, number:, 0 ; the rest is c0 + c1 k
+D : discrim., number:, 0 ; 0 for equal roots
+k : value, number: ; gives this discriminant
+x : root, number: ; the equal root when D = 0
+A : k² in D, number: ; + : D > 0 outside both k
+= D = (b0 + b1*k)^2 - 4*(a0 + a1*k)*(c0 + c1*k)
+= x = -(b0 + b1*k)/(2*(a0 + a1*k))
+= A = b1^2 - 4*a1*c1
+# x² + (k + 3)x + k + 6
+> a0=1 b0=3 b1=1 c0=6 c1=1 => k=3 x=-3 A=1
+> a0=1 b0=3 b1=1 c0=6 c1=1 => k=-5 x=1
+# kx² + 8x + k - 6
+> a1=1 b0=8 c0=-6 c1=1 => k=-2 x=2 A=-4
+> a1=1 b0=8 c0=-6 c1=1 => k=8 x=-1/2
+# x² + 6x + 2k - 1
+> a0=1 b0=6 c0=-1 c1=2 => k=5 x=-3 A=0
+> a0=1 b1=1 c0=1 k=5 => D=21
+
+{Completing the square}
+~ vertex turning point minimum maximum least greatest value line of symmetry a(x + p)^2 + q inverse of a quadratic model height
+a : of x², number:, 1
+b : of x, number:
+c : constant, number: ; y where it cuts the y-axis
+p : in brackets, number: ; a(x + p)² + q
+q : outside, number: ; least y, or greatest if a<0
+h : x at vertex, number: ; line of symmetry x = h
+x : any x, number:
+y : y there, number:
+= q = c - b^2/(4*a)
+= p = b/(2*a)
+= c = a*p^2 + q
+= y = a*(x + p)*(x + p) + q
+= h = -p
+= y = a*x^2 + b*x + c
+> a=2 b=-12 c=23 x=1 => p=-3 q=5 h=3 y=13
+# 2 + 12t - 3t² = 0
+> a=-3 b=12 c=2 y=0 => q=14 h=2 x=4.160246899
+> a=-3 b=12 c=2 y=0 => q=14 h=2 x=-0.1602468995
+> a=-1 b=8 c=-3 x=1 => p=-4 q=13 h=4 y=4
+> a=1 p=5 q=-7 => b=10 c=18 h=-5
+> h=2 q=-9 x=5 y=0 => a=1 b=-4 c=-5 p=-2
+> a=3 p=-1 q=2 y=14 => x=3
+
+{Quadratic from its vertex}
+~ find the equation turning point minimum maximum passes through point curve
+h : vertex x, number:
+k : vertex y, number:
+x : point x, number: ; another point on the curve
+y : point y, number:
+a : of x², number: ; y = ax² + bx + c
+b : of x, number:
+c : constant, number:
+= y = a*(x - h)^2 + k
+= b = -2*a*h
+= c = a*h^2 + k
+= y = a*x^2 + b*x + c
+> h=3 k=-4 x=5 y=8 => a=3 b=-18 c=23
+> h=-1 k=9 x=0 y=7 => a=-2 b=-4 c=7
+> a=1/2 b=-4 c=3 => h=4 k=-5
+
+{Quadratic from its roots}
+~ find the equation crosses x-axis intercepts passes through point y-intercept
+p : root, number:
+q : root, number:
+x : point x, number:, 0 ; another point on the curve
+y : point y, number:
+a : of x², number: ; y = ax² + bx + c
+b : of x, number:
+c : constant, number: ; y where it cuts the y-axis
+= y = a*(x - p)*(x - q)
+= b = -a*(p + q)
+= c = a*p*q
+= y = a*x^2 + b*x + c
+> p=-2 q=5 y=30 => a=-3 b=9 c=30
+> p=1 q=4 x=6 y=5 => a=1/2 b=-5/2 c=2
+> p=-1/2 q=3 a=2 => b=-5 c=-3
+
+{Quadratic through 3 points}
+~ find the equation curve parabola three model
+x1 : point 1, number:
+y1 : point 1, number:
+x2 : point 2, number:
+y2 : point 2, number:
+x3 : point 3, number:
+y3 : point 3, number:
+a : of x², number: ; y = ax² + bx + c
+b : of x, number:
+c : constant, number:
+! Two points have the same x
+= y1 = a*x1^2 + b*x1 + c
+= y2 = a*x2^2 + b*x2 + c
+= y3 = a*x3^2 + b*x3 + c
+= a = ((y3 - y1)/(x3 - x1) - (y2 - y1)/(x2 - x1))/(x3 - x2)
+= (y2 - y1)/(x2 - x1) = a*(x1 + x2) + b
+= (y3 - y1)/(x3 - x1) = a*(x1 + x3) + b
+= (y3 - y2)/(x3 - x2) = a*(x2 + x3) + b
+> x1=1 y1=2 x2=2 y2=7 x3=4 y3=29 => a=2 b=-1 c=1
+> x1=0 y1=1.5 x2=10 y2=6 x3=40 y3=0 => a=-0.01625 b=0.6125 c=1.5
+> a=1 b=-2 c=5 x1=3 x2=4 x3=-1 => y1=8 y2=13 y3=8
+
+{Quadratic inequality}
+~ set of values solve inequality between outside critical values greater less than set notation line above below curve
+a : of x², number:, 1 ; ax² + bx + c and dx + e
+b : of x, number:
+c : constant, number:
+d : 2nd: × x, number:, 0 ; the other side: dx + e
+e : 2nd: number, number:, 0 ; the other side: dx + e
+D : discrim., number:
+l : lower end, number: ; a>0: < between l and u
+u : upper end, number: ; a>0: > outside l and u
+! Never equal: all x or none
+= D = b^2 - 2*b*d + d^2 - 4*a*(c - e)
+= l = (d - b)/(2*a) - sqrt(D)/(2*abs(a))
+= u = (d - b)/(2*a) + sqrt(D)/(2*abs(a))
+= l + u = (d - b)/a
+= l*u = (c - e)/a
+> a=2 b=-7 c=-15 => l=-3/2 u=5 D=169
+> a=1 b=-3 c=-1 d=2 e=3 => l=-0.7015621187 u=5.701562119 D=41
+> a=-1 b=2 c=8 => l=-2 u=4
+> a=1 l=-1 u=6 => b=-5 c=-6
+> a=1 b=1 c=4 => none
+
+{Line meets a quadratic}
+~ simultaneous equations intersection points of a line and a curve parabola linear chord length
+a : of x², number:, 1, * ; curve y = ax² + bx + c
+b : of x, number:, *
+c : constant, number:
+m : gradient, number:, * ; line y = mx + k
+k : line's c, number:, * ; line y = mx + k
+D : discrim., number: ; > 0 meet twice, 0 touch
+x1 : 1st point, number:
+y1 : 1st point, number:, *
+x2 : 2nd point, number:
+y2 : 2nd point, number:, *
+L : distance, number:, + ; between the two points
+! They don't meet
+= D = b^2 - 2*b*m + m^2 - 4*a*(c - k)
+= x1 = (m - b - sqrt(D))/(2*a)
+= x2 = (m - b + sqrt(D))/(2*a)
+= y1 = m*x1 + k
+= y2 = m*x2 + k
+= x1 + x2 = (m - b)/a
+= x1*x2 = (c - k)/a
+= L = abs(x2 - x1)*sqrt(1 + m^2)
+> a=1 b=-3 c=2 m=2 k=-2 => D=9 x1=1 y1=0 x2=4 y2=6 L=6.708203932
+> a=2 b=0 c=-3 m=-1 k=4 => x1=-2.137458609 y1=6.137458609 x2=1.637458609 y2=2.362541391
+> a=1 b=2 c=5 m=1 k=0 => none
+> a=1 b=4 c=6 m=0 k=2 => D=0 x1=-2 x2=-2 y1=2
+
+{Tangent to a quadratic}
+~ line touches curve find k or m or c one point of intersection discriminant zero
+a : of x², number:, 1 ; curve y = ax² + bx + c
+b : of x, number:
+c : constant, number:
+m : gradient, number: ; line y = mx + k
+k : line's c, number: ; line y = mx + k
+x : touches at, number:
+y : touches at, number:
+= b^2 - 2*b*m + m^2 = 4*a*(c - k)
+= m = 2*a*x + b
+= y = m*x + k
+= y = a*x^2 + b*x + c
+= k = c - a*x^2
+> a=1 b=-4 c=7 m=2 => k=-2 x=3 y=4
+# y = mx - 2 touches y = x² + 3x + 7
+> a=1 b=3 c=7 k=-2 => m=9 x=3 y=25
+> a=1 b=3 c=7 k=-2 => m=-3 x=-3 y=7
+> a=-2 b=1 c=0 x=1 => m=-3 y=-1 k=2
+
+{Two quadratics meet}
+~ intersection of two curves parabolas simultaneous equations points
+a : 1st: x², number:, * ; y = ax² + bx + c
+b : 1st: x, number:, *
+c : 1st: const., number:
+p : 2nd: x², number: ; y = px² + qx + r
+q : 2nd: x, number:
+r : 2nd: const., number:
+x1 : 1st point, number:, *
+y1 : 1st point, number:
+x2 : 2nd point, number:, *
+y2 : 2nd point, number:
+! They don't meet
+= x1 = (q - b - sqrt((b - q)^2 - 4*(a - p)*(c - r)))/(2*(a - p))
+= x2 = (q - b + sqrt((b - q)^2 - 4*(a - p)*(c - r)))/(2*(a - p))
+= x1 + x2 = (q - b)/(a - p)
+= x1*x2 = (c - r)/(a - p)
+= y1 = a*x1^2 + b*x1 + c
+= y2 = a*x2^2 + b*x2 + c
+> a=2 b=-3 c=-4 p=-1 q=3 r=5 => x1=-1 x2=3 y1=1 y2=5
+> a=1 b=0 c=0 p=-1 q=4 r=6 => x1=-1 y1=1 x2=3 y2=9
+> a=1 b=0 c=5 p=-1 q=0 r=1 => none
+
+{Simultaneous: 2 unknowns}
+~ linear equations solve pair two lines intersect elimination substitution
+a : 1st: x, number: ; ax + by = p
+b : 1st: y, number:
+p : 1st equals, number:
+c : 2nd: x, number: ; cx + dy = q
+d : 2nd: y, number:
+q : 2nd equals, number:
+x : answer, number:
+y : answer, number:
+! No single answer: parallel
+= a*x + b*y = p
+= c*x + d*y = q
+= x = (p*d - b*q)/(a*d - b*c)
+= y = (a*q - c*p)/(a*d - b*c)
+> a=3 b=2 p=7 c=5 d=-4 q=30 => x=4 y=-2.5
+> a=2 b=-1 p=1 c=4 d=3 q=17 => x=2 y=3
+> x=2 y=-1 a=3 b=4 c=1 q=7 => p=2 d=-5
+
+{Simultaneous: 3 unknowns}
+~ linear equations solve three x y z planes
+b1 : 1st: y, number: ; x + b1 y + c1 z = d1
+c1 : 1st: z, number: ; divide it by the x number
+d1 : 1st equals, number: ; x + b1 y + c1 z = d1
+a2 : 2nd: x, number: ; a2 x + b2 y + c2 z = d2
+b2 : 2nd: y, number:
+c2 : 2nd: z, number:
+d2 : 2nd equals, number:
+a3 : 3rd: x, number: ; a3 x + b3 y + c3 z = d3
+b3 : 3rd: y, number:
+c3 : 3rd: z, number:
+d3 : 3rd equals, number:
+x : answer, number:
+y : answer, number:
+z : answer, number:
+! No single answer
+= x + b1*y + c1*z = d1
+= a2*x + b2*y + c2*z = d2
+= a3*x + b3*y + c3*z = d3
+= z = ((b2 - a2*b1)*(d3 - a3*d1) - (b3 - a3*b1)*(d2 - a2*d1))/((b2 - a2*b1)*(c3 - a3*c1) - (b3 - a3*b1)*(c2 - a2*c1))
+= y = ((d2 - a2*d1)*(c3 - a3*c1) - (d3 - a3*d1)*(c2 - a2*c1))/((b2 - a2*b1)*(c3 - a3*c1) - (b3 - a3*b1)*(c2 - a2*c1))
+> b1=2 c1=-1 d1=2 a2=2 b2=-1 c2=3 d2=9 a3=3 b3=1 c3=1 d3=8 => x=1 y=2 z=3
+> b1=1 c1=1 d1=6 a2=4 b2=2 c2=1 d2=11 a3=9 b3=3 c3=1 d3=20 => x=2 y=-1 z=5
+> x=1 y=2 z=3 b1=1 c1=1 a2=2 b2=1 c2=-1 a3=1 b3=1 d3=0 => d1=6 d2=1 c3=-1
+
+{Line meets a conic}
+~ simultaneous linear and quadratic equations xy x^2 + y^2 ellipse hyperbola rectangular circle substitution
+p : of x², number:, 1 ; px²+qxy+ry²+dx+ey = s
+q : of xy, number:, 0
+r : of y², number:, 1
+d : of x, number:, 0
+e : of y, number:, 0
+s : equals, number: ; px²+qxy+ry²+dx+ey = s
+m : gradient, number:, * ; line y = mx + k
+k : line's c, number:, * ; line y = mx + k
+x1 : 1st point, number:
+y1 : 1st point, number:
+x2 : 2nd point, number:, *
+y2 : 2nd point, number:, *
+! They don't meet twice
+= p*x1^2 + q*x1*y1 + r*y1^2 + d*x1 + e*y1 = s
+= p*x2^2 + q*x2*y2 + r*y2^2 + d*x2 + e*y2 = s
+= y1 = m*x1 + k
+= y2 = m*x2 + k
+= x1 = (-(q*k + 2*r*m*k + d + e*m) - sqrt((q*k + 2*r*m*k + d + e*m)^2 - 4*(p + q*m + r*m^2)*(r*k^2 + e*k - s)))/(2*(p + q*m + r*m^2))
+= x1 + x2 = -(q*k + 2*r*m*k + d + e*m)/(p + q*m + r*m^2)
+# x² + y² = 25, y = x + 1
+> p=1 q=0 r=1 d=0 e=0 s=25 m=1 k=1 => x1=-4 y1=-3 x2=3 y2=4
+# xy = 6, y = 2x - 1
+> p=0 q=1 r=0 s=6 m=2 k=-1 => x1=-3/2 y1=-4 x2=2 y2=3
+# x² - 2xy + 3y = 5, y = x - 2
+> p=1 q=-2 r=0 e=3 s=5 m=1 k=-2 => x1=4.618033989 x2=2.381966011
+> p=1 r=1 s=1 m=1 k=5 => none
+
+{Cubic from its roots}
+~ find the equation sketch crosses x-axis intercepts expand brackets passes through y-intercept repeated root
+p : root, number:, *
+q : root, number:, *
+r : root, number:, * ; same as q if repeated
+x : point x, number:, 0 ; another point on the curve
+y : point y, number:
+a : of x³, number: ; y = ax³ + bx² + cx + d
+b : of x², number:
+c : of x, number:
+d : constant, number: ; y where it cuts the y-axis
+= y = a*(x - p)*(x - q)*(x - r)
+= b = -a*(p + q + r)
+= c = a*(p*q + q*r + r*p)
+= d = -a*p*q*r
+= y = a*x^3 + b*x^2 + c*x + d
+> p=-3 q=1 r=4 y=24 => a=2 b=-4 c=-22 d=24
+> p=-2 q=3 r=3 x=1 y=-12 => a=-1 b=4 c=3 d=-18
+> a=1 b=-4 c=1 d=6 p=-1 => q=3 r=2
+
+{Cubic: one root known}
+~ factor theorem factorise fully solve ax^3 + bx^2 + cx + d = 0 other roots quadratic factor show only one real root
+a : of x³, number:, 1
+b : of x², number:
+c : of x, number:
+d : constant, number:
+p : known root, number: ; f(p) = 0, factor (x - p)
+B : quadratic x, number: ; (x - p)(ax² + Bx + C)
+C : quadr. end, number: ; (x - p)(ax² + Bx + C)
+D : discrim., number: ; of ax² + Bx + C
+q : root, number:
+r : root, number:
+! Only one real root
+= B = b + a*p
+= C = c + B*p
+= d = -C*p
+= D = B^2 - 4*a*C
+= q = (-B - sqrt(D))/(2*a)
+= r = (-B + sqrt(D))/(2*a)
+= q + r = -B/a
+= q*r = C/a
+= a*p^3 + b*p^2 + c*p + d = 0
+= p + q + r = -b/a
+> a=2 b=3 c=-11 d=-6 p=2 => B=7 C=3 D=25 q=-3 r=-1/2
+> a=1 b=-1 c=-11 d=3 p=-3 => B=-4 C=1 q=2-√3 r=2+√3
+> a=1 b=-6 d=-6 p=1 => c=11 q=2 r=3
+> a=1 b=0 c=1 d=-10 p=2 => none
+
+{Quartic from its roots}
+~ find the equation sketch crosses x-axis intercepts expand brackets y-intercept
+p : root, number:
+q : root, number:
+r : root, number:
+s : root, number:
+a : of x⁴, number: ; ax⁴ + bx³ + cx² + dx + e
+b : of x³, number:
+c : of x², number:
+d : of x, number:
+e : constant, number: ; y where it cuts the y-axis
+= e = a*p*q*r*s
+= b = -a*(p + q + r + s)
+= c = a*(p*q + (p + q)*(r + s) + r*s)
+= d = -a*(p*q*(r + s) + r*s*(p + q))
+> p=-3 q=-1 r=2 s=5 a=-2 => b=6 c=30 d=-38 e=-60
+> p=-1 q=-1 r=2 s=2 e=12 => a=3 b=-6 c=-9 d=12
+
+{Factor, remainder theorem}
+~ find unknown constants a and b polynomial f(x) is a factor divided by remainder when
+e : of x⁴, number:, 0
+a : of x³, number:, 1 ; f(x) = ax³ + bx² + cx + d
+b : of x², number:
+c : of x, number:
+d : constant, number:
+p : root, number:, * ; for ÷(x - p); (2x + 1): -1/2
+R : remainder, number: ; f(p), 0 if (x - p) a factor
+q : 2nd root, number:, * ; for ÷(x - q)
+S : remainder, number: ; f(q), 0 if (x - q) a factor
+= R = e*p^4 + a*p^3 + b*p^2 + c*p + d
+= S = e*q^4 + a*q^3 + b*q^2 + c*q + d
+> a=2 b=-3 c=-11 d=6 p=2 q=3 => R=-12 S=0
+# 2x³ + bx² + cx - 6: factor x - 2, remainder -20 by x + 3
+> a=2 d=-6 p=2 R=0 q=-3 S=-20 => b=1.666666667 c=-8.333333333
+# ax³ + 7x² + cx + 3: factor 2x + 1, remainder 24 by x - 1
+> b=7 d=3 p=-1/2 R=0 q=1 S=24 => a=6 c=8
+
+{Divide by (x - p)}
+~ polynomial algebraic long division quotient remainder synthetic
+a : of x⁴, number:, 0
+b : of x³, number:
+c : of x², number:
+d : of x, number:
+e : constant, number:, *
+p : divide: x-p, number:, * ; for x + 3 type -3
+B : x² number, number:, * ; ax³ + Bx² + Cx + E
+C : x number, number:, * ; ax³ + Bx² + Cx + E
+E : last number, number:, * ; ax³ + Bx² + Cx + E
+R : remainder, number:
+= B = b + a*p
+= C = c + B*p
+= E = d + C*p
+= R = e + E*p
+> b=2 c=1 d=-14 e=7 p=-3 => B=2 C=-5 E=1 R=4
+> a=3 b=-6 c=-4 d=15 e=-23 p=2 => B=0 C=-4 E=7 R=-9
+> b=1 B=1 C=4 E=-2 R=0 p=1 => c=3 d=-6 e=2
+
+{Divide by a quadratic}
+~ polynomial algebraic long division quotient remainder improper fraction identity compare coefficients
+a : of x⁴, number:, 0
+b : of x³, number:
+c : of x², number:
+d : of x, number:
+e : constant, number:
+p : divisor: x, number: ; divide by x² + px + q
+q : divisor end, number: ; divide by x² + px + q
+B : x number, number: ; quotient ax² + Bx + C
+C : quotient, number: ; quotient ax² + Bx + C
+R : rem. x, number: ; remainder Rx + S
+S : rem. end, number: ; remainder Rx + S
+= b = B + a*p
+= c = C + B*p + a*q
+= d = R + C*p + B*q
+= e = S + C*q
+> a=2 b=3 c=-4 d=16 e=-14 p=2 q=-3 => B=-1 C=4 R=5 S=-2
+> a=0 b=1 c=3 d=-4 e=0 p=0 q=-4 => B=1 C=3 R=0 S=12
+
+{Partial fractions: 2 terms}
+~ split into two linear factors decompose A/(ax + b) + B/(cx + d) constants
+p : top: x, number:, 0 ; top is px + q
+q : top: number, number: ; top is px + q
+a : 1st: x, number:, 1 ; A/(ax + b)
+b : 1st: number, number: ; A/(ax + b)
+c : 2nd: x, number:, 1 ; B/(cx + d)
+d : 2nd: number, number: ; B/(cx + d)
+A : over ax + b, number:
+B : over cx + d, number:
+! The brackets are the same
+= A = (a*q - b*p)/(a*d - b*c)
+= B = (d*p - c*q)/(a*d - b*c)
+= p = A*c + B*a
+= q = A*d + B*b
+> p=5 q=1 a=1 b=-1 c=2 d=1 => A=2 B=1
+> p=0 q=6 b=-2 d=4 => A=1 B=-1
+> A=3 B=-2 a=1 b=2 c=1 d=-5 => p=1 q=-19
+
+{Partial fractions: 3 terms}
+~ split into three linear factors decompose A/(ax + b) + B/(cx + d) + C/(ex + f) constants
+p : top: x², number:, 0, * ; top is px² + qx + r
+q : top: x, number:, 0, * ; top is px² + qx + r
+r : top: number, number:, * ; top is px² + qx + r
+a : 1st: x, number:, 1, * ; A/(ax + b)
+b : 1st: number, number:, * ; A/(ax + b)
+c : 2nd: x, number:, 1, * ; B/(cx + d)
+d : 2nd: number, number:, * ; B/(cx + d)
+e : 3rd: x, number:, 1, * ; C/(ex + f)
+f : 3rd: number, number:, * ; C/(ex + f)
+A : over ax + b, number:
+B : over cx + d, number:
+C : over ex + f, number:
+! Two brackets are the same
+= A = (p*b^2 - q*a*b + r*a^2)/((a*d - b*c)*(a*f - b*e))
+= B = (p*d^2 - q*c*d + r*c^2)/((b*c - a*d)*(c*f - d*e))
+= C = (p*f^2 - q*e*f + r*e^2)/((b*e - a*f)*(d*e - c*f))
+= p = A*c*e + B*a*e + C*a*c
+= r = A*d*f + B*b*f + C*b*d
+= q = A*(c*f + d*e) + B*(a*f + b*e) + C*(a*d + b*c)
+# (4x² + x - 6)/((x + 1)(x - 2)(2x + 3)), checked at x = 1, 3, 4
+> p=4 q=1 r=-6 a=1 b=1 c=1 d=-2 e=2 f=3 => A=1 B=0.5714285714 C=0.8571428571
+> p=0 q=0 r=2 b=0 d=1 f=2 => A=1 B=-2 C=1
+
+{Partial fracs: repeated}
+~ partial fractions repeated linear factor squared bracket decompose A/(ax + b) + B/(cx + d) + C/(cx + d)^2
+p : top: x², number:, 0, * ; top is px² + qx + r
+q : top: x, number:, 0, * ; top is px² + qx + r
+r : top: number, number:, * ; top is px² + qx + r
+a : single: x, number:, 1, * ; A/(ax + b)
+b : single: no., number:, * ; A/(ax + b)
+c : squared: x, number:, 1, * ; bottom (ax + b)(cx + d)²
+d : squared: no, number:, * ; bottom (ax + b)(cx + d)²
+A : over ax + b, number:
+B : over cx + d, number:
+C : over ()², number: ; over (cx + d)²
+! The brackets are the same
+= A = (p*b^2 - q*a*b + r*a^2)/((a*d - b*c)*(a*d - b*c))
+= C = (p*d^2 - q*c*d + r*c^2)/(c*(b*c - a*d))
+= p = A*c^2 + B*a*c
+= q = 2*A*c*d + B*(a*d + b*c) + C*a
+= r = A*d^2 + B*b*d + C*b
+> p=10 q=-1 r=7 a=2 b=1 c=1 d=-2 => A=1.6 B=4.2 C=9
+> p=0 q=9 r=0 b=-1 d=2 => A=1 B=-1 C=6
+
+{Partial fracs: improper}
+~ partial fractions top heavy improper constant plus K + A/(ax + b) + B/(cx + d) same degree divide first
+p : top: x², number: ; top is px² + qx + r
+q : top: x, number:, 0 ; top is px² + qx + r
+r : top: number, number:, 0 ; top is px² + qx + r
+a : 1st: x, number:, 1, * ; A/(ax + b)
+b : 1st: number, number:, * ; A/(ax + b)
+c : 2nd: x, number:, 1, * ; B/(cx + d)
+d : 2nd: number, number:, * ; B/(cx + d)
+K : whole part, number:, *
+A : over ax + b, number:
+B : over cx + d, number:
+! The brackets are the same
+= K = p/(a*c)
+= A = (p*b^2 - q*a*b + r*a^2)/(a*(a*d - b*c))
+= B = (p*d^2 - q*c*d + r*c^2)/(c*(b*c - a*d))
+= q = K*(a*d + b*c) + A*c + B*a
+= r = K*b*d + A*d + B*b
+> p=6 q=13 r=-10 a=1 b=3 c=2 d=-1 => K=3 A=-0.7142857143 B=-0.5714285714
+> p=1 q=0 r=0 b=-1 d=1 => K=1 A=1/2 B=-1/2
+
+{Partial fractions: x² + k}
+~ quadratic factor irreducible decompose A/(ax + b) + (Bx + C)/(x^2 + k)
+p : top: x², number:, 0 ; top is px² + qx + r
+q : top: x, number:, 0 ; top is px² + qx + r
+r : top: number, number: ; top is px² + qx + r
+a : single: x, number:, 1 ; A/(ax + b)
+b : single: no., number: ; A/(ax + b)
+k : in x² + k, number: ; (Bx + C)/(x² + k)
+A : over ax + b, number:
+B : top: x, number: ; (Bx + C)/(x² + k)
+C : top: number, number: ; (Bx + C)/(x² + k)
+= A = (p*b^2 - q*a*b + r*a^2)/(b^2 + k*a^2)
+= p = A + a*B
+= q = b*B + a*C
+= r = k*A + b*C
+> p=5 q=-1 r=7 a=1 b=1 k=4 => A=2.6 B=2.4 C=-3.4
+> A=2 B=1 C=-3 a=1 b=-2 k=9 => p=3 q=-5 r=24
+
+{Equation in x^(m/n)}
+~ indices fractional negative power rational index solve x^(3/2) = 8 root evaluate
+k : multiplier, number:, 1 ; k x^(m/n) = c
+m : power, number: ; negative for 1/x
+n : root, number:, 1, + ; 2 square root, 3 cube root
+x : base, number:, +
+r : n-th root, number:, + ; x^(1/n)
+c : equals, number: ; k x^(m/n)
+= c = k*x^(m/n)
+= r = x^(1/n)
+= x = r^n
+= c = k*r^m
+> x=16 m=3 n=4 => r=2 c=8
+> m=-2 n=3 c=1/9 => x=27 r=3
+> k=2 m=3 n=2 c=54 => x=9 r=3
+
+{Powers as one base}
+~ indices write as a power of 2 3 same base 4^x 8^y 9 27 laws of indices simplify
+a : one base, number:, + ; the base wanted, such as 2
+A : 1st base, number:, +
+m : its power, number:
+C : divided by, number:, 1, +
+r : its power, number:, 0
+B : 2nd base, number:, 1, +
+n : its power, number:, 0
+k : power of a, number: ; A^m / C^r × B^n = a^k
+v : value, number:, +
+= k = (m*ln(A) - r*ln(C) + n*ln(B))/ln(a)
+= v = a^k
+= v = A^m/C^r*B^n
+> a=2 A=8 m=5 B=4 n=3 C=16 r=2 => k=13 v=8192
+> a=3 A=27 m=4 B=9 n=-1/2 => k=11 v=177147
+> a=5 A=25 m=2 B=5 k=9 => n=5
+
+{Surds: rationalise}
+~ rationalise the denominator (a + b√n)/(c + d√n) = p + q√n surd exact simplify
+a : top, number: ; (a + b√n)/(c + d√n)
+b : top: × √n, number: ; (a + b√n)/(c + d√n)
+c : bottom, number: ; (a + b√n)/(c + d√n)
+d : bottom: ×√n, number: ; (a + b√n)/(c + d√n)
+n : in the √, number:, +
+p : answer, number: ; p + q√n
+q : answer: ×√n, number: ; p + q√n
+V : value, number:
+= p = (a*c - b*d*n)/(c^2 - d^2*n)
+= q = (b*c - a*d)/(c^2 - d^2*n)
+= a = p*c + q*d*n
+= b = p*d + q*c
+= V = p + q*sqrt(n)
+> a=7 b=1 c=3 d=-1 n=5 => p=13/2 q=5/2 V=12.09016994
+> a=5 b=3 c=2 d=1 n=3 => p=1 q=1 V=2.732050808
+> p=4 q=-3 c=1 d=2 n=2 => a=-8 b=5
+
+{Surds: multiply}
+~ expand brackets (a + b√n)(c + d√n) = p + q√n square surd simplify area
+a : 1st, number: ; (a + b√n)(c + d√n)
+b : 1st: × √n, number: ; (a + b√n)(c + d√n)
+c : 2nd, number: ; (a + b√n)(c + d√n)
+d : 2nd: × √n, number: ; (a + b√n)(c + d√n)
+n : in the √, number:, +
+p : answer, number: ; p + q√n
+q : answer: ×√n, number: ; p + q√n
+V : value, number:
+= p = a*c + b*d*n
+= q = a*d + b*c
+= V = p + q*sqrt(n)
+= V = (a + b*sqrt(n))*(c + d*sqrt(n))
+> a=4 b=3 c=2 d=-1 n=5 => p=-7 q=2 V=-2.527864045
+> a=3 b=-1 c=3 d=-1 n=2 => p=11 q=-6
+> a=1 b=1 n=3 p=1 q=3 => c=4 d=-1
+
+{Surds: square root}
+~ square root of a + b√n = p + q√n square of a surd find integers
+a : inside, number: ; √(a + b√n) = p + q√n
+b : inside: ×√n, number: ; √(a + b√n) = p + q√n
+n : in the √, number:, +
+p : answer, number: ; p + q√n, or minus both
+q : answer: ×√n, number: ; p + q√n, or minus both
+V : value, number:, +
+= a = p^2 + n*q^2
+= b = 2*p*q
+= V = sqrt(a + b*sqrt(n))
+= V = abs(p + q*sqrt(n))
+> a=28 b=10 n=3 p=5 => q=1 V=6.732050808
+> p=3 q=-2 n=2 => a=17 b=-12 V=0.1715728753
+
+{Surds: add and simplify}
+~ write in the form k√n a√A + b√B collect like surds simplify √48 + √27
+a : 1st number, number:, 1 ; a√A + b√B + c√C
+A : in 1st √, number:, +
+b : 2nd number, number:, 0 ; negative to subtract
+B : in 2nd √, number:, 1, +
+c : 3rd number, number:, 0 ; negative to subtract
+C : in 3rd √, number:, 1, +
+n : √ wanted, number:, + ; answer k√n
+k : answer: ×√n, number: ; answer k√n
+V : value, number:
+= V = a*sqrt(A) + b*sqrt(B) + c*sqrt(C)
+= k = V/sqrt(n)
+> a=2 A=48 b=1 B=27 c=-1 C=75 n=3 => k=6 V=10.39230485
+> A=98 n=2 => k=7
+> A=20 b=3 B=45 n=5 => k=11
+> A=12 b=1 B=75 k=7 => n=3
+
+{Proportion: y = kx^n}
+~ directly inversely proportional varies constant of proportionality square cube root inverse square
+n : power, number:, 1 ; -1 or -2 if inverse, 1/2 √
+k : constant, number:
+x1 : 1st x, number:, +
+y1 : 1st y, number:
+x2 : 2nd x, number:, +
+y2 : 2nd y, number:
+= y1 = k*x1^n
+= y2 = k*x2^n
+= y2/y1 = (x2/x1)^n
+> n=2 x1=3 y1=36 x2=5 => k=4 y2=100
+> n=-1 x1=4 y1=15 y2=12 => k=60 x2=5
+> n=-1/2 x1=9 y1=8 x2=16 => k=24 y2=6
+> x1=2 y1=12 x2=4 y2=96 => n=3 k=3/2
+
+{Joint proportion: x and z}
+~ proportional to one and inversely to another varies jointly y = k x^m z^n constant
+m : power of x, number:, 1 ; negative if inverse
+n : power of z, number:, -1 ; negative if inverse
+k : constant, number:
+x1 : 1st x, number:, +
+z1 : 1st z, number:, +
+y1 : 1st y, number:
+x2 : 2nd x, number:, +
+z2 : 2nd z, number:, +
+y2 : 2nd y, number:
+= y1 = k*x1^m*z1^n
+= y2 = k*x2^m*z2^n
+= y2/y1 = (x2/x1)^m*(z2/z1)^n
+> m=2 n=-1 x1=6 z1=4 y1=27 x2=10 z2=5 => k=3 y2=60
+> m=1 n=-2 k=50 x1=4 y1=8 => z1=5
+
+{Composite: linear f and g}
+~ function of a function fg(x) gf(x) ff(x) solve f(x) = ax + b g(x) = cx + d inverse
+a : f: × x, number: ; f(x) = ax + b
+b : f: number, number: ; f(x) = ax + b
+c : g: × x, number: ; g(x) = cx + d
+d : g: number, number: ; g(x) = cx + d
+x : any x, number:
+F : f(x), number:
+G : g(x), number:
+y : fg(x), number: ; do g first, then f
+z : gf(x), number: ; do f first, then g
+= y = a*G + b
+= G = c*x + d
+= F = a*x + b
+= z = c*F + d
+= y = a*(c*x + d) + b
+= z = c*(a*x + b) + d
+> a=3 b=-2 c=-5 d=4 x=2 => F=4 G=-6 y=-20 z=-16
+> a=2 b=1 c=3 d=-4 y=11 => x=3 G=5 F=7 z=17
+> a=2 b=5 c=4 x=1 y=15 => d=1
+
+{Function (ax + b)/(cx + d)}
+~ rational inverse function f^-1 domain range asymptotes intercepts algebraic fraction graph
+a : top: x, number: ; y = (ax + b)/(cx + d)
+b : top: number, number: ; y = (ax + b)/(cx + d)
+c : bottom: x, number:, 1
+d : bottom: no., number:
+x : any x, number: ; or fill in y: x is f⁻¹(y)
+y : f(x), number:
+V : asymptote x, number: ; x can't be this (domain)
+H : asymptote y, number: ; y can't be this (range)
+X : x-intercept, number: ; y = 0 here
+Y : y-intercept, number: ; x = 0 here
+= y = (a*x + b)/(c*x + d)
+= x = (b - d*y)/(c*y - a)
+= V = -d/c
+= H = a/c
+= X = -b/a
+= Y = b/d
+> a=3 b=1 c=1 d=-2 x=4 => y=13/2 V=2 H=3 X=-1/3 Y=-1/2
+> a=2 b=-5 c=1 d=3 y=1 => x=8 V=-3 H=2 X=5/2 Y=-5/3
+> V=4 H=2 X=-3 => a=2 b=6 d=-4 Y=-3/2
+
+{Composite: two fractions}
+~ function of a function fg(x) ff(x) rational algebraic fractions simplify self inverse f(x) = (ax + b)/(cx + d)
+a : f top: x, number: ; f(x) = (ax + b)/(cx + d)
+b : f top: no., number: ; f(x) = (ax + b)/(cx + d)
+c : f bottom: x, number:, 1 ; f(x) = (ax + b)/(cx + d)
+d : f bottom, number: ; f(x) = (ax + b)/(cx + d)
+p : g top: x, number: ; g(x) = (px + q)/(rx + s)
+q : g top: no., number: ; g(x) = (px + q)/(rx + s)
+r : g bottom: x, number:, 0 ; 0 if g isn't a fraction
+s : g bottom, number:, 1 ; 1 if g isn't a fraction
+x : any x, number:
+y : fg(x), number: ; do g first, then f
+A : top: x, number: ; fg(x) = (Ax + B)/(Cx + D)
+B : top: number, number: ; fg(x) = (Ax + B)/(Cx + D)
+C : bottom: x, number: ; fg(x) = (Ax + B)/(Cx + D)
+D : bottom: no., number: ; fg(x) = (Ax + B)/(Cx + D)
+= y = (A*x + B)/(C*x + D)
+= A = a*p + b*r
+= B = a*q + b*s
+= C = c*p + d*r
+= D = c*q + d*s
+> a=2 b=3 c=1 d=-1 p=4 q=5 r=1 s=2 x=1 => A=11 B=16 C=3 D=3 y=9/2
+> a=3 b=1 c=1 d=-3 p=3 q=1 r=1 s=-3 x=7 => A=10 B=0 C=0 D=10 y=7
+> a=1 b=2 c=1 d=-1 p=2 q=3 r=0 s=1 y=4 => x=-1/2
+
+{Transform a point}
+~ transformations of graphs y = a f(bx + c) + d image translation stretch reflection turning point
+x : old x, number: ; a point on y = f(x)
+y : old y, number:
+a : outside: ×, number:, 1 ; y = a f(bx + c) + d
+b : inside: ×, number:, 1 ; y = a f(bx + c) + d
+c : inside: +, number:, 0 ; y = a f(bx + c) + d
+d : outside: +, number:, 0 ; y = a f(bx + c) + d
+X : new x, number:
+Y : new y, number:
+= X = (x - c)/b
+= Y = a*y + d
+> x=6 y=-4 a=3 b=2 c=1 d=5 => X=5/2 Y=-7
+> x=2 y=5 a=-1 c=3 => X=-1 Y=-5
+> x=8 y=3 b=4 X=2 Y=6 a=2 => c=0 d=0
+
+{Transform a quadratic}
+~ translate translation vector stretch reflect parabola new equation y = k f(x - p) + q
+a : of x², number:, 1 ; before
+b : of x, number: ; before
+c : constant, number: ; before
+p : right by, number: ; translation (p, q)
+q : up by, number: ; translation (p, q)
+k : stretch by, number:, 1 ; first, in y; -1 reflects
+A : new: x², number:
+B : new: x, number:
+C : new: const., number:
+= A = k*a
+= B = k*(b - 2*a*p)
+= C = k*(a*p^2 - b*p + c) + q
+> a=1 b=5 c=2 k=3 p=2 q=-4 => A=3 B=3 C=-16
+> a=1 b=0 c=0 k=-1 p=-2 q=7 => A=-1 B=-4 C=3
+> a=1 b=-6 c=11 A=1 B=0 C=0 => p=-3 q=-2
+
+{Modulus: |ax+b| = cx+d}
+~ absolute value solve equation inequality graph line intersect
+a : inside: × x, number:, * ; |ax + b| = cx + d
+b : inside: no., number:, * ; |ax + b| = cx + d
+c : × x, number:, 0 ; |ax + b| = cx + d
+d : number, number: ; |ax + b| = cx + d
+x : solution, number: ; empty: no solution
+y : both sides, number:, +
+= abs(a*x + b) = c*x + d
+= y = c*x + d
+= y = abs(a*x + b)
+> a=2 b=-3 c=1 d=3 => x=6 y=9
+> a=2 b=-3 c=1 d=3 => x=0 y=3
+> a=3 b=1 d=8 => x=7/3 y=8
+> a=3 b=1 d=8 => x=-3 y=8
+> a=2 b=-5 c=-1 d=3 => x=8/3 y=1/3
+
+{Modulus: |ax+b| = |cx+d|}
+~ absolute value solve equation inequality both sides
+a : inside: × x, number:, * ; |ax + b| = |cx + d|
+b : inside: no., number:, * ; |ax + b| = |cx + d|
+c : 2nd: × x, number:, * ; |ax + b| = |cx + d|
+d : 2nd: no., number:, * ; |ax + b| = |cx + d|
+x1 : solution, number:, * ; from ax + b = cx + d
+x2 : solution, number:, * ; from ax + b = -(cx + d)
+= a*x1 + b = c*x1 + d
+= a*x2 + b = -(c*x2 + d)
+> a=3 b=-2 c=1 d=4 => x1=3 x2=-1/2
+> a=2 b=1 c=1 d=-5 => x1=-6 x2=4/3
+> a=1 b=3 c=1 d=-7 => x2=2
+
+{Modulus graph a|x+b| + c}
+~ absolute value vertex sketch v shape intercepts crosses axes range solve inequality
+a : outside: ×, number: ; y = a|x + b| + c
+b : inside: +, number:, 0 ; y = a|x + b| + c
+c : outside: +, number:, 0 ; also y at the vertex
+h : vertex x, number: ; the vertex is (h, c)
+Y : y-intercept, number:
+y : any y, number:, 0 ; where on the graph?
+w : each side, number:, + ; x = h ± w
+x1 : x there, number: ; y = 0: the x-intercepts
+x2 : x there, number: ; y = 0: the x-intercepts
+! It never gets to that y
+= Y = a*abs(b) + c
+= h = -b
+= y = a*w + c
+= x1 = h - w
+= x2 = h + w
+> a=2 b=-3 c=-4 y=0 => x1=1 x2=5 h=3 Y=2 w=2
+> a=-1 b=2 c=5 x2=1 => h=-2 Y=3 y=2 x1=-5
+> h=4 c=1 Y=9 y=6 => a=2 b=-4 x1=3/2 x2=13/2
+> x1=-2 x2=8 c=-10 => a=2 b=-3 Y=-4
+> a=1 b=2 c=3 y=1 => none
+
+{Modulus graph meets a line}
+~ absolute value a|x + b| + c = mx + k solve intersection two solutions range of values of k
+a : outside: ×, number:, 1 ; y = a|x + b| + c
+b : inside: +, number:, 0 ; y = a|x + b| + c
+c : outside: +, number:, 0 ; y = a|x + b| + c
+m : gradient, number: ; line y = mx + k
+k : line's c, number: ; line y = mx + k
+x : they meet, number: ; empty: they don't meet
+y : they meet, number:
+K : through V, number: ; the k through the vertex
+= a*abs(x + b) + c = m*x + k
+= y = m*x + k
+= K = c + m*b
+= y = a*abs(x + b) + c
+> a=3 b=-2 c=1 m=1 k=5 => x=5 y=10 K=-1
+> a=3 b=-2 c=1 m=1 k=5 => x=1/2 y=11/2
+> a=2 b=-4 c=-3 m=-1/2 k=2 => K=-1 x=5.2 y=-0.6
+> a=2 b=1 c=0 m=0 k=6 => x=-4 y=6
+
+{Reciprocal graph k/(x-a)}
+~ asymptotes hyperbola translation intercepts 1/x sketch curve
+k : top, number:, 1 ; y = k/(x - a) + b
+a : asymptote x, number:, 0 ; vertical asymptote x = a
+b : asymptote y, number:, 0 ; horizontal asymptote y = b
+x : any x, number:
+y : y there, number:
+X : x-intercept, number: ; y = 0 here
+Y : y-intercept, number: ; x = 0 here
+= y = k/(x - a) + b
+= (X - a)*b = -k
+= (Y - b)*a = -k
+> k=6 a=2 b=3 x=5 => y=5 X=0 Y=0
+> k=2 a=-1 b=4 x=3 => y=9/2 X=-3/2 Y=6
+> a=3 b=-2 x=4 y=5 => k=7 X=13/2 Y=-13/3
+
+{Quadratic in x^n}
+~ hidden disguised quadratic x^4 x^6 √x x^(1/3) x^(2/3) substitution u
+a : of u², number:, 1 ; a x^2n + b x^n + c = 0
+b : of u, number: ; a x^2n + b x^n + c = 0
+c : constant, number:
+n : power, number:, 2 ; u = x^n: 2, 3, 1/2, 1/3...
+w : ± √D, number: ; ± √(b² - 4ac)
+u : x^n, number:
+x : solution, number:, + ; and -x if n is even
+! No solutions with x > 0
+= w^2 = b^2 - 4*a*c
+= u = (-b + w)/(2*a)
+= x = u^(1/n)
+= a*u^2 + b*u + c = 0
+> a=1 b=-13 c=36 n=2 => u=9 x=3 w=5
+> a=1 b=-13 c=36 => u=4 x=2 w=-5
+> a=1 b=-5 c=-36 => u=9 x=3
+> a=2 b=-7 c=3 n=1/2 => u=3 x=9
+> a=1 b=-2 c=-3 n=1/3 => u=3 x=27
+> a=1 b=5 c=6 => none

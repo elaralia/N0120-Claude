@@ -1,0 +1,413 @@
+[Differentiation]
+
+{Tangent at a point}
+~ gradient equation of tangent line y = mx + c meets axes intercept area triangle
+x1 : point x, number: ; where it touches the curve
+y1 : point y, number: ; where it touches the curve
+m : gradient, number: ; dy/dx at the point
+c : y-intercept, number: ; tangent is y = mx + c
+a : x-intercept, number: ; where the tangent has y = 0
+A : triangle, number:, + ; area between it and the axes
+θ : slope, ° ; angle with the x-axis
+x : any x, number: ; another point on the tangent
+y : any y, number: ; another point on the tangent
+= y1 = m*x1 + c
+= y = m*x + c
+= y - y1 = m*(x - x1)
+= a = -c/m
+= A = abs(a*c)/2
+= m = tan(θ)
+> x1=2 y1=5 m=3 x=4 => c=-1 a=1/3 A=1/6 y=11 θ=71.565
+> x1=1 y1=4 x=3 y=0 => m=-2 c=6 a=3 A=9
+> c=8 a=4 x1=3 => m=-2 y1=2 A=16
+
+{Normal at a point}
+~ perpendicular to tangent gradient equation of normal line intercept area triangle
+x1 : point x, number: ; on the curve
+y1 : point y, number: ; on the curve
+m : of curve, number: ; dy/dx at the point
+n : of normal, number: ; its gradient, -1/m
+c : y-intercept, number: ; normal is y = nx + c
+a : x-intercept, number: ; where the normal has y = 0
+A : triangle, number:, + ; area between it and the axes
+x : any x, number: ; another point on the normal
+y : any y, number: ; another point on the normal
+= n = -1/m
+= y1 = n*x1 + c
+= y = n*x + c
+= y - y1 = n*(x - x1)
+= a = -c/n
+= A = abs(a*c)/2
+> x1=2 y1=5 m=4 x=6 => n=-1/4 c=11/2 a=22 A=121/2 y=4
+> x1=1 y1=3 x=5 y=1 => n=-1/2 m=2 c=7/2
+
+{Tangent and normal}
+~ triangle area formed by tangent normal and axis meets x-axis y-axis both
+x1 : point x, number: ; on the curve
+y1 : point y, number: ; on the curve
+m : gradient, number: ; dy/dx at the point
+n : of normal, number: ; its gradient, -1/m
+a : tangent, number: ; x where it meets the x-axis
+b : normal, number: ; x where it meets the x-axis
+A : with x-axis, number:, + ; area of the triangle
+c : tangent, number: ; y where it meets the y-axis
+d : normal, number: ; y where it meets the y-axis
+B : with y-axis, number:, + ; area of the triangle
+= n = -1/m
+= a = x1 - y1/m
+= b = x1 + m*y1
+= A = abs(b - a)*abs(y1)/2
+= c = y1 - m*x1
+= d = y1 + x1/m
+= B = abs(d - c)*abs(x1)/2
+> x1=2 y1=4 m=1/2 => n=-2 a=-6 b=4 A=20 c=3 d=8 B=5
+> a=1 b=7 m=1 => x1=4 y1=3 A=9
+
+{Derivative of ax^n}
+~ power rule differentiate gradient second derivative surd root negative fractional index
+a : × x^n, number:, 1
+n : power, number:
+x : x, number:
+y : y, number: ; ax^n
+m : dy/dx, number:
+s : d²y/dx², number:
+= m = a*n*x^(n - 1)
+= y = a*x^n
+= s = a*n*(n - 1)*x^(n - 2)
+> a=2 n=3 x=2 => y=16 m=24 s=24
+> a=6 n=1/2 m=1 => x=9 y=18 s=-1/18
+> a=4 n=-2 x=2 => y=1 m=-1 s=3/2
+
+{ax^n + bx^k: gradient}
+~ power rule differentiate gradient second derivative tangent sum terms fraction x²+ 16/x
+a : first, number: ; ax^n
+n : its power, number:
+b : second, number: ; bx^k
+k : its power, number: ; -1 for b/x, 1/2 for b√x
+c : constant, number:, 0
+x : x, number:
+y : y, number:
+m : dy/dx, number:
+s : d²y/dx², number:
+= m = a*n*x^(n - 1) + b*k*x^(k - 1)
+= y = a*x^n + b*x^k + c
+= s = a*n*(n - 1)*x^(n - 2) + b*k*(k - 1)*x^(k - 2)
+> a=2 n=3 b=-5 k=2 c=4 x=3 => y=13 m=24 s=26
+> a=1 n=2 b=16 k=-1 x=4 => y=20 m=7 s=5/2
+> a=4 n=3/2 b=-6 k=1 m=0 => x=1 y=-2 s=3
+> n=2 k=1 x=3 y=10 m=5 c=1 => a=2/3 b=1
+
+{ax^n + bx^k: stationary}
+~ minimum maximum turning point optimisation nature second derivative x² + 16/x cost model least
+a : first, number: ; ax^n
+n : its power, number:
+b : second, number: ; bx^k
+k : its power, number: ; -1 for b/x, 1/2 for b√x
+c : constant, number:, 0
+X : at x, number:, + ; where dy/dx = 0, for x > 0
+Y : value, number: ; y there
+S : d²y/dx², number: ; + for a min., - for a max.
+! No stationary point, x > 0
+= X = (-b*k/(a*n))^(1/(n - k))
+= Y = a*X^n + b*X^k + c
+= S = a*n*(n - 1)*X^(n - 2) + b*k*(k - 1)*X^(k - 2)
+> a=1 n=2 b=16 k=-1 => X=2 Y=12 S=6
+> a=2.5 n=1.5 b=240 k=-1 => X=5.278 Y=75.786
+> n=2 k=1 X=3 Y=-4 c=5 => a=1 b=-6 S=2
+> a=1 n=2 b=-16 k=-1 => none
+
+{Cubic: gradient}
+~ polynomial quadratic differentiate tangent second derivative y = ax³ + bx² + cx + d
+a : × x³, number: ; 0 for a quadratic
+b : × x², number:
+c : × x, number:
+d : constant, number:, 0
+x : x, number:
+y : y, number:
+m : dy/dx, number:
+s : d²y/dx², number:
+k : tangent, number: ; it is y = mx + k
+= m = 3*a*x^2 + 2*b*x + c
+= y = a*x^3 + b*x^2 + c*x + d
+= s = 6*a*x + 2*b
+= y = m*x + k
+> a=1 b=-4 c=2 d=5 x=3 => y=2 m=5 s=10 k=-13
+> a=0 b=1 c=-6 d=8 m=2 => x=4 y=0 k=-8
+> a=2 b=-3 c=1 m=1 => x=1
+> a=2 b=-3 c=1 m=1 => x=0
+
+{Cubic: stationary points}
+~ maximum minimum turning points inflection nature increasing decreasing intervals y = ax³ + bx² + cx + d find coefficients
+a : × x³, number:
+b : × x², number:
+c : × x, number:
+d : constant, number:
+p : left one, number: ; x of a stationary point
+P : y there, number: ; a maximum when a > 0
+q : right one, number: ; x of the other one
+Q : y there, number: ; a minimum when a > 0
+h : inflection, number: ; x where d²y/dx² = 0
+H : y there, number: ; y at the point of inflection
+S : at p, number: ; d²y/dx² there: - for a max.
+! No stationary points
+= p = (-b - abs(a)/a*sqrt(b^2 - 3*a*c))/(3*a)
+= q = (-b + abs(a)/a*sqrt(b^2 - 3*a*c))/(3*a)
+= P = a*p^3 + b*p^2 + c*p + d
+= Q = a*q^3 + b*q^2 + c*q + d
+= p + q = -2*b/(3*a)
+= p*q = c/(3*a)
+= P - Q = a*(q - p)^3/2
+= h = -b/(3*a)
+= h = (p + q)/2
+= H = a*h^3 + b*h^2 + c*h + d
+= H = (P + Q)/2
+= S = 6*a*p + 2*b
+> a=1 b=-3 c=-9 d=5 => p=-1 P=10 q=3 Q=-22 h=1 H=-6 S=-12
+> a=-2 b=3 c=12 d=1 => p=-1 P=-6 q=2 Q=21 h=1/2 S=18
+> p=1 P=7 q=3 Q=3 => a=1 b=-6 c=9 d=3
+> a=1 b=1 c=5 => none
+
+{Product and quotient rules}
+~ differentiate uv u/v derivative at a point values table gradient
+u : u, number: ; value at the point
+v : v, number: ; value at the point
+u' : du/dx, number:
+v' : dv/dx, number:
+p : uv, number:
+p' : (uv)', number: ; derivative of uv
+q : u/v, number:
+q' : (u/v)', number: ; derivative of u/v
+= p' = u*v' + v*u'
+= q' = (v*u' - u*v')/v^2
+= p = u*v
+= q = u/v
+> u=3 v=2 u'=4 v'=-1 => p=6 p'=5 q=3/2 q'=11/4
+> u=2 v=5 v'=3 p'=26 => u'=4 q'=14/25
+
+{Chain rule, linked rates}
+~ connected related rates dy/dx = dy/du × du/dx dV/dt inverse reciprocal dx/dy differentiate function of a function
+p : dy/du, number: ; or dV/dr
+q : du/dx, number: ; or dr/dt
+m : dy/dx, number: ; or dV/dt
+w : dx/dy, number: ; 1 ÷ dy/dx
+= m = p*q
+= w = 1/m
+> p=6 q=-2 => m=-12 w=-1/12
+> m=10 p=4 => q=5/2 w=1/10
+
+{k(ax + b)^n: gradient}
+~ chain rule differentiate bracket power root reciprocal tangent
+k : × bracket, number:, 1
+a : × x, number:
+b : + b, number:
+n : power, number: ; 1/2 for a root, -1 for 1/( )
+x : x, number:
+y : y, number:
+m : dy/dx, number:
+s : d²y/dx², number:
+c : tangent, number: ; it is y = mx + c
+= m = k*n*a*(a*x + b)^(n - 1)
+= y = k*(a*x + b)^n
+= s = k*n*(n - 1)*a^2*(a*x + b)^(n - 2)
+= y = m*x + c
+> a=3 b=1 n=1/2 x=5 => y=4 m=3/8 s=-9/256 c=17/8
+> k=12 a=2 b=-1 n=-1 x=2 => y=4 m=-8/3 s=32/9 c=28/3
+> a=2 b=-5 n=4 m=8 => x=3 y=1
+
+{k e^(ax + b): gradient}
+~ exponential differentiate tangent chain rule rate of growth
+k : × e, number:, 1
+a : × x, number:
+b : + b, number:, 0
+x : x, number:
+y : y, number:
+m : dy/dx, number: ; a times y
+s : d²y/dx², number:
+c : tangent, number: ; it is y = mx + c
+= m = k*a*exp(a*x + b)
+= y = k*exp(a*x + b)
+= m = a*y
+= s = a*m
+= y = m*x + c
+> k=2 a=3 x=0 => y=2 m=6 s=18 c=2
+> k=5 a=-0.2 x=4 b=1 => y=6.107 m=-1.2214 c=10.993
+> k=2 a=3 m=30 => y=10 x=ln(5)/3
+
+{k a^(bx): gradient}
+~ exponential any base 2^x differentiate ln a growth rate
+k : × power, number:, 1
+a : base, number:, +
+b : × x, number:, 1 ; in the power
+x : x, number:
+y : y, number:
+m : dy/dx, number: ; y × b ln a
+c : tangent, number: ; it is y = mx + c
+= m = k*b*ln(a)*a^(b*x)
+= y = k*a^(b*x)
+= m = y*b*ln(a)
+= y = m*x + c
+> a=2 x=3 => y=8 m=8*ln(2) c=8-24*ln(2)
+> k=500 a=1.05 m=30 => y=614.88 x=4.2389
+
+{k ln(ax + b): gradient}
+~ logarithm natural log differentiate tangent chain rule
+k : × ln, number:, 1
+a : × x, number:, 1
+b : + b, number:, 0
+x : x, number:
+y : y, number:
+m : dy/dx, number: ; ka/(ax + b)
+s : d²y/dx², number:
+c : tangent, number: ; it is y = mx + c
+! ax + b must be positive
+= m = k*a/(a*x + b)
+= y = k*ln(a*x + b)
+= s = -k*a^2/(a*x + b)^2
+= y = m*x + c
+> k=3 a=2 b=1 x=4 => y=3*ln(9) m=2/3 s=-4/27 c=3*ln(9)-8/3
+> a=5 m=1/2 => x=2 y=ln(10)
+> x=-1 => none
+
+{sin, cos, tan: gradients}
+~ trig differentiate chain rule radians sin(ax + b) cos(ax + b) tan(ax + b) sec²
+k : × function, number:, 1
+a : × x, number:, 1
+b : + b, rad, 0, *
+x : x, rad, *
+S : k sin( ), number: ; k sin(ax + b)
+S' : gradient, number: ; ka cos(ax + b)
+C : k cos( ), number: ; k cos(ax + b)
+C' : gradient, number: ; -ka sin(ax + b)
+T : k tan( ), number: ; k tan(ax + b)
+T' : gradient, number: ; ka sec²(ax + b)
+= S' = k*a*cos(a*x + b)
+= S = k*sin(a*x + b)
+= C = k*cos(a*x + b)
+= C' = -k*a*sin(a*x + b)
+= T = k*tan(a*x + b)
+= T' = k*a/cos(a*x + b)^2
+> k=3 a=2 x=π/6 => S=3√3/2 S'=3 C=3/2 C'=-3√3 T=3√3 T'=24
+> k=4 a=1 b=π/4 x=0 => S=2√2 S'=2√2 T'=8
+> k=2 a=3 S'=3 => x=π/9 S=√3
+
+{k x^n e^(ax): stationary}
+~ product rule maximum minimum xe^x xe^-x turning point exponential concentration drug
+k : × , number:, 1
+n : power of x, number:, 1
+a : in e^(ax), number:
+x : x, number:
+y : y, number:
+m : dy/dx, number:
+X : max/min at, number: ; the stationary point, x ≠ 0
+Y : y there, number:
+S : d²y/dx², number: ; there: - for a max.
+= X = -n/a
+= Y = k*X^n*exp(a*X)
+= S = -n*Y/X^2
+= y = k*x^n*exp(a*x)
+= m = k*x^(n - 1)*exp(a*x)*(n + a*x)
+> k=2 n=2 a=0.5 x=3 => y=18*e^1.5 m=21*e^1.5 X=-4 Y=32*e^(-2) S=-4*e^(-2)
+> k=6 a=-0.5 x=1 => y=3.6392 m=1.8196 X=2 Y=4.4146 S=-1.1036
+> n=2 X=3 Y=10 => a=-2/3 k=10*e^2/9
+> a=2 => X=-1/2 Y=-e^(-1)/2 S=2*e^(-1)
+
+{e^(-ax) sin bx: stationary}
+~ damped oscillation maximum minimum product rule ratio successive heights first turning point
+k : × , number:, 1
+a : in e^(-ax), number:, +
+b : in sin bx, number:, +
+X : 1st max at, number:, + ; first x where dy/dx = 0
+Y : y there, number:, +
+P : until next, number:, + ; to the next stationary point
+Y2 : 1st min, number: ; y at the next one
+r : ratio, number: ; each one ÷ the one before
+= tan(b*X) = b/a
+= Y = k*exp(-a*X)*sin(b*X)
+= P = π/b
+= r = -exp(-a*P)
+= Y2 = r*Y
+> k=8 a=0.3 b=2 => X=0.71095 Y=6.3919 P=π/2 Y2=-3.99 r=-0.62423
+> r=-0.5 P=2 => a=ln(2)/2 b=π/2
+
+{Parametric gradient}
+~ dx/dt dy/dt dy/dx parameter tangent normal equation
+u : dx/dt, number: ; at that value of t
+v : dy/dt, number: ; at that value of t
+m : dy/dx, number: ; dy/dt ÷ dx/dt
+n : of normal, number: ; its gradient, -1/m
+x : point x, number: ; x at that value of t
+y : point y, number: ; y at that value of t
+c : tangent, number: ; it is y = mx + c
+d : normal, number: ; it is y = nx + d
+= m = v/u
+= n = -1/m
+= y = m*x + c
+= y = n*x + d
+> u=4 v=6 x=5 y=2 => m=3/2 n=-2/3 c=-11/2 d=16/3
+> m=-2 u=3 x=1 c=7 => v=-6 y=5 n=1/2 d=9/2
+
+{Parametric circle, ellipse}
+~ x = p + a cos t y = q + b sin t cartesian equation dy/dx tangent area
+p : centre x, number:, 0
+q : centre y, number:, 0
+a : × cos t, number:, + ; equal to b for a circle
+b : × sin t, number:, +
+t : parameter, rad, *
+x : x, number: ; p + a cos t
+y : y, number: ; q + b sin t
+m : dy/dx, number: ; -(b/a) cot t
+c : tangent, number: ; it is y = mx + c
+A : area, number:, + ; of the whole ellipse
+= x = p + a*cos(t)
+= y = q + b*sin(t)
+= m = -b*cos(t)/(a*sin(t))
+= y = m*x + c
+= A = π*a*b
+> a=4 b=3 t=π/3 => x=2 y=3√3/2 m=-√3/4 c=2√3 A=12π
+> p=1 q=2 a=5 b=5 t=2 => x=-1.0807 y=6.5465 m=0.45766
+> a=6 b=2 x=3√2 => t=π/4 y=√2 m=-1/3
+
+{Parametric powers of t}
+~ x = at^n + b y = ct^k + d dy/dx parameter eliminate t² t³ 1/t
+a : × t^n, number:, 1 ; x = at^n + b
+n : its power, number:
+b : constant, number:, 0
+c : × t^k, number:, 1 ; y = ct^k + d
+k : its power, number:
+d : constant, number:, 0
+t : parameter, number:
+x : x, number:
+y : y, number:
+u : dx/dt, number:
+v : dy/dt, number:
+m : dy/dx, number:
+= m = v/u
+= u = a*n*t^(n - 1)
+= v = c*k*t^(k - 1)
+= x = a*t^n + b
+= y = c*t^k + d
+> a=3 n=2 b=1 c=2 k=3 d=-4 t=2 => x=13 y=12 u=12 v=24 m=2
+> a=2 n=1 b=0 c=6 k=-1 y=2 => t=3 x=6 m=-1/3
+
+{Implicit: gradient}
+~ implicit differentiation dy/dx curve ax² + bxy + cy² = k circle ellipse hyperbola tangent normal conic
+A : × x², number:, 0
+B : × xy, number:, 0
+C : × y², number:, 0
+D : × x, number:, 0
+E : × y, number:, 0
+x : x, number:
+y : y, number:
+F : = F, number: ; Ax²+Bxy+Cy²+Dx+Ey = F
+m : dy/dx, number:
+n : of normal, number: ; its gradient, -1/m
+c : tangent, number: ; it is y = mx + c
+! No such point on the curve
+= m = -(2*A*x + B*y + D)/(B*x + 2*C*y + E)
+= F = A*x^2 + B*x*y + C*y^2 + D*x + E*y
+= n = -1/m
+= y = m*x + c
+> A=2 B=3 C=-1 D=1 E=5 x=1 y=2 => F=15 m=-11/4 n=4/11 c=19/4
+> A=1 C=1 D=-4 E=-6 F=12 x=5 => y=7 m=-3/4
+> A=1 C=1 D=-4 E=-6 F=12 x=5 => y=-1 m=3/4
+> A=3 B=1 C=1 D=0 E=0 x=1 m=-8/5 => y=2 F=9

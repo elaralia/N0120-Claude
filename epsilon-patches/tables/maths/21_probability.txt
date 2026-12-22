@@ -1,0 +1,547 @@
+# Probability: events, Venn and tree diagrams, conditional, counting.
+[Probability]
+
+{Two events A and B}
+~ conditional probability union intersection venn diagram given that and or addition rule P(A∪B) P(A∩B) neither
+A : P(A), number:, +
+B : P(B), number:, +
+I : A and B, number:, + ; both of them
+U : A or B, number:, + ; one or both of them
+G : P(A|B), number:, + ; A, given that B happens
+H : P(B|A), number:, + ; B, given that A happens
+X : A only, number:, + ; A but not B
+Y : B only, number:, + ; B but not A
+N : neither, number:, + ; 1 - P(A or B)
+! These can't be probabilities
+= U = A + B - I
+= I = G*B
+= I = H*A
+= N = 1 - U
+= X = A - I
+= Y = B - I
+= U = A + Y
+= U = B + X
+= U = A + B*(1 - G)
+= U = B + A*(1 - H)
+= G*B = H*A
+= U = X + Y + I
+> A=0.5 B=0.4 U=0.7 => I=0.2 G=0.5 H=0.4 X=0.3 Y=0.2 N=0.3
+> A=0.35 G=0.4 U=0.65 => B=0.5 I=0.2 H=4/7 N=0.35
+> G=1/3 H=0.25 N=0.4 => A=0.4 B=0.3 I=0.1
+> A=0.7 B=0.8 I=0.2 => none
+
+{Conditional: not A, not B}
+~ complement given not P(A'|B') P(A|B') P(B|A') dash venn tree conditional probability
+A : P(A), number:, +
+B : P(B), number:, +
+I : A and B, number:, +
+G : P(A|B), number:, +
+P : P(A|B'), number:, + ; A, given not B
+Q : P(B|A'), number:, + ; B, given not A
+R : P(A'|B'), number:, + ; not A, given not B
+S : P(B'|A), number:, + ; not B, given A
+T : P(B'|A'), number:, + ; not B, given not A
+! These can't be probabilities
+= P = (A - I)/(1 - B)
+= G = I/B
+= Q = (B - I)/(1 - A)
+= R = 1 - P
+= S = 1 - I/A
+= T = 1 - Q
+= A = G*B + P*(1 - B)
+> A=0.5 B=0.4 I=0.25 => G=0.625 P=5/12 Q=0.3 R=7/12 S=0.5 T=0.7
+> A=0.55 B=0.3 G=0.9 => I=0.27 P=0.4 Q=0.0666667 R=0.6
+> G=0.8 P=0.3 A=0.45 => B=0.3 I=0.24
+
+{Independent events}
+~ independence multiply P(A∩B) = P(A)P(B) union exactly one neither find P(B)
+A : P(A), number:, +
+B : P(B), number:, +
+I : both, number:, + ; P(A) × P(B)
+U : A or B, number:, + ; at least one of them
+E : exactly one, number:, +
+X : A only, number:, +
+Y : B only, number:, +
+N : neither, number:, +
+! These can't be probabilities
+= I = A*B
+= U = A + B*(1 - A)
+= E = A*(1 - B) + B*(1 - A)
+= X = A*(1 - B)
+= Y = B*(1 - A)
+= N = (1 - A)*(1 - B)
+= N = 1 - U
+= U = E + I
+= A = X + I
+= B = Y + I
+> A=0.3 B=0.6 => I=0.18 U=0.72 E=0.54 X=0.12 Y=0.42 N=0.28
+> A=0.4 U=0.58 => B=0.3 I=0.12 N=0.42
+> A=0.5 X=0.2 => B=0.6 Y=0.3
+
+{Are A and B independent?}
+~ test show independence compare P(A)P(B) with P(A∩B) determine whether
+A : P(A), number:, +
+B : P(B), number:, +
+I : A and B, number:, + ; both of them
+E : P(A)×P(B), number:, + ; equals P(A and B) if so
+D : difference, number: ; 0 when independent
+G : P(A|B), number:, + ; same as P(A) if so
+H : P(B|A), number:, + ; same as P(B) if so
+= E = A*B
+= D = I - E
+= I = G*B
+= I = H*A
+> A=0.4 B=0.35 I=0.15 => E=0.14 D=0.01 G=3/7 H=0.375
+> A=0.25 E=0.15 G=0.25 => B=0.6 I=0.15 H=0.6
+
+{Exclusive events}
+~ mutually exclusive cannot both happen P(A∩B) = 0 add or
+A : P(A), number:, +
+B : P(B), number:, +
+C : P(C), number:, 0, + ; a third, exclusive event
+U : any of them, number:, + ; P(A or B or C)
+N : none, number:, +
+! These can't be exclusive
+= U = A + B + C
+= N = 1 - U
+> A=0.35 B=0.2 => U=0.55 N=0.45
+> A=0.35 U=0.8 => B=0.45 N=0.2
+> A=0.7 B=0.6 => none
+
+{Independent: three events}
+~ independence A B C all none at least one exactly one two hits target
+A : P(A), number:, +
+B : P(B), number:, +
+C : P(C), number:, +
+T : all three, number:, +
+E2 : exactly 2, number:, +
+E1 : exactly 1, number:, +
+N : none, number:, +
+L : at least 1, number:, +
+= T = A*B*C
+= E2 = A*B*(1 - C) + A*C*(1 - B) + B*C*(1 - A)
+= E1 = A*(1 - B)*(1 - C) + B*(1 - A)*(1 - C) + C*(1 - A)*(1 - B)
+= N = (1 - A)*(1 - B)*(1 - C)
+= L = 1 - N
+> A=0.6 B=0.5 C=0.3 => T=0.09 E2=0.36 E1=0.41 N=0.14 L=0.86
+> A=0.4 B=0.25 N=0.36 => C=0.2 T=0.02
+
+{Venn: three events}
+~ three sets A B C venn diagram union intersection P(A∪B∪C) exactly two none languages survey numbers
+A : A, number:, + ; probability or number
+B : B, number:, +
+C : C, number:, +
+AB : A and B, number:, + ; including those in C too
+AC : A and C, number:, +
+BC : B and C, number:, +
+ABC : all, number:, + ; in all three
+U : in any, number:, + ; A or B or C
+T : everyone, number:, 1, + ; 1, or the total number
+N : in none, number:, +
+A0 : A only, number:, +
+B0 : B only, number:, +
+C0 : C only, number:, +
+E2 : exactly 2, number:, +
+! These don't fit a diagram
+= U = A + B + C - AB - AC - BC + ABC
+= N = T - U
+= A0 = A - AB - AC + ABC
+= B0 = B - AB - BC + ABC
+= C0 = C - AC - BC + ABC
+= E2 = AB + AC + BC - 3*ABC
+> A=60 B=50 C=40 AB=20 AC=15 BC=12 ABC=5 T=130 => U=108 N=22 A0=30 B0=23 C0=18 E2=32
+> A=0.5 B=0.4 C=0.3 AB=0.2 AC=0.15 BC=0.1 N=0.2 => U=0.8 ABC=0.05 A0=0.2
+
+{Venn: regions of 3 sets}
+~ three events A B C venn diagram each region find x conditional given total
+a : A only, number:, +
+b : B only, number:, +
+c : C only, number:, +
+d : A and B, number:, + ; but not C
+f : A and C, number:, + ; but not B
+g : B and C, number:, + ; but not A
+t : all three, number:, +
+N : in none, number:, +
+T : everything, number:, 1, + ; 1, or the total number
+A : A, number:, + ; P(A), or the number in A
+B : B, number:, +
+C : C, number:, +
+G : P(A|B), number:, + ; A, given B
+H : P(B|A), number:, + ; B, given A
+! These don't fit a diagram
+= T = a + b + c + d + f + g + t + N
+= A = a + d + f + t
+= B = b + d + g + t
+= C = c + f + g + t
+= G = (d + t)/B
+= H = (d + t)/A
+> a=0.2 b=0.15 c=0.1 d=0.12 f=0.08 g=0.05 t=0.1 => N=0.2 A=0.5 B=0.42 C=0.33 G=0.52381 H=0.44
+> a=12 c=9 d=5 f=4 g=6 t=3 N=11 T=60 => b=10 A=24 B=24 C=22
+
+{Tree diagram, two stages}
+~ conditional probability bayes theorem total probability reverse branches second given first
+A : P(A), number:, + ; first branch
+G : P(B|A), number:, + ; B after A
+H : P(B|A'), number:, + ; B after not A
+P1 : A and B, number:, +
+P2 : A only, number:, + ; A and not B
+P3 : B only, number:, + ; B and not A
+P4 : neither, number:, + ; not A and not B
+B : P(B), number:, + ; total probability of B
+R : P(A|B), number:, + ; A, given that B happened
+S : P(A|B'), number:, + ; A, given B didn't happen
+! These can't be probabilities
+= B = A*G + (1 - A)*H
+= P1 = A*G
+= P2 = A*(1 - G)
+= P3 = (1 - A)*H
+= P4 = (1 - A)*(1 - H)
+= R = P1/B
+= S = P2/(1 - B)
+= B = P1 + P3
+> A=0.6 G=0.3 H=0.55 => P1=0.18 P2=0.42 P3=0.22 P4=0.18 B=0.4 R=0.45 S=0.7
+> A=0.7 G=0.9 B=0.81 => H=0.6 P3=0.18 R=7/9
+> G=0.2 H=0.5 B=0.35 => A=0.5 R=2/7
+
+{Bayes: three branches}
+~ tree diagram bayes theorem machines A B C defective faulty total probability given that factory suppliers
+A : P(A), number:, + ; first choice
+B : P(B), number:, +
+C : P(C), number:, + ; = 1 - P(A) - P(B)
+a : P(D|A), number:, + ; D: such as defective
+b : P(D|B), number:, +
+c : P(D|C), number:, +
+D : P(D), number:, + ; total probability of D
+RA : P(A|D), number:, + ; A, given that D happened
+RB : P(B|D), number:, +
+RC : P(C|D), number:, +
+! These can't be probabilities
+= D = A*a + B*b + C*c
+= A + B + C = 1
+= D = A*a + B*b + (1 - A - B)*c
+= RA = A*a/D
+= RB = B*b/D
+= RC = C*c/D
+> A=0.5 B=0.3 a=0.02 b=0.03 c=0.05 => C=0.2 D=0.029 RA=10/29 RB=9/29 RC=10/29
+> A=0.25 B=0.35 a=0.05 b=0.04 D=0.0345 => C=0.4 c=0.02 RA=0.362319
+
+{Medical test (Bayes)}
+~ false positive negative disease condition prevalence sensitivity specificity screening tree diagram conditional
+d : has it, percentage:%, + ; proportion with the disease
+s : true +ve, percentage:%, + ; positive if they have it
+f : false +ve, percentage:%, + ; positive but doesn't have it
+P : positive, percentage:%, + ; tests positive, altogether
+R : has it if +, percentage:%, + ; given a positive test
+W : has it if -, percentage:%, + ; given a negative test
+! These can't be probabilities
+= P = d*s + (1 - d)*f
+= R = d*s/P
+= W = d*(1 - s)/(1 - P)
+> d=2 s=95 f=8 => P=9.74 R=19.5072 W=0.110791
+> d=4 s=90 P=8.4 => f=5 R=42.8571
+
+{Two draws, not replaced}
+~ without replacement counters beads balls bag sweets two colours same different find n quadratic
+r : red, number:, +, # ; how many of one colour
+b : others, number:, +, # ; the rest
+n : total, number:, +, #
+P2 : both red, number:, +
+P1 : one red, number:, + ; one of each
+P0 : no red, number:, +
+S : same, number:, + ; both red or neither red
+L : at least 1, number:, + ; at least one red
+! No such numbers of counters
+= P2 = r*(r - 1)/(n*(n - 1))
+= P1 = 2*r*b/(n*(n - 1))
+= P0 = b*(b - 1)/(n*(n - 1))
+= n = r + b
+= S = P2 + P0
+= S = 1 - P1
+= L = 1 - P0
+> r=5 b=7 => n=12 P2=5/33 P1=35/66 P0=7/22 S=31/66 L=15/22
+> r=6 P2=1/3 => n=10 b=4
+> n=10 P1=7/15 => r=3 b=7
+
+{Two draws, replaced}
+~ with replacement put back counters beads balls bag spinner twice same different independent
+r : red, number:, +, # ; how many of one colour
+b : others, number:, +, # ; the rest
+n : total, number:, +, #
+P2 : both red, number:, +
+P1 : one red, number:, + ; one of each
+P0 : no red, number:, +
+L : at least 1, number:, + ; at least one red
+= P2 = r^2/n^2
+= P1 = 2*r*b/n^2
+= P0 = b^2/n^2
+= n = r + b
+= L = 1 - P0
+> r=3 b=7 => n=10 P2=0.09 P1=0.42 P0=0.49 L=0.51
+> r=4 P2=0.16 => n=10 b=6
+
+{Three draws, not replaced}
+~ without replacement counters balls bag committee cards at least one two exactly
+r : red, number:, +, # ; how many of one colour
+b : others, number:, +, # ; the rest
+n : total, number:, +, #
+P0 : no red, number:, +
+P1 : 1 red, number:, + ; in any order
+P2 : 2 red, number:, + ; in any order
+P3 : 3 red, number:, +
+L : at least 1, number:, + ; at least one red
+= P3 = r*(r - 1)*(r - 2)/(n*(n - 1)*(n - 2))
+= P2 = 3*r*(r - 1)*b/(n*(n - 1)*(n - 2))
+= P1 = 3*r*b*(b - 1)/(n*(n - 1)*(n - 2))
+= P0 = b*(b - 1)*(b - 2)/(n*(n - 1)*(n - 2))
+= n = r + b
+= L = 1 - P0
+> r=4 b=6 => n=10 P3=1/30 P2=0.3 P1=0.5 P0=1/6 L=5/6
+> n=12 P3=1/22 => r=5 b=7
+
+{Two draws, several colours}
+~ without replacement same colour different colours counters balls bag socks three four
+a : 1st colour, number:, +, # ; how many
+b : 2nd colour, number:, +, #
+c : 3rd colour, number:, 0, +, #
+d : 4th colour, number:, 0, +, #
+n : total, number:, +, #
+S : same, number:, + ; both the same colour
+D : different, number:, + ; two different colours
+= S = (a*(a - 1) + b*(b - 1) + c*(c - 1) + d*(d - 1))/(n*(n - 1))
+= n = a + b + c + d
+= S = (a*(a - 1) + b*(b - 1) + c*(c - 1) + d*(d - 1))/((a + b + c + d)*(a + b + c + d - 1))
+= D = 1 - S
+> a=5 b=4 c=3 => n=12 S=19/66 D=47/66
+> a=6 b=3 c=1 d=2 => n=12 S=0.287879 D=0.712121
+
+{At least one}
+~ 1 - (1 - p)^n probability none all success independent trials
+p : P(success), number:, + ; each time, independent
+n : trials, number:, +, #
+N : P(none), number:, +
+P : P(some), number:, + ; at least one success
+A : P(all), number:, + ; every one a success
+= P = 1 - (1 - p)^n
+= N = (1 - p)^n
+= P = 1 - N
+= A = p^n
+> p=1/6 n=4 => N=0.482253 P=0.517747 A=1/1296
+> n=5 P=0.83193 => p=0.3 N=0.16807
+
+{Least number of trials}
+~ at least one greater than probability smallest n find how many times needed so that logs inequality binomial geometric
+p : P(success), number:, +, * ; each time, independent
+C : target, number:, +, * ; P(at least one) wanted
+x : exact n, number:, +, * ; before rounding up
+n : least n, number:, +, # ; for P(at least one) > C
+P : P(some), number:, +, * ; at least one, with that n
+Q : with n-1, number:, +, * ; P(at least one): too small
+= x = ln(1 - C)/ln(1 - p)
+= n = ceil(x)
+= P = 1 - (1 - p)^n
+= Q = 1 - (1 - p)^(n - 1)
+> p=1/6 C=0.95 => x=16.431 n=17 P=0.954927 Q=0.945912
+> p=0.2 C=0.99 => n=21
+
+{First success on nth try}
+~ geometric until tries attempts first six rolled dice more than
+p : P(success), number:, + ; each time, independent
+n : try number, number:, +, #
+P : on the nth, number:, + ; first success on try n
+F : by the nth, number:, + ; within n tries
+G : after nth, number:, + ; needs more than n tries
+E : mean tries, number:, + ; expected number needed
+= P = p*(1 - p)^(n - 1)
+= F = 1 - (1 - p)^n
+= G = (1 - p)^n
+= F = 1 - G
+= E = 1/p
+> p=1/6 n=3 => P=25/216 F=91/216 G=125/216 E=6
+> p=0.2 P=0.1024 => n=4 F=0.5904
+
+{Taking turns to win}
+~ game first to go alternate geometric series infinite players duel throws six wins
+a : 1st player, number:, + ; P(wins) on each go
+b : 2nd player, number:, + ; P(wins) on each go
+W : 1st wins, number:, + ; the player who starts
+L : 2nd wins, number:, +
+R : a round, number:, + ; P(nobody wins in a round)
+= W = a/(1 - (1 - a)*(1 - b))
+= L = 1 - W
+= R = (1 - a)*(1 - b)
+> a=1/6 b=1/6 => W=6/11 L=5/11 R=25/36
+> a=0.25 W=0.5 => b=1/3 R=0.5
+
+{nPr and nCr}
+~ permutations combinations factorial choose arrangements selections ways order matters
+n : from, number:, +, # ; different things
+r : choose, number:, +, # ; how many are taken
+P : nPr, number:, + ; ways, when order matters
+C : nCr, number:, + ; ways, when it doesn't
+F : n!, number:, + ; to arrange them all
+= C = nCr(n, r)
+= P = nCr(n, r)*fact(r)
+= F = fact(n)
+> n=10 r=3 => P=720 C=120 F=3628800
+> C=28 r=2 => n=8 P=56
+
+{Arrangements with repeats}
+~ permutations letters of a word repeated identical items anagrams mississippi n!/(a!b!)
+n : letters, number:, +, # ; altogether
+a : 1st repeat, number:, 1, +, #, * ; how many of that letter
+b : 2nd repeat, number:, 1, +, #, *
+c : 3rd repeat, number:, 1, +, #, *
+d : 4th repeat, number:, 1, +, #, *
+N : ways, number:, + ; different arrangements
+P : P(one), number:, + ; chance of one given order
+= N = fact(n)/(fact(a)*fact(b)*fact(c)*fact(d))
+= P = 1/N
+> n=11 a=4 b=4 c=2 => N=34650 P=1/34650
+> n=10 a=3 b=3 c=2 => N=50400
+> N=60 a=3 b=2 c=1 d=1 => n=6
+
+{Arrange: together or apart}
+~ permutations next to each other adjacent separated not together people in a row line books
+n : in the row, number:, +, # ; all different
+k : special, number:, +, # ; to be together or apart
+N : all ways, number:, +
+T : together, number:, + ; ways: all k side by side
+S : separated, number:, + ; ways: no two side by side
+P : P(together), number:, +
+Q : P(apart), number:, + ; no two side by side
+R : not all, number:, + ; P(not all together)
+= T = fact(n - k + 1)*fact(k)
+= N = fact(n)
+= S = nCr(n - k + 1, k)*fact(k)*fact(n - k)
+= P = T/N
+= P = fact(n - k + 1)*fact(k)/fact(n)
+= Q = S/N
+= R = 1 - P
+> n=7 k=3 => N=5040 T=720 S=1440 P=1/7 Q=2/7 R=6/7
+> k=2 P=0.25 => n=8 T=10080
+
+{Round a table}
+~ circular arrangements permutations ring circle necklace together next to
+n : people, number:, +, #
+k : special, number:, 2, +, # ; to sit together
+N : all ways, number:, + ; turning doesn't count
+T : together, number:, + ; ways with those k together
+P : P(together), number:, +
+M : ring, number:, + ; if it can be turned over too
+= N = fact(n - 1)
+= T = fact(n - k)*fact(k)
+= P = T/N
+= P = fact(n - k)*fact(k)/fact(n - 1)
+= M = N/2
+> n=6 => N=120 T=48 P=0.4 M=60
+> k=2 P=0.25 => n=9 N=40320
+
+{Choosing from two groups}
+~ committee selection team combinations men women exactly boys girls probability cards hypergeometric
+m : 1st group, number:, +, # ; such as men
+w : 2nd group, number:, +, # ; such as women
+a : from 1st, number:, +, # ; how many are chosen
+b : from 2nd, number:, +, #
+W : ways, number:, + ; of choosing exactly those
+N : all ways, number:, + ; choosing a + b of anyone
+P : probability, number:, +
+= W = nCr(m, a)*nCr(w, b)
+= N = nCr(m + w, a + b)
+= P = W/N
+> m=7 w=5 a=3 b=2 => W=350 N=792 P=175/396
+> m=6 w=4 a=2 W=60 => b=1 N=120 P=0.5
+
+{Codes, PINs, birthdays}
+~ password digits repeats allowed different probability all different at least two the same birthday problem arrangements
+n : choices, number:, +, # ; 10 digits, 365 days, 26...
+r : how many, number:, +, # ; digits in the code, people
+N : all codes, number:, + ; repeats allowed
+D : no repeats, number:, + ; all different
+P : all diff., number:, + ; P(no repeats)
+Q : repeat, number:, + ; P(at least 2 the same)
+= N = n^r
+= D = nCr(n, r)*fact(r)
+= P = D/N
+= Q = 1 - P
+> n=10 r=4 => N=10000 D=5040 P=0.504 Q=0.496
+> n=365 r=23 => Q=0.507297
+> n=26 N=17576 => r=3 D=15600
+
+{Expected number}
+~ expected frequency how many times relative frequency estimate probability trials
+p : probability, number:, +
+n : trials, number:, +
+E : expected, number:, + ; number of times
+= E = n*p
+> p=1/6 n=300 => E=50
+> n=240 E=84 => p=0.35
+
+{Fair game: expected profit}
+~ expected winnings gain loss stake prize cost to play fair charity raffle
+c : cost, number:, + ; to play once
+p : P(win), number:, +
+W : prize, number:, + ; money paid to a winner
+q : P(2nd), number:, 0, + ; chance of a 2nd prize
+V : 2nd prize, number:, 0, +
+G : gain, number: ; player's, expected, a game
+n : games, number:, 1, +, #
+T : host's gain, number: ; expected, in n games
+= G = p*W + q*V - c
+= T = -n*G
+> c=2 p=0.1 W=10 q=0.2 V=2.5 n=200 => G=-0.5 T=100
+> p=1/6 W=12 G=0 => c=2
+> c=1 p=0.05 W=15 T=50 => G=-0.25 n=200
+
+{Two-way table}
+~ contingency table counts frequency conditional probability given independent survey rows columns
+a : A and B, number:, +
+b : A only, number:, + ; A but not B
+c : B only, number:, + ; B but not A
+d : neither, number:, +
+R : A total, number:, +
+C : B total, number:, +
+n : total, number:, +
+A : P(A), number:, +
+B : P(B), number:, +
+G : P(A|B), number:, +
+H : P(B|A), number:, +
+E : expected, number:, + ; A and B, if independent
+= A = R/n
+= B = C/n
+= G = a/C
+= H = a/R
+= R = a + b
+= C = a + c
+= n = R + c + d
+= E = R*C/n
+= n = a + b + c + d
+= n = C + b + d
+> a=18 b=22 c=12 d=28 => R=40 C=30 n=80 A=0.5 B=0.375 G=0.6 H=0.45 E=15
+> n=100 R=45 C=30 a=12 => b=33 c=18 d=37 G=0.4
+
+{Total of two dice}
+~ sum of two dice spinners score sample space fair dice
+s : sides, number:, 6, +, # ; numbered from 1
+t : total, number:, +, #
+P : P(total=t), number:, +
+D : ways, number:, + ; out of s × s
+= P = D/s^2
+= D = s - abs(t - s - 1)
+> t=9 => D=4 P=1/9
+> s=8 t=11 => P=6/64
+
+{Highest, lowest of n dice}
+~ largest smallest score maximum minimum several dice spinners
+s : sides, number:, 6, +, # ; numbered from 1
+n : dice, number:, +, #
+k : score, number:, +, #
+A : highest ≤ k, number:, +
+B : highest = k, number:, +
+C : lowest ≥ k, number:, +
+D : lowest = k, number:, +
+= A = (k/s)^n
+= B = (k^n - (k - 1)^n)/s^n
+= C = ((s - k + 1)/s)^n
+= D = ((s - k + 1)^n - (s - k)^n)/s^n
+> n=3 k=5 => A=0.578704 B=0.282407 C=0.037037 D=0.0324074
+> k=2 C=625/1296 => n=4 B=0.0115741

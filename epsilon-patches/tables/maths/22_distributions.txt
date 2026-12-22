@@ -1,0 +1,464 @@
+# Statistical distributions: discrete, binomial, normal.
+decimals
+
+[Distributions]
+
+{Discrete random variable}
+~ probability distribution table expectation E(X) Var(X) variance unknown probability a b find mean standard deviation adds up to 1
+x1 : 1st value, number:, *
+p1 : P(x1), number:, +, *
+x2 : 2nd value, number:, *
+p2 : P(x2), number:, +, *
+x3 : 3rd value, number:, *
+p3 : P(x3), number:, +, *
+x4 : 4th value, number:, 0, *
+p4 : P(x4), number:, 0, +, * ; to find it, clear the 0
+x5 : 5th value, number:, 0, *
+p5 : P(x5), number:, 0, +, * ; to find it, clear the 0
+E : E(X), number: ; mean
+S : E(X²), number:, +
+V : Var(X), number:, +
+σ : s.d., number:, +
+! Probabilities must add to 1
+= E = x1*p1 + x2*p2 + x3*p3 + x4*p4 + x5*p5
+= p1 + p2 + p3 + p4 + p5 = 1
+= S = x1^2*p1 + x2^2*p2 + x3^2*p3 + x4^2*p4 + x5^2*p5
+= V = S - E^2
+= σ = sqrt(V)
+> x1=1 p1=0.1 x2=2 p2=0.25 x3=3 p3=0.3 x4=5 p4=0.2 x5=8 p5=0.15 => E=3.7 S=18.4 V=4.71 σ=2.17025
+> x1=1 p1=0.2 x2=2 x3=3 p3=0.35 x4=4 p4=0.15 => p2=0.3 E=2.45
+> x1=0 p1=0.3 x2=1 x3=2 x4=5 p4=0.1 E=1.4 => p2=0.3 p3=0.3
+> x1=1 p1=0.5 x2=2 p2=0.4 x3=3 p3=0.3 => none
+
+{Discrete: P(X=x) = k f(x)}
+~ probability function constant k find weights ratio distribution expectation variance formula kx k/x
+x1 : 1st value, number:, ?
+f1 : f(x1), number:, +, ? ; the number multiplying k
+x2 : 2nd value, number:, ?
+f2 : f(x2), number:, +, ?
+x3 : 3rd value, number:, ?
+f3 : f(x3), number:, +, ?
+x4 : 4th value, number:, ?
+f4 : f(x4), number:, +, ?
+x5 : 5th value, number:, ?
+f5 : f(x5), number:, +, ? ; leave out those not needed
+k : k, number:, +
+E : E(X), number: ; mean
+V : Var(X), number:, +
+σ : s.d., number:, +
+= k = 1/sum(f1, f2, f3, f4, f5)
+= E = k*sum(x1*f1, x2*f2, x3*f3, x4*f4, x5*f5)
+= V = k*sum(x1^2*f1, x2^2*f2, x3^2*f3, x4^2*f4, x5^2*f5) - E^2
+= σ = sqrt(V)
+> x1=1 f1=1 x2=2 f2=2 x3=3 f3=3 x4=4 f4=4 => k=0.1 E=3 V=1 σ=1
+> x1=1 f1=1 x2=2 f2=1/2 x3=3 f3=1/3 => k=6/11 E=18/11 V=0.595041
+> x1=-1 f1=4 x2=0 f2=1 x3=2 f3=3 k=1/8 => E=0.25
+
+{Discrete: two observations}
+~ two independent observations values of X equal the same X1 = X2 greater than probability distribution
+p1 : P(x1), number:, + ; probability of the 1st value
+p2 : P(x2), number:, +
+p3 : P(x3), number:, 0, +
+p4 : P(x4), number:, 0, +
+p5 : P(x5), number:, 0, +
+p6 : P(x6), number:, 0, +
+S : same, number:, + ; both times the same value
+D : different, number:, +
+G : 1st bigger, number:, + ; the 1st is more than the 2nd
+! Probabilities must add to 1
+= S = p1^2 + p2^2 + p3^2 + p4^2 + p5^2 + p6^2
+= p1 + p2 + p3 + p4 + p5 + p6 = 1
+= D = 1 - S
+= G = D/2
+> p1=0.1 p2=0.4 p3=0.3 p4=0.2 => S=0.3 D=0.7 G=0.35
+> p1=0.5 p3=0.2 => p2=0.3 S=0.38 G=0.31
+
+{Discrete uniform}
+~ equally likely fair die dice spinner whole numbers expectation variance
+a : lowest, number:, 1, #
+b : highest, number:, #
+n : values, number:, +, # ; how many
+P : P(X=x), number:, + ; each one
+E : E(X), number: ; mean
+V : Var(X), number:, +
+σ : s.d., number:, +
+k : value, number:, #
+F : P(X≤k), number:, +
+G : P(X≥k), number:, +
+= P = 1/n
+= n = b - a + 1
+= E = (a + b)/2
+= V = (n^2 - 1)/12
+= σ = sqrt(V)
+= F = (k - a + 1)/n
+= G = (b - k + 1)/n
+> b=6 k=4 => n=6 P=1/6 E=3.5 V=35/12 F=2/3 G=0.5
+> V=10 => n=11 b=11 E=6
+> a=5 b=20 k=8 => n=16 E=12.5 F=0.25
+
+{Binomial B(n, p)}
+~ binomial distribution probability exactly at most at least fewer more than mean variance trials success find n p
+n : trials, number:, +, #
+p : P(success), number:, +
+k : successes, number:, +, #
+P : P(X=k), number:, +
+F : P(X≤k), number:, +
+L : P(X<k), number:, +
+G : P(X≥k), number:, +
+H : P(X>k), number:, +
+E : mean np, number:, +
+V : variance, number:, + ; np(1 - p)
+σ : s.d., number:, +
+= P = binpdf(k, n, p)
+= F = bincdf(k, n, p)
+= L = bincdf(k - 1, n, p)
+= G = 1 - bincdf(k - 1, n, p)
+= H = 1 - bincdf(k, n, p)
+= E = n*p
+= V = n*p*(1 - p)
+= σ = sqrt(V)
+= V = E*(1 - p)
+= G = 1 - L
+= H = 1 - F
+> n=12 p=0.35 k=4 => P=0.236692 F=0.583345 L=0.346653 G=0.653347 H=0.416655 E=4.2 V=2.73
+> E=6 V=4.2 => p=0.3 n=20
+> n=10 k=0 P=0.1074 => p=0.2
+> p=0.25 k=3 F=0.2252 => n=20 P=0.133896
+
+{Binomial: between}
+~ P(a ≤ X ≤ b) binomial distribution range inclusive strictly from to
+n : trials, number:, +, #
+p : P(success), number:, +
+a : from, number:, +, #
+b : to, number:, +, #
+P : P(a≤X≤b), number:, + ; both ends included
+Q : P(a<X<b), number:, + ; neither end included
+R : P(a<X≤b), number:, +
+S : P(a≤X<b), number:, +
+= P = bincdf(b, n, p) - bincdf(a - 1, n, p)
+= Q = bincdf(b - 1, n, p) - bincdf(a, n, p)
+= R = bincdf(b, n, p) - bincdf(a, n, p)
+= S = bincdf(b - 1, n, p) - bincdf(a - 1, n, p)
+> n=20 p=0.4 a=6 b=10 => P=0.74688 Q=0.505327 R=0.622468 S=0.629738
+> n=15 p=0.2 a=2 P=0.771823 => b=5
+
+{Binomial: P(X=a) = cP(X=b)}
+~ ratio of probabilities find p equation show that times as likely consecutive terms
+n : trials, number:, +, #
+a : first, number:, +, #
+b : second, number:, +, #
+c : multiple, number:, 1, + ; P(X=a) = c × P(X=b)
+p : P(success), number:, +
+A : P(X=a), number:, +
+B : P(X=b), number:, +
+= A = c*B
+= (p/(1 - p))^(b - a) = nCr(n, a)/(c*nCr(n, b))
+= A = nCr(n, a)*p^a*(1 - p)^(n - a)
+= B = nCr(n, b)*p^b*(1 - p)^(n - b)
+> n=10 a=4 b=5 c=2.5 => p=0.25 A=0.145998 B=0.0583992
+> n=8 a=2 b=3 => p=1/3
+> n=10 a=3 b=4 p=0.2 => c=2.28571
+
+{Binomial: most likely}
+~ mode most probable value highest probability
+n : trials, number:, +, #, *
+p : P(success), number:, +, *
+M : mode, number:, +, # ; the most likely value
+P : P(X=mode), number:, +
+E : mean, number:, +, *
+= M = floor((n + 1)*p)
+= P = binpdf(M, n, p)
+= E = n*p
+> n=15 p=0.4 => M=6 P=0.206598 E=6
+> n=9 E=6.3 => p=0.7 M=7
+
+{Normal: P(X < x)}
+~ normal distribution probability less greater than above below inverse find x mean standard deviation unknown mu sigma percentile top
+μ : mean, number:
+σ : s.d., number:, +
+x : value, number:
+z : std value, number: ; how many s.d. above the mean
+P : P(X<x), number:, + ; type 0.1 for the lowest 10%
+Q : P(X>x), number:, + ; type 0.1 for the top 10%
+V : variance, number:, +
+= z = (x - μ)/σ
+= P = Φ(z)
+= Q = 1 - P
+= V = σ^2
+> μ=100 σ=15 x=120 => z=4/3 P=0.908789 Q=0.0912112
+> μ=50 σ=4 Q=0.05 => x=56.5794 P=0.95
+> x=30 P=0.8 σ=5 => μ=25.7919
+> μ=250 x=245 P=0.02 => σ=2.43457
+
+{Normal: P(a < X < b)}
+~ normal distribution probability between two values outside expected number how many
+μ : mean, number:
+σ : s.d., number:, +
+a : from, number:
+b : to, number:
+za : z for a, number:
+zb : z for b, number:
+A : P(X<a), number:, +
+B : P(X>b), number:, +
+P : P(a<X<b), number:, +
+O : outside, number:, + ; below a or above b
+n : how many, number:, 1, + ; size of a sample
+E : expected, number:, + ; number between a and b
+= P = Φ((b - μ)/σ) - Φ((a - μ)/σ)
+= za = (a - μ)/σ
+= zb = (b - μ)/σ
+= A = Φ(za)
+= B = 1 - Φ(zb)
+= O = 1 - P
+= P = 1 - A - B
+= P = Φ(zb) - Φ(za)
+= E = n*P
+> μ=70 σ=8 a=60 b=80 n=500 => za=-1.25 zb=1.25 A=0.10565 B=0.10565 P=0.7887 E=394.35
+> μ=20 σ=3 a=18 P=0.6 => b=23.1416
+> μ=40 a=35 b=45 P=0.9 => σ=3.03978
+
+{Normal: within d of mean}
+~ normal distribution symmetrical interval middle central percent P(|X - μ| < d) more than from the mean
+μ : mean, number:, 0
+σ : s.d., number:, +
+d : distance, number:, + ; either side of the mean
+a : lower, number: ; mean - d
+b : upper, number: ; mean + d
+P : within, number:, + ; type 0.95 for the middle 95%
+Q : further, number:, + ; both tails together
+z : in s.d.s, number:, + ; d ÷ σ
+= P = 2*Φ(d/σ) - 1
+= z = d/σ
+= P = 2*Φ(z) - 1
+= Q = 1 - P
+= a = μ - d
+= b = μ + d
+> μ=60 σ=5 P=0.95 => z=1.95996 d=9.79982 a=50.2002 b=69.7998
+> σ=2 d=3 => P=0.866386 Q=0.133614
+> a=12 b=20 P=0.8 => μ=16 σ=3.12122
+
+{Normal: find μ and σ}
+~ normal distribution two unknown mean and standard deviation simultaneous equations two probabilities percentages
+x1 : 1st value, number:
+P1 : P(X<x1), number:, +
+Q1 : P(X>x1), number:, + ; or this one
+x2 : 2nd value, number:
+P2 : P(X<x2), number:, +
+Q2 : P(X>x2), number:, + ; or this one
+z1 : 1st z, number:
+z2 : 2nd z, number:
+μ : mean, number:
+σ : s.d., number:, +
+! No such distribution
+= x1 = μ + z1*σ
+= x2 = μ + z2*σ
+= P1 = Φ(z1)
+= P2 = Φ(z2)
+= Q1 = 1 - P1
+= Q2 = 1 - P2
+= σ = (x2 - x1)/(z2 - z1)
+> x1=40 P1=0.2 x2=70 Q2=0.1 => z1=-0.841621 z2=1.28155 σ=14.1298 μ=51.8919
+> μ=50 σ=6 x1=44 x2=59 => P1=0.158655 Q2=0.0668072
+
+{Normal: quartiles, IQR}
+~ normal distribution interquartile range lower upper quartile outliers percentile box plot 1.5
+μ : mean, number:
+σ : s.d., number:, +
+Q1 : lower qu., number:
+Q3 : upper qu., number:
+IQR : Q3 - Q1, number:, +
+L : low limit, number: ; Q1 - 1.5 × IQR
+H : high limit, number: ; Q3 + 1.5 × IQR
+O : P(outlier), number:, + ; outside those limits
+= Q1 = μ - invΦ(0.75)*σ
+= Q3 = μ + invΦ(0.75)*σ
+= IQR = Q3 - Q1
+= IQR = 2*invΦ(0.75)*σ
+= L = Q1 - 1.5*IQR
+= H = Q3 + 1.5*IQR
+= O = 2*Φ((L - μ)/σ)
+> μ=50 σ=8 => Q1=44.6041 Q3=55.3959 IQR=10.7918 L=28.4163 H=71.5837 O=0.0069766
+> Q1=62 Q3=74 => μ=68 σ=8.89561
+
+{Standard normal Z}
+~ z value tables percentage points critical N(0,1) phi inverse normal two tails
+z : z, number:
+P : P(Z<z), number:, +
+Q : P(Z>z), number:, +
+M : P(|Z|<|z|), number:, + ; between -z and z
+T : both tails, number:, + ; P(|Z| > |z|)
+C : 0 to z, number:, + ; P(Z between 0 and z)
+= P = Φ(z)
+= Q = 1 - P
+= M = 2*Φ(abs(z)) - 1
+= T = 1 - M
+= C = M/2
+> z=1.5 => P=0.933193 Q=0.0668072 M=0.866386 T=0.133614 C=0.433193
+> Q=0.025 => z=1.95996 T=0.05
+> P=0.3 => z=-0.524401 M=0.4
+
+{Normal: conditional}
+~ given that normal distribution conditional probability P(X > b | X > a) P(X < a | X < b)
+μ : mean, number:
+σ : s.d., number:, +
+a : lower, number: ; the smaller value
+b : higher, number: ; the bigger value
+A : P(X>a), number:, +
+B : P(X>b), number:, +
+P : >b given >a, number:, + ; P(X > b, given X > a)
+Q : <b given >a, number:, + ; P(X < b, given X > a)
+R : <a given <b, number:, + ; P(X < a, given X < b)
+S : >a given <b, number:, + ; P(X > a, given X < b)
+! a must be less than b
+= P = B/A
+= A = 1 - Φ((a - μ)/σ)
+= B = 1 - Φ((b - μ)/σ)
+= Q = 1 - P
+= R = (1 - A)/(1 - B)
+= S = 1 - R
+> μ=170 σ=10 a=175 b=185 => A=0.308538 B=0.0668072 P=0.216529 Q=0.783471 R=0.740964
+> μ=20 σ=4 a=18 P=0.25 => B=0.172866 b=23.7716
+
+{Normal: shape of the curve}
+~ points of inflection normal distribution bell curve maximum height sketch symmetrical
+μ : mean, number: ; also the median and mode
+σ : s.d., number:, +
+V : variance, number:, +
+x1 : left inf., number: ; point of inflection
+x2 : right inf., number: ; point of inflection
+h : top height, number:, + ; of the curve, at the mean
+H : height, number:, + ; at the points of inflection
+= x1 = μ - σ
+= x2 = μ + σ
+= V = σ^2
+= h = 1/(σ*sqrt(2*π))
+= H = h*exp(-1/2)
+= σ = (x2 - x1)/2
+= μ = (x1 + x2)/2
+> μ=30 σ=4 => x1=26 x2=34 V=16 h=0.0997356 H=0.0604927
+> x1=12 x2=22 => μ=17 σ=5 V=25
+
+{Normal, then binomial}
+~ two stage normal distribution sample of n how many exactly at least more than probability at least one
+μ : mean, number:
+σ : s.d., number:, +
+x : value, number:
+p : P(X>x), number:, + ; each one is above
+q : P(X<x), number:, + ; each one is below
+n : sample, number:, +, #
+k : k above, number:, +, # ; that many above x
+j : below, number:, +, # ; that many below x: n - k
+P : exactly k, number:, + ; exactly k above, j below
+F : k or fewer, number:, + ; above x: j or more below
+G : k or more, number:, + ; above x: j or fewer below
+= P = binpdf(k, n, p)
+= p = 1 - Φ((x - μ)/σ)
+= q = 1 - p
+= j = n - k
+= F = bincdf(k, n, p)
+= G = 1 - bincdf(k - 1, n, p)
+> μ=500 σ=5 x=504 n=10 k=3 => p=0.211855 q=0.788145 j=7 P=0.215547 F=0.857328 G=0.358219
+> μ=500 σ=5 x=496 n=8 j=2 => k=6 q=0.211855 P=0.301212
+> μ=20 σ=2 n=5 k=5 P=0.2 => p=0.72478 x=18.8058
+
+{Binomial, then binomial}
+~ two stage boxes packets batches of n rejected faulty how many boxes contain at least
+n : in a box, number:, +, #
+p : P(faulty), number:, + ; each one
+k : limit, number:, +, #
+a : P(X≤k), number:, + ; a box has k or fewer
+b : P(X>k), number:, + ; a box has more than k
+m : boxes, number:, +, #
+j : of them, number:, +, #
+A : j have ≤ k, number:, + ; exactly j boxes
+B : j have > k, number:, + ; exactly j boxes
+C : j+ have ≤ k, number:, + ; at least j boxes
+D : j+ have > k, number:, + ; at least j boxes
+= a = bincdf(k, n, p)
+= b = 1 - a
+= A = binpdf(j, m, a)
+= B = binpdf(j, m, b)
+= C = 1 - bincdf(j - 1, m, a)
+= D = 1 - bincdf(j - 1, m, b)
+> n=20 p=0.05 k=1 m=10 j=2 => a=0.73584 b=0.26416 A=0.000577725 B=0.269906 C=0.999952 D=0.786383
+> n=6 k=0 a=0.531441 m=4 j=4 => p=0.1 A=0.0797664
+
+{Normal approx. to binomial}
+~ approximation continuity correction large n np nq B(n,p) approximate
+n : trials, number:, +, # ; large
+p : P(success), number:, + ; close to 0.5
+k : successes, number:, +, #
+μ : mean np, number:, +
+σ : s.d., number:, + ; √(np(1 - p))
+q : n(1-p), number:, + ; this and np should be > 5
+F : P(X≤k), number:, + ; approximately
+G : P(X≥k), number:, + ; approximately
+P : P(X=k), number:, + ; approximately
+E : exact ≤ k, number:, + ; from the binomial
+H : exact ≥ k, number:, + ; from the binomial
+= F = Φ((k + 0.5 - μ)/σ)
+= G = 1 - Φ((k - 0.5 - μ)/σ)
+= P = Φ((k + 0.5 - μ)/σ) - Φ((k - 0.5 - μ)/σ)
+= μ = n*p
+= σ = sqrt(n*p*(1 - p))
+= q = n*(1 - p)
+= E = bincdf(k, n, p)
+= H = 1 - bincdf(k - 1, n, p)
+> n=120 p=0.4 k=54 => μ=48 σ=5.36656 q=72 F=0.887091 G=0.152714 P=0.0398049 E=0.88663 H=0.152764
+> μ=40 p=0.5 k=35 => n=80 σ=4.47214 F=0.157152
+
+{Normal approx.: a to b}
+~ approximation to binomial between continuity correction range inclusive
+n : trials, number:, +, #
+p : P(success), number:, +
+a : from, number:, +, # ; included
+b : to, number:, +, # ; included
+μ : mean np, number:, +
+σ : s.d., number:, +
+za : z for a, number: ; of a - 0.5
+zb : z for b, number: ; of b + 0.5
+P : P(a≤X≤b), number:, + ; approximately
+E : exact, number:, + ; from the binomial
+= P = Φ(zb) - Φ(za)
+= μ = n*p
+= σ = sqrt(n*p*(1 - p))
+= za = (a - 0.5 - μ)/σ
+= zb = (b + 0.5 - μ)/σ
+= E = bincdf(b, n, p) - bincdf(a - 1, n, p)
+> n=100 p=0.5 a=45 b=52 => μ=50 σ=5 za=-1.1 zb=0.5 P=0.555796 E=0.555724
+> μ=60 σ=6 a=55 zb=1.25 => p=0.4 n=150 b=67 P=0.714692
+
+{Sample mean, normal}
+~ distribution of the sample mean x bar standard error σ/√n sigma squared over n probability
+μ : mean, number:
+σ : s.d., number:, + ; of single values
+n : sample, number:, +, #
+s : std error, number:, + ; s.d. of the mean, σ/√n
+V : variance, number:, + ; of the sample mean, σ²/n
+x : mean value, number: ; of the sample
+z : std value, number:
+P : P(mean<x), number:, +
+Q : P(mean>x), number:, +
+= z = (x - μ)/s
+= s = σ/sqrt(n)
+= V = σ^2/n
+= P = Φ(z)
+= Q = 1 - P
+= z = (x - μ)*sqrt(n)/σ
+> μ=80 σ=12 n=36 x=83 => s=2 V=4 z=1.5 P=0.933193 Q=0.0668072
+> μ=50 σ=6 n=9 Q=0.1 => x=52.5631
+> μ=20 σ=8 x=22 z=1.25 => n=25 s=1.6
+
+{Sample mean: find n}
+~ least sample size how large smallest n probability within of the mean greater than
+σ : s.d., number:, +, * ; of single values
+d : distance, number:, +, * ; from the true mean
+P : P(within d), number:, +, * ; mean within d, either side
+z : z, number:, +, *
+x : exact n, number:, +, * ; before rounding up
+n : least n, number:, +, #
+= x = (z*σ/d)^2
+= P = 2*Φ(z) - 1
+= n = ceil(x)
+> σ=5 d=1 P=0.95 => z=1.95996 x=96.0365 n=97
+> σ=12 d=2 z=1.6449 => n=98 P=0.9
