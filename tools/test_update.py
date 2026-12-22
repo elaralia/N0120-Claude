@@ -160,6 +160,13 @@ def main():
     code, out = x.run()
     check(code == 0 and x.installed() == 1, "and works the second time", out)
 
+    x = Bench("new", "new")
+    open(x.d + "/storage", "wb").write(bytes(0xA800))
+    code, out = x.run(stdin="no\n")
+    check(code != 0 and "nothing was changed" in out and x.calc()["mode"] == "epsilon", "asks before losing data", out)
+    code, out = x.run(stdin="yes\n")
+    check(code == 0 and x.installed() == 1, "and goes on after a yes", out)
+
     x = Bench("old", "old")
     code, out = x.run("--bootloader", stdin="yes\n", person=[("until the LED", "recovery"), ("When the menu shows", "epsilon"),
                                                             ("choose DFU", "dfu")])

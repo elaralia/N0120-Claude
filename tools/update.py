@@ -180,6 +180,9 @@ def valid_storage(data):
 def save_storage(h):
     data = upload(h["storage"], h["storage_size"], 1) if h else None
     if not valid_storage(data):
+        say("Your graphs, lists and scripts could not be read, so the restart would clear them.")
+        if input("Type yes to go on anyway: ").strip().lower() != "yes":
+            raise Stop("nothing was changed.")
         return None
     # Kept until it is back on the calculator, in case something goes wrong.
     with open(os.path.join(ROOT, ".calculator-storage.bin"), "wb") as f:
