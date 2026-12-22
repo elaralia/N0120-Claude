@@ -483,6 +483,7 @@ void app_main(void) {
   s_last_rx_ms = esp_timer_get_time() / 1000;
 
   for (;;) {
+    camera_live_tick();
     if (probe_usb_host_attached()) probe_usb_run(dispatch_and_stamp);   /* does not return */
     link_poll(dispatch_and_stamp, NULL);
     if (link_collisions() != collisions_logged) {

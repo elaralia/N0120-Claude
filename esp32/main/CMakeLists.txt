@@ -47,6 +47,7 @@ target_compile_options(${COMPONENT_LIB} PRIVATE
 target_compile_definitions(${COMPONENT_LIB} PRIVATE
     WITH_CAMERA=1
     WITH_GALLERY=1
+    WITH_LIVE=1
     WITH_XKCD=1
     WITH_EXT=1
     BRIDGE_LOG_PREFIX="[esp32]")

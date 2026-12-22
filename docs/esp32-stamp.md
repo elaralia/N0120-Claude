@@ -171,7 +171,11 @@ Every photo the camera takes is also saved to flash, in the `photos`
 partition (4.1 MB, see [esp32/partitions.csv](../esp32/partitions.csv)).
 That's about 45 photos at 2048×1536; when it's full, the oldest photos make
 room.
-The [Photos app](../photos-app/README.md) on the calculator browses them.
+The [Photos app](../photos-app/README.md) on the calculator browses them, and
+takes new ones with a live preview (`CLT_CAM_LIVE`, build 25 and later): the
+sensor makes 320×240 JPEGs itself, and the Stamp sends the newest one each
+time the calculator asks. The camera goes off with any other request, or
+after 4 seconds without one.
 
 - **Storage** ([esp32/main/gallery.c](../esp32/main/gallery.c)): a ring of
   entries, each a header, a 96×72 thumbnail and the photo's JPEG, starting on

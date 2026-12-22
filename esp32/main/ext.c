@@ -24,7 +24,7 @@ uint16_t bridge_ext_hello(ClaudeLinkHello base, uint8_t *out, size_t cap) {
   memset(&h, 0, sizeof(h));
   h.base = base;
   h.features = CLF_WEB | CLF_OTA | CLF_SPEED | CLF_CONFIG | CLF_SLEEP | CLF_RESTART |
-               CLF_SETUP;
+               CLF_SETUP | CLF_LIVE;
   h.build = BRIDGE_BUILD;
   strncpy(h.variant, BRIDGE_VARIANT, sizeof(h.variant) - 1);
   memcpy(out, &h, sizeof(h));

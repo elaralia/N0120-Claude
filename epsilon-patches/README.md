@@ -55,7 +55,7 @@ these things:
    Grapher, Equations, Distributions, Hypothesis, Claude, Algebra, Physics, 3D graphs,
    Statistics,
    Inference, Regression, Sequences, Photos, xkcd, Python, Finance,
-   Elements, Reboot, then Settings last. External apps are placed by name
+   Elements, then Settings last. External apps are placed by name
    (`apps/home/controller.cpp`); an app that isn't installed is left out,
    and any other app goes after the listed ones, before Settings. The **0**
    key still jumps to the last icon (Settings).
@@ -333,6 +333,13 @@ code, so this directory has the patch and a build script, no binaries.
     The fonts gain ⁰¹³⁴⁵⁶⁷⁸⁹⁻ (drawn from the smaller digits by the
     rasteriser), ², Φ, φ, τ, ▸ and ◂.
 
+15. **Settings: shut down or restart** (Settings → Power options). Both use
+    the kernel's own calls instead of a crash. **Shut down** puts the chip in
+    standby, where only the on/off key is powered; that key starts the
+    calculator again at the bootloader. **Restart** goes straight there. Both
+    clear Epsilon's memory (graphs, lists, scripts), as any reset does;
+    installed apps stay. Pop-ups are also larger, to fit the bigger text.
+
 ## Build
 
 ```bash
@@ -380,8 +387,8 @@ returns to the official one at the next reset. Here LibreCalc starts the
 slot directly, and it isn't known whether the official kernel accepts an
 unsigned userland when started that way.
 
-If the calculator doesn't come up, hold **6** while it restarts (open the
-**Reboot** app, or disconnect power) to get LibreCalc's recovery DFU, or use
+If the calculator doesn't come up, hold **6** while it restarts (press the
+reset button, or disconnect power) to get LibreCalc's recovery DFU, or use
 its normal DFU, and write the official external flash back:
 
 ```bash

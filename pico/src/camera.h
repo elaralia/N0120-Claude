@@ -102,6 +102,15 @@ int  camera_selftest(void);
  * image) and a preview frame. On failure nothing is held. */
 int  camera_take_photo(bool want_autofocus, camera_photo *out);
 
+/* Live view: the newest small frame, as a JPEG valid until the next call. The
+ * first call switches the camera on, which takes about a second; it then stays
+ * on until camera_live_stop() (also done by taking a photo). The held photo is
+ * not touched. Only with WITH_LIVE. */
+int  camera_live_frame(const uint8_t **jpeg, size_t *len, unsigned *w, unsigned *h);
+bool camera_live_on(void);
+void camera_live_stop(void);
+void camera_live_tick(void);     /* call often: stops it when nobody asks any more */
+
 /* The held JPEG, or NULL if none. */
 const uint8_t *camera_held_jpeg(size_t *len);
 void camera_discard(void);

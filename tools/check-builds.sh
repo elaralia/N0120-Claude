@@ -3,7 +3,7 @@
 #
 #   Pico firmware : WITH_CAMERA=OFF and ON   (PICO_BOARD=pico2_w)
 #   ESP32 firmware: Stamp-S3Bat, if IDF_PATH points at ESP-IDF >= 5.4
-#   NumWorks app  : CAMERA=0 and CAMERA=1, plus the Reboot, Photos and xkcd apps
+#   NumWorks app  : CAMERA=0 and CAMERA=1, plus the Photos and xkcd apps
 #   Host tests    : SSE parser, base64, image body builder, preview converter,
 #                   SWD USART bring-up (fake target)
 #
@@ -22,7 +22,7 @@ step "host tests"
 cd "$ROOT/pico"
 cc -std=c11 -Wall -Wextra -Werror -Isrc test/test_sse.c src/sse_parse.c -o "$OUT/test_sse"
 cc -std=c11 -Wall -Wextra -Werror -Isrc test/test_base64.c src/base64.c -o "$OUT/test_base64"
-cc -std=c11 -Wall -Wextra -Werror -Isrc test/test_body.c src/claude_body.c src/base64.c -o "$OUT/test_body"
+cc -std=c11 -Wall -Wextra -Werror -Wno-missing-field-initializers -Isrc test/test_body.c src/claude_body.c src/base64.c -o "$OUT/test_body"
 cc -std=c11 -Wall -Wextra -Werror -Isrc -I../shared test/test_preview.c src/cam_preview.c -o "$OUT/test_preview"
 cc -std=gnu11 -Wall -Wextra -Werror -Itest/shim -I../shared -Isrc test/test_bringup.c src/swd_bringup.c -o "$OUT/test_bringup"
 for t in test_sse test_base64 test_body test_preview test_bringup; do "$OUT/$t" | tail -1; done
@@ -43,7 +43,7 @@ for cam in 0 1; do
   ls -l "$OUT/app-camera$cam.nwa" | awk '{print $5 " bytes"}'
 done
 
-for app in reboot-app photos-app xkcd-app; do
+for app in photos-app xkcd-app; do
   step "numworks $app"
   make -C "$ROOT/$app" clean >/dev/null
   make -C "$ROOT/$app" build >/dev/null

@@ -82,7 +82,7 @@ make CAMERA=0 build   # without the camera screen (e.g. a Pico with no camera)
 make BIG_TEXT=0 build # start with normal-size text
 make SINGLE_WIRE=1 build  # for the single-wire bootloader
 make run              # build, then install over USB with `nwlink install-nwa`,
-                      # with ../reboot-app if it's built
+                      # with ../photos-app and ../xkcd-app if built
 make clean
 ```
 

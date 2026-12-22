@@ -330,6 +330,20 @@ int gallery_render(uint32_t id, unsigned sx, unsigned sy, unsigned sw, unsigned 
   return 0;
 }
 
+int gallery_resize(const uint8_t *src, size_t src_len, unsigned out_w, unsigned out_h,
+                   unsigned quality, const uint8_t **jpeg, size_t *len) {
+  if (out_w == 0 || out_h == 0 || out_w > OUT_MAX_W || out_h > OUT_MAX_H)
+    return fail("bad output size");
+  if (quality == 0 || quality > 100) quality = VIEW_Q;
+  free(g_out); g_out = NULL; g_out_len = 0;
+  memset(g_out_key, 0, sizeof(g_out_key));       /* not a stored photo's render */
+  if (render_mem(src, src_len, 0, 0, 0, 0, out_w, out_h, quality, &g_out, &g_out_len,
+                 NULL, NULL) != 0)
+    return -1;
+  *jpeg = g_out; *len = g_out_len;
+  return 0;
+}
+
 int gallery_add(const uint8_t *jpeg, size_t len, uint32_t *id_out) {
   if (!g_part) return fail("%s", g_err);
   if (len == 0 || len > JPEG_MAX) return fail("photo too large");

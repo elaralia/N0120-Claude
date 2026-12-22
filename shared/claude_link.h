@@ -167,6 +167,13 @@ typedef enum {
                             * tried first), CLT_RESULT with their number.
                             * CLT_WIFI_FORGET with a name as its payload then
                             * forgets that one: -> CLT_RESULT or CLT_ERR */
+
+  /* --- Live camera (CLF_LIVE) --- */
+  CLT_CAM_LIVE     = 0x67, /* payload: ClaudeLinkCamLive: one small picture of
+                            * what the camera sees now. -> CLT_GAL_IMG_INFO,
+                            * CLT_GAL_IMG_DATA*, CLT_RESULT, or CLT_ERR. The
+                            * camera stays on for the next one, until any other
+                            * request or CLAUDE_LIVE_IDLE_MS without one */
 } ClaudeLinkType;
 
 /* Error codes carried in ClaudeLinkErr.code. */
@@ -226,6 +233,7 @@ typedef struct CLT_PACKED {
 #define CLF_RESTART (1u << 5)    /* CLT_RESTART and CLT_FILE_READ */
 
 #define CLF_SETUP   (1u << 6)    /* CLT_CERT_*, CLT_WIFI_SAVE; several networks */
+#define CLF_LIVE    (1u << 7)    /* CLT_CAM_LIVE, ClaudeLinkCamReq.flags */
 
 typedef struct CLT_PACKED {
   uint16_t offset;
@@ -341,8 +349,22 @@ static inline uint16_t claude_cam_px_to_rgb565(uint8_t fmt, const uint8_t *p) {
 
 typedef struct CLT_PACKED {
   uint8_t  want_autofocus;   /* 1 => single-shot AF before capture (no-op on fixed focus) */
-  uint8_t  reserved[3];
+  uint8_t  flags;            /* CLC_* (CLF_LIVE; older bridges ignore it) */
+  uint8_t  reserved[2];
 } ClaudeLinkCamReq;
+
+/* Only save the photo for the Photos app: no preview, nothing held for Claude.
+ * CLT_RESULT comes once it is saved, with its id in total_text_bytes. */
+#define CLC_SAVE_ONLY 1u
+
+typedef struct CLT_PACKED {
+  uint16_t out_w, out_h;     /* at most 320x240; 0 = switch the camera off,
+                              * answered by CLT_RESULT alone */
+  uint8_t  quality;          /* JPEG quality 1-100, 0 = bridge default */
+  uint8_t  reserved[3];
+} ClaudeLinkCamLive;
+
+#define CLAUDE_LIVE_IDLE_MS 4000u
 
 typedef struct CLT_PACKED {
   uint16_t width;            /* preview width  (e.g. 160) */

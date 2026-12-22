@@ -1,10 +1,9 @@
-/* Photos — browse the photos saved on the Claude bridge (Stamp-S3Bat).
+/* Photos — take photos with the Claude bridge's camera (Stamp-S3Bat) and
+ * browse the ones saved on it, also those from the Claude app.
  *
- * Every photo taken with the Claude app's "Take photo" is kept on the bridge
- * (see esp32/main/gallery.c). This app shows them:
- *
- *   gallery: 3x2 thumbnails a page. Arrows move, OK/EXE opens a photo,
- *            Backspace deletes it, Back quits.
+ *   gallery: 3x2 tiles a page: the camera, then the photos, newest first.
+ *            Arrows move, OK/EXE opens, Backspace deletes, Back quits.
+ *   camera:  a live picture. OK/EXE takes a photo, Back returns.
  *   viewer:  the photo fills the screen. + / - (or OK / Back) zoom through
  *            fit, 2x and 5x (5x shows the photo's own pixels); arrows pan
  *            when zoomed, or go to the previous / next photo when not.
@@ -45,6 +44,10 @@ static void message(const char *l1, const char *l2, eadk_color_t c) {
   int row = ui_para(2, l1, c) + 1;
   if (l2) ui_para(row, l2, UI_DIM);
 }
+
+/* A key can come in the last moment of the wait, so the time left alone does
+ * not tell. Events from 4 * 54 on are not keys. */
+static bool no_key(eadk_event_t e, int32_t left) { return left <= 0 && e >= 216u; }
 
 static void wait_key(int32_t ms) {
   int32_t t = ms;
@@ -143,7 +146,20 @@ typedef struct {
   ClaudeLinkGalImg img;
   uint8_t have[NCHUNKS];
   bool progress;                      /* draw a progress line at the bottom */
+  bool keys;                          /* watch the keyboard meanwhile */
 } recv_ctx;
+
+/* ---- keys during the live view ----
+ * A short press can begin and end while a frame comes in, where the event
+ * queue would miss it, so the keyboard is also read between its pieces. */
+static uint64_t g_down, g_pressed;
+static void watch_keys(void) {
+#ifndef PHOTOS_NO_KEY_POLL
+  uint64_t now = eadk_keyboard_scan();
+  g_pressed |= now & ~g_down;
+  g_down = now;
+#endif
+}
 
 static void progress_line(uint32_t got, uint32_t total) {
   if (total == 0) return;
@@ -174,6 +190,7 @@ static bool recv_cb(uint8_t ty, const uint8_t *p, uint16_t len, void *cx) {
       memcpy(g_jpeg + h.offset, p + sizeof(h), n);
       c->have[h.offset / CHUNK] = 1;
       if (c->progress) progress_line(h.offset + n, c->img.jpeg_bytes);
+      if (c->keys) watch_keys();
       return true;
     }
     case CLT_RESULT:
@@ -234,6 +251,8 @@ typedef struct {
   const uint8_t *src;
   size_t len, pos;
   int x, y;                           /* where the image goes on screen */
+  int times;                          /* 1, or 2 to draw it twice the size */
+  int bottom;                         /* nothing below this line */
 } draw_ctx;
 
 static size_t jd_in(JDEC *jd, uint8_t *buf, size_t n) {
@@ -246,24 +265,35 @@ static size_t jd_in(JDEC *jd, uint8_t *buf, size_t n) {
 
 static int jd_out(JDEC *jd, void *bitmap, JRECT *r) {
   draw_ctx *d = jd->device;
+  const int w = r->right - r->left + 1, h = r->bottom - r->top + 1, t = d->times;
   eadk_rect_t rect = {
-    (uint16_t)(d->x + r->left), (uint16_t)(d->y + r->top),
-    (uint16_t)(r->right - r->left + 1), (uint16_t)(r->bottom - r->top + 1),
+    (uint16_t)(d->x + r->left * t), (uint16_t)(d->y + r->top * t),
+    (uint16_t)(w * t), (uint16_t)(h * t),
   };
-  if (rect.x >= SCR_W || rect.y >= SCR_H) return 1;
+  const eadk_color_t *px = bitmap;
+  if (rect.x >= SCR_W || rect.y >= d->bottom) return 1;
   if (rect.x + rect.width > SCR_W) return 1;   /* never happens with our sizes */
-  if (rect.y + rect.height > SCR_H) rect.height = (uint16_t)(SCR_H - rect.y);
-  eadk_display_push_rect(rect, (const eadk_color_t *)bitmap);
+  if (t == 2) {
+    static eadk_color_t big[32 * 32];
+    if (w > 16 || h > 16) return 1;
+    for (int j = 0; j < 2 * h; j++)
+      for (int i = 0; i < 2 * w; i++) big[j * 2 * w + i] = px[(j / 2) * w + i / 2];
+    px = big;
+  }
+  if (rect.y + rect.height > d->bottom) rect.height = (uint16_t)(d->bottom - rect.y);
+  eadk_display_push_rect(rect, px);
   return 1;
 }
 
-static bool draw_jpeg(uint32_t len, int x, int y) {
+static bool draw_part(uint32_t len, int x, int y, int times, int bottom) {
   static uint8_t pool[3600];
-  draw_ctx d = { g_jpeg, len, 0, x, y };
+  draw_ctx d = { g_jpeg, len, 0, x, y, times, bottom };
   JDEC jd;
   if (jd_prepare(&jd, jd_in, pool, sizeof(pool), &d) != JDR_OK) return false;
   return jd_decomp(&jd, jd_out, 0) == JDR_OK;
 }
+
+static bool draw_jpeg(uint32_t len, int x, int y) { return draw_part(len, x, y, 1, SCR_H); }
 
 /* ---------------- gallery ---------------- */
 
@@ -344,8 +374,7 @@ static void draw_gallery_chrome(unsigned page) {
   eadk_display_push_rect_uniform(eadk_screen_rect, C_BLACK);
   char left[24], right[24];
   snprintf(left, sizeof(left), "Photos (%u)", g_count);
-  unsigned pages = (g_count + PER_PAGE - 1) / PER_PAGE;
-  snprintf(right, sizeof(right), "%u/%u", page + 1, pages ? pages : 1);
+  snprintf(right, sizeof(right), "%u/%u", page + 1, g_count / PER_PAGE + 1);
   draw_bar(left, right);
 }
 
@@ -358,7 +387,7 @@ static bool confirm_delete(void) {
     int32_t t = 60000;
     eadk_event_t e = eadk_event_get(&t);
     if (e == eadk_event_ok || e == eadk_event_exe) return true;
-    if (e == eadk_event_back || t <= 0) return false;
+    if (e == eadk_event_back || no_key(e, t)) return false;
   }
 }
 
@@ -432,7 +461,7 @@ static unsigned viewer(unsigned index) {
 
     int32_t t = 600000;
     eadk_event_t e = eadk_event_get(&t);
-    if (t <= 0) return index;
+    if (no_key(e, t)) return index;
     unsigned step_x = sw / 3, step_y = sh / 3;
     switch (e) {
       case eadk_event_plus: case eadk_event_ok: case eadk_event_exe:
@@ -478,32 +507,245 @@ static unsigned viewer(unsigned index) {
   }
 }
 
+/* ---------------- camera ---------------- */
+
+#define HINT_H   26
+#define HINT_MS  5000u
+#define LIVE_MAX_MS 120000u           /* without a key: the camera uses power */
+
+static void hint_bar(const char *s) {
+  const int y = SCR_H - HINT_H;
+  eadk_display_push_rect_uniform((eadk_rect_t){0, (uint16_t)y, SCR_W, HINT_H}, C_BAR);
+  text_at(s, 6, y + (HINT_H - font_h()) / 2, C_WHITE, C_BAR);
+}
+
+/* Wait until no key is down and forget what was pressed. */
+static void keys_up(void) {
+#ifndef PHOTOS_NO_KEY_POLL
+  for (int i = 0; i < 100 && eadk_keyboard_scan(); i++) eadk_timing_msleep(20);
+  int32_t t;
+  eadk_event_t e;
+  do { t = 1; e = eadk_event_get(&t); } while (!no_key(e, t));
+#endif
+  g_down = g_pressed = 0;
+}
+
+static bool pressed(eadk_key_t k) { return (g_pressed >> k) & 1u; }
+
+/* One live frame into g_jpeg: its length, 0 if it came through damaged, or -1
+ * with g_err set. */
+static int live_frame(unsigned w, unsigned h, uint32_t timeout_ms) {
+  static recv_ctx c;
+  memset(&c, 0, sizeof(c));
+  c.keys = true;
+  ClaudeLinkCamLive q = { .out_w = (uint16_t)w, .out_h = (uint16_t)h };
+  if (w != SCR_W) q.quality = 60;
+  link_send(CLT_CAM_LIVE, &q, sizeof(q));
+  link_pump(recv_cb, &c, timeout_ms);
+  if (c.error) return -1;
+  if (!c.done || !c.info) return 0;
+  for (uint32_t i = 0; i * CHUNK < c.img.jpeg_bytes; i++) if (!c.have[i]) return 0;
+  bridge_ok();
+  return (int)c.img.jpeg_bytes;
+}
+
+static void live_off(void) {
+  del_ctx r = { false, false };
+  ClaudeLinkCamLive q = { 0 };
+  link_send(CLT_CAM_LIVE, &q, sizeof(q));
+  link_pump(del_cb, &r, 1000);
+  link_fast_end();
+}
+
+/* Take a photo and load the new list: it is first. False with g_err set. */
+static bool take_photo(void) {
+  const uint32_t newest = g_count ? g_ids[0] : 0;
+  if (!ensure_awake(NULL)) { snprintf(g_err, sizeof(g_err), "The bridge did not answer."); return false; }
+  ClaudeLinkCamReq rq = { .want_autofocus = 1, .flags = CLC_SAVE_ONLY };
+  del_ctx r = { false, false };
+  link_send(CLT_CAM_CAPTURE, &rq, sizeof(rq));
+  link_pump(del_cb, &r, 20000);                  /* its log lines count too */
+  if (!r.done) snprintf(g_err, sizeof(g_err), "No answer from the bridge.");
+  if (!r.ok) return false;
+  /* A bridge without CLF_LIVE saves it only after answering. */
+  for (int i = 0; i < 8; i++) {
+    if (load_list() && g_count && g_ids[0] != newest) return true;
+    eadk_timing_msleep(500);
+  }
+  snprintf(g_err, sizeof(g_err), "The photo was not saved.");
+  return false;
+}
+
+/* Show the photo just taken. True to take another. */
+static bool review(void) {
+  const uint32_t id = g_ids[0];
+  uint32_t len = fetch(id, 0, 0, 0, 0, SCR_W, SCR_H, true, NULL);
+  if (!len || !draw_part(len, 0, 0, 1, SCR_H - HINT_H)) {
+    message("Saved.", "The preview did not come through.", UI_FG);
+  }
+  hint_bar("Saved  OK next  Back done");
+  for (;;) {
+    int32_t t = 120000;
+    eadk_event_t e = eadk_event_get(&t);
+    if (no_key(e, t) || e == eadk_event_back) return false;
+    if (e == eadk_event_ok || e == eadk_event_exe) return true;
+    if (e == eadk_event_backspace) {
+      if (confirm_delete()) {
+        if (delete_photo(0)) return true;
+        message("Could not delete the photo.", g_err, UI_ACCENT);
+        wait_key(3000);
+        return true;
+      }
+      if (len) draw_part(len, 0, 0, 1, SCR_H - HINT_H);
+      hint_bar("Saved  OK next  Back done");
+    }
+  }
+}
+
+typedef enum { CAM_TAKE, CAM_LEAVE, CAM_FAILED } cam_end;
+
+/* The live picture, until a key ends it. */
+static cam_end live_view(void) {
+  message("Starting the camera...", NULL, UI_FG);
+  keys_up();
+  link_fast_begin(3);
+  /* Full size needs the fast link; otherwise a quarter, drawn twice the size. */
+  bool big = uart_speed() >= 4;
+  uint64_t start = eadk_timing_millis(), hint = start, key = start, prev = 0;
+  unsigned lost = 0, slow = 0, frames = 0, fps10 = 0;
+  bool hint_on = true;
+  cam_end end;
+  for (;;) {
+    int n = live_frame(big ? SCR_W : SCR_W / 2, big ? SCR_H : SCR_H / 2, frames ? 5000 : 9000);
+    uint64_t now = eadk_timing_millis();
+    if (n < 0) { end = CAM_FAILED; break; }
+    if (n > 0) {
+      hint_on = now - hint < HINT_MS;
+      if (!draw_part((uint32_t)n, 0, 0, big ? 1 : 2, hint_on ? SCR_H - HINT_H : SCR_H)) n = 0;
+    }
+    if (n > 0) {
+      lost = 0;
+      if (frames++ && now > prev) {
+        const unsigned ms = (unsigned)(now - prev);
+        fps10 = fps10 ? (fps10 * 7u + 10000u / ms) / 8u : 10000u / ms;
+        slow = ms > 400 ? slow + 1 : 0;
+        if (big && slow >= 4) { big = false; slow = 0; }
+      }
+      prev = now;
+      if (hint_on) {
+        char s[40];
+        if (fps10 >= 5) snprintf(s, sizeof(s), "OK photo  Back exit  %u fps", (fps10 + 5u) / 10u);
+        else snprintf(s, sizeof(s), "OK photo  Back exit");
+        hint_bar(s);
+      }
+    } else if (++lost % 4 == 0) {                /* the wire is not up to this speed */
+      if (lost >= 16) { snprintf(g_err, sizeof(g_err), "The picture does not come through."); end = CAM_FAILED; break; }
+      link_fast_lossy();
+      link_fast_end();
+      link_fast_begin(3);
+      big = uart_speed() >= 4;
+    }
+
+    watch_keys();
+    int32_t t = 1;
+    eadk_event_t e = eadk_event_get(&t);
+    const bool any = !no_key(e, t);
+    if (any) key = hint = now;                 /* any key brings the hint back */
+    if ((any && (e == eadk_event_ok || e == eadk_event_exe)) || pressed(eadk_key_ok) || pressed(eadk_key_exe)) {
+      end = CAM_TAKE;
+      break;
+    }
+    if ((any && e == eadk_event_back) || pressed(eadk_key_back) || pressed(eadk_key_on_off) ||
+        now - key > LIVE_MAX_MS) {
+      end = CAM_LEAVE;
+      break;
+    }
+    g_pressed = 0;
+#ifdef PHOTOS_NO_KEY_POLL             /* simulator screenshots: a few frames, then the next key */
+    if (frames == 3) { t = 600000; e = eadk_event_get(&t); end = e == eadk_event_ok ? CAM_TAKE : CAM_LEAVE; break; }
+#endif
+  }
+  if (end == CAM_TAKE) hint_bar("Hold still...");
+  if (end == CAM_FAILED) link_fast_end(); else live_off();
+  keys_up();
+  return end;
+}
+
+/* An older bridge can take photos, but not show them first. */
+static cam_end no_live_view(void) {
+  message("OK takes a photo.",
+          "Update the Stamp for a live picture: Claude app, Stamp firmware.", UI_FG);
+  for (;;) {
+    int32_t t = 120000;
+    eadk_event_t e = eadk_event_get(&t);
+    if (no_key(e, t) || e == eadk_event_back) return CAM_LEAVE;
+    if (e == eadk_event_ok || e == eadk_event_exe) { message("Hold still...", NULL, UI_FG); return CAM_TAKE; }
+  }
+}
+
+static void camera(void) {
+  for (;;) {
+    if (!ensure_awake(NULL)) return;
+    cam_end end = link_features() & CLF_LIVE ? live_view() : no_live_view();
+    if (end == CAM_LEAVE) return;
+    if (end == CAM_FAILED || !take_photo()) {
+      message(end == CAM_FAILED ? "The camera did not work." : "No photo taken.", g_err, UI_ACCENT);
+      wait_key(6000);
+      return;
+    }
+    if (!review()) return;
+  }
+}
+
+/* The first tile of the gallery: a camera. */
+static void draw_camera_tile(int i) {
+  const int x = cell_x(i), y = cell_y(i);
+#define BOX(dx, dy, w, h, c) \
+  eadk_display_push_rect_uniform((eadk_rect_t){(uint16_t)(x + (dx)), (uint16_t)(y + (dy)), (w), (h)}, (c))
+  BOX(0, 0, TH_W, TH_H, C_BAR);
+  BOX(38, 14, 20, 8, C_WHITE);
+  BOX(22, 20, 52, 36, C_WHITE);
+  for (int r = 0; r < 13; r++) {      /* the lens: a disc, then a smaller one */
+    int w = 0;
+    while (w * w + r * r <= 12 * 12) w++;
+    BOX(48 - w, 38 - r, 2 * w, 1, C_BAR);
+    BOX(48 - w, 38 + r, 2 * w, 1, C_BAR);
+  }
+  for (int r = 0; r < 8; r++) {
+    int w = 0;
+    while (w * w + r * r <= 7 * 7) w++;
+    BOX(48 - w, 38 - r, 2 * w, 1, C_SEL);
+    BOX(48 - w, 38 + r, 2 * w, 1, C_SEL);
+  }
+#undef BOX
+  const char *s = "Camera";
+  text_at(s, x + (TH_W - (int)strlen(s) * font_w()) / 2, y + TH_H + 5, C_WHITE, C_BLACK);
+}
+
 /* ---------------- main ---------------- */
 
 /* Thumbnails load one at a time, with a look at the keyboard after each, so
  * every key works while a page is still filling in. */
 static void gallery(void) {
-  unsigned sel = 0, page = (unsigned)-1, filled = 0;
+  /* Tile 0 is the camera, tile i photo i - 1. */
+  unsigned sel = g_count ? 1 : 0, page = (unsigned)-1, filled = 0;
   for (;;) {
-    if (g_count == 0) {
-      message("No photos yet.",
-              "Take one in the Claude app (Take photo). Every photo is saved here.",
-              UI_FG);
-      wait_key(600000);
-      return;
-    }
-    if (sel >= g_count) sel = g_count - 1;
+    const unsigned tiles = g_count + 1;
+    if (sel >= tiles) sel = tiles - 1;
     unsigned first;
     if (sel / PER_PAGE != page) {
       page = sel / PER_PAGE;
       first = page * PER_PAGE;
       draw_gallery_chrome(page);
-      for (int i = 0; i < PER_PAGE && first + i < g_count; i++) draw_label(i, first + i);
+      for (int i = 0; i < PER_PAGE && first + i < tiles; i++) {
+        if (first + i == 0) draw_camera_tile(i); else draw_label(i, first + i - 1);
+      }
       draw_frame((int)(sel - first), C_SEL);
       filled = 0;
     }
     first = page * PER_PAGE;
-    unsigned on_page = g_count - first < PER_PAGE ? g_count - first : PER_PAGE;
+    unsigned on_page = tiles - first < PER_PAGE ? tiles - first : PER_PAGE;
+    if (first + filled == 0) filled = 1;
 
     int32_t t = 600000;
     bool polling = false;
@@ -511,7 +753,7 @@ static void gallery(void) {
       bool shown;
       if (!ensure_awake(&shown)) return;
       if (shown) { page = (unsigned)-1; continue; }   /* the message covered the page */
-      draw_thumb((int)filled, g_ids[first + filled]);
+      draw_thumb((int)filled, g_ids[first + filled - 1]);
       filled++;
 #ifdef PHOTOS_NO_KEY_POLL           /* simulator screenshots: fill the page first */
       continue;
@@ -520,7 +762,7 @@ static void gallery(void) {
       polling = true;
     }
     eadk_event_t e = eadk_event_get(&t);
-    if (t <= 0) {                     /* no key */
+    if (no_key(e, t)) {               /* no key */
       if (polling) continue;          /* keep filling the page */
       return;                         /* 10 minutes idle */
     }
@@ -528,19 +770,21 @@ static void gallery(void) {
     unsigned old = sel;
     switch (e) {
       case eadk_event_back: return;
-      case eadk_event_right: if (sel + 1 < g_count) sel++; break;
+      case eadk_event_right: if (sel + 1 < tiles) sel++; break;
       case eadk_event_left:  if (sel > 0) sel--; break;
       case eadk_event_down:
-        if (sel + COLS < g_count) sel += COLS;
-        else if (sel / PER_PAGE + 1 < (g_count + PER_PAGE - 1) / PER_PAGE) sel = g_count - 1;
+        if (sel + COLS < tiles) sel += COLS;
+        else if (sel / COLS < (tiles - 1) / COLS) sel = tiles - 1;
         break;
       case eadk_event_up:    if (sel >= COLS) sel -= COLS; break;
       case eadk_event_ok: case eadk_event_exe:
-        sel = viewer(sel);
+        if (sel == 0) { camera(); sel = g_count ? 1 : 0; }
+        else sel = viewer(sel - 1) + 1;
         page = (unsigned)-1;           /* redraw the page */
         continue;
       case eadk_event_backspace:
-        if (confirm_delete() && !delete_photo(sel)) {
+        if (sel == 0) continue;
+        if (confirm_delete() && !delete_photo(sel - 1)) {
           message("Could not delete the photo.", g_err, UI_ACCENT);
           wait_key(3000);
         }

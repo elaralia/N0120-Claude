@@ -1,15 +1,15 @@
-# Makefile for the "Photos" NumWorks N0120 external app: browse the photos
-# saved on the Claude bridge (Stamp-S3Bat). Same structure as ../numworks-app,
+# Makefile for the "Photos" NumWorks N0120 external app: take photos with
+# the Claude bridge's camera (Stamp-S3Bat) and browse the ones saved on it. Same structure as ../numworks-app,
 # whose link, UART and UI code it shares.
 #
 #   make build   -> output/app.nwa
-#   make run     -> install it with the Claude and Reboot apps (build those
+#   make run     -> install it with the Claude and xkcd apps (build those
 #                  first; nwlink replaces every installed app)
 #   make SINGLE_WIRE=1 build -> for a single-wire bootloader
 #   make clean
 #
 # Install it with the other apps: `make run` in ../numworks-app installs
-# Claude, Reboot, Photos and xkcd together (nwlink replaces every installed app).
+# Claude, Photos and xkcd together (nwlink replaces every installed app).
 #
 # Requires: arm-none-eabi-gcc and Node.js (nwlink is fetched by npx).
 
@@ -44,7 +44,7 @@ LDFLAGS += -flinker-output=nolto-rel
 .PHONY: build
 build: $(BUILD_DIR)/app.nwa
 
-OTHER_NWA = $(wildcard ../numworks-app/output/app.nwa ../reboot-app/output/app.nwa ../xkcd-app/output/app.nwa)
+OTHER_NWA = $(wildcard ../numworks-app/output/app.nwa ../xkcd-app/output/app.nwa)
 
 .PHONY: run
 run: $(BUILD_DIR)/app.nwa

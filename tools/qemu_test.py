@@ -386,7 +386,7 @@ def t_certs(q, a, b):
 class App:
     """The real Claude app built for this computer (tools/app_host), driven by
     key events; `screen` holds the text it has drawn, by position."""
-    KEYS = dict(up=1, down=2, ok=4, back=5, backspace=17, exe=52)
+    KEYS = dict(left=0, up=1, down=2, right=3, ok=4, back=5, backspace=17, exe=52)
 
     def __init__(self, exe, port):
         self.p = subprocess.Popen([exe], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1,
@@ -675,6 +675,96 @@ def t_speed(q, a, b):
     x.stop()
 
 
+def live(b, w, h):
+    """One frame of the live view: its JPEG."""
+    img = {}
+
+    def on(n, p):
+        if n == "GAL_IMG_INFO":
+            img["len"], img["out"] = struct.unpack_from("<I", p, 12)[0], struct.unpack_from("<HH", p, 8)
+            img["data"] = bytearray(img["len"])
+        elif n == "GAL_IMG_DATA":
+            o = struct.unpack_from("<I", p)[0]
+            img["data"][o:o + len(p) - 4] = p[4:]
+    b.call("CAM_LIVE", struct.pack("<HHB3x", w, h, 0), 9, on=on)
+    return img
+
+
+def t_live(q, a, b):
+    """The live view, with the emulator's moving test picture as the camera."""
+    x = Board(q, a, "live").start()
+    h = x.up()
+    check(h["features"] & 0x80, "live view offered", h)
+    t, frames = time.time(), [live(x.b, 320, 240) for _ in range(8)]
+    print(f"      (8 frames in {time.time() - t:.1f} s)")
+    check(all(f["data"][:2] == b"\xff\xd8" and f["data"][-2:] == b"\xff\xd9" for f in frames), "whole JPEGs")
+    check(len({bytes(f["data"]) for f in frames}) > 4, "the picture moves")
+    s = live(x.b, 160, 120)
+    check(s["out"] == (160, 120) and s["len"] < frames[0]["len"], "small frames", s["out"])
+    off = x.log().count("live view off")
+    x.b.call("PING", b"", 3, end=("PONG",))
+    check(x.log().count("live view off") == off, "a ping keeps it on")
+    before = x.b.photo_ids()
+    check(x.wait_log("live view off", 3, off + 1), "another request ends it")
+    live(x.b, 320, 240)
+    check(x.wait_log("live view off", 8, off + 2), "it ends when nobody asks")
+    err(x.b.call, "CAM_LIVE", struct.pack("<HHB3x", 999, 999, 0), 5)
+
+    seen_types = []
+    x.b.call("CAM_CAPTURE", bytes([1, 1, 0, 0]), 20, on=lambda n, p: seen_types.append(n))
+    ids = x.b.photo_ids()
+    check(len(ids) == len(before) + 1 and ids[:1] != before[:1], "a photo is saved", ids)
+    check("CAM_PREVIEW_DATA" not in seen_types, "without a preview")
+    check(x.b.file(ids[0])[:2] == b"\xff\xd8", "and can be read back")
+    err(x.b.file, 0)                                  # nothing held for Claude
+    seen_types.clear()
+    x.b.call("CAM_CAPTURE", bytes([1, 0, 0, 0]), 20, on=lambda n, p: seen_types.append(n))
+    check("CAM_PREVIEW_DATA" in seen_types, "the Claude app's photo has one")
+    time.sleep(2)
+    live(x.b, 320, 240)
+    check(x.b.file(0)[:2] == b"\xff\xd8", "and stays held through a live view")
+    x.stop()
+
+
+def t_photos(q, a, b):
+    """The Photos app itself: live view, take a photo, look at it, go back."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    import glob
+    eadk = sorted(glob.glob(os.path.expanduser("~/.npm/_npx/*/node_modules/nwlink/dist/eadk")))[-1]
+    src = here + "/../numworks-app/src/"
+    exe = PRIVATE + "/photos"
+    subprocess.run(["gcc", "-std=gnu11", "-g", "-w", "-fsanitize=address,undefined", "-DPLATFORM_DEVICE=1",
+                    "-DUI_DEFAULT_SCALE=1", "-I" + eadk, "-I" + here + "/../shared", "-I" + src,
+                    "-I" + here + "/../photos-app/src/tjpgd", here + "/app_host/host.c", here + "/../photos-app/src/main.c",
+                    here + "/../photos-app/src/tjpgd/tjpgd.c", src + "ui.c", src + "link.c", "-o", exe], check=True)
+    x = Board(q, a, "photos").start()
+    x.up()
+    x.b.close()
+    app = App(exe, x.port)
+    app.wait("Photos (0)", 40)
+    app.key("ok")                                     # the only tile: the camera
+    s = app.wait("fps", 40)
+    check("OK photo" in s, "live picture", s)
+    n = s.split(" fps")[0].split()[-1]
+    print(f"      ({n} frames a second in the emulator)")
+    app.key("down 4")                                 # a press too short for an event
+    time.sleep(0.25)
+    app.key("up 4")
+    s = app.wait("Saved", 40)
+    check("OK next" in s, "photo taken and shown", s)
+    app.key("ok")
+    app.wait("fps", 40)
+    time.sleep(6)                                     # the hint goes, the picture stays
+    app.key("back")
+    app.wait("Photos (1)", 20)
+    check(True, "back in the gallery")
+    app.key("back")
+    app.p.wait(20)
+    check(app.p.returncode == 0, "ends cleanly", app.p.returncode)
+    check(x.wait_log("live view off", 10), "camera off")
+    x.stop()
+
+
 def build_no(d):
     return int(open(d + "/build_number").read())
 
@@ -697,7 +787,7 @@ def main():
     PRIVATE = tempfile.mkdtemp(prefix="stamp-ca-")
     private_ca(PRIVATE)
     allow_private(PRIVATE)
-    groups = sys.argv[5:] or ["web", "certs", "app", "ota", "rollback", "crash", "speed"]
+    groups = sys.argv[5:] or ["web", "certs", "app", "ota", "rollback", "crash", "speed", "live", "photos"]
 
     def run(g):
         try:

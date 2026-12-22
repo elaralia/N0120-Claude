@@ -1,23 +1,39 @@
 # Photos
 
-A NumWorks N0120 app for browsing the photos saved on the Claude bridge
-(Stamp-S3Bat + Cam3660). Every photo taken with **Take photo** in the Claude
-app is kept on the Stamp, in a 4.1 MB area of its flash: about 45 photos at
-2048×1536. When it's full, the oldest photos make room for new ones.
+A NumWorks N0120 app that takes photos with the camera on the Claude bridge
+(Stamp-S3Bat + Cam3660), with a live preview, and browses the photos saved
+there. Those from **Take photo** in the Claude app are kept too. They are in a
+4.1 MB area of the Stamp's flash: about 45 photos at 2048×1536. When it's
+full, the oldest photos make room for new ones.
 
-*Tested in the Epsilon simulator against the Stamp's gallery and rendering
-code built for the host. Not yet tested on the hardware.*
+*The live preview is tested against the real Stamp firmware in an emulator
+and in the Epsilon simulator, not yet on the hardware.*
 
 ## Use
 
-**Gallery:** 6 thumbnails a page, newest first.
+**Gallery:** 6 tiles a page: the camera, then the photos, newest first.
 
 | Key | Does |
 |---|---|
 | Arrows | move the selection (pages turn on their own) |
-| OK / EXE | open the photo |
+| OK / EXE | open the photo, or the camera |
 | Backspace | delete the photo (asks first) |
 | Back | quit |
+
+**Camera:** shows what the camera sees. The bar at the bottom, with the
+number of pictures a second, goes away after 5 seconds; any key brings it
+back.
+
+| Key | Does |
+|---|---|
+| OK / EXE | take a photo; it is shown when saved |
+| then OK | take another |
+| then Backspace | delete it (asks first) |
+| Back | return to the gallery |
+
+The live picture needs Stamp firmware build 25 (Claude app → **Stamp
+firmware**). With older firmware the camera works without one. It goes off
+after two minutes without a key.
 
 **Photo:** fills the screen.
 
@@ -46,7 +62,12 @@ the work:
   display.
 - Frames lost to a CRC error are asked for again from where the gap starts.
 
-The messages are `CLT_GAL_LIST`, `CLT_GAL_VIEW` and `CLT_GAL_DELETE` in
+For the live preview the sensor makes 320×240 JPEGs of about 5 KB. The app
+asks for one, draws it, and asks for the next, at the faster link speed when
+the wire is up to it. When it isn't, the Stamp sends 160×120 and the app
+draws that at twice the size.
+
+The messages are `CLT_CAM_LIVE`, `CLT_CAM_CAPTURE`, `CLT_GAL_LIST`, `CLT_GAL_VIEW` and `CLT_GAL_DELETE` in
 [shared/claude_link.h](../shared/claude_link.h). The Stamp side is
 [esp32/main/gallery.c](../esp32/main/gallery.c). The Pico bridge has no
 gallery and answers with an error.
@@ -57,7 +78,7 @@ gallery and answers with an error.
 make build
 ```
 
-Then install all three apps together from `numworks-app/`, since `nwlink`
+Then install all the apps together from `numworks-app/`, since `nwlink`
 replaces every installed app:
 
 ```bash

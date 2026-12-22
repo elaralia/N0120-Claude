@@ -44,6 +44,11 @@ int gallery_render(uint32_t id, unsigned sx, unsigned sy, unsigned sw, unsigned 
                    const uint8_t **jpeg, size_t *len,
                    uint16_t *photo_w, uint16_t *photo_h);
 
+/* Any JPEG scaled to out_w x out_h, encoded again. Valid until the next call
+ * of this or gallery_render(). 0 on success. */
+int gallery_resize(const uint8_t *src, size_t src_len, unsigned out_w, unsigned out_h,
+                   unsigned quality, const uint8_t **jpeg, size_t *len);
+
 /* Read a whole stored JPEG into a buffer owned by the gallery (valid until the
  * next gallery call). 0 on success. */
 int gallery_read(uint32_t id, const uint8_t **jpeg, size_t *len);

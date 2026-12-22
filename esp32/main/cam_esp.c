@@ -46,6 +46,9 @@
 #include "store.h"
 #include "pm1.h"
 
+#define LIVE_SIZE        FRAMESIZE_QVGA    /* the live view: 320x240, */
+#define LIVE_QUALITY     22                /* about 5 KB a frame */
+#define LIVE_CAP         (48u * 1024u)
 #define ESP_JPEG_CAP     (1024u * 1024u)   /* PSRAM hold buffer for the JPEG */
 #define DEC_W_MAX        (2048u / 8u)      /* the preview is decoded at 1/8 */
 #define DEC_H_MAX        (1536u / 8u)
@@ -128,7 +131,9 @@ static camera_config_t make_config(int xclk_hz, framesize_t size, bool loop) {
     .ledc_channel = LEDC_CHANNEL_0,
     .pixel_format = PIXFORMAT_JPEG,
     .frame_size = size,
-    .jpeg_quality = (int)cfg_get("cam_quality", NULL),   /* 0-63, lower = better */
+    /* 0-63, lower = better */
+    .jpeg_quality = size == LIVE_SIZE ? LIVE_QUALITY : (int)cfg_get("cam_quality", NULL),
+    .jpeg_buffer_size = size == LIVE_SIZE ? LIVE_CAP : 0,   /* 0: by picture size */
     .fb_count = 2,                        /* GRAB_LATEST needs >= 2 buffers */
     .fb_location = CAMERA_FB_IN_PSRAM,
     .grab_mode = CAMERA_GRAB_LATEST,
@@ -194,15 +199,108 @@ static void power_down(void) {
   gpio_set_level(BOARD_CAM_PIN_PWDN, 1);
 }
 
-int camera_init(void) {
+/* The buffers, and the sensor on at this size. 0 on success. */
+static int power_up_any(framesize_t size) {
   if (!g_jpeg) g_jpeg = heap_caps_malloc(ESP_JPEG_CAP, MALLOC_CAP_SPIRAM);
   if (!g_dec)  g_dec  = heap_caps_malloc(DEC_W_MAX * DEC_H_MAX * 2u, MALLOC_CAP_SPIRAM);
   if (!g_jpeg || !g_dec) return camera_fail("out of PSRAM");
-  int rc = s_no_pclk ? -1 : power_up_with(XCLK_NORMAL_HZ, FRAMESIZE_UXGA, false);
-  if (rc != 0 && s_no_pclk) rc = power_up_with(XCLK_LOOP_HZ, FRAMESIZE_UXGA, true);
-  if (rc != 0) { g_ready = false; return -1; }
+  int rc = s_no_pclk ? -1 : power_up_with(XCLK_NORMAL_HZ, size, false);
+  if (rc != 0 && s_no_pclk) rc = power_up_with(XCLK_LOOP_HZ, size, true);
+  g_ready = rc == 0;
+  return rc;
+}
+
+#if CONFIG_BRIDGE_QEMU
+/* Tests: no camera, but something that moves to look at. */
+static uint8_t *fake_jpeg(unsigned w, unsigned h, size_t *len) {
+  static unsigned t;
+  uint8_t *rgb = heap_caps_malloc(w * h * 3u, MALLOC_CAP_SPIRAM), *out = NULL;
+  if (!rgb) return NULL;
+  t += 8;
+  for (unsigned y = 0; y < h; y++)
+    for (unsigned x = 0; x < w; x++) {
+      uint8_t *p = rgb + (y * w + x) * 3u;
+      const unsigned u = x * 320u / w, v = y * 240u / h;
+      const bool bar = (u + 320u - t % 320u) % 320u < 40u;
+      p[0] = (uint8_t)(u * 255u / 320u); p[1] = bar ? 255 : (uint8_t)(v); p[2] = bar ? 255 : 40;
+    }
+  if (!fmt2jpg(rgb, w * h * 3u, (uint16_t)w, (uint16_t)h, PIXFORMAT_RGB888, 60, &out, len)) out = NULL;
+  free(rgb);
+  return out;
+}
+#endif
+
+/* The JPEG must end with its EOI marker (FF D9), allowing for padding. */
+static bool jpeg_complete(const uint8_t *b, size_t n) {
+  size_t stop = n > 64 ? n - 64 : 2;
+  for (size_t i = n; i-- > stop;) {
+    if (b[i - 1] == 0xFF && b[i] == 0xD9) return true;
+  }
+  return false;
+}
+
+/* ---- live view ---- */
+static uint8_t *g_live;                   /* PSRAM: LIVE_CAP */
+static bool     s_live;
+static int64_t  s_live_ms;                /* when a frame was last asked for */
+
+bool camera_live_on(void) { return s_live; }
+
+void camera_live_stop(void) {
+  if (!s_live) return;
+  s_live = false;
+#if !CONFIG_BRIDGE_QEMU
   power_down();
-  g_ready = true;
+#endif
+  logf_("camera: live view off");
+}
+
+void camera_live_tick(void) {
+  if (s_live && esp_timer_get_time() / 1000 - s_live_ms > CLAUDE_LIVE_IDLE_MS) camera_live_stop();
+}
+
+int camera_live_frame(const uint8_t **jpeg, size_t *len, unsigned *w, unsigned *h) {
+  if (!g_live) g_live = heap_caps_malloc(LIVE_CAP, MALLOC_CAP_SPIRAM);
+  if (!g_live) return camera_fail("out of PSRAM");
+#if CONFIG_BRIDGE_QEMU
+  size_t n = 0;
+  uint8_t *f = fake_jpeg(320, 240, &n);
+  if (!f || n > LIVE_CAP) { free(f); return camera_fail("no test picture"); }
+  memcpy(g_live, f, n);
+  free(f);
+  s_live = true;
+  s_live_ms = esp_timer_get_time() / 1000;
+  *jpeg = g_live; *len = n; *w = 320; *h = 240;
+  return 0;
+#else
+  if (!s_live) {
+    if (power_up_any(LIVE_SIZE) != 0) return -1;
+    s_live = true;
+    logf_("camera: live view on");
+  }
+  /* A damaged frame is skipped; a missing one took the driver 4 s to give up
+   * on, so that ends it. */
+  for (int i = 0; i < 5; i++) {
+    camera_fb_t *fb = esp_camera_fb_get();
+    if (!fb) { camera_live_stop(); return camera_fail("no picture from the camera"); }
+    const bool good = fb->format == PIXFORMAT_JPEG && fb->len > 4 && fb->len <= LIVE_CAP &&
+                      fb->buf[0] == 0xFF && fb->buf[1] == 0xD8 && jpeg_complete(fb->buf, fb->len);
+    if (good) {
+      memcpy(g_live, fb->buf, fb->len);
+      *jpeg = g_live; *len = fb->len; *w = fb->width; *h = fb->height;
+    }
+    esp_camera_fb_return(fb);
+    if (good) { s_live_ms = esp_timer_get_time() / 1000; return 0; }
+  }
+  camera_live_stop();
+  return camera_fail("damaged pictures from the camera");
+#endif
+}
+
+int camera_init(void) {
+  camera_live_stop();
+  if (power_up_any(FRAMESIZE_UXGA) != 0) return -1;
+  power_down();
   return 0;
 }
 
@@ -241,15 +339,6 @@ static int make_preview(camera_photo *out) {
   out->preview_format = fmt;
   out->preview_bytes = (uint32_t)(out_row * CAM_PREVIEW_H);
   return 0;
-}
-
-/* The JPEG must end with its EOI marker (FF D9), allowing for padding. */
-static bool jpeg_complete(const uint8_t *b, size_t n) {
-  size_t stop = n > 64 ? n - 64 : 2;
-  for (size_t i = n; i-- > stop;) {
-    if (b[i - 1] == 0xFF && b[i] == 0xD9) return true;
-  }
-  return false;
 }
 
 /* One capture at the given clock and size into g_jpeg, plus its preview. */
@@ -311,6 +400,19 @@ int camera_take_photo(bool want_autofocus, camera_photo *out) {
   memset(out, 0, sizeof(*out));
   out->focus = -2;
   g_jpeg_len = 0;                        /* a new capture always replaces the held image */
+  camera_live_stop();
+#if CONFIG_BRIDGE_QEMU
+  size_t fl = 0;
+  uint8_t *f = fake_jpeg(800, 600, &fl);
+  if (!g_jpeg) g_jpeg = heap_caps_malloc(ESP_JPEG_CAP, MALLOC_CAP_SPIRAM);
+  if (!g_dec)  g_dec  = heap_caps_malloc(DEC_W_MAX * DEC_H_MAX * 2u, MALLOC_CAP_SPIRAM);
+  if (!f || !g_jpeg || !g_dec) { free(f); return camera_fail("no test picture"); }
+  memcpy(g_jpeg, f, fl);
+  free(f);
+  out->jpeg_len = g_jpeg_len = fl;
+  out->jpeg_w = 800; out->jpeg_h = 600;
+  return make_preview(out);
+#endif
   /* Not probed yet (skipped after an idle wake to save power). */
   if (!g_ready && camera_init() != 0) return -1;
 

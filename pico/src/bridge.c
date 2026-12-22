@@ -173,6 +173,20 @@ static void handle_cam_capture(const uint8_t *payload, uint16_t len) {
     return;
   }
 
+#if WITH_GALLERY
+  if (req.flags & CLC_SAVE_ONLY) {
+    size_t n = 0;
+    const uint8_t *j = camera_held_jpeg(&n);
+    uint32_t id = 0;
+    const bool saved = j && gallery_ready() && gallery_add(j, n, &id) == 0;
+    camera_discard();
+    g_held_photo_id = 0;
+    if (saved) send_result(id, 0);
+    else send_err(CLE_CAMERA, 0, gallery_error());
+    return;
+  }
+#endif
+
   ClaudeLinkCamPreview info = {
     .width = CAM_PREVIEW_W,
     .height = CAM_PREVIEW_H,
@@ -257,6 +271,50 @@ static void handle_gal_list(const uint8_t *payload, uint16_t len) {
   link_send(CLT_GAL_INFO, buf, (uint16_t)(sizeof(gi) + gi.n * 4u));
 }
 
+/* A JPEG, as CLT_GAL_IMG_INFO, CLT_GAL_IMG_DATA from byte `from` on, CLT_RESULT. */
+static void stream_jpeg(const ClaudeLinkGalImg *info, const uint8_t *jpeg, uint32_t from) {
+  const uint32_t jl = info->jpeg_bytes;
+  link_send(CLT_GAL_IMG_INFO, info, sizeof(*info));
+  sleep_ms(CAM_PREVIEW_PACE_MS);
+
+  static uint8_t frame[CLAUDE_LINK_MAX_PAYLOAD];
+  for (uint32_t off = from; off < jl; off += CLAUDE_CAM_PREVIEW_CHUNK) {
+    uint32_t k = jl - off;
+    if (k > CLAUDE_CAM_PREVIEW_CHUNK) k = CLAUDE_CAM_PREVIEW_CHUNK;
+    ClaudeLinkCamPreviewData hdr = { .offset = off };
+    memcpy(frame, &hdr, sizeof(hdr));
+    memcpy(frame + sizeof(hdr), jpeg + off, k);
+    link_send(CLT_GAL_IMG_DATA, frame, (uint16_t)(sizeof(hdr) + k));
+    sleep_ms(CAM_PREVIEW_PACE_MS);
+  }
+  send_result(jl, 0);
+}
+
+#if WITH_LIVE
+/* ---- CLT_CAM_LIVE: one frame of the live view ---- */
+static void handle_cam_live(const uint8_t *payload, uint16_t len) {
+  ClaudeLinkCamLive q;
+  if (len < sizeof(q)) { send_err(CLE_BAD_REQUEST, 0, "short live request"); return; }
+  memcpy(&q, payload, sizeof(q));
+  if (q.out_w == 0 || q.out_h == 0) { camera_live_stop(); send_result(0, 0); return; }
+  const uint8_t *jpeg = NULL;
+  size_t jl = 0;
+  unsigned w = 0, h = 0;
+  if (camera_live_frame(&jpeg, &jl, &w, &h) != 0) { send_err(CLE_CAMERA, 0, camera_error()); return; }
+  if (w != q.out_w || h != q.out_h) {
+    if (gallery_resize(jpeg, jl, q.out_w, q.out_h, q.quality, &jpeg, &jl) != 0) {
+      send_err(CLE_CAMERA, 0, gallery_error());
+      return;
+    }
+  }
+  ClaudeLinkGalImg info = {
+    .id = 0, .photo_w = (uint16_t)w, .photo_h = (uint16_t)h, .out_w = q.out_w, .out_h = q.out_h,
+    .jpeg_bytes = (uint32_t)jl, .index = 0, .count = (uint16_t)gallery_count(),
+  };
+  stream_jpeg(&info, jpeg, 0);
+}
+#endif
+
 /* ---- CLT_GAL_VIEW: render part of a photo as a JPEG and stream it ---- */
 static void handle_gal_view(const uint8_t *payload, uint16_t len) {
   if (len < sizeof(ClaudeLinkGalView)) { send_err(CLE_BAD_REQUEST, 0, "short view request"); return; }
@@ -292,20 +350,7 @@ static void handle_gal_view(const uint8_t *payload, uint16_t len) {
     .jpeg_bytes = (uint32_t)jl, .index = (uint16_t)(idx < 0 ? 0 : idx),
     .count = (uint16_t)count,
   };
-  link_send(CLT_GAL_IMG_INFO, &info, sizeof(info));
-  sleep_ms(CAM_PREVIEW_PACE_MS);
-
-  static uint8_t frame[CLAUDE_LINK_MAX_PAYLOAD];
-  for (uint32_t off = v.resume_offset; off < jl; off += CLAUDE_CAM_PREVIEW_CHUNK) {
-    uint32_t k = (uint32_t)jl - off;
-    if (k > CLAUDE_CAM_PREVIEW_CHUNK) k = CLAUDE_CAM_PREVIEW_CHUNK;
-    ClaudeLinkCamPreviewData hdr = { .offset = off };
-    memcpy(frame, &hdr, sizeof(hdr));
-    memcpy(frame + sizeof(hdr), jpeg + off, k);
-    link_send(CLT_GAL_IMG_DATA, frame, (uint16_t)(sizeof(hdr) + k));
-    sleep_ms(CAM_PREVIEW_PACE_MS);
-  }
-  send_result((uint32_t)jl, 0);
+  stream_jpeg(&info, jpeg, v.resume_offset);
 }
 
 static void handle_gal_delete(const uint8_t *payload, uint16_t len) {
@@ -442,6 +487,12 @@ void bridge_dispatch(uint8_t type, const uint8_t *payload, uint16_t len, void *u
     return;
   }
 
+#if WITH_LIVE
+  /* The live view ends with the first request that isn't part of it. */
+  if (type != CLT_CAM_LIVE && type != CLT_PING && type != CLT_HELLO && type != CLT_LINK_SPEED)
+    camera_live_stop();
+#endif
+
   switch (type) {
     case CLT_HELLO:
       send_hello();
@@ -510,6 +561,12 @@ void bridge_dispatch(uint8_t type, const uint8_t *payload, uint16_t len, void *u
       send_err(CLE_CAMERA, 0, "firmware built without camera");
 #endif
       break;
+
+#if WITH_LIVE
+    case CLT_CAM_LIVE:
+      handle_cam_live(payload, len);
+      break;
+#endif
 
     case CLT_CAM_DISCARD:
 #if WITH_CAMERA

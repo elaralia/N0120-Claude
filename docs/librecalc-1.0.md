@@ -32,7 +32,8 @@ here writes slot B's kernel.
 From the repository folder, with the calculator on USB:
 
 1. **Bootloader.** Charge the calculator first. Hold **6** while resetting it
-   (Reboot app, the reset button on the back, or **Back** in the DFU screen):
+   (Epsilon's **Settings → Power options → Restart**, the reset button on the
+   back, or **Back** in the DFU screen):
    that is recovery DFU. The screen stays blank. The LED turns blue only if
    the bootloader is already LibreCalc 1.0; older ones leave it as it was,
    often red. `lsusb -v -d 0483:a291` says "LibreCalc Recovery". Don't try to

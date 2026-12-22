@@ -187,9 +187,8 @@ app restarts instead, and the link works after that.
 A wrong USART base or an unopened MPU window restarts the **app**, not the
 device, and normally leaves the calculator fine.
 
-- **No reset pin?** Open the **Reboot** app ([reboot-app/](../reboot-app/))
-  while holding **6**. It crashes on purpose, the calculator restarts and
-  the bootloader sees 6 held. Disconnecting power works too.
+- **No reset pin?** In Epsilon, **Settings → Power options → Restart**, then
+  hold **6** while it restarts. Disconnecting power works too.
 - **Bootloader:** hold **6** while resetting to enter LibreCalc's recovery
   DFU, then reflash `flash/librecalc-bootloader.dfu`. The bootloader
   write-protects its own sectors, so Epsilon updates can't overwrite it.

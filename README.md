@@ -167,12 +167,11 @@ make run
 
 This builds `output/app.nwa` and installs it with `nwlink`. Text is twice
 the normal size by default; the menu's **Text size** item switches it. Build
-[`reboot-app/`](reboot-app/), [`photos-app/`](photos-app/) and
+[`photos-app/`](photos-app/) and
 [`xkcd-app/`](xkcd-app/) first (`make build` in each) to install them
-alongside, since `nwlink` replaces every installed app. Opening **Reboot**
-restarts the calculator, the way to reach the bootloader without the reset
-pin. **Photos** browses the photos saved on the Stamp, and **xkcd** reads
-xkcd comics. You can also
+alongside, since `nwlink` replaces every installed app. **Photos** takes
+photos with a live preview and browses the ones saved on the Stamp, and
+**xkcd** reads xkcd comics. You can also
 upload `output/app.nwa` at my.numworks.com. The camera screen is included by
 default; `make CAMERA=0` leaves it out. See
 [numworks-app/README.md](numworks-app/README.md).
@@ -229,9 +228,8 @@ N0120-Claude/
 ├── epsilon-patches/        <- Epsilon 25.2.0 userland: keep apps, bigger text, Distributions,
 │                              Claude results, home order, no language/country screens,
 │                              implicit curves + Argand loci, any-equation solver, Notes,
-│                              Algebra (CAS), negative binomial
-├── reboot-app/             <- "Reboot" app: crashes on purpose to restart the calculator
-├── photos-app/             <- "Photos" app: gallery + full-screen viewer for the Stamp's photos
+│                              Algebra (CAS), Physics, 3D graphs, shut down/restart
+├── photos-app/             <- "Photos" app: camera with live preview, gallery and viewer
 ├── xkcd-app/               <- "xkcd" app: xkcd comics, downloaded and scaled by the Stamp
 ├── flash/                  <- prebuilt images, see flash/README.md
 │   ├── librecalc-bootloader.dfu

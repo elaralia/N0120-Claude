@@ -4,13 +4,13 @@
 # code it shares.
 #
 #   make build   -> output/app.nwa
-#   make run     -> install it with the Claude, Photos and Reboot apps (build
+#   make run     -> install it with the Claude and Photos apps (build
 #                  those first; nwlink replaces every installed app)
 #   make SINGLE_WIRE=1 build -> for a single-wire bootloader
 #   make clean
 #
 # Install it with the other apps: `make run` in ../numworks-app installs
-# Claude, Photos, xkcd and Reboot together (nwlink replaces every installed app).
+# Claude, Photos and xkcd together (nwlink replaces every installed app).
 #
 # Requires: arm-none-eabi-gcc and Node.js (nwlink is fetched by npx).
 
@@ -46,7 +46,7 @@ LDFLAGS += -flinker-output=nolto-rel
 .PHONY: build
 build: $(BUILD_DIR)/app.nwa
 
-OTHER_NWA = $(wildcard ../numworks-app/output/app.nwa ../photos-app/output/app.nwa ../reboot-app/output/app.nwa)
+OTHER_NWA = $(wildcard ../numworks-app/output/app.nwa ../photos-app/output/app.nwa)
 
 .PHONY: run
 run: $(BUILD_DIR)/app.nwa

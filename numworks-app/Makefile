@@ -6,9 +6,8 @@
 #                  the Stamp-S3Bat + Cam3660 bridge.
 #   make CAMERA=0 build -> without the camera screen (e.g. a Pico without
 #                  the ArduCAM option; see docs/camera.md)
-#   make run     -> build + install over USB with nwlink, with the Reboot,
-#                  Photos and xkcd apps from ../reboot-app, ../photos-app and
-#                  ../xkcd-app if built
+#   make run     -> build + install over USB with nwlink, with the Photos
+#                  and xkcd apps from ../photos-app and ../xkcd-app if built
 #                  (nwlink replaces every installed app)
 #   make BIG_TEXT=0 build -> start with normal-size text (the menu's "Text
 #                  size" item switches at run time; default is 2x)
@@ -97,10 +96,9 @@ $(call object_for,$(src)): $(wildcard src/*.h ../shared/*.h)
 .PHONY: build
 build: $(BUILD_DIR)/app.nwa
 
-# nwlink replaces every installed app, so the Reboot (../reboot-app), Photos
-# (../photos-app) and xkcd (../xkcd-app) apps are installed alongside when they
-# have been built.
-OTHER_NWA = $(wildcard ../reboot-app/output/app.nwa ../photos-app/output/app.nwa ../xkcd-app/output/app.nwa)
+# nwlink replaces every installed app, so the Photos (../photos-app) and xkcd
+# (../xkcd-app) apps are installed alongside when they have been built.
+OTHER_NWA = $(wildcard ../photos-app/output/app.nwa ../xkcd-app/output/app.nwa)
 
 # Link the app as the installer does, which finds C library calls that the
 # calculator lacks.
