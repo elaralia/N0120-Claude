@@ -39,6 +39,7 @@ if "-U" in a:
     if at == 0x90420000 and "force" not in s: sys.exit("dfu-util: Page at 0x90420000 is not readable")
     data = header(c["epsilon"] == "new")[:n].ljust(n, b"\0") if at == 0x90420000 else open(d + "/storage", "rb").read()[:n]
     assert not os.path.exists(opt("-U")); open(opt("-U"), "wb").write(data)
+    if leave: mode("gone")                                  # until it is replugged
 else:
     f = opt("-D"); data = open(f, "rb").read()
     if s[0] and int(s[0], 16) == 0x24036FE0:
@@ -73,7 +74,7 @@ class Bench:
         os.makedirs(self.d + "/bin")
         os.makedirs(self.d + "/sys")
         for name, body in (("dfu-util", FAKE_DFU), ("make", "#!/bin/sh\n"),
-                           ("npx", f"#!/bin/sh\necho \"$@\" >> {self.d}/npx\n")):
+                           ("npx", f"#!/bin/sh\necho \"$@\" >> {self.d}/npx\ndfu-util set gone\n")):
             open(f"{self.d}/bin/{name}", "w").write(body)
             os.chmod(f"{self.d}/bin/{name}", 0o755)
         sys.path.insert(0, HERE)
@@ -100,6 +101,8 @@ class Bench:
 
     def run(self, *args, person=(), stdin=""):
         """person: (text to wait for, mode the calculator then goes to)."""
+        if self.calc()["mode"] == "gone":
+            self.set("epsilon")                            # plugged in for this update
         p = subprocess.Popen([self.repo + "/update", "--no-pull", *args], env=self.env, stdin=subprocess.PIPE,
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         p.stdin.write(stdin)
@@ -153,6 +156,10 @@ def main():
     code, out = x.run(person=[("choose DFU", "dfu"), ("Wait for the home screen", "epsilon")])
     check(code == 0 and x.calc()["epsilon"] == "new" and x.installed() == 1, "old bootloader: says what to press", out)
     check(open(x.d + "/storage", "rb").read() == STORAGE, "and keeps the data")
+
+    x = Bench("old", "new")
+    code, out = x.run(person=[("choose DFU", "dfu"), ("Wait for the home screen", "epsilon")])
+    check(code == 0 and "Settings >" not in out and x.installed() == 1, "new Epsilon, old bootloader: only the menu", out)
 
     x = Bench("new", "new")
     c = x.calc(); c["fail"] = 1; json.dump(c, open(x.d + "/calc.json", "w"))

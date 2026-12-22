@@ -198,14 +198,16 @@ def save_storage(h):
     return data
 
 
-def restore_storage(data, h):
+def restore_storage(data, h, more):
+    """`more`: something else follows over USB. Closing the connection makes
+    the calculator go back to its home screen, and off USB until replugged."""
     if data is None:
         return
     if len(data) == h["storage_size"] + 8 and valid_storage(read_storage(h)):
         download(h["storage"], data, 1)
         if read_storage(h) == data:
-            # Close the connection, so that Epsilon goes on with it.
-            upload(h["apps_flash"], 64, 0, leave=True)
+            if not more:
+                upload(h["apps_flash"], 64, 0, leave=True)
             os.remove(os.path.join(ROOT, ".calculator-storage.bin"))
             say("Graphs, lists and scripts are back.")
             return
@@ -245,21 +247,22 @@ def build_apps(two_wire):
             raise Stop(f"building {app} failed:\n" + r.stdout[-1500:])
 
 
-def flash_epsilon(state):
+def flash_epsilon(state, more):
     checksums("flash/epsilon", os.path.basename(EPSILON))
     new = new_header()
     storage = None
+    steps = ["Settings > Power options > Restart (or Update mode, if it's there)",
+             "In the menu that opens, choose DFU and press OK"]
     if mode() == "epsilon":
         old = header(upload(USERLAND_B, 64, 0))
         storage = save_storage(old)
         if takes_requests(old):
             say("Restarting the calculator for the update...")
             send_request(REQUEST_DFU)
-            wait_for("dfu", 20)
-        else:
-            old = None
-    ask_for("dfu", ["Settings > Power options > Restart (or Update mode, if it's there)",
-                    "In the menu that opens, choose DFU and press OK"])
+            # An older bootloader stops at its menu.
+            if not wait_for("dfu", 10):
+                steps = ["In the LibreCalc menu, choose DFU and press OK"]
+    ask_for("dfu", steps)
     say("Installing Epsilon (under a minute; leave it plugged in)...")
     state.pop("epsilon", None)                              # until it is whole
     save_state(state)
@@ -274,11 +277,11 @@ def flash_epsilon(state):
     ask_for("epsilon", ["Press Back, if it still says DFU mode", "Choose Boot slot B and press OK",
                         "Wait for the home screen"])
     time.sleep(2 * SPEED)
-    restore_storage(storage, new)
+    restore_storage(storage, new, more)
 
 
 def install_apps(state, digest):
-    ask_for("epsilon", ["Turn it on", "If the LibreCalc menu shows, choose Boot slot B"])
+    ask_for("epsilon", ["Turn it on, and unplug the USB cable and plug it in again", "If the LibreCalc menu shows, choose Boot slot B"])
     installed = header(upload(USERLAND_B, 64, 0))
     say("Installing the apps...")
     r = run("npx", "--yes", "--", "nwlink@1.0.0", "install-nwa", *(f"{a}/output/app.nwa" for a in reversed(APPS)),
@@ -293,7 +296,7 @@ def install_apps(state, digest):
     save_state(state)
 
 
-def flash_bootloader(state, name):
+def flash_bootloader(state, name, more):
     checksums("flash/librecalc-1.0", name)
     say("\nThe bootloader starts the calculator. If the power fails while it is being replaced, the\n"
         "calculator won't start again without opening it. Charge it for 30 minutes first.")
@@ -322,7 +325,7 @@ def flash_bootloader(state, name):
             "for 10 seconds (or press the reset button). Later updates restart by themselves.")
     ask_for("epsilon", ["When the menu shows, choose Boot slot B"])
     time.sleep(2 * SPEED)
-    restore_storage(storage, installed)
+    restore_storage(storage, installed, more)
 
 
 def load_state():
@@ -367,9 +370,10 @@ def main():
     if a.check:
         return
     if a.bootloader:
-        flash_bootloader(state, "librecalc-bootloader.dfu" if a.two_wire else "librecalc-bootloader-1wire.dfu")
+        flash_bootloader(state, "librecalc-bootloader.dfu" if a.two_wire else "librecalc-bootloader-1wire.dfu",
+                         need_epsilon or need_apps)
     if need_epsilon:
-        flash_epsilon(state)
+        flash_epsilon(state, need_apps)
     if need_apps:
         install_apps(state, digest)
     say("\nThe calculator is up to date. (The Stamp updates over Wi-Fi: Claude app > Stamp firmware.)")

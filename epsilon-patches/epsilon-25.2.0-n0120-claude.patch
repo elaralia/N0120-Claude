@@ -8346,7 +8346,7 @@ index 000000000..774f27152
 +
 +}  // namespace Algebra
 diff --git a/epsilon/apps/apps_container.cpp b/epsilon/apps/apps_container.cpp
-index 6769057c9..c27cf61c1 100644
+index 6769057c9..7cdb5252e 100644
 --- a/epsilon/apps/apps_container.cpp
 +++ b/epsilon/apps/apps_container.cpp
 @@ -10,6 +10,13 @@
@@ -8412,6 +8412,14 @@ index 6769057c9..c27cf61c1 100644
        switchToBuiltinApp(initialAppSnapshot());
      }
    } else {
+@@ -466,6 +491,7 @@ void AppsContainer::openDFU(bool blocking) {
+ 
+   Ion::USB::DFU(blocking ? Ion::USB::DFUParameters::Blocking()
+                          : Ion::USB::DFUParameters::PassThrough());
++  Ion::Storage::FileSystem::sharedFileSystem->forgetLastRecordRetrieved();
+   m_batteryTimer.doNotShowModal();
+ 
+   /* DFU might have changed preferences and global preferences, update those
 diff --git a/epsilon/apps/apps_container_launch_on_boarding.cpp b/epsilon/apps/apps_container_launch_on_boarding.cpp
 index b7f0fb75f..b234ad232 100644
 --- a/epsilon/apps/apps_container_launch_on_boarding.cpp
@@ -29196,6 +29204,23 @@ index 9ef6b71ef..96902f042 100644
  /* Delete external apps before resetting.
   * This is used specifically when resetting the device from the settings,
   * because only hardware resets remove external apps at userland startup. */
+diff --git a/shared/ion/include/ion/storage/file_system.h b/shared/ion/include/ion/storage/file_system.h
+index f1d777b0a..1bfa766d8 100644
+--- a/shared/ion/include/ion/storage/file_system.h
++++ b/shared/ion/include/ion/storage/file_system.h
+@@ -44,6 +44,12 @@ class FileSystem {
+   // Remove data from the end of the record
+   void removeDataFromEndOfRecord(Record r, size_t dataSize);
+   uint32_t checksum() const;
++  /* N0120-Claude: a computer has written the storage (tools/update.py puts it
++   * back after an update), so the last record found may be elsewhere now. */
++  void forgetLastRecordRetrieved() {
++    m_lastRecordRetrieved = Record(nullptr);
++    m_lastRecordRetrievedPointer = nullptr;
++  }
+ 
+   // Storage delegate
+   void setDelegate(StorageDelegate* delegate) { m_delegate = delegate; }
 diff --git a/shared/ion/src/device/shared/usb/calculator_userland_leave.cpp b/shared/ion/src/device/shared/usb/calculator_userland_leave.cpp
 index e5d5d8bbb..12942f02f 100644
 --- a/shared/ion/src/device/shared/usb/calculator_userland_leave.cpp
