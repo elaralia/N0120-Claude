@@ -35,7 +35,8 @@ if a[0] == "set": mode(a[1]); json.dump(c, open(d + "/calc.json", "w")); sys.exi
 if c["mode"] not in ("epsilon", "dfu", "recovery"): sys.exit("No DFU capable USB device available")
 if "-U" in a:
     assert c["mode"] == "epsilon", "reading back in " + c["mode"]
-    at, n = int(s[0], 16), int(s[1])
+    at, n = int(s[0], 16), int(s[-1])
+    if at == 0x90420000 and "force" not in s: sys.exit("dfu-util: Page at 0x90420000 is not readable")
     data = header(c["epsilon"] == "new")[:n].ljust(n, b"\0") if at == 0x90420000 else open(d + "/storage", "rb").read()
     open(opt("-U"), "wb").write(data)
 else:

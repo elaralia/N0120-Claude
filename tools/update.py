@@ -119,9 +119,11 @@ def dfu(*arguments, quiet=True):
 
 
 def upload(address, size, alt):
+    """Read from the calculator, or None. Epsilon leaves the start of its own
+    slot out of the areas it lists, so dfu-util needs `force` to read it."""
     with tempfile.TemporaryDirectory() as d:
         path = d + "/data"
-        dfu("-a", str(alt), "-s", f"{address:#x}:{size}", "-U", path)
+        dfu("-a", str(alt), "-s", f"{address:#x}:force:{size}", "-U", path)
         data = open(path, "rb").read() if os.path.exists(path) else b""
     return data if len(data) == size else None
 
@@ -276,6 +278,8 @@ def install_apps(state, digest):
     if r.returncode:
         raise Stop("installing the apps failed:\n" + r.stdout[-600:])
     state["apps"] = digest
+    if not installed and state.get("epsilon") == sha(EPSILON):
+        installed = new_header()
     if installed:
         state["apps_layout"] = [installed["apps_flash"], installed["apps_ram"]]
     save_state(state)
