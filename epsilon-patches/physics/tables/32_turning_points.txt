@@ -1,0 +1,383 @@
+# AQA option Turning points in physics: the electron, Millikan, light and
+# radio waves, electron microscopes, special relativity.
+unit droplet speed: mm/s=1e-3, m/s=1, μm/s=1e-6
+unit speed of light: c=3.00e8, m/s=1, km/s=1e3
+unit particle mass: kg=1, u=1.661e-27, me=9.11e-31, mp=1.673e-27, MeV/c²=1.7777777777777777e-30, GeV/c²=1.7777777777777777e-27
+unit permittivity: F/m=1
+unit permeability: H/m=1
+unit V per r²: V/m²=1
+unit droplet mass: kg=1, g=1e-3
+
+[Turning points (option)]
+
+{Time dilation}
+~ special relativity moving clock proper time lorentz factor particle lifetime beam
+t0 : own time, ns ; proper time: moving with it
+v : speed, speed of light:c
+γ : factor, number: ; Lorentz factor 1/√(1-v²/c²)
+t : time, ns ; for whoever sees it move
+s : distance, length:m ; it moves in the observer's t
+s0 : seen by it, length:m ; that distance in its frame
+! Not possible: v is below c
+= t = t0/sqrt(1 - v^2/c^2)
+= γ = 1/sqrt(1 - v^2/c^2)
+= t = γ*t0
+= s = v*t
+= s = γ*s0
+= v = c/sqrt(1 + (c*t0/s)^2)
+> t0=26 v=0.98 => γ=5.025 t=130.7 s=38.41 s0=7.644
+> t0=1.0 t=1.25 => v=0.6 γ=1.25
+> t0=18 s=34 => v=0.9876 t=114.8
+> t0=10 t=8 => none
+
+{Length contraction}
+~ special relativity proper length moving rod spacecraft lorentz
+L0 : at rest, length:m ; proper length
+v : speed, speed of light:c
+γ : factor, number: ; Lorentz factor 1/√(1-v²/c²)
+L : length seen, length:m ; seen by the one moving past
+t : passes in, ns ; for length L at speed v
+! Not possible: v is below c
+= L = L0*sqrt(1 - v^2/c^2)
+= γ = 1/sqrt(1 - v^2/c^2)
+= L = L0/γ
+= L = v*t
+> L0=120 v=0.80 => L=72 γ=1.667 t=300
+> L0=2.0 L=1.2 => v=0.8
+> L=35 v=0.95 => L0=112.1
+
+{Muons reaching the ground}
+~ relativity cosmic rays half-life decay evidence time dilation atmosphere fraction survive
+d : height, km ; in the Earth's frame
+v : speed, speed of light:c
+γ : factor, number: ; Lorentz factor
+t : Earth time, μs ; journey time seen from Earth
+t0 : muon time, μs ; journey time for the muons
+d0 : muon d, km ; distance in the muons' frame
+T : half-life, μs, 1.5 ; of muons at rest
+n : half-lives, number: ; that pass for the muons
+F : reach it, % ; share of muons that survive
+N0 : at the top, number: ; number at the start
+N : number left, number: ; number reaching the ground
+Fc : classical, % ; share expected without it
+! Not possible: v is below c
+= t0 = t/γ
+= γ = 1/sqrt(1 - v^2/c^2)
+= t = d/v
+= d0 = d/γ
+= d0 = v*t0
+= n = t0/T
+= F = 0.5^n
+= N = F*N0
+= Fc = 0.5^(t/T)
+> d=10 v=0.996 N0=1000 => γ=11.19 t=33.47 t0=2.99 d0=0.8935 n=1.994 F=25.11 N=251.1 Fc=1.921e-5
+> d=2.0 v=0.99 T=1.5 => F=64.47
+> t=6.4 N0=570 N=410 T=1.5 => t0=0.713 γ=8.976
+
+{Relativistic energy}
+~ special relativity total rest kinetic energy mass increase E=mc2 momentum accelerated p.d. speed from kinetic
+m0 : rest mass, kg, 9.11e-31 ; electron (proton 1.67e-27)
+E0 : rest E, MeV ; rest energy
+V : accel. p.d., MV ; for a charge of 1 e
+Ek : kinetic E., MeV
+E : total E, MeV ; rest + kinetic energy
+γ : factor, number: ; Lorentz factor; also E/E0
+v : speed, speed of light:c
+m : mass, particle mass:kg ; relativistic mass
+p : momentum, kg m/s
+vc : classical, speed of light:c ; speed from Ek = mv²/2
+! Not possible: v is below c
+= E = m0*c^2/sqrt(1 - v^2/c^2)
+= E0 = m0*c^2
+= E = E0 + Ek
+= Ek = e*V
+= γ = E/E0
+= γ = 1/sqrt(1 - v^2/c^2)
+= m = γ*m0
+= p = m*v
+= E^2 = (p*c)^2 + E0^2
+= Ek = m0*vc^2/2
+> V=2.0 => Ek=2 E0=0.5124 E=2.512 γ=4.903 v=0.979 m=4.467e-30 p=1.312e-21 vc=2.794
+> v=0.90 => γ=2.294 Ek=0.6632 m=2.09e-30
+> m0=1.673e-27 v=0.80 => E=1568 p=6.692e-19 V=627.4
+> m0=9.11e-31 m=2.73e-30 => v=0.9427
+
+{Cathode rays: speed}
+~ electron gun thermionic emission accelerated speed anode potential difference beam current
+V : anode p.d., V ; accelerating p.d.
+Ek : kinetic E., eV
+v : speed, speed:m/s
+em : e/m, C/kg, 1.76e11 ; specific charge of electron
+I : current, mA
+n : electrons, /s ; reaching the anode a second
+P : beam power, W ; energy given each second
+= em*V = v^2/2
+= Ek = e*V
+= I = n*e
+= P = I*V
+> V=2500 I=8.0 => v=2.966e7 Ek=2500 n=5e16 P=20
+> v=3.0e7 => V=2557
+
+{e/m: fine beam tube}
+~ specific charge electron magnetic field circular path radius cathode
+V : anode p.d., V ; accelerating p.d.
+B : flux dens., mT
+r : beam radius, mm ; radius of the circle
+D : diameter, mm ; diameter of the circle
+em : e/m, C/kg ; specific charge of electron
+v : speed, speed:m/s
+= em = 2*V/(B^2*r^2)
+= v = em*B*r
+= v^2 = 2*em*V
+= D = 2*r
+> V=250 B=1.10 r=48 => em=1.794e11 v=9.47e6 D=96
+> em=1.76e11 V=300 B=0.80 => r=72.98
+> D=100 V=200 em=1.76e11 => B=0.9535
+
+{e/m: graph of V against r²}
+~ specific charge electron fine beam tube gradient line
+r1 : radius 1, mm ; of the beam's circle
+V1 : p.d. 1, V ; or a point on the line
+r2 : radius 2, mm
+V2 : p.d. 2, V
+G : gradient, V/m² ; of V against r²
+B : flux dens., mT
+em : e/m, C/kg ; specific charge of electron
+= em = 2*G/B^2
+= G = (V2 - V1)/(r2^2 - r1^2)
+> r1=30 V1=100 r2=60 V2=400 B=1.12 => G=1.111e5 em=1.772e11
+> G=8.8e4 em=1.76e11 => B=1
+
+{e/m: crossed fields}
+~ specific charge thomson balanced electric magnetic undeflected velocity selector plates
+Vp : plate p.d., V ; across deflecting plates
+d : plate gap, mm
+E : field, kV/m ; electric field strength
+B : flux dens., mT ; when the beam is straight
+v : speed, speed:m/s ; speed of the electrons
+Va : anode p.d., V ; accelerating p.d.
+r : radius, mm ; curve with only B on
+em : e/m, C/kg ; specific charge of electron
+= v = E/B
+= E = Vp/d
+= em = v^2/(2*Va)
+= em = v/(B*r)
+= em = E^2/(2*Va*B^2)
+> Vp=3000 d=50 B=2.0 Va=2500 => E=60 v=3e7 em=1.8e11 r=83.33
+> v=2.5e7 B=1.4 d=40 => E=35 Vp=1400
+> E=20 B=0.90 r=140 => em=1.764e11
+
+{Deflection between plates}
+~ thomson parabola electric field cathode ray e/m specific charge vertical deflection
+Vp : plate p.d., V ; across deflecting plates
+d : plate gap, mm
+E : field, kV/m ; electric field strength
+L : length, mm ; of the plates
+v : speed, speed:m/s ; speed going in
+t : time, ns ; time between the plates
+em : e/m, C/kg, 1.76e11 ; specific charge of electron
+a : accel., m/s² ; towards the + plate
+y : deflection, mm ; when leaving the plates
+vy : sideways v, speed:m/s ; when leaving the plates
+θ : angle, ° ; of the beam as it leaves
+= y = a*t^2/2
+= a = em*E
+= E = Vp/d
+= t = L/v
+= vy = a*t
+= tan(θ) = vy/v
+> Vp=2000 d=50 L=80 v=3.0e7 => E=40 t=2.667 a=7.04e15 y=25.03 vy=1.877e7 θ=32.04
+> E=20 L=60 v=2.2e7 y=13 => em=1.748e11
+
+{Millikan: droplet held}
+~ oil drop charge stationary plates electric field weight balance multiple of e
+V : plate p.d., V
+d : plate gap, mm
+E : field, kV/m ; electric field strength
+r : radius, μm ; of the droplet
+ρ : oil density, kg/m³
+m : mass, droplet mass:kg ; of the droplet
+a : accel. up, m/s², ±, 0 ; 0 when it is held still
+Q : charge, charge:C ; of the droplet
+n : no. of e, number: ; should be a whole number
+= Q*V/d = m*g + m*a
+= E = V/d
+= Q*E = m*(g + a)
+= m = 4*π*r^3*ρ/3
+= Q = n*e
+> V=638 d=6.0 r=0.98 ρ=880 => m=3.469e-15 E=106.3 Q=3.201e-19 n=2
+> m=4.9e-15 d=5.0 n=3 => V=500.7
+> m=4.9e-15 E=100 n=4 => a=3.251
+
+{Millikan: terminal speed}
+~ oil drop stokes law viscosity radius falling drag no field air
+v : fall speed, mm/s ; terminal speed, no field
+η : viscosity, Pa s ; of air, about 1.8×10⁻⁵
+ρ : oil density, kg/m³
+ρa : of air, kg/m³, 0 ; air density; 0: no upthrust
+r : radius, μm ; of the droplet
+m : mass, droplet mass:kg ; of the droplet
+F : drag, N ; viscous force: Stokes' law
+W : weight, N
+s : distance, mm ; distance timed
+t : time, s ; time to fall that far
+! Oil must be denser than air
+= r^2 = 9*η*v/(2*(ρ - ρa)*g)
+= F = 6*π*η*r*v
+= m = 4*π*r^3*ρ/3
+= W = m*g
+= v = s/t
+> s=2.0 t=16 η=1.8e-5 ρ=920 ρa=1.2 => r=1.06
+> v=0.11 η=1.8e-5 ρ=880 ρa=0 s=1.2 => r=1.016 m=3.865e-15 F=3.792e-14 W=3.792e-14 t=10.91
+> r=1.2 η=1.8e-5 ρ=900 => v=0.157
+
+{Millikan: whole experiment}
+~ oil drop charge terminal speed then held or raised by field stokes law quantisation
+v : fall speed, mm/s ; terminal speed, no field
+η : viscosity, Pa s ; of air, about 1.8×10⁻⁵
+ρ : oil density, kg/m³
+r : radius, μm ; of the droplet
+m : mass, droplet mass:kg ; of the droplet
+V : plate p.d., V ; field on
+d : plate gap, mm
+v2 : speed up, mm/s, ±, 0 ; with the field; 0 if held
+Q : charge, charge:C ; of the droplet
+n : no. of e, number: ; should be a whole number
+= Q*V/d = 6*π*η*r*(v + v2)
+= r^2 = 9*η*v/(2*ρ*g)
+= m = 4*π*r^3*ρ/3
+= Q*V/d = m*g + 6*π*η*r*v2
+= Q = n*e
+> v=0.11 η=1.8e-5 ρ=880 V=715 d=6.0 v2=0 => r=1.016 m=3.865e-15 Q=3.182e-19 n=1.989
+> v=0.11 η=1.8e-5 ρ=880 V=1200 d=6.0 v2=0.050 => Q=2.758e-19
+> r=1.0 η=1.8e-5 ρ=880 n=4 d=5.0 => V=282.5 v=0.1066
+
+{Electron microscope (TEM)}
+~ de broglie wavelength accelerating anode p.d. transmission scanning tunnelling STM resolution
+V : anode p.d., kV ; accelerating p.d.
+Ek : kinetic E., keV
+v : speed, speed:m/s ; without relativity
+p : momentum, kg m/s ; without relativity
+λ : wavelength, nm ; h/√(2meV), as in AQA
+λr : with rel., nm ; λ allowing for relativity
+= λ = h/sqrt(2*me*e*V)
+= Ek = e*V
+= Ek = me*v^2/2
+= p = me*v
+= λ = h/p
+= (Ek + me*c^2)^2 = (h*c/λr)^2 + (me*c^2)^2
+> V=25 => λ=0.007766 v=9.371e7 p=8.537e-23 λr=0.007673
+> λ=0.0040 => V=94.24
+> V=300 => λr=0.001972
+
+{Space travel}
+~ relativity astronaut twin star light-year ageing journey spacecraft
+d : distance, astro:ly ; in the Earth's frame
+v : speed, speed of light:c
+γ : factor, number: ; Lorentz factor
+t : Earth time, years ; journey time seen from Earth
+t0 : ship time, years ; how much the crew ages
+d0 : for crew, astro:ly ; distance in the ship's frame
+Δt : difference, years ; between the two times
+! Not possible: v is below c
+= t = d/v
+= t0 = t/γ
+= γ = 1/sqrt(1 - v^2/c^2)
+= d0 = d/γ
+= d0 = v*t0
+= Δt = t - t0
+= v = c/sqrt(1 + (c*t0/d)^2)
+> d=8.6 v=0.95 => t=9.045 γ=3.203 t0=2.824 d0=2.685 Δt=6.221
+> d=4.2 t0=3.0 => v=0.8135
+
+{Michelson-Morley}
+~ interferometer ether aether fringe shift absolute motion earth rotated 90
+L : arm length, length:m ; mirror to beam splitter
+v : Earth's v, km/s, 30 ; speed through the ether
+λ : wavelength, nm
+Δt : time diff., s ; between the two light paths
+x : path diff., nm ; same, as a distance
+N : shift, number: ; fringes when turned by 90°
+= N = 2*L*v^2/(λ*c^2)
+= Δt = L*v^2/c^3
+= x = c*Δt
+= N = 2*x/λ
+> L=11 λ=550 => N=0.4 Δt=3.667e-16 x=110
+> N=0.05 L=11 λ=590 => v=10.99
+
+{Hertz: radio waves}
+~ stationary wave nodes standing metal reflector detector loop speed of radio waves minima
+D : distance, length:m ; from first to last minimum
+n : gaps, number:, 1 ; minima counted, less one
+λ : wavelength, length:m
+f : frequency, MHz
+c : speed, speed:m/s, 3.00e8 ; speed of the waves
+= D = n*λ/2
+= c = f*λ
+> D=1.65 n=5 f=450 => λ=0.66 c=2.97e8
+> f=600 n=4 => λ=0.5 D=1
+
+{Fizeau: speed of light}
+~ toothed wheel cogs rotation distant mirror eclipse blocked gap tooth
+d : distance, km ; from the wheel to the mirror
+N : teeth, number: ; number of teeth (and gaps)
+f : wheel, frequency:Hz ; revolutions per second
+k : which dark, number:, 1 ; 1: first time it goes dark
+t : light time, μs ; there and back
+c : speed, speed:m/s ; speed of light
+= c = 4*d*N*f/(2*k - 1)
+= t = (2*k - 1)/(2*N*f)
+= c = 2*d/t
+> d=8.63 N=720 f=12.6 => c=3.132e8 t=55.11
+> c=3.0e8 d=8.63 N=720 k=2 => f=36.21
+
+{Maxwell: speed of light}
+~ electromagnetic waves permittivity permeability free space vacuum
+ε0 : epsilon, F/m, 8.85e-12 ; permittivity of free space
+μ0 : mu, H/m, 1.25664e-6 ; permeability, 4π×10⁻⁷
+c : speed, speed:m/s ; speed of light in a vacuum
+= c = 1/sqrt(μ0*ε0)
+> μ0=1.25664e-6 => c=2.999e8
+> c=3.00e8 => ε0=8.842e-12
+> c=3.00e8 ε0=8.85e-12 => μ0=1.255e-6
+
+{Bertozzi's experiment}
+~ relativity electrons speed limit kinetic energy calorimeter aluminium heating time of flight
+d : distance, length:m ; between the two detectors
+t : time, ns ; time of flight
+v : speed, speed of light:c
+Ec : classical, MeV ; what mv²/2 would give
+Er : relativity, MeV ; Ek that relativity gives
+M : target mass, mass:kg
+C : s.h.c., J/kg K ; specific heat cap. of target
+ΔT : temp. rise, temperature change:K
+W : heat, J ; energy given to the target
+N : electrons, number: ; number stopped in the target
+Ek : measured, MeV ; kinetic energy of each one
+! Not possible: v is below c
+= Ek = W/N
+= W = M*C*ΔT
+= v = d/t
+= Ec = me*v^2/2
+= Er = me*c^2/sqrt(1 - v^2/c^2) - me*c^2
+> d=8.4 t=28.7 M=0.050 C=900 ΔT=0.20 N=3.6e13 => v=0.9756 Ec=0.2439 Er=1.822 W=9 Ek=1.562
+> N=2.0e14 Ek=1.5 M=0.10 C=900 => W=48 ΔT=0.5333
+
+{Fast particle in a B field}
+~ relativistic circular path radius momentum synchrotron storage ring charged
+B : flux dens., T
+r : radius, length:m ; of the circular path
+q : charge, charge:e, 1
+p : momentum, kg m/s
+m0 : rest mass, kg, 9.11e-31 ; electron (proton 1.67e-27)
+v : speed, speed of light:c
+γ : factor, number: ; Lorentz factor
+E : total E, MeV ; rest + kinetic energy
+! Not possible: v is below c
+= p = B*q*r
+= v = c/sqrt(1 + (m0*c/p)^2)
+= γ = 1/sqrt(1 - v^2/c^2)
+= p = γ*m0*v
+= E = γ*m0*c^2
+> B=0.50 r=0.20 => p=1.6e-20 v=0.9999 E=30 γ=58.55
+> m0=1.673e-27 v=0.60 B=1.2 => r=1.961

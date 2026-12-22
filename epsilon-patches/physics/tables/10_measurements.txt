@@ -1,4 +1,4 @@
-[Measurements and graphs]
+[Uncertainties]
 
 {Repeated readings}
 ~ mean average half range uncertainty spread percentage repeat random error anomalous
@@ -52,40 +52,6 @@ p2 : % of x, % ; for both ends, as a ruler
 > r=0.01 p2=2 => x=0.5
 > x=2.4 p1=2.0833 => Δ1=0.05 r=0.1
 
-{Difference of two readings}
-~ uncertainty extension change temperature rise subtract start end
-x1 : first, number:, ± ; first reading
-x2 : second, number:, ± ; second reading
-Δ : each ±, number: ; uncertainty of each reading
-d : difference, number:, ± ; second - first
-Δd : uncert., number: ; of the difference: add them
-p : % uncert., % ; of the difference
-= d = x2 - x1
-= Δd = 2*Δ
-= p = Δd/abs(d)
-> x1=21.5 x2=34 Δ=0.5 => d=12.5 Δd=1 p=8
-> d=2.4 Δ=0.05 x1=15.1 => x2=17.5 Δd=0.1 p=4.167
-> p=2 d=5 => Δd=0.1 Δ=0.05
-
-{Adding or subtracting}
-~ sum difference combining absolute uncertainties total
-a : first value, number:
-Δa : uncert., number: ; absolute uncertainty in a
-b : second, number:
-Δb : uncert., number: ; absolute uncertainty in b
-s : a + b, number:
-ps : % in a + b, %
-d : a - b, number:, ±
-pd : % in a - b, %
-Δ : uncert., number: ; same for a + b and a - b
-= Δ = Δa + Δb
-= s = a + b
-= d = a - b
-= ps = Δ/s
-= pd = Δ/abs(d)
-> a=50 Δa=1 b=30 Δb=1 => s=80 d=20 Δ=2 ps=2.5 pd=10
-> s=12.4 a=7.1 Δa=0.1 Δ=0.3 => b=5.3 Δb=0.2 ps=2.419 pd=16.67
-
 {Multiplying or dividing}
 ~ product quotient combining percentage uncertainties V/I speed power
 a : first value, number:
@@ -129,6 +95,40 @@ y : result, number: ; value from the formula
 > pa=3 na=0.5 y=2.01 => p=1.5 Δy=0.03015
 > p=8 y=200 pa=2 na=1 nb=2 => pb=3 Δy=16
 
+{Adding or subtracting}
+~ sum difference combining absolute uncertainties total
+a : first value, number:
+Δa : uncert., number: ; absolute uncertainty in a
+b : second, number:
+Δb : uncert., number: ; absolute uncertainty in b
+s : a + b, number:
+ps : % in a + b, %
+d : a - b, number:, ±
+pd : % in a - b, %
+Δ : uncert., number: ; same for a + b and a - b
+= Δ = Δa + Δb
+= s = a + b
+= d = a - b
+= ps = Δ/s
+= pd = Δ/abs(d)
+> a=50 Δa=1 b=30 Δb=1 => s=80 d=20 Δ=2 ps=2.5 pd=10
+> s=12.4 a=7.1 Δa=0.1 Δ=0.3 => b=5.3 Δb=0.2 ps=2.419 pd=16.67
+
+{Difference of two readings}
+~ uncertainty extension change temperature rise subtract start end
+x1 : first, number:, ± ; first reading
+x2 : second, number:, ± ; second reading
+Δ : each ±, number: ; uncertainty of each reading
+d : difference, number:, ± ; second - first
+Δd : uncert., number: ; of the difference: add them
+p : % uncert., % ; of the difference
+= d = x2 - x1
+= Δd = 2*Δ
+= p = Δd/abs(d)
+> x1=21.5 x2=34 Δ=0.5 => d=12.5 Δd=1 p=8
+> d=2.4 Δ=0.05 x1=15.1 => x2=17.5 Δd=0.1 p=4.167
+> p=2 d=5 => Δd=0.1 Δ=0.05
+
 {One quantity to a power}
 ~ y = k x^n square cube root reciprocal uncertainty times constant
 x : value, number:
@@ -147,188 +147,6 @@ py : % in y, % ; power × % in x
 > x=1.42 Δx=0.02 n=-2 k=39.48 => y=19.58 py=2.817 Δy=0.5515
 > py=6 n=3 x=10 => px=2 Δx=0.2 y=1000 Δy=60
 
-{Gradient and intercept}
-~ straight line graph y = mx + c slope two points equation triangle
-x1 : point 1, number:, ± ; x at the first point
-y1 : point 1, number:, ± ; y at the first point
-x2 : point 2, number:, ± ; x at the second point
-y2 : point 2, number:, ± ; y at the second point
-Δx : x change, number:, ± ; width of the triangle
-Δy : y change, number:, ± ; height of the triangle
-m : gradient, number:, ±
-c : intercept, number:, ± ; y where x = 0
-x0 : cuts x at, number:, ± ; x where y = 0
-= m = Δy/Δx
-= Δy = y2 - y1
-= Δx = x2 - x1
-= y1 = m*x1 + c
-= y2 = m*x2 + c
-= x0 = -c/m
-> x1=1 y1=3.5 x2=5 y2=11.5 => m=2 c=1.5 x0=-0.75 Δx=4 Δy=8
-> m=-0.8 c=1.5 x1=1.2 => y1=0.54 x0=1.875
-> c=2 x0=-4 x2=6 => m=0.5 y2=5
-
-{Uncertainty of a gradient}
-~ best fit worst line steepest shallowest error bars intercept percentage
-m : best, number:, ± ; gradient of best fit line
-mw : worst, number:, ± ; steepest or shallowest line
-Δm : uncert., number: ; of the gradient, ±
-pm : % uncert., % ; of the gradient
-c : best, number:, ± ; intercept of best fit line
-cw : worst, number:, ± ; intercept of the worst line
-Δc : uncert., number: ; of the intercept, ±
-pc : % uncert., % ; of the intercept
-= Δm = abs(m - mw)
-= pm = Δm/abs(m)
-= Δc = abs(c - cw)
-= pc = Δc/abs(c)
-> m=2.4 mw=2.1 c=0.5 cw=0.35 => Δm=0.3 pm=12.5 Δc=0.15 pc=30
-> m=1.6 mw=1.8 => Δm=0.2 pm=12.5
-> m=50 pm=4 => Δm=2
-> c=1.2 Δc=0.3 => pc=25 cw=0.9
-
-{Max. and min. gradient}
-~ steepest shallowest lines half the difference uncertainty error bars
-m1 : steepest, number:, ± ; gradient of steepest line
-m2 : shallowest, number:, ± ; gradient of shallowest line
-m : mean, number:, ± ; gradient to quote
-Δm : uncert., number: ; half the difference
-p : % uncert., %
-= Δm = abs(m1 - m2)/2
-= m = (m1 + m2)/2
-= p = Δm/abs(m)
-> m1=5.4 m2=4.8 => m=5.1 Δm=0.3 p=5.882
-> m=20 m1=21 => m2=19 Δm=1 p=5
-
-{Best and worst lines}
-~ gradient uncertainty from points error bars percentage two lines
-x1 : best line, number:, ± ; x of a point on best line
-y1 : best line, number:, ± ; y of that point
-x2 : best line, number:, ± ; x of another point on it
-y2 : best line, number:, ± ; y of that point
-x3 : worst line, number:, ± ; x of a point on the worst
-y3 : worst line, number:, ± ; y of that point
-x4 : worst line, number:, ± ; x of another point on it
-y4 : worst line, number:, ± ; y of that point
-m : best grad., number:, ± ; gradient of the best line
-mw : worst, number:, ± ; gradient of the worst line
-Δm : uncert., number: ; of the gradient, ±
-p : % uncert., % ; of the gradient
-= m = (y2 - y1)/(x2 - x1)
-= mw = (y4 - y3)/(x4 - x3)
-= Δm = abs(m - mw)
-= p = Δm/abs(m)
-> x1=0 y1=1 x2=10 y2=21 x3=0 y3=2 x4=10 y4=20 => m=2 mw=1.8 Δm=0.2 p=10
-> x1=0 y1=1 x2=10 y2=21 x3=0 y3=0 x4=10 y4=22 => m=2 mw=2.2 Δm=0.2 p=10
-> m=4 x3=1 y3=3 x4=6 y4=21 => mw=3.6 Δm=0.4 p=10
-
-{Power law from two points}
-~ y = k x^n log log find power constant relationship data
-x1 : point 1, number: ; x at the first point
-y1 : point 1, number: ; y at the first point
-x2 : point 2, number: ; x at the second point
-y2 : point 2, number: ; y at the second point
-X : ratio of x, number: ; x2 ÷ x1
-Y : ratio of y, number: ; y2 ÷ y1
-n : power, number:, ± ; gradient of a log-log graph
-k : constant, number: ; y = k × x to the power n
-= y1 = k*x1^n
-= y2 = k*x2^n
-= X = x2/x1
-= Y = y2/y1
-= n = ln(Y)/ln(X)
-> x1=2 y1=12 x2=6 y2=108 => n=2 k=3 X=3 Y=9
-> x1=0.5 y1=80 x2=2 y2=5 => n=-2 k=20
-> n=1.5 k=4 x1=9 y2=500 => y1=108 x2=25
-
-{Log-log graph}
-~ power law y = k x^n ln log lg gradient intercept
-X1 : point 1, number:, ± ; log x, read from the axis
-Y1 : point 1, number:, ± ; log y, read from the axis
-X2 : point 2, number:, ± ; log x at the second point
-Y2 : point 2, number:, ± ; log y at the second point
-Δx : x change, number:, ± ; width of the triangle
-Δy : y change, number:, ± ; height of the triangle
-n : power, number:, ± ; the gradient
-C : intercept, number:, ± ; log y where log x = 0
-kn : k for ln, number: ; constant, if axes are ln
-kg : k for log, number: ; constant, if axes are log10
-= n = Δy/Δx
-= Δy = Y2 - Y1
-= Δx = X2 - X1
-= Y1 = n*X1 + C
-= Y2 = n*X2 + C
-= kn = exp(C)
-= kg = 10^C
-> X1=0.5 Y1=1.9 X2=2.5 Y2=4.9 => n=1.5 C=1.15 kn=3.158 kg=14.13
-> kg=20 n=-2 X1=0.6 => C=1.301 Y1=0.101
-
-{Exponential, two points}
-~ y = A e^(kx) decay growth discharge ln constant relationship
-x1 : point 1, number:, ± ; x at 1st point, often time
-y1 : point 1, number: ; y at the first point
-x2 : point 2, number:, ± ; x at the second point
-y2 : point 2, number: ; y at the second point
-Δx : x change, number:, ± ; x2 - x1
-Y : ratio of y, number: ; y2 ÷ y1
-k : constant, number:, ± ; negative for decay
-A : start value, number: ; y where x = 0
-= y2 = A*exp(k*x2)
-= Δx = x2 - x1
-= Y = y2/y1
-= k = ln(Y)/Δx
-= y1 = A*exp(k*x1)
-> x1=10 y1=50 x2=25 y2=20 => k=-0.06109 A=92.10
-> x1=0 y1=12 x2=30 y2=4 => k=-0.03662 A=12
-> x1=0 y1=12 A=12 x2=30 y2=4 => k=-0.03662
-> A=100 k=-0.2 y1=25 => x1=6.931
-
-{Graph of ln y against x}
-~ log linear exponential decay gradient intercept half life time constant
-x1 : point 1, number:, ± ; x, often a time
-Y1 : point 1, number:, ± ; ln y, read from the axis
-x2 : point 2, number:, ± ; x at the second point
-Y2 : point 2, number:, ± ; ln y at the second point
-Δx : x change, number:, ± ; width of the triangle
-Δy : y change, number:, ± ; height of the triangle
-k : gradient, number:, ± ; k in y = A e^(kx)
-C : intercept, number:, ± ; ln y where x = 0
-A : start value, number: ; y where x = 0
-τ : time const., number: ; 1/gradient, if x is time
-H : half-life, number: ; x for y to halve or double
-= k = Δy/Δx
-= Δy = Y2 - Y1
-= Δx = x2 - x1
-= Y2 = k*x2 + C
-= Y1 = k*x1 + C
-= A = exp(C)
-= τ = 1/abs(k)
-= H = ln(2)*τ
-> x1=10 Y1=4.1 x2=50 Y2=2.1 => k=-0.05 C=4.6 A=99.48 τ=20 H=13.86
-> x1=0 Y1=1.2 C=1.2 x2=5 Y2=2.7 => k=0.3 A=3.320 H=2.310
-> A=250 k=-0.012 x1=100 => C=5.521 Y1=4.321 H=57.76
-
-{Testing a relationship}
-~ proportional inverse square law constant y = k x^n data support check
-n : power, number:, ±, 1 ; 1: tests y/x, -1: tests yx
-x1 : 1st x, number:
-y1 : 1st y, number:
-x2 : 2nd x, number:
-y2 : 2nd y, number:
-x3 : 3rd x, number: ; may be left out
-y3 : 3rd y, number: ; may be left out
-k1 : 1st const., number: ; y ÷ x to the power n
-k2 : 2nd const., number:
-k3 : 3rd const., number:, ?
-d : spread, % ; half range of k ÷ its mean
-= k1 = y1/x1^n
-= k2 = y2/x2^n
-= k3 = y3/x3^n
-= d = halfrange(k1, k2, k3)/mean(k1, k2, k3)
-> n=-2 x1=0.1 y1=400 x2=0.2 y2=102 x3=0.3 y3=44 => k1=4 k2=4.08 k3=3.96 d=1.495
-> x1=2 y1=5 x2=4 y2=11 => k1=2.5 k2=2.75 d=4.762
-> n=2 k1=3 x1=4 => y1=48
-
 {Compare with true value}
 ~ accepted accurate accuracy percentage difference error within uncertainty known
 x : measured, number: ; the measured value
@@ -342,20 +160,6 @@ p : % uncert., % ; agrees if % diff. is less
 = p = Δx/x
 > x=9.6 T=9.81 Δx=0.3 => D=-0.21 pd=2.141 p=3.125
 > T=200 pd=5 => D=10 x=210
-
-{Percentage change}
-~ increase decrease ratio fraction
-a : before, number:
-b : after, number:
-D : change, number:, ±
-p : % change, %, ± ; negative for a decrease
-r : ratio, number: ; after ÷ before
-= p = D/a
-= D = b - a
-= r = b/a
-= p = r - 1
-> a=40 b=46 => D=6 p=15 r=1.15
-> b=75 p=-25 => a=100 r=0.75 D=-25
 
 {Timing oscillations}
 ~ period stopwatch reaction time many swings pendulum mass spring uncertainty frequency
@@ -495,27 +299,6 @@ p : % in ρ, % ; R% + 2 × d% + L%
 > R=4.2 ΔR=0.1 d=0.38 Δd=0.01 L=1 ΔL=0.002 => A=0.1134 ρ=4.763e-7 p=7.844 Δρ=3.737e-8
 > ρ=1.7e-8 L=2 R=0.5 => A=0.068 d=0.2942
 
-{Young modulus ±}
-~ uncertainty wire stress strain practical extension diameter percentage
-F : load, N
-ΔF : uncert., N ; in the load
-L : length, m ; original length
-ΔL : uncert., m ; in the length
-d : diameter, mm
-Δd : uncert., mm ; in the diameter
-x : extension, mm
-Δx : uncert., mm ; in the extension
-A : area, mm²
-E : Young mod., GPa
-p : % in E, % ; F% + L% + 2 × d% + x%
-ΔE : uncert., GPa ; in the Young modulus
-= E = F*L/(A*x)
-= A = π*d^2/4
-= p = ΔF/F + ΔL/L + 2*Δd/d + Δx/x
-= p = ΔE/E
-> F=50 ΔF=0.5 L=2.5 ΔL=0.005 d=0.5 Δd=0.01 x=3.2 Δx=0.1 => A=0.1963 E=198.9 p=8.325 ΔE=16.56
-> E=120 L=2 A=0.2 x=1.5 => F=18 d=0.5046
-
 {g from a pendulum ±}
 ~ uncertainty period length simple practical gravity percentage
 l : length, m
@@ -567,6 +350,190 @@ G : log x, number:, ± ; to base 10
 > x=54 Δx=2 => p=3.704 L=3.989 ΔL=0.03704 G=1.732 ΔG=0.01609
 > L=2.5 ΔL=0.05 => x=12.18 Δx=0.6091 p=5
 
+[Graphs and units]
+
+{Gradient and intercept}
+~ straight line graph y = mx + c slope two points equation triangle
+x1 : point 1, number:, ± ; x at the first point
+y1 : point 1, number:, ± ; y at the first point
+x2 : point 2, number:, ± ; x at the second point
+y2 : point 2, number:, ± ; y at the second point
+Δx : x change, number:, ± ; width of the triangle
+Δy : y change, number:, ± ; height of the triangle
+m : gradient, number:, ±
+c : intercept, number:, ± ; y where x = 0
+x0 : cuts x at, number:, ± ; x where y = 0
+= m = Δy/Δx
+= Δy = y2 - y1
+= Δx = x2 - x1
+= y1 = m*x1 + c
+= y2 = m*x2 + c
+= x0 = -c/m
+> x1=1 y1=3.5 x2=5 y2=11.5 => m=2 c=1.5 x0=-0.75 Δx=4 Δy=8
+> m=-0.8 c=1.5 x1=1.2 => y1=0.54 x0=1.875
+> c=2 x0=-4 x2=6 => m=0.5 y2=5
+
+{Uncertainty of a gradient}
+~ best fit worst line steepest shallowest error bars intercept percentage
+m : best, number:, ± ; gradient of best fit line
+mw : worst, number:, ± ; steepest or shallowest line
+Δm : uncert., number: ; of the gradient, ±
+pm : % uncert., % ; of the gradient
+c : best, number:, ± ; intercept of best fit line
+cw : worst, number:, ± ; intercept of the worst line
+Δc : uncert., number: ; of the intercept, ±
+pc : % uncert., % ; of the intercept
+= Δm = abs(m - mw)
+= pm = Δm/abs(m)
+= Δc = abs(c - cw)
+= pc = Δc/abs(c)
+> m=2.4 mw=2.1 c=0.5 cw=0.35 => Δm=0.3 pm=12.5 Δc=0.15 pc=30
+> m=1.6 mw=1.8 => Δm=0.2 pm=12.5
+> m=50 pm=4 => Δm=2
+> c=1.2 Δc=0.3 => pc=25 cw=0.9
+
+{Max. and min. gradient}
+~ steepest shallowest lines half the difference uncertainty error bars
+m1 : steepest, number:, ± ; gradient of steepest line
+m2 : shallowest, number:, ± ; gradient of shallowest line
+m : mean, number:, ± ; gradient to quote
+Δm : uncert., number: ; half the difference
+p : % uncert., %
+= Δm = abs(m1 - m2)/2
+= m = (m1 + m2)/2
+= p = Δm/abs(m)
+> m1=5.4 m2=4.8 => m=5.1 Δm=0.3 p=5.882
+> m=20 m1=21 => m2=19 Δm=1 p=5
+
+{Best and worst lines}
+~ gradient uncertainty from points error bars percentage two lines
+x1 : best line, number:, ± ; x of a point on best line
+y1 : best line, number:, ± ; y of that point
+x2 : best line, number:, ± ; x of another point on it
+y2 : best line, number:, ± ; y of that point
+x3 : worst line, number:, ± ; x of a point on the worst
+y3 : worst line, number:, ± ; y of that point
+x4 : worst line, number:, ± ; x of another point on it
+y4 : worst line, number:, ± ; y of that point
+m : best grad., number:, ± ; gradient of the best line
+mw : worst, number:, ± ; gradient of the worst line
+Δm : uncert., number: ; of the gradient, ±
+p : % uncert., % ; of the gradient
+= m = (y2 - y1)/(x2 - x1)
+= mw = (y4 - y3)/(x4 - x3)
+= Δm = abs(m - mw)
+= p = Δm/abs(m)
+> x1=0 y1=1 x2=10 y2=21 x3=0 y3=2 x4=10 y4=20 => m=2 mw=1.8 Δm=0.2 p=10
+> x1=0 y1=1 x2=10 y2=21 x3=0 y3=0 x4=10 y4=22 => m=2 mw=2.2 Δm=0.2 p=10
+> m=4 x3=1 y3=3 x4=6 y4=21 => mw=3.6 Δm=0.4 p=10
+
+{Graph of ln y against x}
+~ log linear exponential decay gradient intercept half life time constant
+x1 : point 1, number:, ± ; x, often a time
+Y1 : point 1, number:, ± ; ln y, read from the axis
+x2 : point 2, number:, ± ; x at the second point
+Y2 : point 2, number:, ± ; ln y at the second point
+Δx : x change, number:, ± ; width of the triangle
+Δy : y change, number:, ± ; height of the triangle
+k : gradient, number:, ± ; k in y = A e^(kx)
+C : intercept, number:, ± ; ln y where x = 0
+A : start value, number: ; y where x = 0
+τ : time const., number: ; 1/gradient, if x is time
+H : half-life, number: ; x for y to halve or double
+= k = Δy/Δx
+= Δy = Y2 - Y1
+= Δx = x2 - x1
+= Y2 = k*x2 + C
+= Y1 = k*x1 + C
+= A = exp(C)
+= τ = 1/abs(k)
+= H = ln(2)*τ
+> x1=10 Y1=4.1 x2=50 Y2=2.1 => k=-0.05 C=4.6 A=99.48 τ=20 H=13.86
+> x1=0 Y1=1.2 C=1.2 x2=5 Y2=2.7 => k=0.3 A=3.320 H=2.310
+> A=250 k=-0.012 x1=100 => C=5.521 Y1=4.321 H=57.76
+
+{Log-log graph}
+~ power law y = k x^n ln log lg gradient intercept
+X1 : point 1, number:, ± ; log x, read from the axis
+Y1 : point 1, number:, ± ; log y, read from the axis
+X2 : point 2, number:, ± ; log x at the second point
+Y2 : point 2, number:, ± ; log y at the second point
+Δx : x change, number:, ± ; width of the triangle
+Δy : y change, number:, ± ; height of the triangle
+n : power, number:, ± ; the gradient
+C : intercept, number:, ± ; log y where log x = 0
+kn : k for ln, number: ; constant, if axes are ln
+kg : k for log, number: ; constant, if axes are log10
+= n = Δy/Δx
+= Δy = Y2 - Y1
+= Δx = X2 - X1
+= Y1 = n*X1 + C
+= Y2 = n*X2 + C
+= kn = exp(C)
+= kg = 10^C
+> X1=0.5 Y1=1.9 X2=2.5 Y2=4.9 => n=1.5 C=1.15 kn=3.158 kg=14.13
+> kg=20 n=-2 X1=0.6 => C=1.301 Y1=0.101
+
+{Exponential, two points}
+~ y = A e^(kx) decay growth discharge ln constant relationship
+x1 : point 1, number:, ± ; x at 1st point, often time
+y1 : point 1, number: ; y at the first point
+x2 : point 2, number:, ± ; x at the second point
+y2 : point 2, number: ; y at the second point
+Δx : x change, number:, ± ; x2 - x1
+Y : ratio of y, number: ; y2 ÷ y1
+k : constant, number:, ± ; negative for decay
+A : start value, number: ; y where x = 0
+= y2 = A*exp(k*x2)
+= Δx = x2 - x1
+= Y = y2/y1
+= k = ln(Y)/Δx
+= y1 = A*exp(k*x1)
+> x1=10 y1=50 x2=25 y2=20 => k=-0.06109 A=92.10
+> x1=0 y1=12 x2=30 y2=4 => k=-0.03662 A=12
+> x1=0 y1=12 A=12 x2=30 y2=4 => k=-0.03662
+> A=100 k=-0.2 y1=25 => x1=6.931
+
+{Power law from two points}
+~ y = k x^n log log find power constant relationship data
+x1 : point 1, number: ; x at the first point
+y1 : point 1, number: ; y at the first point
+x2 : point 2, number: ; x at the second point
+y2 : point 2, number: ; y at the second point
+X : ratio of x, number: ; x2 ÷ x1
+Y : ratio of y, number: ; y2 ÷ y1
+n : power, number:, ± ; gradient of a log-log graph
+k : constant, number: ; y = k × x to the power n
+= y1 = k*x1^n
+= y2 = k*x2^n
+= X = x2/x1
+= Y = y2/y1
+= n = ln(Y)/ln(X)
+> x1=2 y1=12 x2=6 y2=108 => n=2 k=3 X=3 Y=9
+> x1=0.5 y1=80 x2=2 y2=5 => n=-2 k=20
+> n=1.5 k=4 x1=9 y2=500 => y1=108 x2=25
+
+{Testing a relationship}
+~ proportional inverse square law constant y = k x^n data support check
+n : power, number:, ±, 1 ; 1: tests y/x, -1: tests yx
+x1 : 1st x, number:
+y1 : 1st y, number:
+x2 : 2nd x, number:
+y2 : 2nd y, number:
+x3 : 3rd x, number: ; may be left out
+y3 : 3rd y, number: ; may be left out
+k1 : 1st const., number: ; y ÷ x to the power n
+k2 : 2nd const., number:
+k3 : 3rd const., number:, ?
+d : spread, % ; half range of k ÷ its mean
+= k1 = y1/x1^n
+= k2 = y2/x2^n
+= k3 = y3/x3^n
+= d = halfrange(k1, k2, k3)/mean(k1, k2, k3)
+> n=-2 x1=0.1 y1=400 x2=0.2 y2=102 x3=0.3 y3=44 => k1=4 k2=4.08 k3=3.96 d=1.495
+> x1=2 y1=5 x2=4 y2=11 => k1=2.5 k2=2.75 d=4.762
+> n=2 k1=3 x1=4 => y1=48
+
 {Area under a graph}
 ~ counting squares work impulse displacement charge
 N : squares, number: ; counted under the line
@@ -578,6 +545,20 @@ A : area, number: ; total under the graph
 = S = a*b
 > N=34 a=0.5 b=2 => S=1 A=34
 > A=0.85 a=0.01 b=5 => S=0.05 N=17
+
+{Percentage change}
+~ increase decrease ratio fraction
+a : before, number:
+b : after, number:
+D : change, number:, ±
+p : % change, %, ± ; negative for a decrease
+r : ratio, number: ; after ÷ before
+= p = D/a
+= D = b - a
+= r = b/a
+= p = r - 1
+> a=40 b=46 => D=6 p=15 r=1.15
+> b=75 p=-25 => a=100 r=0.75 D=-25
 
 {Energy units}
 ~ convert joules electronvolt eV MeV kWh conversion

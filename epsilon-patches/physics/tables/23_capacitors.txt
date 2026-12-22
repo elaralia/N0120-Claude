@@ -1,0 +1,566 @@
+# Capacitors: charge, energy, combinations, plates, charging and discharging.
+unit gradient of ln: /s=1, /ms=1e3, /min=1.6666666666666666e-2
+unit charge per area: C/m²=1, μC/m²=1e-6
+unit small energy: μJ=1e-6, mJ=1e-3, J=1, nJ=1e-9
+unit slope of V-t: V/s=1, mV/s=1e-3
+
+[Capacitors]
+
+{Capacitor: charge & energy}
+~ C=Q/V stored energy half QV half CV² Q²/2C farad charge on plates
+C : capacitance, μF
+V : p.d., V ; between the plates
+Q : charge, μC ; +Q on one plate, -Q on other
+E : energy, J ; energy stored
+N : electrons, number: ; moved from plate to plate
+= C = Q/V
+= E = Q*V/2
+= E = C*V^2/2
+= E = Q^2/(2*C)
+= Q = N*e
+> C=470 V=12 => Q=5640 E=0.03384 N=3.525e16
+> E=0.9 V=50 => C=720 Q=36000
+> Q=30mC E=0.45 => V=30 C=1000
+
+{Discharging through R}
+~ exponential decay V=V0e^(-t/RC) time constant charge current left percentage
+C : capacitance, μF
+R : resistance, kΩ
+τ : time const., s ; RC
+t : time, s ; since it began to discharge
+V0 : starting V, V ; p.d. at t = 0
+V : p.d. at t, V ; p.d. after time t
+Q0 : starting Q, mC ; charge at t = 0
+Q : charge at t, mC ; charge after time t
+I0 : starting I, mA ; current at t = 0, V0/R
+I : I at t, mA ; current after time t
+f : left, % ; percentage still there
+T : half-life, s ; time to halve, 0.69RC
+! It must fall: V below V0
+= V = V0*exp(-t/τ)
+= τ = R*C
+= f = exp(-t/τ)
+= V = f*V0
+= Q = f*Q0
+= I = f*I0
+= Q0 = C*V0
+= Q = C*V
+= I0 = V0/R
+= I = V/R
+= T = ln(2)*τ
+= Q0 = I0*τ
+= Q = I*τ
+> C=470 R=100 V0=12 t=30 => τ=47 V=6.3383 Q0=5.64 I0=0.12 I=0.063383 f=52.819 T=32.578
+> V0=9 V=3 t=20 R=10 => τ=18.205 C=1820.5
+> I0=60μA I=15μA t=50 V0=6 => T=25 R=100 C=360.67
+> Q0=2 Q=0.5 τ=10 => t=13.863 f=25
+> V0=5 V=6 R=10 C=10 => none
+
+{Charging through R}
+~ exponential growth V=V0(1-e^(-t/RC)) charging up time constant battery supply
+Vs : supply, V ; the p.d. it charges to
+C : capacitance, μF
+R : resistance, kΩ
+τ : time const., s ; RC
+t : time, s ; since it began to charge
+V : p.d. at t, V ; p.d. across the capacitor
+Q : charge at t, mC
+Q0 : final Q, mC ; charge when fully charged
+VR : p.d. of R, V ; across the resistor at t
+I0 : starting I, mA ; current at t = 0
+I : I at t, mA ; current after time t
+f : charged, % ; percentage of full charge
+! p.d. must be below supply
+= V = Vs*(1 - exp(-t/τ))
+= τ = R*C
+= f = 1 - exp(-t/τ)
+= V = f*Vs
+= Q = f*Q0
+= VR = Vs - V
+= VR = Vs*exp(-t/τ)
+= I = I0*exp(-t/τ)
+= I0 = Vs/R
+= VR = I*R
+= Q0 = C*Vs
+= Q = C*V
+> Vs=9 C=220 R=47 t=5 => τ=10.34 V=3.4507 I=0.11807 Q0=1.98 VR=5.5493
+> Vs=12 V=8 t=3 C=100 => τ=2.7307 R=27.307
+> Vs=6 I=20μA R=100 => I0=0.06 VR=2 V=4
+> Vs=5 V=6 t=1 => none
+
+{Time constant}
+~ RC half-life time to halve number of time constants 37% fully discharged five
+R : resistance, kΩ
+C : capacitance, μF
+τ : time const., s ; RC; falls to 37%
+T : half-life, s ; time to halve, 0.69RC
+t : time, s
+n : t/τ, number: ; number of time constants
+H : halvings, number: ; number of half-lives in t
+f : left, % ; of the starting value
+g : lost, % ; or how full, if charging
+= τ = R*C
+= T = ln(2)*τ
+= n = t/τ
+= H = t/T
+= f = exp(-n)
+= g = 1 - f
+= f = 0.5^H
+> R=220 C=50 t=33 => τ=11 T=7.6246 n=3 f=4.9787 g=95.021
+> C=1000 T=6.93 => τ=9.9979 R=9.9979
+> f=1 τ=2 => t=9.2103 n=4.6052
+
+{Graph of ln V against t}
+~ required practical gradient -1/RC straight line log intercept ln Q ln I
+m : gradient, gradient of ln:/s, ± ; negative: -1/RC
+c : y-intercept, number:, ± ; ln V0 with V in volts
+τ : time const., s
+V0 : starting V, V
+R : resistance, kΩ
+C : capacitance, μF
+t : time, s ; any point on the line
+V : p.d. at t, V
+y : ln V at t, number:, ±
+! Gradient must be negative
+= τ = -1/m
+= τ = R*C
+= c = ln(V0)
+= y = m*t + c
+= y = ln(V)
+= V = V0*exp(-t/τ)
+> m=-0.0213 c=2.20 R=100 t=40 => τ=46.948 C=469.48 V0=9.025 V=3.8497 y=1.348
+> V0=6 R=47 C=1000 => m=-0.021277 c=1.7918
+
+{R or C from two readings}
+~ time constant from two points on a discharge curve p.d. charge or current
+x1 : reading 1, number: ; V, Q or I: any unit
+t1 : at time, s ; time of reading 1
+x2 : reading 2, number: ; in the same unit
+t2 : at time, s ; time of reading 2
+Δt : between, s ; time between the readings
+τ : time const., s
+R : resistance, kΩ
+C : capacitance, μF
+x0 : at t = 0, number: ; the starting value
+T : half-life, s ; time to halve
+! The reading must fall
+= x2 = x1*exp(-Δt/τ)
+= Δt = t2 - t1
+= τ = R*C
+= T = ln(2)*τ
+= x1 = x0*exp(-t1/τ)
+> x1=8 t1=10 x2=2 t2=40 R=50 => Δt=30 τ=21.64 C=432.81 x0=12.699 T=15
+> x1=6.0 x2=1.5 Δt=20 C=100 => τ=14.427 R=144.27
+> x0=12 τ=20 t1=5 t2=25 => x1=9.3456 x2=3.4381
+
+{Capacitors in series}
+~ total combined capacitance 1/C=1/C1+1/C2
+C1 : cap. 1, μF, ?
+C2 : cap. 2, μF, ?
+C3 : cap. 3, μF, ?
+C4 : cap. 4, μF, ?
+C : total, μF
+! Total must be the smallest
+= C = par(C1, C2, C3, C4)
+> C1=3 C2=6 => C=2
+> C1=100 C=60 => C2=150
+> C1=10 C2=20 C3=30 C4=60 => C=5
+
+{Capacitors in parallel}
+~ total combined capacitance add C=C1+C2+C3
+C1 : cap. 1, μF, ?
+C2 : cap. 2, μF, ?
+C3 : cap. 3, μF, ?
+C4 : cap. 4, μF, ?
+C : total, μF
+! Total must be the biggest
+= C = sum(C1, C2, C3, C4)
+> C1=10 C2=22 C3=47 => C=79
+> C1=100 C=330 => C2=230
+
+{Series: charges & p.d.s}
+~ capacitors in series same charge p.d. shared energy each
+V : supply, V ; p.d. across them all
+C1 : cap. 1, μF
+C2 : cap. 2, μF
+C3 : cap. 3, μF, ? ; blank if there are only two
+C : total, μF
+Q : charge, μC ; the same on each one
+V1 : p.d. of C1, V
+V2 : p.d. of C2, V
+V3 : p.d. of C3, V, ?
+E1 : energy C1, small energy:μJ
+E2 : energy C2, small energy:μJ
+E : total E, small energy:μJ
+= Q = C*V
+= Q = C1*V1
+= Q = C2*V2
+= Q = C3*V3
+= E = Q*V/2
+= E1 = Q*V1/2
+= E2 = Q*V2/2
+= C = par(C1, C2, C3)
+= V = sum(V1, V2, V3)
+> V=12 C1=3 C2=6 => C=2 Q=24 V1=8 V2=4 E=144 E1=96 E2=48
+> V=9 V1=6 C1=10 => Q=60 V2=3 C2=20
+> V=11 C1=10 C2=20 C3=30 => Q=60 V1=6 V2=3 V3=2
+
+{Parallel: charges}
+~ capacitors in parallel same p.d. total charge energy
+V : p.d., V ; the same across each
+C1 : cap. 1, μF
+C2 : cap. 2, μF
+C3 : cap. 3, μF, ? ; blank if there are only two
+C : total, μF
+Q1 : charge C1, μC
+Q2 : charge C2, μC
+Q3 : charge C3, μC, ?
+Q : total Q, μC
+E : total E, small energy:μJ ; energy stored in all
+= Q = C*V
+= Q1 = C1*V
+= Q2 = C2*V
+= Q3 = C3*V
+= E = C*V^2/2
+= E = Q*V/2
+= C = sum(C1, C2, C3)
+= Q = sum(Q1, Q2, Q3)
+> V=6 C1=10 C2=20 C3=50 => C=80 Q1=60 Q2=120 Q3=300 Q=480 E=1440
+> Q1=30 C1=5 Q=72 => V=6 Q2=42 C2=7
+
+{One + two capacitors}
+~ series and parallel combination C1 in series with C2 and C3 in parallel network
+V : supply, V
+C1 : in series, μF ; on its own
+C2 : parallel, μF ; C2 and C3 side by side
+C3 : parallel, μF ; C2 and C3 side by side
+Cp : C2 and C3, μF ; C2 and C3 combined
+C : total, μF
+V1 : p.d. of C1, V
+V2 : pair p.d., V ; across C2 and across C3
+Q1 : charge C1, μC ; also the total charge
+Q2 : charge C2, μC
+Q3 : charge C3, μC
+E : total E, small energy:μJ
+= C = par(C1, C2 + C3)
+= Cp = C2 + C3
+= C = par(C1, Cp)
+= Q1 = C*V
+= Q1 = C1*V1
+= Q1 = Cp*V2
+= V = V1 + V2
+= Q2 = C2*V2
+= Q3 = C3*V2
+= Q1 = Q2 + Q3
+= E = C*V^2/2
+= E = Q1*V/2
+> V=12 C1=6 C2=1 C3=2 => Cp=3 C=2 Q1=24 V1=4 V2=8 Q2=8 Q3=16 E=144
+> V=10 V1=4 C1=30 C2=5 => Q1=120 V2=6 Q2=30 Q3=90 C3=15
+
+{Series pair beside one}
+~ combination C1 and C2 in series both in parallel with C3 capacitor network
+V : supply, V
+C1 : in pair, μF ; C1 and C2 are in series
+C2 : in pair, μF ; C1 and C2 are in series
+C3 : beside it, μF ; in parallel with the pair
+Cs : C1 and C2, μF ; C1 and C2 combined
+C : total, μF
+Q1 : pair's Q, μC ; charge on C1 and on C2
+Q3 : charge C3, μC
+Q : total Q, μC
+V1 : p.d. of C1, V
+V2 : p.d. of C2, V
+E : total E, small energy:μJ
+= C = par(C1, C2) + C3
+= Cs = par(C1, C2)
+= C = Cs + C3
+= Q = C*V
+= Q1 = Cs*V
+= Q3 = C3*V
+= Q = Q1 + Q3
+= Q1 = C1*V1
+= Q1 = C2*V2
+= V = V1 + V2
+= E = C*V^2/2
+> V=9 C1=3 C2=6 C3=4 => Cs=2 C=6 Q1=18 Q3=36 Q=54 V1=6 V2=3 E=243
+> C=50 C1=60 C3=30 => Cs=20 C2=30
+
+{Charge shared by two}
+~ charged capacitor connected across another uncharged energy lost common p.d. disconnected from supply
+C1 : cap. 1, μF, *
+V1 : its p.d., V, * ; before they are joined
+C2 : cap. 2, μF, *
+V2 : its p.d., V, 0, ±, * ; before; negative if reversed
+Q : total Q, μC, ±, * ; does not change
+V : shared p.d., V, ± ; after they are joined
+Q1 : Q1 after, μC, ± ; charge left on capacitor 1
+Q2 : Q2 after, μC, ± ; charge now on capacitor 2
+Ea : E before, small energy:μJ, * ; total energy before
+Eb : E after, small energy:μJ ; total energy after
+EL : E lost, small energy:μJ, * ; heat in the wires
+= Q = (C1 + C2)*V
+= Q = C1*V1 + C2*V2
+= Q1 = C1*V
+= Q2 = C2*V
+= Q = Q1 + Q2
+= Ea = C1*V1^2/2 + C2*V2^2/2
+= Eb = (C1 + C2)*V^2/2
+= EL = Ea - Eb
+> C1=100 V1=12 C2=50 => Q=1200 V=8 Q1=800 Q2=400 Ea=7200 Eb=4800 EL=2400
+> C1=20 V1=9 V=6 => C2=10 Q=180
+> C1=10 V1=6 C2=20 V2=-6 => Q=-60 V=-2 Eb=60 EL=480
+
+{Parallel plates}
+~ C=Aε0εr/d dielectric relative permittivity separation area electric field thundercloud
+εr : rel. perm., number:, 1 ; 1 for air or a vacuum
+A : overlap, cm² ; area where plates overlap
+d : gap, mm ; distance between the plates
+C : capacitance, pF
+V : p.d., V
+Q : charge, nC
+F : field, V/m ; electric field strength V/d
+E : energy, small energy:μJ ; energy stored
+s : Q per m², charge per area:C/m² ; charge density on a plate
+= C = εr*ε0*A/d
+= Q = C*V
+= F = V/d
+= E = C*V^2/2
+= E = Q*V/2
+= s = Q/A
+= s = εr*ε0*F
+> A=200 d=2 V=500 => C=88.5 Q=44.25 F=2.5e5 E=11.063 s=2.2125e-6
+> C=100nF d=0.05 A=1200 => εr=4.7081
+> C=1.0μF εr=3 d=0.1 => A=37665
+
+{Round plates; rolled foil}
+~ circular plates diameter radius foil sheets rolled up length width dielectric capacitance
+D : diameter, cm ; for round plates
+L : foil length, m ; for foil or rectangles
+w : foil width, cm
+A : area, cm² ; area of overlap
+n : layers, number:, 1 ; 2 if both sides are used
+εr : rel. perm., number:, 1 ; 1 for air or a vacuum
+d : gap, mm ; thickness of the dielectric
+C : capacitance, nF
+= C = n*εr*ε0*A/d
+= A = π*D^2/4
+= A = L*w
+> L=2.5 w=4 εr=2.3 d=0.02 => A=1000 C=101.77
+> D=20 d=1.5 => A=314.16 C=0.18535
+> C=470 w=3 εr=3 d=0.015 n=2 => A=1327.7 L=4.4256
+
+{Dielectric breakdown}
+~ maximum p.d. before breakdown field strength insulator spark greatest charge energy
+Fm : max. field, MV/m ; breakdown field strength
+d : thickness, mm ; of the dielectric
+Vm : max. p.d., V ; just before breakdown
+εr : rel. perm., number:, 1 ; 1 for air or a vacuum
+A : area, cm² ; of each plate
+C : capacitance, nF
+Qm : max. Q, μC
+Em : max. E, J ; most energy it can store
+u : energy/m³, energy per volume:J/m³ ; most energy per volume
+= Fm = Vm/d
+= C = εr*ε0*A/d
+= Qm = C*Vm
+= Em = C*Vm^2/2
+= Qm = εr*ε0*A*Fm
+= u = Em/(A*d)
+= u = εr*ε0*Fm^2/2
+> Fm=3 d=0.5 A=100 => Vm=1500 C=0.177 Qm=0.2655 Em=0.00019913 u=39.825
+> Vm=400 Fm=20 C=100 εr=2.5 => d=0.02 A=903.95
+
+{Plates changed: isolated}
+~ disconnected from supply charge constant separation increased dielectric removed work done
+ε1 : εr before, number:, 1 ; relative permittivity before
+d1 : gap before, mm
+ε2 : εr after, number:, 1 ; relative permittivity after
+d2 : gap after, mm
+Q : charge, nC ; does not change
+C1 : C before, pF
+C2 : C after, pF
+V1 : V before, V
+V2 : V after, V
+E1 : E before, small energy:μJ
+E2 : E after, small energy:μJ
+W : work done, small energy:μJ, ± ; energy gained by the plates
+= C2/C1 = (ε2/ε1)*(d1/d2)
+= Q = C1*V1
+= Q = C2*V2
+= V2/V1 = C1/C2
+= E1 = Q*V1/2
+= E2 = Q*V2/2
+= W = E2 - E1
+= E2/E1 = V2/V1
+> d1=1 d2=3 C1=200 V1=100 => C2=66.667 Q=20 V2=300 E1=1 E2=3 W=2
+> V1=60 V2=240 d1=1 d2=1 ε2=1 C2=50 => ε1=4 C1=200 Q=12 W=1.08
+
+{Plates changed: connected}
+~ still connected to battery constant p.d. separation touch screen key microphone sensor charge flows
+V : p.d., V ; does not change
+ε1 : εr before, number:, 1 ; relative permittivity before
+d1 : gap before, mm
+ε2 : εr after, number:, 1 ; relative permittivity after
+d2 : gap after, mm
+C1 : C before, pF
+C2 : C after, pF
+Q1 : Q before, pC
+Q2 : Q after, pC
+ΔQ : Q flowing, pC, ± ; negative: back to battery
+t : time taken, ms
+I : mean I, nA, ± ; average current
+ΔE : E change, small energy:nJ, ± ; change in the stored energy
+= C2/C1 = (ε2/ε1)*(d1/d2)
+= Q1 = C1*V
+= Q2 = C2*V
+= Q2/Q1 = C2/C1
+= ΔQ = Q2 - Q1
+= I = ΔQ/t
+= ΔE = (C2 - C1)*V^2/2
+= ΔE = ΔQ*V/2
+> V=5 d1=0.6 d2=0.2 C1=10 t=20 => C2=30 Q1=50 Q2=150 ΔQ=100 I=5 ΔE=0.25
+> V=12 C1=100 C2=40 d1=2 => ΔQ=-720 d2=5 ΔE=-4.32
+
+{Energy while discharging}
+~ defibrillator energy delivered in a time energy left halves exponential 2t/RC mean power
+C : capacitance, μF
+R : resistance, Ω
+τ : time const., ms ; RC
+V0 : starting V, V
+t : time, ms
+V : p.d. at t, V
+E0 : starting E, J ; energy stored at t = 0
+E : energy left, J ; energy stored at time t
+ED : delivered, J ; given to R by then
+f : E left, % ; percentage of the energy
+P : mean power, W ; ED ÷ t
+P0 : first P, W ; power at t = 0
+= E = E0*exp(-2*t/τ)
+= τ = R*C
+= V = V0*exp(-t/τ)
+= f = exp(-2*t/τ)
+= E = f*E0
+= E0 = C*V0^2/2
+= E = C*V^2/2
+= ED = E0 - E
+= P = ED/t
+= P0 = V0^2/R
+= f = (V/V0)^2
+> C=120 R=50 V0=2500 t=4 => τ=6 V=1283.5 E0=375 E=98.849 ED=276.15 P=69038 P0=125000
+> f=50 R=1000 C=470 => t=162.89
+> E0=2 E=0.5 V0=20 => V=10 C=10000
+
+{Flash, motor or heater}
+~ camera flash lamp motor lifts mass capacitor energy delivered power efficiency partly discharged
+C : capacitance, mF
+V1 : V before, V
+V2 : V after, V, 0 ; 0 if it is fully discharged
+Q : charge, C ; that flows
+E : energy, J ; released by the capacitor
+t : time, ms
+P : mean power, W
+I : mean I, A ; average current
+η : efficiency, %
+U : useful E, J ; light, or work done
+m : mass, g ; lifted, if there is a motor
+h : height, m ; it is lifted
+! p.d. must fall
+= E = C*(V1^2 - V2^2)/2
+= Q = C*(V1 - V2)
+= P = E/t
+= I = Q/t
+= U = η*E
+= U = m*g*h
+> C=10 V1=12 V2=5 m=50 h=0.6 t=850 => P=0.7 I=0.082353 E=0.595 U=0.2943 η=49.462
+> C=0.2 V1=300 t=2 => E=9 P=4500 Q=0.06 I=30
+> C=22 V1=9 η=20 m=30 => E=0.891 h=0.6055
+
+{Constant current charging}
+~ steady current variable resistor V-t graph gradient charge rises uniformly
+I : current, μA ; kept constant
+t : time, s
+C : capacitance, μF
+V : p.d. at t, V
+Q : charge at t, μC
+E : energy at t, small energy:μJ
+k : V-t slope, slope of V-t:V/s ; gradient of the V-t graph
+= Q = I*t
+= Q = C*V
+= k = I/C
+= V = k*t
+= E = Q*V/2
+= E = C*V^2/2
+> I=50 t=60 C=470 => Q=3000 V=6.383 k=0.10638 E=9574.5
+> k=0.05 I=20 V=6 => C=400 t=120 Q=2400
+
+{Charging between two p.d.s}
+~ timing circuit alarm delay threshold time for p.d. to rise from one value to another
+Vs : supply, V
+R : resistance, kΩ
+C : capacitance, μF
+τ : time const., s ; RC
+V1 : first p.d., V, 0 ; 0 if it starts empty
+V2 : later p.d., V
+t : time taken, s ; to go from V1 to V2
+! p.d.s must be below supply
+= Vs - V2 = (Vs - V1)*exp(-t/τ)
+= τ = R*C
+> Vs=9 R=100 C=100 V1=3 V2=6 => τ=10 t=6.9315
+> Vs=5 V2=3 t=12 C=220 => τ=13.096 R=59.529
+> Vs=5 V2=6 R=10 C=10 => none
+
+{Switched f times a second}
+~ reed switch vibrating charged and discharged repeatedly average current I=fCV
+f : frequency, Hz ; discharges per second
+C : capacitance, μF
+V : p.d., V
+Q : each charge, μC ; charge moved each time
+I : mean I, mA ; average current
+P : mean power, mW ; energy per second
+= I = f*C*V
+= Q = C*V
+= I = f*Q
+= P = f*C*V^2/2
+> f=400 C=0.1 V=12 => Q=1.2 I=0.48 P=2.88
+> I=2.5 f=50 V=10 => C=5 Q=50
+
+{Smoothing a supply}
+~ rectifier ripple peak p.d. falls between peaks load diode a.c. full wave
+V0 : peak p.d., V
+f : peaks/s, Hz ; 100 for full-wave mains
+t : discharges, ms ; time between peaks
+R : load, Ω
+C : capacitance, μF
+τ : time const., ms ; RC
+V : lowest p.d., V ; just before the next peak
+ΔV : ripple, V ; peak - lowest
+x : ripple, % ; of the peak p.d.
+! Lowest must be below peak
+= V = V0*exp(-t/τ)
+= τ = R*C
+= t = 1/f
+= ΔV = V0 - V
+= x = ΔV/V0
+> V0=12 f=100 R=200 C=470 => t=10 τ=94 V=10.789 ΔV=1.211
+> V0=15 V=14 f=50 R=1kΩ => τ=289.89 C=289.89
+
+{Step by step model}
+~ iterative numerical spreadsheet ΔQ = -QΔt/RC OCR B modelling decay
+Q0 : charge now, μC
+R : resistance, kΩ
+C : capacitance, μF
+Δt : time step, s
+I : current, μA ; taken as steady for one step
+ΔQ : lost, μC ; charge lost in one step
+Q1 : next Q, μC ; charge after one step
+n : steps, number: ; number of steps
+Qn : after n, μC ; charge after n steps
+! Time step is too long
+= ΔQ = Q0*Δt/(R*C)
+= I = Q0/(R*C)
+= ΔQ = I*Δt
+= Q1 = Q0 - ΔQ
+= Qn = Q0*(1 - Δt/(R*C))^n
+= Qn = Q0*(Q1/Q0)^n
+> Q0=1000 R=100 C=100 Δt=1 n=5 => I=100 ΔQ=100 Q1=900 Qn=590.49
+> Q0=600 Q1=540 Δt=2 C=200 => ΔQ=60 I=30 R=100

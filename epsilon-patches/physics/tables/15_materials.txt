@@ -1,11 +1,11 @@
-unit gradient x–F: m/N=1, mm/N=1e-3
-unit gradient x–m: m/kg=1, mm/kg=1e-3, mm/g=1
+unit gradient x-F: m/N=1, mm/N=1e-3
+unit gradient x-m: m/kg=1, mm/kg=1e-3, mm/g=1
 
-[Materials]
+[Density and springs]
 
 {Hooke's law}
 ~ spring constant extension stiffness elastic energy F=kx natural length hanging mass
-F : force, N ; force = tension in the spring
+F : force, N ; tension in the spring
 m : hung mass, kg ; mass that hangs from it
 k : stiffness, N/m ; spring constant
 x : extension, cm
@@ -22,6 +22,262 @@ E : stored, J ; elastic energy
 > F=8 L0=12 L=16 => k=200 E=0.16
 > E=0.5 k=400 => x=5 F=20
 > L0=20 L=15 => none
+
+{Density}
+~ mass volume block rectangular cuboid sides weight
+m : mass, kg
+V : volume, m³
+ρ : density, kg/m³
+W : weight, N
+a : side 1, cm ; sides, if it is a block
+b : side 2, cm
+h : side 3, cm
+= ρ = m/V
+= W = m*g
+= V = a*b*h
+> ρ=2700 m=810g a=10 b=5 => V=3e-4 h=6 W=7.946
+> m=0.54 V=200cm³ => ρ=2700 W=5.297
+> ρ=8.96g/cm³ m=50g => V=5.580cm³
+
+{Density: wire, rod or disc}
+~ cylinder coin length thickness diameter mass
+d : diameter, mm
+A : area, mm² ; cross-section
+L : length, m ; length or thickness
+V : volume, cm³
+m : mass, g
+ρ : density, kg/m³
+= ρ = m/V
+= V = A*L
+= A = π*d^2/4
+> m=21.4 d=20 L=8mm => V=2.5133 ρ=8515
+> ρ=8960 d=0.5 m=8 => V=0.8929 L=4.547
+
+{Density: ball or shell}
+~ sphere radius hollow diameter
+d : diameter, cm
+di : hollow, cm, 0 ; inside diameter, 0 if solid
+V : volume, cm³ ; volume of the material
+m : mass, g
+ρ : density, kg/m³
+= ρ = m/V
+= V = π*(d^3-di^3)/6
+> d=2.5 m=64 => V=8.181 ρ=7823
+> d=10 di=8 ρ=2700 => V=255.5 m=689.9
+> ρ=7800 m=500 => d=4.965
+
+{Alloy or mixture}
+~ two metals density brass composite percentage volume mass fraction average density
+m1 : mass 1, kg
+V1 : volume 1, m³
+ρ1 : density 1, kg/m³
+m2 : mass 2, kg
+V2 : volume 2, m³
+ρ2 : density 2, kg/m³
+m : total mass, kg
+V : volume, m³ ; total volume
+ρ : density, kg/m³ ; density of the mixture
+f1 : 1 by vol., % ; share of volume that is 1
+f2 : 2 by vol., % ; share of volume that is 2
+w1 : 1 by mass, % ; share of the mass that is 1
+! Its density must be between
+= ρ1 = m1/V1
+= ρ2 = m2/V2
+= m = m1 + m2
+= V = V1 + V2
+= ρ = m/V
+= f1 = V1/V
+= f2 = V2/V
+= f1 + f2 = 1
+= w1 = m1/m
+= ρ = f1*ρ1 + (1-f1)*ρ2
+= ρ = (1-f2)*ρ1 + f2*ρ2
+= 1/ρ = w1/ρ1 + (1-w1)/ρ2
+= w1*ρ = f1*ρ1
+> ρ1=8900 V1=7e-5 ρ2=7100 V2=3e-5 => m1=0.623 m2=0.213 m=0.836 ρ=8360 f1=70 w1=74.52
+> ρ1=8900 ρ2=7100 ρ=8500 V=2e-4 => f1=77.78 V1=1.5556e-4 m=1.7
+> w1=60 ρ1=8960 ρ2=7140 => ρ=8135.9
+> ρ1=8000 ρ2=7000 ρ=9000 => none
+
+{Springs in parallel}
+~ side by side shared load stiffness spring constant combined
+k1 : spring 1, N/m ; its spring constant
+k2 : spring 2, N/m
+k3 : spring 3, N/m, ?
+k : combined, N/m
+F : force, N ; total force
+x : extension, cm ; the same for each
+F1 : on 1, N ; force on spring 1
+F2 : on 2, N ; force on spring 2
+E : stored, J ; total elastic energy
+= k = sum(k1, k2, k3)
+= F = k*x
+= F1 = k1*x
+= F2 = k2*x
+= E = F*x/2
+> k1=30 k2=50 F=4 => k=80 x=5 F1=1.5 F2=2.5 E=0.1
+> k1=20 k2=20 k=60 x=10 => k3=20 F=6
+
+{Springs in series}
+~ end to end one below the other stiffness spring constant combined
+k1 : spring 1, N/m ; its spring constant
+k2 : spring 2, N/m
+k3 : spring 3, N/m, ?
+k : combined, N/m
+F : force, N ; the same in each
+x : extension, cm ; total extension
+x1 : of 1, cm ; extension of spring 1
+x2 : of 2, cm ; extension of spring 2
+E : stored, J ; total elastic energy
+= k = par(k1, k2, k3)
+= F = k*x
+= F = k1*x1
+= F = k2*x2
+= E = F*x/2
+> k1=30 k2=60 F=6 => k=20 x=30 x1=20 x2=10 E=0.9
+> k1=40 k=24 => k2=60
+
+{Identical springs combined}
+~ series and parallel network several springs same stiffness mixed
+k0 : one spring, N/m ; spring constant of each
+np : abreast, number:, 1 ; how many side by side
+ns : in a line, number:, 1 ; how many, one after another
+k : combined, N/m
+F : force, N
+x : extension, cm ; total extension
+E : stored, J ; total elastic energy
+= k = k0*np/ns
+= F = k*x
+= E = F*x/2
+> k0=24 np=2 ns=3 F=8 => k=16 x=50 E=2
+> k=100 k0=25 ns=1 => np=4
+> k0=60 ns=2 F=3 => k=30 x=10
+
+{Stretching it further}
+~ extra work done between two extensions spring energy change increase
+k : stiffness, N/m ; spring constant
+x1 : ext. 1, cm ; first extension
+x2 : ext. 2, cm ; second extension
+F1 : force 1, N
+F2 : force 2, N
+W : work done, J, ± ; energy to go from 1 to 2
+= W = k*(x2^2-x1^2)/2
+= W = (F1+F2)*(x2-x1)/2
+= F1 = k*x1
+= F2 = k*x2
+> k=200 x1=5 x2=8 => F1=10 F2=16 W=0.39
+> F1=6 x1=3 W=0.91 => k=200 x2=10 F2=20
+
+{Launched by a spring}
+~ elastic energy catapult toy pinball height speed
+k : stiffness, N/m ; spring constant
+x : squashed by, cm ; compression or extension
+Fm : max. force, N
+E : stored, J ; elastic energy
+η : given over, %, 100 ; share that becomes Ek
+m : mass, kg
+v : speed, m/s ; speed as it leaves
+h : height, m ; height reached above there
+= E = k*x^2/2
+= Fm = k*x
+= η*E = m*v^2/2
+= v = sqrt(2*g*h)
+> k=400 x=5 m=0.02 => E=0.5 Fm=20 v=7.071 h=2.548
+> m=0.03 h=3 η=80 k=600 => E=1.1036 x=6.065 v=7.672
+
+{Stopped by springs}
+~ buffers train trolley compress elastic energy barrier
+m : mass, kg
+v : speed, m/s
+n : springs, number:, 1 ; number side by side
+k : stiffness, N/m ; spring constant of each
+x : squashed by, m ; most they are squashed
+E : energy, J ; Ek = elastic energy stored
+F : max. force, N ; most force from them all
+a : max. decel., m/s² ; largest deceleration
+= E = m*v^2/2
+= E = n*k*x^2/2
+= F = n*k*x
+= F = m*a
+= E = F*x/2
+> m=20000 v=1.5 n=2 k=2e5 => E=22500 x=0.3354 F=1.3416e5 a=6.708
+> m=0.8 v=2 x=0.1 => k=320 F=32
+
+{Dropped onto a spring}
+~ falls compression trampoline mgh elastic lowest point
+m : mass, kg
+h : drop, m ; from above the spring's top
+v : hits at, m/s ; speed as it meets the spring
+k : stiffness, N/m ; spring constant
+x : squashed by, m ; most it is squashed
+E : stored, J ; most elastic energy
+F : max. force, N ; most force from the spring
+= m*g*(h+x) = k*x^2/2
+= v = sqrt(2*g*h)
+= E = k*x^2/2
+= F = k*x
+> m=2 h=0.5 k=800 => x=0.1830 v=3.132 E=13.40 F=146.4
+> m=60 h=1.5 x=0.5 => k=9417.6 E=1177.2
+
+{Bungee jump}
+~ elastic rope cord lowest point maximum extension fall energy greatest speed
+m : jumper, kg
+L0 : cord, m ; cord's length with no load
+k : stiffness, N/m ; spring constant of the cord
+x : max. ext., m ; at the lowest point
+h : total fall, m
+Ep : Ep lost, J ; = most elastic energy stored
+F : max. force, N ; most tension in the cord
+a : max. acc., m/s² ; upwards, at the lowest point
+xe : ext. at vm, m ; extension at top speed
+vm : max. speed, m/s
+= m*g*(L0+x) = k*x^2/2
+= h = L0 + x
+= Ep = m*g*h
+= Ep = k*x^2/2
+= F = k*x
+= F = m*(g+a)
+= m*g = k*xe
+= m*vm^2/2 = m*g*(L0+xe) - k*xe^2/2
+> m=70 L0=25 k=120 => x=23.58 h=48.58 Ep=33362 F=2829.7 a=30.61 xe=5.7225 vm=23.38
+> m=60 L0=20 h=50 => x=30 k=65.4 F=1962
+
+{Past the limit: unloading}
+~ plastic permanent extension proportional elastic limit loading unloading work done energy lost parallel
+F1 : at limit, N ; force at the elastic limit
+x1 : ext. there, mm ; extension at that point
+k : gradient, N/m ; of the straight part
+F2 : max. force, N
+x2 : max. ext., mm ; most extension
+xp : permanent, mm ; extension left when unloaded
+W : work done, J ; done stretching it
+Eb : got back, J ; energy given back unloading
+Q : energy lost, J ; heats and deforms it
+= k = F1/x1
+= F2 = k*(x2-xp)
+= W = F1*x1/2 + (F1+F2)*(x2-x1)/2
+= Eb = F2*(x2-xp)/2
+= Q = W - Eb
+> F1=40 x1=2 F2=50 x2=8 => k=20000 xp=5.5 W=0.31 Eb=0.0625 Q=0.2475
+> k=25000 F2=60 xp=3 => x2=5.4 Eb=0.072
+
+{Energy: count the squares}
+~ rubber band hysteresis loop area under force extension graph loading unloading polymer heating
+N1 : loading, number: ; squares under loading line
+N2 : unloading, number:, 0 ; squares under unloading line
+Fq : one square, N ; force for one square
+xq : one square, mm ; extension for one square
+E1 : work done, J ; energy put in, loading
+E2 : got back, J ; energy given back unloading
+Q : lost, J ; heat: area of the loop
+= E1 = N1*Fq*xq
+= E2 = N2*Fq*xq
+= Q = E1 - E2
+= Q = (N1-N2)*Fq*xq
+> N1=52 N2=38 Fq=2 xq=10 => E1=1.04 E2=0.76 Q=0.28
+> E1=0.9 Fq=5 xq=5 => N1=36
+
+[Materials: Young modulus]
 
 {Young modulus}
 ~ stress strain wire diameter area tensile extension
@@ -136,9 +392,9 @@ E : Young mod., GPa
 
 {Young modulus from a graph}
 ~ gradient force extension mass load required practical stiffness best fit line
-G : F–x grad., N/m ; force up, extension along
-S : x–F grad., gradient x–F:mm/N ; extension up, force along
-Sm : x–m grad., gradient x–m:mm/kg ; extension up, mass along
+G : F-x grad., N/m ; force up, extension along
+S : x-F grad., gradient x-F:mm/N ; extension up, force along
+Sm : x-m grad., gradient x-m:mm/kg ; extension up, mass along
 L : length, m ; original length
 d : diameter, mm
 A : area, mm² ; cross-section
@@ -157,7 +413,7 @@ uF : ± force, N, 0 ; absolute uncertainty in F
 L : length, m
 uL : ± length, mm ; absolute uncertainty in L
 x : extension, mm
-ux : ± extension, mm ; uncertainty in the extension
+ux : ± ext., mm ; uncertainty in the extension
 d : diameter, mm
 ud : ± diameter, mm ; uncertainty in the diameter
 E : Young mod., GPa
@@ -168,179 +424,6 @@ uE : ± E, GPa ; absolute uncertainty in E
 = uE = p*E
 > F=50 uF=0.5 L=2 uL=2 x=2.5 ux=0.1 d=0.5 ud=0.01 => E=203.7 p=9.1 uE=18.54
 > F=60 L=1.5 uL=3 x=4 ux=0.1 d=0.4 p=9.7 => ud=0.014 E=179.0
-
-{Density}
-~ mass volume block cylinder sphere rectangular
-m : mass, kg
-V : volume, m³
-ρ : density, kg/m³
-W : weight, N
-= ρ = m/V
-= W = m*g
-> m=0.54 V=200cm³ => ρ=2700 W=5.297
-> ρ=8.96g/cm³ m=50g => V=5.580cm³
-
-{Density: wire, rod or disc}
-~ cylinder coin length thickness diameter mass
-d : diameter, mm
-A : area, mm² ; cross-section
-L : length, m ; length or thickness
-V : volume, cm³
-m : mass, g
-ρ : density, kg/m³
-= ρ = m/V
-= V = A*L
-= A = π*d^2/4
-> m=21.4 d=20 L=8mm => V=2.5133 ρ=8515
-> ρ=8960 d=0.5 m=8 => V=0.8929 L=4.547
-
-{Density: ball or block}
-~ sphere radius cuboid sides hollow
-d : ball diam., cm ; diameter if it is a ball
-a : side 1, cm ; sides if it is a block
-b : side 2, cm
-h : side 3, cm
-V : volume, cm³
-m : mass, g
-ρ : density, kg/m³
-= ρ = m/V
-= V = π*d^3/6
-= V = a*b*h
-> d=2.5 m=64 => V=8.181 ρ=7823
-> ρ=2700 m=810 a=10 b=5 => V=300 h=6 d=8.306
-
-{Alloy or mixture}
-~ two metals density brass composite percentage volume mass fraction average density
-m1 : mass 1, kg
-V1 : volume 1, m³
-ρ1 : density 1, kg/m³
-m2 : mass 2, kg
-V2 : volume 2, m³
-ρ2 : density 2, kg/m³
-m : total mass, kg
-V : volume, m³ ; total volume
-ρ : density, kg/m³ ; density of the mixture
-f1 : 1 by vol., % ; share of the volume that is 1
-w1 : 1 by mass, % ; share of the mass that is 1
-! Its density must be between
-= ρ1 = m1/V1
-= ρ2 = m2/V2
-= m = m1 + m2
-= V = V1 + V2
-= ρ = m/V
-= f1 = V1/V
-= w1 = m1/m
-= ρ = f1*ρ1 + (1-f1)*ρ2
-= 1/ρ = w1/ρ1 + (1-w1)/ρ2
-= w1*ρ = f1*ρ1
-> ρ1=8900 V1=7e-5 ρ2=7100 V2=3e-5 => m1=0.623 m2=0.213 m=0.836 ρ=8360 f1=70 w1=74.52
-> ρ1=8900 ρ2=7100 ρ=8500 V=2e-4 => f1=77.78 V1=1.5556e-4 m=1.7
-> w1=60 ρ1=8960 ρ2=7140 => ρ=8135.9
-> ρ1=8000 ρ2=7000 ρ=9000 => none
-
-{Springs in parallel}
-~ side by side shared load stiffness spring constant combined
-k1 : spring 1, N/m ; its spring constant
-k2 : spring 2, N/m
-k3 : spring 3, N/m, ?
-k : combined, N/m
-F : force, N ; total force
-x : extension, cm ; the same for each
-F1 : on spring 1, N
-F2 : on spring 2, N
-E : stored, J ; total elastic energy
-= k = sum(k1, k2, k3)
-= F = k*x
-= F1 = k1*x
-= F2 = k2*x
-= E = F*x/2
-> k1=30 k2=50 F=4 => k=80 x=5 F1=1.5 F2=2.5 E=0.1
-> k1=20 k2=20 k=60 x=10 => k3=20 F=6
-
-{Springs in series}
-~ end to end one below the other stiffness spring constant combined
-k1 : spring 1, N/m ; its spring constant
-k2 : spring 2, N/m
-k3 : spring 3, N/m, ?
-k : combined, N/m
-F : force, N ; the same in each
-x : extension, cm ; total extension
-x1 : of spring 1, cm
-x2 : of spring 2, cm
-E : stored, J ; total elastic energy
-= k = par(k1, k2, k3)
-= F = k*x
-= F = k1*x1
-= F = k2*x2
-= E = F*x/2
-> k1=30 k2=60 F=6 => k=20 x=30 x1=20 x2=10 E=0.9
-> k1=40 k=24 => k2=60
-
-{Identical springs combined}
-~ series and parallel network several springs same stiffness mixed
-k0 : one spring, N/m ; spring constant of each
-np : side by side, number:, 1 ; how many side by side
-ns : in a line, number:, 1 ; how many, one after another
-k : combined, N/m
-F : force, N
-x : extension, cm ; total extension
-E : stored, J ; total elastic energy
-= k = k0*np/ns
-= F = k*x
-= E = F*x/2
-> k0=24 np=2 ns=3 F=8 => k=16 x=50 E=2
-> k=100 k0=25 => np=4
-> k0=60 ns=2 F=3 => k=30 x=10
-
-{Stretching it further}
-~ extra work done between two extensions spring energy change increase
-k : stiffness, N/m ; spring constant
-x1 : extension 1, cm
-x2 : extension 2, cm
-F1 : force 1, N
-F2 : force 2, N
-W : work done, J, ± ; energy to go from 1 to 2
-= W = k*(x2^2-x1^2)/2
-= W = (F1+F2)*(x2-x1)/2
-= F1 = k*x1
-= F2 = k*x2
-> k=200 x1=5 x2=8 => F1=10 F2=16 W=0.39
-> F1=6 x1=3 W=0.91 => k=200 x2=10 F2=20
-
-{Past the limit: unloading}
-~ plastic permanent extension proportional elastic limit loading unloading work done energy lost parallel
-F1 : at limit, N ; force at the elastic limit
-x1 : ext. there, mm ; extension at the elastic limit
-k : gradient, N/m ; of the straight part = stiffness
-F2 : max. force, N
-x2 : max. ext., mm ; most extension
-xp : permanent, mm ; extension left when unloaded
-W : work done, J ; stretching it (straight lines)
-Eb : got back, J ; energy given back unloading
-Q : energy lost, J ; heats and deforms it
-= k = F1/x1
-= F2 = k*(x2-xp)
-= W = F1*x1/2 + (F1+F2)*(x2-x1)/2
-= Eb = F2*(x2-xp)/2
-= Q = W - Eb
-> F1=40 x1=2 F2=50 x2=8 => k=20000 xp=5.5 W=0.31 Eb=0.0625 Q=0.2475
-> k=25000 F2=60 xp=3 => x2=5.4 Eb=0.072
-
-{Energy: count the squares}
-~ rubber band hysteresis loop area under force extension graph loading unloading polymer heating
-N1 : loading, number: ; squares under loading line
-N2 : unloading, number:, 0 ; squares under unloading line
-Fq : one square, N ; force for one square
-xq : one square, mm ; extension for one square
-E1 : work done, J ; energy put in, loading
-E2 : got back, J ; energy given back unloading
-Q : lost, J ; heat: area of the loop
-= E1 = N1*Fq*xq
-= E2 = N2*Fq*xq
-= Q = E1 - E2
-= Q = (N1-N2)*Fq*xq
-> N1=52 N2=38 Fq=2 xq=10 => E1=1.04 E2=0.76 Q=0.28
-> E1=0.9 Fq=5 xq=5 => N1=36
 
 {Wires compared (ratios)}
 ~ twice the length half diameter ratio multiple choice same material extension energy
@@ -409,7 +492,7 @@ x : extension, mm ; the same for both
 {Lift cable}
 ~ accelerating elevator crane strands stress extension upwards tension cables
 m : load, kg ; mass of the lift and people
-a : accel., m/s², 0, ± ; upwards; 0 if steady or still
+a : accel., m/s², 0, ± ; upwards; 0 if steady
 T : tension, N ; total tension
 N : cables, number:, 1 ; number of cables or strands
 d : diameter, mm ; of one cable
@@ -426,7 +509,7 @@ x : stretch, mm ; extension of the cable
 > σ=80 A=150 N=2 a=2 => T=24000 m=2032.2
 > m=500 T=6000 => a=2.19
 
-{Hanging under its own weight}
+{Hanging by its own weight}
 ~ cable longest length before it breaks rope weight density stress at the top ocean mine
 ρ : density, kg/m³
 L : length, m
@@ -445,32 +528,9 @@ Lb : longest, km ; own weight then gives this σ
 > ρ=7800 σ=400 => Lb=5.2276
 > ρ=1140 L=2000 A=100 σ=30 => m=77.81 T=3000
 
-{Bungee jump}
-~ elastic rope cord lowest point maximum extension fall energy greatest speed
-m : jumper, kg
-L0 : cord, m ; cord's length with no load
-k : stiffness, N/m ; spring constant of the cord
-x : max. ext., m ; extension at the lowest point
-h : total fall, m
-Ep : Ep lost, J ; = most elastic energy stored
-F : max. force, N ; most tension in the cord
-a : max. acc., m/s² ; upwards, at the lowest point
-xe : ext. at vm, m ; extension when the speed is most
-vm : max. speed, m/s
-= m*g*(L0+x) = k*x^2/2
-= h = L0 + x
-= Ep = m*g*h
-= Ep = k*x^2/2
-= F = k*x
-= F = m*(g+a)
-= m*g = k*xe
-= m*vm^2/2 = m*g*(L0+xe) - k*xe^2/2
-> m=70 L0=25 k=120 => x=23.58 h=48.58 Ep=33362 F=2829.7 a=30.61 xe=5.7225 vm=23.38
-> m=60 L0=20 h=50 => x=30 k=65.4 F=1962
-
-{Wire pulled down in the middle}
+{Wire sagging in the middle}
 ~ sag two halves stretched horizontal clamped strain tension weight hung centre
-L : length, m ; unstretched, between the ends
+L : length, m ; unstretched length
 y : sag, cm ; how far the middle drops
 m : hung mass, kg ; mass hung from the middle
 θ : angle, ° ; of each half, to horizontal
@@ -508,7 +568,7 @@ V : volume, cm³
 > L1=2 d1=1 L2=8 => d2=0.5 V=1.5708
 > V=0.5 d2=0.2 => L2=15.92
 
-{Stiffness of a wire or cord}
+{Stiffness of a wire}
 ~ spring constant k=EA/L young modulus
 E : Young mod., GPa
 d : diameter, mm

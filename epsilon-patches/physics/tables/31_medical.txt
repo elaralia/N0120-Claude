@@ -1,0 +1,564 @@
+# Medical physics (AQA option; OCR A medical imaging; Eduqas option).
+unit lens power: D=1
+unit time base: s/div=1, ms/div=1e-3, μs/div=1e-6, ns/div=1e-9
+unit sound level: dB=1
+unit acoustic impedance: kg/m²s=1
+unit mass attenuation: m²/kg=1, cm²/g=0.1
+unit absorbed dose: Gy=1, mGy=1e-3, μGy=1e-6
+unit dose equivalent: Sv=1, mSv=1e-3, μSv=1e-6
+unit dose rate: mGy/h=2.777777777777778e-7, μGy/h=2.777777777777778e-10, Gy/h=2.777777777777778e-4, Gy/s=1
+unit heart rate: bpm=1.6666666666666666e-2, Hz=1
+unit ECG paper: mm/s=1e-3
+unit ECG gain: mm/mV=1
+unit MRI constant: MHz/T=1e6
+unit MRI gradient: mT/m=1e-3, T/m=1
+unit short time: ps=1e-12, ns=1e-9, s=1
+unit temperature rise rate: K/s=1
+
+[Medical: eye, ear, sound]
+
+{Correcting short sight}
+~ myopia myopic far point diverging lens power dioptres spectacles contact lens near point
+F : far point, m ; farthest seen with no lens
+P : lens power, D, ±
+f : focal len., m, ±
+n : near point, cm ; with no lens
+N : with lens, cm ; near point wearing the lens
+= P = -1/F
+= f = 1/P
+= 1/N = P + 1/n
+> F=2.5 n=20 => P=-0.4 f=-2.5 N=21.74
+> P=-1.25 N=25 => F=0.8 f=-0.8 n=19.05
+
+{Correcting long sight}
+~ hypermetropia hypermetropic near point converging lens power dioptres spectacles old presbyopia
+n : near point, cm ; with no lens
+N : wanted, cm, 25 ; near point with the lens
+P : lens power, D
+f : focal len., cm
+! No converging lens needed
+= P = 1/N - 1/n
+= f = 1/P
+> n=80 => P=2.75 f=36.36
+> P=2.5 => n=66.67 f=40
+
+{Astigmatism}
+~ cylindrical lens axis two directions power vertical horizontal prescription
+F1 : far pt 1, m ; e.g. for vertical lines
+F2 : far pt 2, m ; e.g. for horizontal lines
+P1 : power 1, D, ± ; lens needed for the first
+P2 : power 2, D, ± ; lens needed for the second
+C : cylinder, D, ± ; extra power: P2 - P1
+= P1 = -1/F1
+= P2 = -1/F2
+= C = P2 - P1
+> F1=2 F2=0.8 => P1=-0.5 P2=-1.25 C=-0.75
+> P1=-1 C=-1 => P2=-2 F1=1 F2=0.5
+
+{Eye: power, accommodation}
+~ unaided eye power range near point far point relaxed lens retina distance
+v : lens-retina, cm ; from its lens to the retina
+n : near point, cm, 25
+F : far point, m, 1e6 ; normal eye: very far, 1e6 m
+Px : most pow., D ; looking at the near point
+Pn : least pow., D ; relaxed: at the far point
+A : change, D ; accommodation: Px - Pn
+= Px = 1/n + 1/v
+= Pn = 1/F + 1/v
+= A = Px - Pn
+= A = 1/n - 1/F
+> v=1.7 => Px=62.82 Pn=58.82 A=4
+> Px=54 Pn=50.5 v=2 => n=25 F=2
+
+{Eye: image on the retina}
+~ size of image retina cones rods resolution cells spacing detail eye test
+h : object, cm ; height of the object
+u : distance, m ; to the object
+v : lens-retina, cm ; about 1.7 to 2.5 cm
+x : image, mm ; height on the retina
+w : cell gap, μm ; between the retina's cells
+N : cells, number: ; across the image
+α : angle, ° ; subtended at the eye
+P : eye power, D ; to focus it on the retina
+= x/v = h/u
+= N = x/w
+= α = 2*atan(h/(2*u))
+= P = 1/u + 1/v
+> h=180 u=10 v=2 w=3 => x=3.6 N=1200 α=10.29 P=50.1
+> x=6e-3 w=3 v=1.7 u=6 => h=0.2118 N=2
+
+# --- Hearing ---
+
+{Sound level in decibels}
+~ intensity level threshold of hearing 1.0×10⁻¹² logarithmic scale ear drum energy power
+I : intensity, W/m²
+L : level, dB, ± ; intensity level
+A : ear drum, mm² ; area of the ear drum
+P : power, W ; arriving at the ear drum
+t : time, s
+E : energy, J ; arriving in that time
+= L = 10*log(I/I0)
+= P = I*A
+= E = P*t
+> I=3e-5 A=60 t=10 => L=74.77 P=1.8e-9 E=1.8e-8
+> L=85 => I=0.0003162
+
+{Change in sound level}
+~ decibels difference intensity ratio doubled ear defenders logarithm
+L1 : level 1, dB, ±
+L2 : level 2, dB, ±
+ΔL : change, dB, ± ; L2 - L1
+k : I2 ÷ I1, number: ; intensity ratio
+I1 : intens. 1, W/m²
+I2 : intens. 2, W/m²
+= ΔL = 10*log(k)
+= ΔL = L2 - L1
+= k = I2/I1
+= L1 = 10*log(I1/I0)
+= L2 = 10*log(I2/I0)
+> L1=60 k=2 => ΔL=3.0103 L2=63.01 I2=2e-6
+> I1=4e-4 ΔL=-25 => k=0.003162 I2=1.265e-6 L2=61.02
+
+{Adding sound levels}
+~ decibels two sources together total several different machines
+L1 : source 1, dB ; level of each source alone
+L2 : source 2, dB
+L3 : source 3, dB, ?
+L4 : source 4, dB, ?
+L : together, dB ; level of all of them
+= L = 10*log(sum(10^(L1/10), 10^(L2/10), 10^(L3/10), 10^(L4/10)))
+> L1=80 L2=75 => L=81.19
+> L1=70 L2=70 L3=73 => L=76.02
+> L=90 L1=87 => L2=86.98
+
+{Several identical sources}
+~ decibels number of machines people singers together total level
+L1 : one, dB ; level of one source alone
+N : how many, number:
+L : together, dB
+ΔL : increase, dB
+= L = L1 + 10*log(N)
+= ΔL = 10*log(N)
+= ΔL = L - L1
+> L1=65 N=20 => L=78.01 ΔL=13.01
+> L=100 L1=82 => N=63.1
+
+{Decibels and distance}
+~ loudspeaker point source inverse square level further away power
+P : source, W ; power of the sound source
+r1 : distance 1, m
+L1 : level 1, dB, ±
+r2 : distance 2, m
+L2 : level 2, dB, ±
+ΔL : drop, dB, ± ; L1 - L2
+= ΔL = 20*log(r2/r1)
+= ΔL = L1 - L2
+= L1 = 10*log(P/(4*π*r1^2*I0))
+= L2 = 10*log(P/(4*π*r2^2*I0))
+> P=0.5 r1=2 r2=20 => L1=99.98 L2=79.98 ΔL=20
+> L1=95 L2=80 r1=3 => r2=16.87 P=0.3576
+
+{Middle ear}
+~ ossicles hammer anvil stirrup lever pressure amplified ear drum oval window area ratio
+F1 : on drum, mN ; force on the ear drum
+k : lever, number:, 1.5 ; force multiplied by
+F2 : on window, mN ; force on the oval window
+A1 : drum, mm² ; area of the ear drum
+A2 : window, mm² ; area of the oval window
+p1 : at drum, Pa ; pressure at the ear drum
+p2 : at window, Pa ; pressure at the oval window
+kp : p2 ÷ p1, number: ; pressure multiplied by
+= F2 = k*F1
+= p1 = F1/A1
+= p2 = F2/A2
+= kp = p2/p1
+= kp = k*A1/A2
+> A1=60 A2=3 p1=0.02 => kp=30 p2=0.6 F1=1.2e-3 F2=1.8e-3
+> kp=25 k=1.4 A2=3.2 p2=5 => A1=57.14 p1=0.2
+
+# --- Ultrasound ---
+
+{Ultrasound: reflection}
+~ acoustic impedance intensity reflection coefficient boundary gel coupling transmitted fraction Z = ρc
+ρ1 : density 1, kg/m³
+c1 : speed 1, m/s ; of sound in material 1
+Z1 : impedance, kg/m²s ; ρc of material 1
+ρ2 : density 2, kg/m³
+c2 : speed 2, m/s ; of sound in material 2
+Z2 : impedance, kg/m²s ; ρc of material 2
+R : reflected, % ; of the intensity
+T : passes on, % ; transmitted
+I0 : arriving, W/m²
+I : comes back, W/m² ; reflected intensity
+= R = ((Z2 - Z1)/(Z2 + Z1))^2
+= Z1 = ρ1*c1
+= Z2 = ρ2*c2
+= T = 1 - R
+= R = I/I0
+> ρ1=1060 c1=1540 ρ2=1900 c2=4080 I0=50 => Z1=1.6324e6 Z2=7.752e6 R=42.52 T=57.48 I=21.26
+> Z1=430 Z2=1.63e6 => R=99.89
+> R=1 Z1=1.5e6 => Z2=1.833e6 T=99
+
+{Ultrasound: echo depth}
+~ a-scan b-scan time delay depth organ thickness foetus head two echoes
+c : speed, m/s, 1540 ; of ultrasound in the body
+t1 : 1st echo, μs ; time there and back
+d1 : 1st depth, mm
+t2 : 2nd echo, μs ; time there and back
+d2 : 2nd depth, mm
+Δt : gap, μs ; between the two echoes
+x : thickness, mm ; between the two surfaces
+= 2*d1 = c*t1
+= 2*d2 = c*t2
+= 2*x = c*Δt
+= Δt = t2 - t1
+= x = d2 - d1
+> t1=40 t2=130 => d1=30.8 d2=100.1 x=69.3 Δt=90
+> x=9.5 c=4080 d1=12 => Δt=4.657 t1=5.882
+
+{Ultrasound: A-scan trace}
+~ oscilloscope time base divisions between peaks thickness eye bone
+tb : time base, μs/div
+D : divisions, number: ; between the two peaks
+Δt : gap, μs ; between the two echoes
+c : speed, m/s, 1540 ; in what is between them
+x : thickness, mm ; between the two surfaces
+f : frequency, MHz
+λ : wavelength, mm ; about the smallest detail
+= Δt = D*tb
+= 2*x = c*Δt
+= c = f*λ
+> tb=10 D=3.2 f=5 => Δt=32 x=24.64 λ=0.308
+> x=24 D=6 tb=5 f=8 => c=1600 λ=0.2
+
+{Ultrasound: out of a layer}
+~ intensity returning organ two boundaries fraction transmitted reflected skin bone
+Z1 : 1st, kg/m²s, * ; impedance of first material
+Z2 : layer, kg/m²s, * ; impedance of the layer
+Z3 : beyond, kg/m²s, * ; impedance behind the layer
+R1 : reflect 1, % ; reflected at first boundary
+R2 : reflect 2, % ; reflected at second boundary
+T1 : passes 1, % ; through the first boundary
+p : comes back, % ; from 2nd, out through first
+= R1 = ((Z2 - Z1)/(Z2 + Z1))^2
+= R2 = ((Z3 - Z2)/(Z3 + Z2))^2
+= T1 = 1 - R1
+= p = T1^2*R2
+> Z1=1.35e6 Z2=1.7e6 Z3=7.8e6 => R1=1.317 R2=41.23 T1=98.68 p=40.15
+> R1=4 p=36.864 Z2=1.5e6 => T1=96 R2=40 Z1=1e6
+
+{Doppler: speed of blood}
+~ ultrasound flow frequency shift angle blood vessel artery flow rate Δf = 2fv cos θ / c
+f : frequency, MHz ; of the ultrasound sent
+Δf : shift, kHz ; change in frequency
+θ : angle, ° ; between the beam and flow
+c : sound speed, m/s, 1540 ; of ultrasound in blood
+v : blood speed, m/s
+d : diameter, mm ; inside the blood vessel
+Q : flow, cm³/s ; volume passing per second
+! Not possible: cos θ > 1
+= Δf = 2*f*v*cos(θ)/c
+= Q = v*π*d^2/4
+> f=5 Δf=1.4 θ=60 d=12 => v=0.4312 Q=48.77
+> v=0.3 f=8 Δf=2 => θ=50.08
+
+{Ultrasound crystal}
+~ transducer piezoelectric resonance thickness half wavelength pulse length
+f : frequency, MHz
+c : speed, m/s ; of sound in the crystal
+λ : wavelength, mm ; in the crystal
+t : thickness, mm ; of the crystal, λ/2
+= t = λ/2
+= c = f*λ
+> f=3 c=4000 => λ=1.333 t=0.6667
+> t=0.5 c=3800 => f=3.8
+
+[Medical: X-rays, nuclear]
+
+{X-ray tube: photons}
+~ maximum photon energy minimum shortest wavelength tube voltage continuous spectrum electron
+V : tube volts, kV
+E : max. photon, keV ; greatest photon energy
+f : max. freq., Hz ; greatest frequency
+λ : shortest λ, pm ; minimum wavelength
+= E = e*V
+= E = h*f
+= E = h*c/λ
+= c = f*λ
+> V=80 => E=80 f=1.931e19 λ=15.54
+> λ=25 => V=49.73
+
+{X-ray tube: power, heat}
+~ efficiency tube current anode target heating rate temperature rise electrons per second
+V : tube volts, kV
+I : current, mA
+P : power in, W
+η : efficiency, % ; X-ray power ÷ power in
+Px : X-rays, W ; power of the X-rays
+Ph : heat, W ; heat to the target each sec.
+n : electrons/s, number:
+m : target, kg ; mass of the target (anode)
+c : heat cap., J/kg K ; specific heat capacity
+H : heats up at, K/s ; if no heat escapes
+= P = V*I
+= Px = η*P
+= Ph = P - Px
+= n = I/e
+= Ph = m*c*H
+> V=90 I=50 η=0.8 m=0.6 c=140 => P=4500 Px=36 Ph=4464 n=3.125e17 H=53.14
+> P=6000 V=120 Px=60 => I=50 η=1 Ph=5940
+> H=20 m=1.2 c=135 η=1 V=80 => Ph=3240 P=3273 I=40.91
+
+{Attenuation and half-value}
+~ absorption coefficient exponential x-ray gamma ultrasound intensity half-value thickness linear I = I0 e^-μx
+I0 : arriving, W/m²
+I : comes out, W/m²
+p : fraction, % ; that gets through
+μ : coefficient, /cm ; linear absorption coeff.
+x : thickness, cm
+xh : half-value, cm ; half-value thickness: ln 2/μ
+n : halvings, number: ; number of half-values in x
+= I = I0*exp(-μ*x)
+= p = I/I0
+= p = exp(-μ*x)
+= xh = ln(2)/μ
+= p = 0.5^n
+= n = x/xh
+> I0=20 μ=0.25 x=4 => I=7.358 p=36.79 xh=2.773 n=1.443
+> xh=1.2 p=10 => x=3.986 μ=0.5776
+> I0=8 I=1 x=6 => n=3 xh=2
+
+{Mass attenuation coeff.}
+~ mass absorption coefficient density lead shielding thickness μm = μ/ρ x-ray
+μm : per mass, m²/kg ; mass attenuation coefficient
+ρ : density, kg/m³
+μ : linear, /m ; linear coefficient μ
+xh : half-value, mm ; half-value thickness: ln 2/μ
+x : thickness, mm
+p : fraction, % ; that gets through
+= μm = μ/ρ
+= xh = ln(2)/μ
+= p = exp(-μ*x)
+> μm=0.012 ρ=11300 x=5 => μ=135.6 xh=5.112 p=50.76
+> xh=3 ρ=2700 p=25 => μ=231 μm=0.08557 x=6
+
+{X-rays: several materials}
+~ attenuation two layers three bone muscle fat intensity through
+μ1 : 1st μ, /cm ; absorption coefficient
+x1 : thickness, cm ; of the 1st material
+μ2 : 2nd μ, /cm
+x2 : thickness, cm ; of the 2nd material
+μ3 : 3rd μ, /cm, ?
+x3 : thickness, cm, ? ; of the 3rd material
+I0 : arriving, W/m²
+I : comes out, W/m²
+p : fraction, % ; that gets through
+= p = exp(-sum(μ1*x1, μ2*x2, μ3*x3))
+= I = I0*p
+> μ1=0.2 x1=5 μ2=0.6 x2=1.5 I0=40 => p=14.96 I=5.983
+> μ1=0.2 x1=4 μ2=0.5 p=20 => x2=1.619
+> μ1=0.1 x1=2 μ2=0.5 x2=1 μ3=0.2 x3=3 I0=1 => I=0.2725
+
+{X-ray contrast}
+~ bone and soft tissue shadow ratio of intensities barium iodine contrast medium image
+μb : bone μ, /cm ; or the contrast medium's
+μt : tissue μ, /cm ; soft tissue
+b : bone, cm ; thickness of the bone
+w : body, cm ; whole thickness
+pt : no bone, % ; gets through tissue only
+pb : with bone, % ; through where the bone is
+k : ratio, number: ; tissue only ÷ with bone
+= pt = exp(-μt*w)
+= k = pt/pb
+= k = exp((μb - μt)*b)
+> μb=0.6 μt=0.2 b=2 w=8 => pt=20.19 pb=9.072 k=2.226
+> k=3 μt=0.18 b=2.5 => μb=0.6194
+
+{X-rays: Compton scattering}
+~ attenuation mechanism scattered photon longer wavelength electron kinetic energy photoelectric
+E : photon in, keV
+λ : its λ, pm ; wavelength of the photon in
+E' : scattered, keV ; energy of the photon out
+λ' : its λ, pm ; wavelength of the photon out
+Ek : electron, keV ; kinetic energy it gains
+= Ek = E - E'
+= E = h*c/λ
+= E' = h*c/λ'
+> E=60 E'=52 => Ek=8 λ=20.72 λ'=23.91
+> λ=15 Ek=10 => E=82.88 E'=72.88
+
+# --- MRI and nuclear medicine ---
+
+{MRI: Larmor frequency}
+~ magnetic resonance imaging precession radio frequency proton spin gyromagnetic field gradient slice
+B0 : main field, T ; at the centre
+G : gradient, mT/m, 0 ; extra field per metre; or 0
+x : distance, cm, 0, ± ; along the gradient
+B : field there, T
+γ : γ/2π, MHz/T, 42.6 ; protons: 42.6 MHz per tesla
+f : frequency, MHz ; radio waves that resonate
+E : photon, eV
+λ : wavelength, m ; of the radio waves
+= f = γ*B
+= B = B0 + G*x
+= E = h*f
+= c = f*λ
+> B0=1.5 G=20 x=10 => B=1.502 f=63.99
+> B0=1.5 => f=63.9 E=2.648e-7 λ=4.695
+> f=127.8 => B0=3
+
+{Effective half-life}
+~ biological physical half-life radioisotope tracer patient excreted 1/TE = 1/TB + 1/TP activity left
+TP : physical, hours ; half-life from decay
+TB : biological, hours ; half-life from excretion
+TE : effective, hours ; both together
+A0 : at start, MBq ; activity in the body, t = 0
+t : time, hours
+A : activity, MBq ; in the body after that time
+= 1/TE = 1/TB + 1/TP
+= A = A0*0.5^(t/TE)
+> TP=6 TB=24 A0=600 t=12 => TE=4.8 A=106.1
+> TE=5 TP=8days => TB=5.134
+> A0=400 A=50 t=15 TP=6 => TE=5 TB=30
+
+{Tracer: activity and mass}
+~ radioisotope technetium iodine fluorine activity when made needed later number of nuclei dose given to patient
+Th : half-life, hours
+A : needed, MBq ; activity when it is given
+t : earlier, hours ; time between made and given
+A0 : when made, MBq ; activity to start with
+λ : constant, /s ; decay constant
+N : nuclei, number: ; when it is made
+Mr : molar mass, g/mol ; about the nucleon number
+m : mass, μg ; when it is made
+= A0 = A*2^(t/Th)
+= λ = ln(2)/Th
+= A0 = λ*N
+= m = N*Mr/NA
+> Th=6 A=500 t=9 Mr=99 => A0=1414 N=4.407e13 m=0.007247 λ=3.209e-5
+> A0=800 A=200 t=220min => Th=1.833
+
+{Gamma camera: scintillator}
+~ gamma photon light photons crystal sodium iodide efficiency photomultiplier wavelength
+E : gamma, keV ; energy of one gamma photon
+λ : gamma λ, pm ; its wavelength
+η : efficiency, %, 100 ; of the energy, into light
+λs : light λ, nm ; wavelength of the light
+Es : light, eV ; energy of one light photon
+N : photons, number: ; of light, for each gamma
+= E = h*c/λ
+= Es = h*c/λs
+= N = η*E/Es
+> E=140 η=12 λs=415 => λ=8.879 Es=2.995 N=5608
+> N=5000 Es=3 E=140 => η=10.71
+
+{PET scan}
+~ positron emission tomography annihilation gamma photons energy 511 keV time difference position detector ring
+Ek : extra KE, keV, 0 ; kinetic energy of the pair
+E : each photon, MeV
+f : frequency, Hz
+λ : wavelength, pm
+Δt : time gap, ps ; between the photons arriving
+x : off centre, cm ; from the middle of the line
+= E = me*c^2 + Ek/2
+= E = h*f
+= c = f*λ
+= x = c*Δt/2
+> Δt=300 => E=0.5124 f=1.237e20 λ=2.426 x=4.5
+> x=12 => Δt=800
+
+# --- Endoscope, ECG, laser, dose ---
+
+{Endoscope}
+~ optical fibre bundle coherent critical angle core cladding number of fibres resolution
+n1 : core, number: ; refr. index of the core
+n2 : cladding, number: ; refr. index of the cladding
+θc : critical, °
+θa : acceptance, ° ; largest angle in, from air
+D : bundle, mm ; diameter of the bundle
+d : one fibre, μm ; diameter of a fibre
+N : fibres, number: ; in the bundle, ignoring gaps
+! Not possible: check n1 > n2
+= sin(θc) = n2/n1
+= sin(θa) = sqrt(n1^2 - n2^2)
+= N = (D/d)^2
+> n1=1.55 n2=1.5 D=2 d=10 => θc=75.41 θa=22.99 N=40000
+> θc=80 n1=1.6 N=1e4 d=15 => n2=1.576 D=1.5
+
+{Heart rate from an ECG}
+~ electrocardiogram trace paper speed beats per minute r-r interval potential difference bpm
+s : paper speed, mm/s, 25
+x : distance, mm ; along the trace, n beats
+n : beats, number:, 1 ; number of gaps in x
+T : one beat, s ; time for one heartbeat
+f : heart rate, bpm
+y : height, mm ; of a peak on the trace
+G : gain, mm/mV, 10
+V : voltage, mV
+= f = 1/T
+= T = x/(n*s)
+= y = G*V
+> x=20 y=12 => T=0.8 f=75 V=1.2
+> f=120 n=4 V=0.9 => T=0.5 x=50 y=9
+
+{Laser heating tissue}
+~ laser power density surgery vaporise evaporate water pulse specific latent heat scalpel spot
+P : power, W
+d : spot, mm ; diameter of the spot
+I : power dens., W/m² ; power density (intensity)
+t : time, s
+E : energy, J
+m : mass, mg ; of tissue it vaporises
+c : heat cap., J/kg K, 4200 ; specific heat capacity
+Δθ : heated by, temperature change:K, 63 ; 37 °C to 100 °C: 63
+Lv : latent h., MJ/kg, 2.26 ; 0 if it isn't vaporised
+= E = P*t
+= I = P/(π*d^2/4)
+= E = m*(c*Δθ + Lv)
+> P=20 d=0.5 t=0.1 => I=1.019e8 E=2 m=0.7922
+> m=5 t=2 Δθ=63 => E=12.62 P=6.312
+
+{Radiation dose}
+~ absorbed dose gray equivalent dose sievert effective dose weighting factor radiation tissue
+E : energy, J ; absorbed
+m : mass, kg ; of the tissue
+D : absorbed, mGy ; absorbed dose E/m
+wR : radiation, number:, 1 ; weighting factor; alpha 20
+H : equivalent, mSv ; equivalent dose
+wT : tissue, number:, 1 ; tissue weighting; body 1
+He : effective, mSv ; effective dose
+= D = E/m
+= H = wR*D
+= He = wT*H
+> E=3e-3 m=1.5 wR=20 wT=0.12 => D=2 H=40 He=4.8
+> H=50 m=70 => D=50 E=3.5
+
+{Dose from a source inside}
+~ activity energy per decay absorbed dose radiotherapy tumour tracer mass gray time
+A : activity, MBq ; taken as constant
+E : each decay, MeV ; energy of one particle
+p : absorbed, %, 100 ; part that stays in tissue
+t : time, hours
+N : decays, number:
+m : mass, kg ; of the tissue
+Dr : dose rate, mGy/h
+D : dose, mGy ; absorbed dose
+= D = N*E*p/m
+= N = A*t
+= Dr = A*E*p/m
+= D = Dr*t
+> A=50 E=0.6 t=2 m=0.8 => N=3.6e11 D=43.2 Dr=21.6
+> D=2Gy m=0.05 E=5.5 t=24 => N=1.136e11 A=1.315
+
+{Dose rate and distance}
+~ inverse square law radiotherapy source safe distance exposure time limit gamma
+D1 : rate 1, mGy/h ; dose rate at distance 1
+r1 : distance 1, m
+D2 : rate 2, mGy/h ; dose rate at distance 2
+r2 : distance 2, m
+t : time, hours ; spent at distance 2
+D : dose, mGy ; total at distance 2
+= D2 = D1*(r1/r2)^2
+= D = D2*t
+> D1=4 r1=0.5 r2=2 t=3 => D2=0.25 D=0.75
+> D=1 t=8 D1=20 r1=1 => D2=0.125 r2=12.65

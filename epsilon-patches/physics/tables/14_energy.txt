@@ -2,7 +2,7 @@ unit money: pounds=1, pence=1e-2
 unit energy price: p/kWh=2.7777777777777777e-9
 unit energy density: MJ/l=1e9, MJ/m³=1e6, GJ/m³=1e9, J/m³=1
 
-[Energy and momentum]
+[Energy and power]
 
 {Work done by a force}
 ~ energy transferred angle component rope pull sledge barge
@@ -286,19 +286,6 @@ P : power, W ; motor's useful power
 > M=1800 C=1200 R=500 v=2 => F=6386 P=12772
 > P=10kW M=1500 C=1000 v=1.5 => F=6666.7 R=1761.7
 
-{Escalator or ski lift}
-~ people per minute passengers conveyor power
-n : people, decay constant:/min ; people carried per minute
-m : mass each, kg ; mass of one person
-h : height, m ; height each is raised
-Pout : useful, W ; Ep gained per second
-η : efficiency, %, 100
-Pin : in, W ; input power
-= Pout = n*m*g*h
-= Pout = η*Pin
-> n=90 m=70 h=12 η=60 => Pout=12360.6 Pin=20601
-> Pin=15kW η=50 m=65 h=8 => n=88.21
-
 {Pump raising water}
 ~ flow rate well fountain litres power volume per second
 V : volume, m³
@@ -449,6 +436,8 @@ P : power, W ; useful power
 = P = F*v
 > F=500 d=100 η=25 ED=35 v=30 => Eout=5e7 Ein=2e8 V=5.714 P=15000 t=3333
 > V=1 ED=36 η=30 d=18 => F=600
+
+[Momentum and collisions]
 
 {Momentum change and force}
 ~ impulse newton's second law rate of change bounce rebound contact time
@@ -615,11 +604,11 @@ E : total Ek, J ; energy released
 
 {Explosion while moving}
 ~ separate stage rocket jump off trolley break apart
-U : velocity, m/s, ± ; velocity before they part
+U : velocity, m/s, ±, * ; velocity before they part
 m1 : mass 1, kg
-v1 : 1 after, m/s, ±
+v1 : 1 after, m/s, ±, *
 m2 : mass 2, kg
-v2 : 2 after, m/s, ±
+v2 : 2 after, m/s, ±, *
 Eb : Ek before, J
 Ea : Ek after, J
 E : released, J ; Ek gained
@@ -758,31 +747,6 @@ F : force, N ; average force
 > m=0.16 u=30 v=40 θ=90 t=5ms => Δp=8 F=1600
 > m=0.5 u=8 v=6 Δp=7 => θ=180
 
-{Bouncing ball}
-~ dropped rebound height energy lost percentage floor contact force
-h1 : drop, m ; height dropped from
-h2 : rebound, m ; height it bounces to
-v1 : hits at, m/s ; speed just before
-v2 : leaves at, m/s ; speed just after
-f : Ek lost, % ; share lost in the bounce
-m : mass, kg
-Q : energy lost, J
-Δp : change, N s ; momentum change
-t : time, ms ; contact time
-F : net force, N ; average resultant force
-N : from floor, N ; average push from the floor
-= v1 = sqrt(2*g*h1)
-= v2 = sqrt(2*g*h2)
-= f = 1 - h2/h1
-= f = 1 - v2^2/v1^2
-= Q = m*g*(h1-h2)
-= Q = m*v1^2/2 - m*v2^2/2
-= Δp = m*(v1+v2)
-= Δp = F*t
-= N = F + m*g
-> h1=2 h2=1.2 m=0.06 t=10 => v1=6.264 v2=4.852 f=40 Q=0.4709 Δp=0.6670 F=66.70 N=67.29
-> v1=8 f=36 => v2=6.4 h2=2.088
-
 {Force from a water jet}
 ~ hose wall momentum per second kinetic energy pressure washer
 d : diameter, cm ; diameter of the jet
@@ -870,54 +834,3 @@ Ek : Ek per s, W ; Ek gained by it per second
 = Ek = Rm*v^2/2
 > m=600 t=60 v=1.5 => Rm=10 F=15 P=22.5 Ek=11.25
 > F=24 v=2 => Rm=12 P=48
-
-{Launched by a spring}
-~ elastic energy catapult toy pinball height speed
-k : stiffness, N/m ; spring constant
-x : squashed by, cm ; compression or extension
-Fm : max. force, N
-E : stored, J ; elastic energy
-η : given over, %, 100 ; share that becomes Ek
-m : mass, kg
-v : speed, m/s ; speed as it leaves
-h : height, m ; height reached above there
-= E = k*x^2/2
-= Fm = k*x
-= η*E = m*v^2/2
-= v = sqrt(2*g*h)
-> k=400 x=5 m=0.02 => E=0.5 Fm=20 v=7.071 h=2.548
-> m=0.03 h=3 η=80 k=600 => E=1.1036 x=6.065 v=7.672
-
-{Stopped by springs}
-~ buffers train trolley compress elastic energy barrier
-m : mass, kg
-v : speed, m/s
-n : springs, number:, 1 ; number side by side
-k : stiffness, N/m ; spring constant of each
-x : squashed by, m ; most they are squashed
-E : energy, J ; Ek = elastic energy stored
-F : max. force, N ; most force from them all
-a : max. decel., m/s² ; largest deceleration
-= E = m*v^2/2
-= E = n*k*x^2/2
-= F = n*k*x
-= F = m*a
-= E = F*x/2
-> m=20000 v=1.5 n=2 k=2e5 => E=22500 x=0.3354 F=1.3416e5 a=6.708
-> m=0.8 v=2 x=0.1 => k=320 F=32
-
-{Dropped onto a spring}
-~ falls compression trampoline mgh elastic lowest point
-m : mass, kg
-h : drop, m ; from above the spring's top
-v : hits at, m/s ; speed as it meets the spring
-k : stiffness, N/m ; spring constant
-x : squashed by, m ; most it is squashed
-E : stored, J ; most elastic energy
-F : max. force, N ; most force from the spring
-= m*g*(h+x) = k*x^2/2
-= v = sqrt(2*g*h)
-= E = k*x^2/2
-= F = k*x
-> m=2 h=0.5 k=800 => x=0.1830 v=3.132 E=13.40 F=146.4
-> m=60 h=1.5 x=0.5 => k=9417.6 E=1177.2

@@ -26,8 +26,9 @@ def c_str(s):
 
 
 class Units:
+    """Groups of units: those of 00_units.txt for every file, and each file's own."""
     def __init__(self):
-        self.groups, self.names = [], {}
+        self.groups, self.names, self.files = [], {}, []
 
     def define(self, line, where):
         name, _, rest = line.partition(":")
@@ -36,22 +37,28 @@ class Units:
             label, _, factor = u.strip().rpartition("=")
             factor, _, offset = factor.partition("+")
             units.append((label.strip(), float(factor), float(offset or 0)))
-        name = name.strip()
-        if name in self.names:
-            if self.groups[self.names[name]][1] != units:
-                errors.append(f"{where}: unit group '{name}' is defined twice, differently")
+        name, file = name.strip(), where.partition(":")[0]
+        if (file, name) in self.names:
+            errors.append(f"{where}: unit group '{name}' is defined twice")
             return
-        self.names[name] = len(self.groups)
+        for i, g in enumerate(self.groups):
+            if g == (name, units):           # the same in another file
+                self.names[file, name] = i
+                self.files[i].add(file)
+                return
+        self.names[file, name] = len(self.groups)
         self.groups.append((name, units))
+        self.files.append({file})
 
     def find(self, text, where):
         group, colon, unit = text.rpartition(":")
-        for i, (name, units) in enumerate(self.groups):
-            if colon and name != group:
-                continue
-            for j, u in enumerate(units):
-                if u[0] == unit:
-                    return i, j
+        for file in (where.partition(":")[0], "00_units.txt"):
+            for i, (name, units) in enumerate(self.groups):
+                if file not in self.files[i] or colon and name != group:
+                    continue
+                for j, u in enumerate(units):
+                    if u[0] == unit:
+                        return i, j
         errors.append(f"{where}: unknown unit '{text}'")
         return 0, 0
 

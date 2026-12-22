@@ -4,9 +4,8 @@ unit planck constant: J s=1
 unit particle mass: kg=1, u=1.661e-27, me=9.11e-31, mp=1.673e-27, MeV/c²=1.7777777777777777e-30, GeV/c²=1.7777777777777777e-27
 unit gradient of V-f: V s=1
 unit gradient of V-1/λ: V m=1, V nm=1e-9
-unit gradient of rings: m√V=1, mm√V=1e-3
 
-[Particles and quantum]
+[Quantum physics]
 
 {Photon energy}
 ~ planck frequency wavelength momentum E=hf light electromagnetic radiation quantum
@@ -85,36 +84,6 @@ q : charge, charge:e, 1 ; 1 for electron, 2 for alpha
 > m=1.673e-27 λ=2.0e-14m => v=1.981e7 Ek=2.053e6
 > m=0.16 v=40 => λ=1.036e-25
 
-{Atoms and ions}
-~ proton number nucleon number neutrons electrons specific charge nucleus charge isotope mass
-Z : protons, number: ; proton (atomic) number
-A : nucleons, number: ; nucleon (mass) number
-N : neutrons, number:
-ne : electrons, number: ; 0 for a bare nucleus
-q : ion charge, charge:e, ± ; + if electrons were removed
-m : mass, kg ; nucleons at 1.67e-27 kg each
-s : ion q/m, C/kg, ± ; specific charge of the ion
-sn : nucl. q/m, C/kg ; specific charge of nucleus
-= A = Z + N
-= q = (Z - ne)*e
-= m = A*1.67e-27
-= s = q/m
-= sn = Z*e/m
-> Z=13 A=27 ne=10 => N=14 q=3 m=4.509e-26 s=1.065e7 sn=4.613e7
-> Z=17 N=18 q=-1 => ne=18 A=35 s=-2.737e6
-> s=4.79e7 Z=1 ne=0 => A=2 N=1
-> q=3.2e-19C s=8.0e6 => m=4e-26 A=23.95
-
-{Specific charge}
-~ charge to mass ratio q/m electron proton alpha nucleus
-q : charge, charge:e, 1 ; without its sign
-m : mass, particle mass:kg
-s : q/m, C/kg ; specific charge
-= s = q/m
-> m=9.11e-31 => s=1.756e11
-> q=2 m=4.0015u => s=4.815e7
-> q=1 s=9.58e7 => m=1.67e-27
-
 {Photons per second}
 ~ number of photons power light laser lamp rate energy emitted
 P : light power, W ; power of the light only
@@ -135,122 +104,6 @@ N : photons, number: ; number in this time
 > P=1.0mW λ=633 t=60 => W=0.06 N=1.91e17 E=1.964 n=3.183e15
 > n=3.0e18 P=1.5 => E=3.125 λ=397.8
 > W=0.020 t=5ms λ=1064 => P=4 N=1.07e17
-
-{Pair production}
-~ antiparticle particle electron positron gamma photon threshold minimum energy create matter
-E0 : rest E, MeV, 0.511 ; of ONE of the two particles
-Emin : least E, MeV ; least photon energy needed
-f0 : least f, Hz ; least photon frequency
-λ0 : longest λ, nm ; longest photon wavelength
-E : photon, MeV ; energy of the actual photon
-f : frequency, Hz
-λ : wavelength, nm
-Ek : total Ek, MeV ; shared by the two particles
-K : Ek each, MeV ; when shared equally
-! Photon E is less than 2E0
-= Emin = 2*E0
-= E = 2*E0 + Ek
-= Emin = h*f0
-= c = f0*λ0
-= E = h*f
-= c = f*λ
-= K = Ek/2
-= E = Emin + Ek
-> E=2.40 => Emin=1.022 Ek=1.378 K=0.689 f0=2.466e20 λ0=0.001216
-> E0=105.7 => Emin=211.4 f0=5.102e22
-> E0=938 f=5.0e23 => Ek=195.9
-> E=0.90 => none
-
-{Annihilation}
-~ antiparticle particle electron positron two gamma photons matter antimatter PET
-E0 : rest E, MeV, 0.511 ; of ONE of the two particles
-K : Ek each, MeV, 0 ; kinetic energy before
-Et : total, MeV ; energy of both photons
-E : photon, MeV ; energy of each photon
-f : frequency, Hz ; of each photon
-λ : wavelength, nm ; of each photon
-p : momentum, kg m/s ; of each photon
-! Photon E is less than E0
-= E = E0 + K
-= Et = 2*E
-= E = h*f
-= c = f*λ
-= p = h/λ
-= p = E/c
-> K=0 => E=0.511 f=1.233e20 λ=0.002433 p=2.725e-22
-> E0=938.3 K=200 => Et=2276.6 λ=1.092e-6
-> λ=1.5pm => K=0.3177
-
-{Rest energy and mass}
-~ E=mc2 particle mass MeV/c2 GeV convert kilogram total energy
-m : rest mass, particle mass:kg ; also in u, MeV/c², GeV/c²
-E0 : rest E, MeV ; rest energy
-Ek : kinetic E., MeV, 0
-E : total E, MeV ; rest + kinetic energy
-= E0 = m*c^2
-= E = E0 + Ek
-> E0=493.8 => m=8.779e-28
-> m=9.11e-31 Ek=2.0 => E0=0.5124 E=2.512
-> m=1.776GeV/c² => m=3.157e-27 E0=1776
-
-{Hadron from its quarks}
-~ quark composition meson baryon charge baryon number strangeness antiquark up down strange
-u : up, number:, 0 ; how many u quarks
-d : down, number:, 0 ; how many d quarks
-s : strange, number:, 0 ; how many s quarks
-u' : anti-up, number:, 0
-d' : anti-down, number:, 0
-s' : anti-s, number:, 0 ; anti-strange
-Q : charge, number:, ± ; in units of e
-B : baryon no., number:, ± ; 1/3 for each quark
-S : strangeness, number:, ± ; -1 for each s quark
-= Q = 2*(u-u')/3 - (d-d')/3 - (s-s')/3
-= B = (u-u')/3 + (d-d')/3 + (s-s')/3
-= S = s' - s
-> u=2 d=1 => Q=1 B=1 S=0
-> u=1 s'=1 => Q=1 B=0 S=1
-> d=1 s=2 => Q=-1 B=1 S=-2
-> u'=2 d'=1 => Q=-1 B=-1 S=0
-
-{Conservation check}
-~ charge baryon number lepton number strangeness reaction possible conserved quantum numbers
-a1 : before 1, number:, ± ; Q, B, L or S: one at a time
-a2 : before 2, number:, ±, 0
-b1 : after 1, number:, ±
-b2 : after 2, number:, ±, 0
-b3 : after 3, number:, ±, 0
-b4 : after 4, number:, ±, 0
-X : before, number:, ± ; total before
-Y : after, number:, ± ; total after
-Δ : change, number:, ± ; 0: conserved (S may ±1 weak)
-= Δ = Y - X
-= X = a1 + a2
-= Y = b1 + b2 + b3 + b4
-> a1=0 b1=1 b2=-1 b3=0 => X=0 Y=0 Δ=0
-> a1=-1 a2=1 b1=0 b2=1 => X=0 Y=1 Δ=1
-> a1=1 a2=1 b1=1 b2=1 b3=1 Δ=0 => b4=-1
-
-{Unknown particle X}
-~ identify missing particle reaction conservation charge baryon lepton strangeness quantum numbers
-Q1 : Q before, number:, ± ; total charge, units of e
-Q2 : Q after, number:, ± ; total without X
-Q : Q of X, number:, ± ; X is one of the products
-B1 : B before, number:, ± ; total baryon number
-B2 : B after, number:, ± ; total without X
-B : B of X, number:, ± ; 0: not a baryon
-L1 : L before, number:, ± ; total lepton number
-L2 : L after, number:, ± ; total without X
-L : L of X, number:, ± ; 0: not a lepton
-S1 : S before, number:, ± ; total strangeness
-S2 : S after, number:, ± ; total without X
-S : S of X, number:, ± ; if strangeness is conserved
-= Q = Q1 - Q2
-= B = B1 - B2
-= L = L1 - L2
-= S = S1 - S2
-> Q1=0 Q2=0 B1=1 B2=1 L1=0 L2=1 S1=0 S2=0 => Q=0 B=0 L=-1 S=0
-> Q1=0 Q2=0 B1=1 B2=0 L1=0 L2=0 S1=-1 S2=2 => Q=0 B=1 S=-3
-> Q=1 Q2=0 B=1 B2=0 L=0 L2=0 S=0 S2=0 => Q1=1 B1=1
 
 {Excitation by electrons}
 ~ collision fluorescent tube bombard atom inelastic electron gun kinetic energy left excite mercury
@@ -453,52 +306,6 @@ D2 : ring width, mm ; diameter of the same ring
 > V1=2000 D1=62 V2=5000 => D2=39.21 λ1=0.02746 λ2=0.01737
 > V1=3000 D1=50 D2=40 => V2=4688
 
-{Particle reaction energy}
-~ create collision decay rest energy kinetic energy accelerator minimum threshold kaon pion muon
-E1 : before 1, MeV ; rest energy of 1st particle
-E2 : before 2, MeV, 0 ; 0 if one particle decays
-E3 : after 1, MeV ; rest energy of 1st product
-E4 : after 2, MeV, 0
-E5 : after 3, MeV, 0
-E6 : after 4, MeV, 0
-K1 : Ek before, MeV, 0 ; total kinetic energy before
-K2 : Ek after, MeV ; total kinetic energy after
-! Not enough energy for this
-= E1 + E2 + K1 = E3 + E4 + E5 + E6 + K2
-> E1=139.6 E3=105.7 => K2=33.9
-> E1=493.8 E3=139.6 E4=135.0 => K2=219.2
-> E1=938.3 E2=938.3 E3=938.3 E4=938.3 E5=135.0 K2=0 => K1=135
-> E1=135 E3=139.6 E4=139.6 => none
-
-{Baryon: find its quarks}
-~ quark composition up down strange charge strangeness hadron
-Q : charge, number:, ± ; in units of e
-S : strangeness, number:, ±, 0
-u : up quarks, number:
-d : down quarks, number:
-s : strange, number: ; strange quarks
-! No baryon has these values
-= Q = (2*u - d - s)/3
-= S = -s
-= u + d + s = 3
-= Q = u - 1
-> Q=-1 S=-1 => u=0 d=2 s=1
-> u=1 d=1 => s=1 Q=0 S=-1
-> Q=2 S=-1 => none
-
-{Shortest X-ray wavelength}
-~ x-ray tube minimum maximum photon energy accelerating voltage cut-off bremsstrahlung
-V : tube p.d., kV
-E : max. photon, keV ; all the electron's energy
-f : highest f, Hz
-λ : shortest λ, nm
-= e*V = h*c/λ
-= E = e*V
-= E = h*f
-= c = f*λ
-> V=80 => E=80 λ=0.01554 f=1.931e19
-> λ=0.031 => V=40.1
-
 {Photons entering the eye}
 ~ eye pupil lamp point source star intensity distance inverse square number entering
 P : lamp power, W
@@ -518,18 +325,6 @@ n : photons/s, /s ; entering each second
 = Pd = n*E
 > P=60 η=5 r=100 d=6.0 λ=550 => I=2.387e-5 n=1.867e9
 > n=200 λ=500 d=8.0 P=1.0 => r=2.242e5
-
-{Ring graph: D and 1/√V}
-~ electron diffraction gradient spacing graphite planck
-G : gradient, m√V ; of D against 1/√V
-L : to screen, mm ; from graphite to the screen
-d : spacing, nm ; between the layers of atoms
-V : accel. p.d., V ; any point on the line
-D : ring width, mm ; diameter of the ring
-= G = 2*L*h/(d*sqrt(2*me*e))
-= D = G/sqrt(V)
-> G=2.80 L=140 V=2500 => D=56 d=0.1228
-> V=4900 D=30 L=135 => G=2.1 d=0.1579
 
 {Comparing two particles}
 ~ de broglie ratio wavelength momentum same kinetic energy proton electron mass speed
@@ -617,14 +412,6 @@ E4 : level 4, eV, ± ; highest; may be left out
 > E1=-10.4 E2=-5.5 E3=-3.7 E4=-1.6 => λ21=253.7 λ31=185.5 λ41=141.3 λ32=690.6 λ42=318.8 λ43=592
 > E1=-13.6 λ21=122 λ32=656 => E3=-1.515 λ31=102.9
 
-{Number of spectral lines}
-~ how many wavelengths photons energy levels transitions
-n : levels, number: ; levels up to the excited one
-N : lines, number: ; different photon energies
-= N = n*(n-1)/2
-> n=4 => N=6
-> N=10 => n=5
-
 {Radiation pressure}
 ~ force from light photons solar sail momentum reflected absorbed
 I : intensity, W/m² ; of the light
@@ -633,7 +420,7 @@ P : power, W ; light power hitting it
 r : reflected, %, 0 ; 100 mirror, 0 black
 F : force, N ; push from the light
 p : pressure, Pa
-m : mass, kg ; of the sail or craft
+m : mass, mass:kg ; of the sail or craft
 a : accel., m/s²
 = F = (1 + r)*P/c
 = P = I*A
@@ -661,7 +448,7 @@ N : photons, number: ; needed to stop the atom
 {Phasor rotations on a path}
 ~ quantum arrow rotation path difference photon probability turns trip time two paths
 E : photon, eV ; energy of the photon
-f : frequency, Hz ; phasor turns per second = E/h
+f : frequency, Hz ; phasor turns per second
 λ : wavelength, nm
 x : path, length:m ; distance the photon goes
 t : trip time, ns
@@ -691,3 +478,184 @@ P : A², number: ; proportional to probability
 = P = A^2
 > a1=1 a2=1 φ=60 => A=1.732 P=3
 > a1=3 a2=4 A=5 => φ=90
+
+[Particles]
+
+{Atoms and ions}
+~ proton number nucleon number neutrons electrons specific charge nucleus charge isotope mass
+Z : protons, number: ; proton (atomic) number
+A : nucleons, number: ; nucleon (mass) number
+N : neutrons, number:
+ne : electrons, number: ; 0 for a bare nucleus
+q : ion charge, charge:e, ± ; + if electrons were removed
+m : mass, kg ; nucleons at 1.67e-27 kg each
+s : ion q/m, C/kg, ± ; specific charge of the ion
+sn : nucl. q/m, C/kg ; specific charge of nucleus
+= A = Z + N
+= q = (Z - ne)*e
+= m = A*1.67e-27
+= s = q/m
+= sn = Z*e/m
+> Z=13 A=27 ne=10 => N=14 q=3 m=4.509e-26 s=1.065e7 sn=4.613e7
+> Z=17 N=18 q=-1 => ne=18 A=35 s=-2.737e6
+> s=4.79e7 Z=1 ne=0 => A=2 N=1
+> q=3.2e-19C s=8.0e6 => m=4e-26 A=23.95
+
+{Specific charge}
+~ charge to mass ratio q/m electron proton alpha nucleus
+q : charge, charge:e, 1 ; without its sign
+m : mass, particle mass:kg
+s : q/m, C/kg ; specific charge
+= s = q/m
+> m=9.11e-31 => s=1.756e11
+> q=2 m=4.0015u => s=4.815e7
+> q=1 s=9.58e7 => m=1.67e-27
+
+{Hadron from its quarks}
+~ quark composition meson baryon charge baryon number strangeness antiquark up down strange
+u : up, number:, 0 ; how many u quarks
+d : down, number:, 0 ; how many d quarks
+s : strange, number:, 0 ; how many s quarks
+u' : anti-up, number:, 0
+d' : anti-down, number:, 0
+s' : anti-s, number:, 0 ; anti-strange
+Q : charge, number:, ± ; in units of e
+B : baryon no., number:, ± ; 1/3 for each quark
+S : strangeness, number:, ± ; -1 for each s quark
+= Q = 2*(u-u')/3 - (d-d')/3 - (s-s')/3
+= B = (u-u')/3 + (d-d')/3 + (s-s')/3
+= S = s' - s
+> u=2 d=1 => Q=1 B=1 S=0
+> u=1 s'=1 => Q=1 B=0 S=1
+> d=1 s=2 => Q=-1 B=1 S=-2
+> u'=2 d'=1 => Q=-1 B=-1 S=0
+
+{Baryon: find its quarks}
+~ quark composition up down strange charge strangeness hadron
+Q : charge, number:, ± ; in units of e
+S : strangeness, number:, ±, 0
+u : up quarks, number:
+d : down quarks, number:
+s : strange, number: ; strange quarks
+! No baryon has these values
+= Q = (2*u - d - s)/3
+= S = -s
+= u + d + s = 3
+= Q = u - 1
+> Q=-1 S=-1 => u=0 d=2 s=1
+> u=1 d=1 => s=1 Q=0 S=-1
+> Q=2 S=-1 => none
+
+{Conservation check}
+~ charge baryon number lepton number strangeness reaction possible conserved quantum numbers
+a1 : before 1, number:, ± ; Q, B, L or S: one at a time
+a2 : before 2, number:, ±, 0
+b1 : after 1, number:, ±
+b2 : after 2, number:, ±, 0
+b3 : after 3, number:, ±, 0
+b4 : after 4, number:, ±, 0
+X : before, number:, ± ; total before
+Y : after, number:, ± ; total after
+Δ : change, number:, ± ; 0: conserved (S may ±1 weak)
+= Δ = Y - X
+= X = a1 + a2
+= Y = b1 + b2 + b3 + b4
+> a1=0 b1=1 b2=-1 b3=0 => X=0 Y=0 Δ=0
+> a1=-1 a2=1 b1=0 b2=1 => X=0 Y=1 Δ=1
+> a1=1 a2=1 b1=1 b2=1 b3=1 Δ=0 => b4=-1
+
+{Unknown particle X}
+~ identify missing particle reaction conservation charge baryon lepton strangeness quantum numbers
+Q1 : Q before, number:, ± ; total charge, units of e
+Q2 : Q after, number:, ± ; total without X
+Q : Q of X, number:, ± ; X is one of the products
+B1 : B before, number:, ± ; total baryon number
+B2 : B after, number:, ± ; total without X
+B : B of X, number:, ± ; 0: not a baryon
+L1 : L before, number:, ± ; total lepton number
+L2 : L after, number:, ± ; total without X
+L : L of X, number:, ± ; 0: not a lepton
+S1 : S before, number:, ± ; total strangeness
+S2 : S after, number:, ± ; total without X
+S : S of X, number:, ± ; if strangeness is conserved
+= Q = Q1 - Q2
+= B = B1 - B2
+= L = L1 - L2
+= S = S1 - S2
+> Q1=0 Q2=0 B1=1 B2=1 L1=0 L2=1 S1=0 S2=0 => Q=0 B=0 L=-1 S=0
+> Q1=0 Q2=0 B1=1 B2=0 L1=0 L2=0 S1=-1 S2=2 => Q=0 B=1 S=-3
+> Q=1 Q2=0 B=1 B2=0 L=0 L2=0 S=0 S2=0 => Q1=1 B1=1
+
+{Pair production}
+~ antiparticle particle electron positron gamma photon threshold minimum energy create matter
+E0 : rest E, MeV, 0.511 ; of ONE of the two particles
+Emin : least E, MeV ; least photon energy needed
+f0 : least f, Hz ; least photon frequency
+λ0 : longest λ, nm ; longest photon wavelength
+E : photon, MeV ; energy of the actual photon
+f : frequency, Hz
+λ : wavelength, nm
+Ek : total Ek, MeV ; shared by the two particles
+K : Ek each, MeV ; when shared equally
+! Photon E is less than 2E0
+= Emin = 2*E0
+= E = 2*E0 + Ek
+= Emin = h*f0
+= c = f0*λ0
+= E = h*f
+= c = f*λ
+= K = Ek/2
+= E = Emin + Ek
+> E=2.40 => Emin=1.022 Ek=1.378 K=0.689 f0=2.466e20 λ0=0.001216
+> E0=105.7 => Emin=211.4 f0=5.102e22
+> E0=938 f=5.0e23 => Ek=195.9
+> E=0.90 => none
+
+{Annihilation}
+~ antiparticle particle electron positron two gamma photons matter antimatter PET
+E0 : rest E, MeV, 0.511 ; of ONE of the two particles
+K : Ek each, MeV, 0 ; kinetic energy before
+Et : total, MeV ; energy of both photons
+E : photon, MeV ; energy of each photon
+f : frequency, Hz ; of each photon
+λ : wavelength, nm ; of each photon
+p : momentum, kg m/s ; of each photon
+! Photon E is less than E0
+= E = E0 + K
+= Et = 2*E
+= E = h*f
+= c = f*λ
+= p = h/λ
+= p = E/c
+> K=0 => E=0.511 f=1.233e20 λ=0.002433 p=2.725e-22
+> E0=938.3 K=200 => Et=2276.6 λ=1.092e-6
+> λ=1.5pm => K=0.3177
+
+{Rest energy and mass}
+~ E=mc2 particle mass MeV/c2 GeV convert kilogram total energy
+m : rest mass, particle mass:kg ; also in u, MeV/c², GeV/c²
+E0 : rest E, MeV ; rest energy
+Ek : kinetic E., MeV, 0
+E : total E, MeV ; rest + kinetic energy
+= E0 = m*c^2
+= E = E0 + Ek
+> E0=493.8 => m=8.779e-28
+> m=9.11e-31 Ek=2.0 => E0=0.5124 E=2.512
+> m=1.776GeV/c² => m=3.157e-27 E0=1776
+
+{Particle reaction energy}
+~ create collision decay rest energy kinetic energy accelerator minimum threshold kaon pion muon
+E1 : before 1, MeV ; rest energy of 1st particle
+E2 : before 2, MeV, 0 ; 0 if one particle decays
+E3 : after 1, MeV ; rest energy of 1st product
+E4 : after 2, MeV, 0
+E5 : after 3, MeV, 0
+E6 : after 4, MeV, 0
+K1 : Ek before, MeV, 0 ; total kinetic energy before
+K2 : Ek after, MeV ; total kinetic energy after
+! Not enough energy for this
+= E1 + E2 + K1 = E3 + E4 + E5 + E6 + K2
+> E1=139.6 E3=105.7 => K2=33.9
+> E1=493.8 E3=139.6 E4=135.0 => K2=219.2
+> E1=938.3 E2=938.3 E3=938.3 E4=938.3 E5=135.0 K2=0 => K1=135
+> E1=135 E3=139.6 E4=139.6 => none

@@ -1,4 +1,4 @@
-[Forces and moments]
+[Forces]
 
 {Resultant force, F = ma}
 ~ Newton second law acceleration driving thrust resistive friction drag net unbalanced
@@ -12,6 +12,16 @@ a : accel., m/s², ±
 > D=3000 r=600 m=1200 => F=2400 a=2
 > m=0.5 a=4 r=1.5 => F=2 D=3.5
 > D=0 r=450 m=75 => a=-6
+
+{Weight and mass}
+~ gravity field strength moon newtons kilograms
+m : mass, kg
+g : gravity, N/kg, 9.81
+W : weight, N
+= W = m*g
+> m=72 => W=706.3
+> m=72 W=117 => g=1.625
+> W=20 => m=2.039
 
 {Force to change speed}
 ~ F = ma suvat braking average force distance time stop accelerate
@@ -32,29 +42,21 @@ F : force, N, ± ; resultant; - if it slows it
 > F=12 m=3 u=0 t=2.5 => a=4 v=10 s=12.5
 > m=0.02 u=300 v=0 F=-9000 => a=-4.5e5 s=0.1 t=6.667e-4
 
-{Weight and mass}
-~ gravity field strength moon newtons kilograms
-m : mass, kg
-g : gravity, N/kg, 9.81
-W : weight, N
-= W = m*g
-> m=72 => W=706.3
-> m=72 W=117 => g=1.625
-> W=20 => m=2.039
-
 {Resolving a force}
 ~ components horizontal vertical vector perpendicular magnitude direction angle
 F : force, N
 θ : angle, °, ± ; from the x direction
 Fx : along x, N, ± ; F cos θ, often horizontal
 Fy : along y, N, ± ; F sin θ, often vertical
+= F^2 = Fx^2 + Fy^2
+= tan(θ/2) = Fy/(F + Fx)
 = Fx = F*cos(θ)
 = Fy = F*sin(θ)
-= F^2 = Fx^2 + Fy^2
 = tan(θ) = Fy/Fx
 > F=250 θ=35 => Fx=204.8 Fy=143.4
 > Fx=120 θ=22.62 => F=130 Fy=50
 > F=100 Fx=60 => θ=53.13 Fy=80
+> Fx=-6 Fy=-8 => F=10 θ=-126.9
 
 {Two forces at 90°}
 ~ resultant perpendicular right angle vectors Pythagoras acceleration direction
@@ -91,13 +93,13 @@ F : resultant, N
 {Adding up to 4 forces}
 ~ resultant coplanar vectors components direction several
 F1 : force 1, N, ?
-θ1 : direction, °, ±, ? ; from the x axis, anticlockwise
+θ1 : direction, °, ±, ? ; from x axis, anticlockwise
 F2 : force 2, N, ?
 θ2 : direction, °, ±, ? ; left is 180°, down is -90°
 F3 : force 3, N, ?
-θ3 : direction, °, ±, ? ; from the x axis, anticlockwise
+θ3 : direction, °, ±, ? ; from x axis, anticlockwise
 F4 : force 4, N, ?
-θ4 : direction, °, ±, ? ; from the x axis, anticlockwise
+θ4 : direction, °, ±, ? ; from x axis, anticlockwise
 X : total x, N, ± ; all the x components
 Y : total y, N, ± ; all the y components
 F : resultant, N
@@ -110,158 +112,14 @@ F : resultant, N
 > F1=5 θ1=30 F2=12 θ2=150 F3=3 θ3=-90 F4=4 θ4=200 => X=-9.821 Y=4.132 F=10.66 θ=157.2
 > X=-6 Y=8 => F=10 θ=126.9
 
-{Balancing force}
-~ equilibrium equilibrant third force closed triangle at rest missing coplanar
-F1 : force 1, N, ?
-θ1 : direction, °, ±, ? ; from the x axis, anticlockwise
-F2 : force 2, N, ?
-θ2 : direction, °, ±, ? ; left is 180°, down is -90°
-F3 : force 3, N, ? ; if there is one
-θ3 : direction, °, ±, ? ; from the x axis, anticlockwise
-X : x part, N, ± ; x component of missing force
-Y : y part, N, ± ; y component of missing force
-F : missing, N ; force needed for equilibrium
-θ : direction, °, ± ; of the missing force
-= X = -sum(F1*cos(θ1), F2*cos(θ2), F3*cos(θ3))
-= Y = -sum(F1*sin(θ1), F2*sin(θ2), F3*sin(θ3))
-= F = sqrt(X^2 + Y^2)
-= tan(θ/2) = Y/(F + X)
-> F1=20 θ1=0 F2=15 θ2=120 => X=-12.5 Y=-12.99 F=18.03 θ=-133.9
-> F1=30 θ1=90 F2=40 θ2=0 F3=10 θ3=180 => X=-30 Y=-30 F=42.43 θ=-135
-
-{Three forces balanced}
-~ equilibrium closed triangle of forces Lami sine cosine rule angles between
-F1 : force 1, N
-F2 : force 2, N
-F3 : force 3, N
-α : F2 to F3, ° ; angle between forces 2 and 3
-β : F1 to F3, ° ; angle between forces 1 and 3
-γ : F1 to F2, ° ; angle between forces 1 and 2
-! These forces can't balance
-= F1^2 = F2^2 + F3^2 + 2*F2*F3*cos(α)
-= F2^2 = F1^2 + F3^2 + 2*F1*F3*cos(β)
-= F3^2 = F1^2 + F2^2 + 2*F1*F2*cos(γ)
-= α + β + γ = 2*π
-= F1*sin(β) = -F2*sin(β + γ)
-= F2*sin(γ) = -F3*sin(γ + α)
-= F3*sin(α) = -F1*sin(α + β)
-> F1=5 F2=6 F3=7 => α=135.6 β=122.9 γ=101.5
-> F1=20 α=110 β=130 => γ=120 F2=16.30 F3=18.43
-> F1=3 F2=4 γ=90 => F3=5 α=143.1 β=126.9
-> F1=1 F2=2 F3=5 => none
-
-{Hung from two strings}
-~ tension cables wires equilibrium weight picture sign angles horizontal
-m : mass, kg
-W : weight, N ; of the object
-θ1 : string 1, ° ; angle to the horizontal
-θ2 : string 2, ° ; angle to the horizontal
-T1 : tension 1, N
-T2 : tension 2, N
-g : gravity, N/kg, 9.81
-= T1*sin(θ1) + T2*sin(θ2) = W
-= T1*cos(θ1) = T2*cos(θ2)
-= T1 = W*cos(θ2)/sin(θ1 + θ2)
-= T2 = W*cos(θ1)/sin(θ1 + θ2)
-= T1^2 = W^2 + T2^2 - 2*W*T2*sin(θ2)
-= T2^2 = W^2 + T1^2 - 2*W*T1*sin(θ1)
-= W = m*g
-> W=20 θ1=30 θ2=50 => T1=13.05 T2=17.59 m=2.039
-> T1=8 T2=6 W=10 => θ1=53.13 θ2=36.87
-> T1=13.05 θ1=30 θ2=50 => T2=17.59 W=20
-
-{Weight on a sagging wire}
-~ tightrope washing line cable tension middle symmetrical bow string arrow sag
-W : weight, N ; or the pull at the middle
-L : span, m ; straight across, end to end
-y : sag, m ; how far the middle drops
-θ : angle, ° ; of each half to the horizontal
-T : tension, N
-= 2*T*sin(θ) = W
-= tan(θ) = 2*y/L
-> W=15 L=4 y=0.2 => θ=5.711 T=75.37
-> T=500 W=700 L=10 => θ=44.43 y=4.901
-
-{Bob pulled sideways}
-~ pendulum string angle horizontal force tension wind accelerating car train hanging
-m : mass, kg
-F : sideways, N ; horizontal force on it
-θ : angle, ° ; of the string from vertical
-T : tension, N
-W : weight, N
-a : accel., m/s² ; if instead its car speeds up
-L : string, m ; length of the string
-x : moves out, m ; distance sideways
-g : gravity, N/kg, 9.81
-= T*cos(θ) = W
-= T*sin(θ) = F
-= tan(θ) = F/W
-= T^2 = F^2 + W^2
-= W = m*g
-= F = m*a
-= tan(θ) = a/g
-= x = L*sin(θ)
-> m=0.5 θ=20 L=1.2 => F=1.785 T=5.220 W=4.905 a=3.571 x=0.4104
-> a=2 m=0.1 => θ=11.52 T=1.001 F=0.2
-> F=3 W=4 L=0.5 => T=5 θ=36.87 x=0.3
-
-{Lift moving up or down}
-~ elevator tension cable apparent weight reaction scales accelerating person
-a : accel., m/s², ± ; + if up, - if down
-m : passenger, kg ; mass of the person or load
-M : lift, kg ; mass of the empty lift
-N : floor push, N ; on the person: scales reading
-T : cable, N ; tension in the cable
-g : gravity, N/kg, 9.81
-= T = (M + m)*(g + a)
-= N = m*(g + a)
-> a=1.5 m=70 M=930 => N=791.7 T=11310
-> N=600 m=70 => a=-1.239
-> T=9000 M=800 m=100 => a=0.19 N=1000
-
-{Rocket or crane lifting}
-~ thrust weight take off vertical upwards acceleration tension helicopter drag
-T : upwards, N ; thrust or cable tension
-m : mass, kg
-W : weight, N
-D : drag, N, 0 ; when it is moving up
-F : resultant, N, ± ; upwards
-a : accel., m/s², ± ; upwards
-g : gravity, N/kg, 9.81
-= F = T - W - D
-= W = m*g
-= F = m*a
-> T=3.4e7 m=2.9e6 => W=2.845e7 F=5.551e6 a=1.914
-> m=500 a=0.8 => T=5305 F=400
-> T=60 a=0.19 D=0 => m=6
-
-{Slope: at rest}
-~ inclined plane ramp friction equilibrium components weight normal reaction
-m : mass, kg
-θ : slope, ° ; angle to the horizontal
-W : weight, N
-P : down slope, N ; part of the weight along slope
-N : normal, N ; reaction, at 90° to the slope
-f : friction, N ; up the slope, holding it
-μ : least μ, number: ; needed so that it won't slip
-g : gravity, N/kg, 9.81
-= P = W*sin(θ)
-= N = W*cos(θ)
-= f = P
-= W = m*g
-= μ = tan(θ)
-> m=5 θ=25 => W=49.05 P=20.73 N=44.45 f=20.73 μ=0.4663
-> μ=0.6 m=2 => θ=30.96 f=10.09
-> f=12 θ=30 => W=24 m=2.446 N=20.78
-
 {Slope: sliding down}
 ~ inclined plane ramp friction acceleration smooth rough skier
 m : mass, kg
 θ : slope, ° ; angle to the horizontal
 μ : coeff., number: ; coefficient of friction
 f : friction, N ; 0 if the slope is smooth
-P : down slope, N ; part of the weight along slope
-N : normal, N ; reaction, at 90° to the slope
+P : down slope, N ; part of weight along slope
+N : normal, N ; reaction, at 90° to slope
 a : accel., m/s², ± ; down the slope
 g : gravity, N/kg, 9.81
 = P = m*g*sin(θ)
@@ -280,8 +138,8 @@ m : mass, kg
 θ : slope, ° ; angle to the horizontal
 μ : coeff., number: ; coefficient of friction
 f : friction, N ; or any drag, down the slope
-P : down slope, N ; part of the weight along slope
-N : normal, N ; reaction, at 90° to the slope
+P : down slope, N ; part of weight along slope
+N : normal, N ; reaction, at 90° to slope
 a : accel., m/s², ± ; 0 at a steady speed
 g : gravity, N/kg, 9.81
 = F - P - f = m*a
@@ -292,13 +150,32 @@ g : gravity, N/kg, 9.81
 > F=3000 m=1200 θ=5 f=400 => P=1026 a=1.312
 > F=50 m=8 a=0 f=10 => P=40 θ=30.64
 
+{Slope: at rest}
+~ inclined plane ramp friction equilibrium components weight normal reaction
+m : mass, kg
+θ : slope, ° ; angle to the horizontal
+W : weight, N
+P : down slope, N ; part of weight along slope
+N : normal, N ; reaction, at 90° to slope
+f : friction, N ; up the slope, holding it
+μ : least μ, number: ; needed so that it won't slip
+g : gravity, N/kg, 9.81
+= P = W*sin(θ)
+= N = W*cos(θ)
+= f = P
+= W = m*g
+= μ = tan(θ)
+> m=5 θ=25 => W=49.05 P=20.73 N=44.45 f=20.73 μ=0.4663
+> μ=0.6 m=2 => θ=30.96 f=10.09
+> f=12 θ=30 => W=24 m=2.446 N=20.78
+
 {Friction on the level}
 ~ coefficient friction limiting horizontal push sliding rough floor
 F : push, N ; horizontal push or pull
 m : mass, kg
 N : normal, N ; reaction from the ground
 μ : coeff., number: ; coefficient of friction
-f : friction, N ; largest it can be, or sliding
+f : friction, N ; the most it can be
 a : accel., m/s², ±
 g : gravity, N/kg, 9.81
 = f = μ*N
@@ -328,6 +205,53 @@ g : gravity, N/kg, 9.81
 > F=200 θ=25 a=0 m=40 => H=181.3 f=181.3 N=307.9 μ=0.5888
 > F=100 θ=80 m=5 => none
 
+{Lift moving up or down}
+~ elevator tension cable apparent weight reaction scales accelerating person
+a : accel., m/s², ± ; + if up, - if down
+m : passenger, kg ; mass of the person or load
+M : lift, kg ; mass of the empty lift
+N : floor push, N ; what bathroom scales show
+T : cable, N ; tension in the cable
+g : gravity, N/kg, 9.81
+= T = (M + m)*(g + a)
+= N = m*(g + a)
+> a=1.5 m=70 M=930 => N=791.7 T=11310
+> N=600 m=70 => a=-1.239
+> T=9000 M=800 m=100 => a=0.19 N=1000
+
+{Rocket or crane lifting}
+~ thrust weight take off vertical upwards acceleration tension helicopter drag
+T : upwards, N ; thrust or cable tension
+m : mass, kg
+W : weight, N
+g : gravity, N/kg, 9.81
+D : drag, N, 0 ; when it is moving up
+F : resultant, N, ± ; upwards
+a : accel., m/s², ± ; upwards
+= F = T - W - D
+= W = m*g
+= F = m*a
+= T - D = m*(g + a)
+> T=3.4e7 m=2.9e6 => W=2.845e7 F=5.551e6 a=1.914
+> m=500 a=0.8 => T=5305 F=400
+> T=60 a=0.19 D=0 => m=6
+
+{Towing}
+~ car caravan trailer train carriages coupling tension tow bar connected blocks
+D : driving, N ; force from the engine
+m1 : front, kg ; mass of the car or engine
+r1 : drag front, N, 0 ; resistive force on the front
+m2 : back, kg ; mass of what is towed
+r2 : drag back, N, 0 ; resistive force on the back
+a : accel., m/s², ±
+T : coupling, N, ± ; tension; a push if negative
+= D - r1 - r2 = (m1 + m2)*a
+= T - r2 = m2*a
+= D - T - r1 = m1*a
+> D=4000 m1=1200 r1=500 m2=800 r2=300 => a=1.6 T=1580
+> D=20 m1=3 m2=2 => a=4 T=8
+> T=1000 m2=800 a=1 m1=1200 r1=400 => r2=200 D=2600
+
 {Two masses over a pulley}
 ~ Atwood machine connected particles string tension falls acceleration
 m1 : heavier, kg
@@ -353,13 +277,13 @@ g : gravity, N/kg, 9.81
 ~ connected particles pulley bench hanging weight tension glider practical
 M : trolley, kg ; mass on the bench
 m : hanging, kg ; mass on the string
+g : gravity, N/kg, 9.81
 f : friction, N, 0 ; on the trolley
 a : accel., m/s²
 T : tension, N
 s : moves by, m ; distance moved from rest
 v : speed, m/s ; after that distance
 t : time, s ; for that distance
-g : gravity, N/kg, 9.81
 ! The mass can't pull it along
 = a = (m*g - f)/(M + m)
 = T = m*(g - a)
@@ -376,10 +300,10 @@ g : gravity, N/kg, 9.81
 M : on slope, kg ; mass on the slope
 θ : slope, ° ; angle to the horizontal
 m : hanging, kg ; mass that falls
+g : gravity, N/kg, 9.81
 f : friction, N, 0 ; down the slope
 a : accel., m/s² ; of both, as the mass falls
 T : tension, N
-g : gravity, N/kg, 9.81
 ! It would slide the other way
 = (M + m)*a = m*g - M*g*sin(θ) - f
 = T = m*(g - a)
@@ -388,37 +312,10 @@ g : gravity, N/kg, 9.81
 > M=2 m=1 a=0 => θ=30 T=9.81
 > M=5 θ=30 m=1 => none
 
-{Towing}
-~ car caravan trailer train carriages coupling tension tow bar connected blocks
-D : driving, N ; force from the engine
-m1 : front, kg ; mass of the car or engine
-r1 : drag front, N, 0 ; resistive force on the front
-m2 : back, kg ; mass of what is towed
-r2 : drag back, N, 0 ; resistive force on the back
-a : accel., m/s², ±
-T : coupling, N, ± ; tension; a push if negative
-= D - r1 - r2 = (m1 + m2)*a
-= T - r2 = m2*a
-= D - T - r1 = m1*a
-> D=4000 m1=1200 r1=500 m2=800 r2=300 => a=1.6 T=1580
-> D=20 m1=3 m2=2 => a=4 T=8
-> T=1000 m2=800 a=1 m1=1200 r1=400 => r2=200 D=2600
-
-{Drag force}
-~ air resistance coefficient area fluid speed squared
-ρ : density, kg/m³ ; of the fluid; air is about 1.2
-v : speed, m/s
-A : area, m² ; facing forwards
-C : drag co., number: ; drag coefficient
-D : drag, N
-= D = 0.5*C*ρ*A*v^2
-> ρ=1.2 v=30 A=0.7 C=0.32 => D=121
-> D=500 ρ=1.2 A=2.2 C=0.35 => v=32.90
-
 {Terminal velocity}
 ~ skydiver parachute falling drag equals weight air resistance maximum speed
 m : mass, kg
-ρ : density, kg/m³ ; of the fluid; air is about 1.2
+ρ : density, kg/m³ ; of the fluid; air: about 1.2
 A : area, m² ; facing down
 C : drag co., number: ; drag coefficient
 W : weight, N ; equal to the drag
@@ -434,18 +331,29 @@ g : gravity, N/kg, 9.81
 ~ skydiver acceleration before terminal velocity air resistance proportional squared
 m : mass, kg
 W : weight, N
-D : drag, N ; air resistance at this moment
+D : drag, N ; air resistance at that speed
 a : accel., m/s², ± ; downwards
 v : speed, m/s ; at this moment
 vT : terminal, m/s ; terminal velocity
-n : power, number:, 2 ; 2: drag goes as v², 1: as v
 g : gravity, N/kg, 9.81
+n : power, number:, 2 ; 2: drag goes as v², 1: as v
 = W - D = m*a
 = W = m*g
 = D = W*(v/vT)^n
 > m=80 v=30 vT=50 => W=784.8 D=282.5 a=6.278
 > m=70 D=400 => a=4.096 W=686.7
 > m=0.1 a=5 v=4 n=1 => D=0.481 vT=8.158
+
+{Drag force}
+~ air resistance coefficient area fluid speed squared
+ρ : density, kg/m³ ; of the fluid; air: about 1.2
+v : speed, m/s
+A : area, m² ; facing forwards
+C : drag co., number: ; drag coefficient
+D : drag, N
+= D = 0.5*C*ρ*A*v^2
+> ρ=1.2 v=30 A=0.7 C=0.32 => D=121
+> D=500 ρ=1.2 A=2.2 C=0.35 => v=32.90
 
 {Drag at two speeds}
 ~ proportional to v squared double speed ratio resistive force
@@ -461,6 +369,29 @@ k : constant, number: ; drag = k × v to the power n
 > D1=200 v1=20 v2=30 => D2=450 k=0.5
 > D1=100 D2=900 v1=15 => v2=45
 > n=1 k=0.3 v1=5 D2=6 => D1=1.5 v2=20
+
+[Moments and equilibrium]
+
+{Principle of moments}
+~ balanced beam seesaw pivot clockwise anticlockwise equilibrium lever crane forearm
+F1 : clockwise, N ; put the unknown one first
+d1 : distance, m ; from the pivot
+F2 : clockwise, N, ? ; another one, if any
+d2 : distance, m, ? ; from the pivot
+F3 : clockwise, N, ? ; another one, if any
+d3 : distance, m, ? ; from the pivot
+F4 : anticlock., N ; put the unknown one first
+d4 : distance, m ; from the pivot
+F5 : anticlock., N, ? ; another one, if any
+d5 : distance, m, ? ; from the pivot
+F6 : anticlock., N, ? ; another one, if any
+d6 : distance, m, ? ; from the pivot
+! Put the unknown one first
+= sum(F1*d1, F2*d2, F3*d3) = sum(F4*d4, F5*d5, F6*d6)
+> F1=300 d1=1.2 F4=450 => d4=0.8
+> d1=0.5 F2=20 d2=0.3 F4=40 d4=0.4 F5=10 d5=0.6 => F1=32
+> F1=12 d1=0.25 F4=2 d4=0.5 F5=4 d5=1.4 d2=0.4 => F2=9
+> F1=60 d1=0.5 F2=30 d2=0.2 F3=10 d3=0.1 F5=20 d5=0.35 d4=0.6 => F4=50
 
 {Moment of a force}
 ~ turning effect torque perpendicular distance pivot spanner lever angle
@@ -484,111 +415,27 @@ T : torque, N m ; of the couple
 > F=15 d=0.36 => T=5.4
 > T=2.4 d=0.8 => F=3
 
-{Principle of moments}
-~ balanced beam seesaw pivot clockwise anticlockwise equilibrium lever crane forearm
-F1 : clockwise, N ; put the unknown one first
-d1 : distance, m ; from the pivot
-F2 : clockwise, N, ? ; another one, if any
-d2 : distance, m, ? ; from the pivot
-F3 : clockwise, N, ? ; another one, if any
-d3 : distance, m, ? ; from the pivot
-F4 : anticlock., N ; put the unknown one first
-d4 : distance, m ; from the pivot
-F5 : anticlock., N, ? ; another one, if any
-d5 : distance, m, ? ; from the pivot
-F6 : anticlock., N, ? ; another one, if any
-d6 : distance, m, ? ; from the pivot
-! Put the unknown one first
-= sum(F1*d1, F2*d2, F3*d3, 0) = sum(F4*d4, F5*d5, F6*d6, 0)
-> F1=300 d1=1.2 F4=450 => d4=0.8
-> d1=0.5 F2=20 d2=0.3 F4=40 d4=0.4 F5=10 d5=0.6 => F1=32
-> F1=12 d1=0.25 F4=2 d4=0.5 F5=4 d5=1.4 d2=0.4 => F2=9
-> F1=60 d1=0.5 F2=30 d2=0.2 F3=10 d3=0.1 F5=20 d5=0.35 d4=0.6 => F4=50
-
 {Beam on two supports}
 ~ bridge plank reaction forces trestles moments uniform load reactions
 s : supports, m ; from support A to support B
+RA : force at A, N, ±, ? ; negative: held down there
+RB : force at B, N, ± ; negative: held down there
+x : beam at, m, 0 ; A to beam's centre of mass
 W : beam, N, 0 ; weight of the beam
-x : its centre, m, 0 ; from A to its centre of mass
 W1 : load 1, N, ?
 x1 : from A, m, ±, ? ; negative beyond A
 W2 : load 2, N, ?
 x2 : from A, m, ±, ? ; negative beyond A
 W3 : load 3, N, ?
 x3 : from A, m, ±, ? ; negative beyond A
-RA : force at A, N, ± ; negative: held down there
-RB : force at B, N, ± ; negative: held down there
-= RB*s = sum(W*x, W1*x1, W2*x2, W3*x3, 0)
-= RA + RB = sum(W, W1, W2, W3, 0)
+! Give RB to find a load
+= RB*s = sum(W*x, W1*x1, W2*x2, W3*x3)
+= sum(RA, RB) = sum(W, W1, W2, W3)
 > s=4 W=200 x=2 W1=300 x1=1 => RB=175 RA=325
 > s=4 W=100 x=2.5 W1=400 x1=5 => RB=562.5 RA=-62.5
 > s=1.5 RA=350 RB=250 => W=600 x=0.625
-
-{Plank about to tip}
-~ overhang edge toppling walk along moments pivot scaffold
-L : length, m ; of the uniform plank
-y : overhang, m ; plank beyond the support
-W : plank, N ; weight of the plank
-F : load, N ; weight of the person or load
-x : load out, m ; load's distance past support
-= W*(L/2 - y) = F*x
-> L=4 y=1.5 W=300 F=600 => x=0.25
-> L=5 y=2 W=200 x=0.5 => F=200
-> y=1 F=700 x=0.8 L=6 => W=280
-
-{Shelf or sign on a cable}
-~ hinge horizontal rod boom crane wall bracket tension reaction moments
-L : rod, m ; length of the uniform rod
-W : its weight, N, 0
-F : load, N, 0
-x : load at, m ; from the hinge
-d : cable at, m ; from hinge to the cable
-θ : cable, ° ; angle between cable and rod
-T : tension, N ; in the cable
-H : hinge, N ; horizontal force from hinge
-V : hinge, N, ± ; upward force from the hinge
-R : hinge, N ; total force from the hinge
-= T*d*sin(θ) = W*L/2 + F*x
-= H = T*cos(θ)
-= V = W + F - T*sin(θ)
-= R = sqrt(H^2 + V^2)
-> L=2 W=40 F=100 x=1.5 d=2 θ=30 => T=190 H=164.5 V=45 R=170.6
-> L=1.2 W=30 d=0.8 θ=45 T=60 x=1.2 => F=13.28 V=0.8579 H=42.43
-> T=500 L=3 W=200 d=3 x=3 F=100 => θ=23.58
-
-{Sloping boom or jib}
-~ crane drawbridge ladder raised cable moments hinge arm angle tension
-L : boom, m ; length of the uniform boom
-W : its weight, N, 0
-F : load, N ; hung from the far end
-φ : slope, ° ; of the boom above horizontal
-d : cable at, m ; along the boom, from hinge
-θ : cable, ° ; angle between cable and boom
-T : tension, N ; in the cable
-M : moment, N m ; of the weights about the hinge
-= T*d*sin(θ) = M
-= M = (F*L + W*L/2)*cos(φ)
-> L=10 W=2000 F=5000 φ=50 d=10 θ=25 => M=38567 T=9126
-> T=400 d=2 θ=60 L=3 φ=30 W=100 => M=692.8 F=216.7
-
-{Ladder against a wall}
-~ smooth wall rough ground friction reaction moments person climbing
-L : ladder, m ; length of the uniform ladder
-θ : angle, ° ; to the ground
-W : its weight, N
-P : person, N, 0 ; weight of the person on it
-x : up ladder, m, 0 ; from its foot to the person
-S : wall, N ; push of the smooth wall
-N : ground up, N ; normal reaction of the ground
-f : friction, N ; from the ground
-μ : least μ, number: ; for the ladder not to slip
-= S*L*tan(θ) = W*L/2 + P*x
-= N = W + P
-= f = S
-= μ = f/N
-> L=5 θ=65 W=200 P=700 x=3 => S=242.5 N=900 f=242.5 μ=0.2694
-> L=4 θ=60 W=300 => S=86.60 N=300 μ=0.2887
-> L=6 μ=0.4 W=250 P=0 x=0 => f=100 θ=51.34
+> s=4 W=100 x=2 x1=1 RB=125 => W1=300 RA=275
+> s=3 W1=60 x1=1 W2=90 x2=2 => RB=80 RA=70
 
 {Centre of mass}
 ~ gravity position masses on a rod average balance point
@@ -606,11 +453,176 @@ x : centre, m, ± ; position of centre of mass
 > m1=2 x1=0 m2=3 x2=1.5 m3=5 x3=4 => x=2.45
 > m1=10 x1=0 x2=2 x=0.8 => m2=6.667
 
+{Hung from two strings}
+~ tension cables wires equilibrium weight picture sign angles horizontal
+m : mass, kg
+W : weight, N ; of the object
+θ1 : string 1, ° ; angle to the horizontal
+θ2 : string 2, ° ; angle to the horizontal
+T1 : tension 1, N
+T2 : tension 2, N
+g : gravity, N/kg, 9.81
+= T1*sin(θ1) + T2*sin(θ2) = W
+= T1*cos(θ1) = T2*cos(θ2)
+= T1 = W*cos(θ2)/sin(θ1 + θ2)
+= T2 = W*cos(θ1)/sin(θ1 + θ2)
+= T1^2 = W^2 + T2^2 - 2*W*T2*sin(θ2)
+= T2^2 = W^2 + T1^2 - 2*W*T1*sin(θ1)
+= W = m*g
+> W=20 θ1=30 θ2=50 => T1=13.05 T2=17.59 m=2.039
+> T1=8 T2=6 W=10 => θ1=53.13 θ2=36.87
+> T1=13.05 θ1=30 θ2=50 => T2=17.59 W=20
+
+{Weight on a sagging wire}
+~ tightrope washing line cable tension middle symmetrical bow string arrow sag
+W : weight, N ; or the pull at the middle
+L : span, m ; straight across, end to end
+y : sag, m ; how far the middle drops
+θ : angle, ° ; of each half to horizontal
+T : tension, N
+= 2*T*sin(θ) = W
+= tan(θ) = 2*y/L
+> W=15 L=4 y=0.2 => θ=5.711 T=75.37
+> T=500 W=700 L=10 => θ=44.43 y=4.901
+
+{Bob pulled sideways}
+~ pendulum string angle horizontal force tension wind accelerating car train hanging
+m : mass, kg
+F : sideways, N ; horizontal force on it
+θ : angle, ° ; of the string from vertical
+T : tension, N
+W : weight, N
+a : accel., m/s² ; if instead its car speeds up
+L : string, m ; length of the string
+x : moves out, m ; distance sideways
+g : gravity, N/kg, 9.81
+= T*cos(θ) = W
+= T*sin(θ) = F
+= tan(θ) = F/W
+= T^2 = F^2 + W^2
+= W = m*g
+= F = m*a
+= tan(θ) = a/g
+= x = L*sin(θ)
+> m=0.5 θ=20 L=1.2 => F=1.785 T=5.220 W=4.905 a=3.571 x=0.4104
+> a=2 m=0.1 => θ=11.52 T=1.001 F=0.2
+> F=3 W=4 L=0.5 => T=5 θ=36.87 x=0.3
+
+{Balancing force}
+~ equilibrium equilibrant third force closed triangle at rest missing coplanar
+F1 : force 1, N, ?
+θ1 : direction, °, ±, ? ; from x axis, anticlockwise
+F2 : force 2, N, ?
+θ2 : direction, °, ±, ? ; left is 180°, down is -90°
+F3 : force 3, N, ? ; if there is one
+θ3 : direction, °, ±, ? ; from x axis, anticlockwise
+X : x part, N, ± ; x component of missing force
+Y : y part, N, ± ; y component of missing force
+F : missing, N ; force needed for equilibrium
+θ : direction, °, ± ; of the missing force
+= X = -sum(F1*cos(θ1), F2*cos(θ2), F3*cos(θ3))
+= Y = -sum(F1*sin(θ1), F2*sin(θ2), F3*sin(θ3))
+= F = sqrt(X^2 + Y^2)
+= tan(θ/2) = Y/(F + X)
+> F1=20 θ1=0 F2=15 θ2=120 => X=-12.5 Y=-12.99 F=18.03 θ=-133.9
+> F1=30 θ1=90 F2=40 θ2=0 F3=10 θ3=180 => X=-30 Y=-30 F=42.43 θ=-135
+
+{Three forces balanced}
+~ equilibrium closed triangle of forces Lami sine cosine rule angles between
+F1 : force 1, N
+F2 : force 2, N
+F3 : force 3, N
+α : F2 to F3, ° ; angle between forces 2 and 3
+β : F1 to F3, ° ; angle between forces 1 and 3
+γ : F1 to F2, ° ; angle between forces 1 and 2
+! These forces can't balance
+= F1^2 = F2^2 + F3^2 + 2*F2*F3*cos(α)
+= F2^2 = F1^2 + F3^2 + 2*F1*F3*cos(β)
+= F3^2 = F1^2 + F2^2 + 2*F1*F2*cos(γ)
+= α + β + γ = 2*π
+= F1 + F2*cos(γ) + F3*cos(β) = 0
+= F2 + F3*cos(α) + F1*cos(γ) = 0
+= F3 + F1*cos(β) + F2*cos(α) = 0
+> F1=5 F2=6 F3=7 => α=135.6 β=122.9 γ=101.5
+> F1=20 α=110 β=130 => γ=120 F2=16.30 F3=18.43
+> F1=3 F2=4 γ=90 => F3=5 α=143.1 β=126.9
+> F1=20 γ=90 α=150 => β=120 F2=34.64 F3=40
+> F3=40 β=90 α=120 => γ=150 F1=69.28 F2=80
+> F1=5 F3=7 α=135.585 => F2=6 β=122.88
+> F1=1 F2=2 F3=5 => none
+
+{Shelf or sign on a cable}
+~ hinge horizontal rod boom crane wall bracket tension reaction moments
+L : rod, m ; length of the uniform rod
+W : its weight, N, 0
+F : load, N, 0
+x : load at, m, 0 ; from the hinge
+d : cable at, m ; from hinge to the cable
+θ : cable, ° ; angle between cable and rod
+T : tension, N ; in the cable
+H : hinge, N ; horizontal force from hinge
+V : hinge, N, ± ; upward force from the hinge
+R : hinge, N ; total force from the hinge
+= T*d*sin(θ) = W*L/2 + F*x
+= H = T*cos(θ)
+= V = W + F - T*sin(θ)
+= R = sqrt(H^2 + V^2)
+> L=2 W=40 F=100 x=1.5 d=2 θ=30 => T=190 H=164.5 V=45 R=170.6
+> L=1.2 W=30 d=0.8 θ=45 T=60 x=1.2 => F=13.28 V=0.8579 H=42.43
+> T=500 L=3 W=200 d=3 x=3 F=100 => θ=23.58
+> W=40 L=2 d=2 θ=30 => T=40 V=20
+
+{Sloping boom or jib}
+~ crane drawbridge ladder raised cable moments hinge arm angle tension
+L : boom, m ; length of the uniform boom
+W : its weight, N, 0
+F : load, N ; hung from the far end
+φ : slope, ° ; of the boom above horizontal
+d : cable at, m ; along the boom, from hinge
+θ : cable, ° ; angle between cable and boom
+T : tension, N ; in the cable
+M : moment, N m ; of weights about the hinge
+= T*d*sin(θ) = M
+= M = (F*L + W*L/2)*cos(φ)
+> L=10 W=2000 F=5000 φ=50 d=10 θ=25 => M=38567 T=9126
+> T=400 d=2 θ=60 L=3 φ=30 W=100 => M=692.8 F=216.7
+
+{Ladder against a wall}
+~ smooth wall rough ground friction reaction moments person climbing
+L : ladder, m ; length of the uniform ladder
+θ : angle, ° ; to the ground
+W : its weight, N
+P : person, N, 0 ; weight of the person on it
+x : up ladder, m, 0 ; from its foot to the person
+S : wall, N ; push of the smooth wall
+N : ground up, N ; normal reaction from ground
+f : friction, N ; from the ground
+μ : least μ, number: ; for the ladder not to slip
+= S*L*tan(θ) = W*L/2 + P*x
+= N = W + P
+= f = S
+= μ = f/N
+> L=5 θ=65 W=200 P=700 x=3 => S=242.5 N=900 f=242.5 μ=0.2694
+> L=4 θ=60 W=300 => S=86.60 N=300 μ=0.2887
+> L=6 μ=0.4 W=250 P=0 x=0 => f=100 θ=51.34
+
+{Plank about to tip}
+~ overhang edge toppling walk along moments pivot scaffold
+L : length, m ; of the uniform plank
+y : overhang, m ; plank beyond the support
+W : plank, N ; weight of the plank
+F : load, N ; weight of the person or load
+x : load out, m ; load's distance past support
+= W*(L/2 - y) = F*x
+> L=4 y=1.5 W=300 F=600 => x=0.25
+> L=5 y=2 W=200 x=0.5 => F=200
+> y=1 F=700 x=0.8 L=6 => W=280
+
 {Toppling}
 ~ tilt slope stability tip over push centre of mass base
 b : base, m ; its width
 y : centre, m ; height of the centre of mass
-θ : tips at, ° ; steepest slope it can stand on
+θ : tips at, ° ; steepest slope it stands on
 W : weight, N
 h : push at, m ; height of a sideways push
 F : push, N ; sideways push that tips it
@@ -618,6 +630,8 @@ F : push, N ; sideways push that tips it
 = F*h = W*b/2
 > b=0.6 y=0.8 W=200 h=1.5 => θ=20.56 F=40
 > θ=35 y=0.5 => b=0.7002
+
+[Pressure and fluids]
 
 {Pressure, force and area}
 ~ pascal weight on the ground heel circle column stress on floor
@@ -645,21 +659,6 @@ g : gravity, N/kg, 9.81
 > h=0.76 ρ=13600 => p=101.4
 > P=500 ρ=1000 => p=399 h=40.67
 
-{Hydraulic press}
-~ brake jack piston lift pressure same force multiplier
-F1 : effort, N ; the small force
-A1 : its area, cm² ; area of the small piston
-p : pressure, kPa ; the same all through
-F2 : load, N ; the big force
-A2 : its area, cm² ; area of the big piston
-x1 : effort in, cm ; distance the effort moves
-x2 : load up, cm ; distance the load moves
-= p = F1/A1
-= p = F2/A2
-= A1*x1 = A2*x2
-> F1=100 A1=5 A2=250 x1=20 => p=200 F2=5000 x2=0.4
-> F2=12000 A2=300 A1=6 => p=400 F1=240
-
 {Upthrust under a liquid}
 ~ Archimedes principle immersed submerged string tension apparent weight density
 m : mass, kg
@@ -668,7 +667,7 @@ V : volume, cm³
 ρL : liquid, kg/m³ ; density of the liquid or gas
 W : weight, N
 U : upthrust, N ; weight of liquid moved away
-T : string, N, ± ; reading in liquid; - if floats
+T : string, N, ± ; pull needed; - if it floats
 g : gravity, N/kg, 9.81
 = U = ρL*V*g
 = W = m*g
@@ -681,13 +680,13 @@ g : gravity, N/kg, 9.81
 ~ Archimedes ship iceberg wood fraction submerged draught load upthrust
 ρ : object, kg/m³ ; density of the object
 ρL : liquid, kg/m³ ; density of the liquid
-s : under, % ; how much of it is under water
+s : under, % ; how much is under water
 V : volume, cm³ ; all of the object
 Vs : V under, cm³ ; volume under the surface
 m : mass, kg
 h : height, cm ; if it has straight sides
 d : depth, cm ; how much of that is under
-M : extra, kg ; extra mass that would sink it
+M : extra, kg ; extra mass that sinks it
 ! It sinks
 = s = ρ/ρL
 = m = ρ*V
@@ -748,3 +747,18 @@ g : gravity, N/kg, 9.81
 = F = 6*π*η*r*v
 > r=1 ρs=7800 ρL=1260 η=1.4 s=0.2 => v=0.01018 t=19.64 W=3.205e-4 U=5.178e-5 F=2.687e-4
 > s=0.5 t=8 r=1.5 ρs=2500 ρL=900 => v=0.0625 η=0.1256
+
+{Hydraulic press}
+~ brake jack piston lift pressure same force multiplier
+F1 : effort, N ; the small force
+A1 : its area, cm² ; area of the small piston
+p : pressure, kPa ; the same all through
+F2 : load, N ; the big force
+A2 : its area, cm² ; area of the big piston
+x1 : effort in, cm ; distance the effort moves
+x2 : load up, cm ; distance the load moves
+= p = F1/A1
+= p = F2/A2
+= A1*x1 = A2*x2
+> F1=100 A1=5 A2=250 x1=20 => p=200 F2=5000 x2=0.4
+> F2=12000 A2=300 A1=6 => p=400 F1=240

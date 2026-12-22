@@ -8,7 +8,7 @@ unit energy per mole: J/mol=1, kJ/mol=1e3
 unit conductivity: W/m K=1
 unit U value: W/m²K=1
 
-[Thermal physics and gases]
+[Heat and temperature]
 
 {Specific heat capacity}
 ~ Q=mcΔT heating cooling energy temperature rise shc water metal block
@@ -390,6 +390,86 @@ t : time, s
 > m=5 M=0.3 t=600 => P=18.833 ΔT=8.9683
 > P=400 t=1hours l=2400 => m=600 Q=1440
 
+{Boiling: work and energy}
+~ first law evaporation steam expands internal energy latent heat
+m : mass, kg ; mass that boils
+l : latent heat, specific latent heat:kJ/kg, 2260
+ρ1 : liquid, kg/m³, 1000 ; density of the liquid
+ρ2 : vapour, kg/m³ ; density of the vapour
+p : pressure, kPa, 101 ; atmospheric pressure
+V1 : liquid, m³ ; volume of the liquid
+V2 : vapour, m³ ; volume of the vapour
+W : work, kJ ; done pushing back the air
+Q : heat in, kJ
+ΔU : change, kJ ; increase in internal energy
+= Q = m*l
+= V1 = m/ρ1
+= V2 = m/ρ2
+= W = p*(V2 - V1)
+= Q = ΔU + W
+> m=1 ρ2=0.6 => W=168.23 ΔU=2091.8
+> m=0.002 V2=0.0034 => W=0.3432 Q=4.52
+
+{Heat conduction}
+~ thermal conductivity wall window bar temperature gradient Eduqas energy
+k : conduct., conductivity:W/m K ; thermal conductivity, λ or K
+A : area, m²
+x : thickness, cm
+T1 : hot side, °C
+T2 : cold side, °C
+ΔT : difference, temperature change:°C
+P : heat flow, W ; energy conducted each second
+t : time, hours
+Q : energy, MJ ; conducted in the time t
+= P = k*A*ΔT/x
+= ΔT = T1 - T2
+= Q = P*t
+> k=0.8 A=1.5 x=0.5 T1=18 T2=12 t=2 => P=1440 Q=10.37
+> A=20 x=10 ΔT=15 P=900 t=24 => k=0.3 Q=77.76
+
+{Conduction: two layers}
+~ interface temperature double glazing insulation series composite wall
+k1 : conduct. 1, conductivity:W/m K ; conductivity, hot layer
+x1 : thick. 1, cm
+k2 : conduct. 2, conductivity:W/m K ; conductivity, cold layer
+x2 : thick. 2, cm
+A : area, m²
+T1 : hot side, °C
+T : join, °C ; where the layers meet
+T2 : cold side, °C
+P : heat flow, W ; the same through both layers
+= P = A*(T1 - T2)/(x1/k1 + x2/k2)
+= P = k1*A*(T1 - T)/x1
+= P = k2*A*(T - T2)/x2
+> k1=0.6 x1=10 k2=0.04 x2=5 A=12 T1=20 T2=2 => P=152.47 T=17.882
+> k1=0.6 x1=10 k2=0.035 A=10 T1=20 T=17 T2=0 => x2=3.3056
+
+{U-values}
+~ house insulation heat loss wall window roof Eduqas
+U : U-value, U value:W/m²K
+A : area, m²
+T1 : inside, °C
+T2 : outside, °C
+ΔT : difference, temperature change:°C
+P : heat loss, W ; energy lost each second
+t : time, hours
+Q : energy, kWh ; lost in the time t
+= P = U*A*ΔT
+= ΔT = T1 - T2
+= Q = P*t
+> U=1.6 A=80 T1=20 T2=5 t=24 => P=1920 Q=46.08
+> P=300 A=40 ΔT=12 => U=0.625
+
+{Celsius and kelvin}
+~ temperature conversion absolute scale K = °C + 273
+θ : Celsius, temperature:°C
+T : kelvin, temperature:K
+= T = θ
+> θ=20 => T=293
+> T=77 => θ=-196
+
+[Gases]
+
 {Ideal gas: pV=nRT}
 ~ moles molar mass density pressure volume equation of state airbag
 p : pressure, kPa
@@ -702,26 +782,6 @@ Q : heat in, kJ, ± ; energy given to the gas
 > p=101 V1=0.02 V2=0.05 Q=10 => W=3.03 ΔU=6.97
 > W=2 V1=0.01 V2=0.03 ΔU=3 => p=100 Q=5
 
-{Boiling: work and energy}
-~ first law evaporation steam expands internal energy latent heat
-m : mass, kg ; mass that boils
-l : latent heat, specific latent heat:kJ/kg, 2260
-ρ1 : liquid, kg/m³, 1000 ; density of the liquid
-ρ2 : vapour, kg/m³ ; density of the vapour
-p : pressure, kPa, 101 ; atmospheric pressure
-V1 : liquid, m³ ; volume of the liquid
-V2 : vapour, m³ ; volume of the vapour
-W : work, kJ ; done pushing back the air
-Q : heat in, kJ
-ΔU : change, kJ ; increase in internal energy
-= Q = m*l
-= V1 = m/ρ1
-= V2 = m/ρ2
-= W = p*(V2 - V1)
-= Q = ΔU + W
-> m=1 ρ2=0.6 => W=168.23 ΔU=2091.8
-> m=0.002 V2=0.0034 => W=0.3432 Q=4.52
-
 {Bubble rising in water}
 ~ depth pressure hρg volume at the surface lake diver
 h : depth, m ; where the bubble starts
@@ -857,61 +917,3 @@ r : f2/f1, number: ; how many times faster
 = ln(r) = E/k*(1/T1 - 1/T2)
 > E=0.7 T1=300 T2=310 => r=2.3933
 > r=2 T1=20°C T2=30°C => E=0.53076
-
-{Heat conduction}
-~ thermal conductivity wall window bar temperature gradient Eduqas energy
-k : conduct., conductivity:W/m K ; thermal conductivity, λ or K
-A : area, m²
-x : thickness, cm
-T1 : hot side, °C
-T2 : cold side, °C
-ΔT : difference, temperature change:°C
-P : heat flow, W ; energy conducted each second
-t : time, hours
-Q : energy, MJ ; conducted in the time t
-= P = k*A*ΔT/x
-= ΔT = T1 - T2
-= Q = P*t
-> k=0.8 A=1.5 x=0.5 T1=18 T2=12 t=2 => P=1440 Q=10.37
-> A=20 x=10 ΔT=15 P=900 t=24 => k=0.3 Q=77.76
-
-{Conduction: two layers}
-~ interface temperature double glazing insulation series composite wall
-k1 : conduct. 1, conductivity:W/m K ; conductivity, hot layer
-x1 : thick. 1, cm
-k2 : conduct. 2, conductivity:W/m K ; conductivity, cold layer
-x2 : thick. 2, cm
-A : area, m²
-T1 : hot side, °C
-T : join, °C ; where the layers meet
-T2 : cold side, °C
-P : heat flow, W ; the same through both layers
-= P = A*(T1 - T2)/(x1/k1 + x2/k2)
-= P = k1*A*(T1 - T)/x1
-= P = k2*A*(T - T2)/x2
-> k1=0.6 x1=10 k2=0.04 x2=5 A=12 T1=20 T2=2 => P=152.47 T=17.882
-> k1=0.6 x1=10 k2=0.035 A=10 T1=20 T=17 T2=0 => x2=3.3056
-
-{U-values}
-~ house insulation heat loss wall window roof Eduqas
-U : U-value, U value:W/m²K
-A : area, m²
-T1 : inside, °C
-T2 : outside, °C
-ΔT : difference, temperature change:°C
-P : heat loss, W ; energy lost each second
-t : time, hours
-Q : energy, kWh ; lost in the time t
-= P = U*A*ΔT
-= ΔT = T1 - T2
-= Q = P*t
-> U=1.6 A=80 T1=20 T2=5 t=24 => P=1920 Q=46.08
-> P=300 A=40 ΔT=12 => U=0.625
-
-{Celsius and kelvin}
-~ temperature conversion absolute scale K = °C + 273
-θ : Celsius, temperature:°C
-T : kelvin, temperature:K
-= T = θ
-> θ=20 => T=293
-> T=77 => θ=-196

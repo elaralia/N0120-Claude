@@ -1,0 +1,486 @@
+# Electric fields. Q, q are signed where the sign matters; εr is 1 in air.
+unit small energy: J=1, eV=1.60e-19, keV=1.60e-16, MeV=1.60e-13, μJ=1e-6, mJ=1e-3
+unit small length: nm=1e-9, m=1, mm=1e-3, μm=1e-6, pm=1e-12, fm=1e-15
+unit small force: μN=1e-6, N=1, mN=1e-3, nN=1e-9
+unit work: μJ=1e-6, J=1, mJ=1e-3, nJ=1e-9, eV=1.60e-19
+unit surface charge: C/m²=1, μC/m²=1e-6
+
+[Electric fields]
+
+{Coulomb's law}
+~ force between two point charges F=Q1Q2/4πε0r² permittivity relative attraction repulsion inverse square
+Q1 : charge 1, nC, ±
+Q2 : charge 2, nC, ±
+r : distance, cm ; between the centres
+F : force, N, ± ; repulsion +, attraction -
+εr : rel. perm., number:, 1 ; relative permittivity; air 1
+= F = Q1*Q2/(4*π*ε0*εr*r^2)
+> Q1=3 Q2=-5 r=4 => F=-8.4298e-5
+> Q1=1e Q2=1e r=5.3e-9 => F=8.1947e-8
+> Q1=20 Q2=30 F=6e-3 => r=2.9986
+> Q1=2μC F=-0.5 r=30 => Q2=-2502.3
+> Q1=20 Q2=30 r=10 εr=80 => F=6.7439e-6
+
+{Two equal charges}
+~ identical spheres force number of electrons Coulomb acceleration
+Q : each charge, nC
+r : distance, cm ; between the centres
+F : force, N ; on each of them
+n : electrons, number: ; electrons added or removed
+m : mass, g ; of one of them
+a : accel., m/s² ; of each when released
+= F = Q^2/(4*π*ε0*r^2)
+= Q = n*e
+= F = m*a
+> F=2e-3 r=5 m=0.4 => Q=23.581 n=1.4738e11 a=5
+> Q=8 r=3 => F=0.00063942
+
+{Field of a point charge}
+~ radial field strength E=Q/4πε0r² force on a test charge
+Q : charge, nC, ± ; that makes the field
+r : distance, cm ; from its centre
+E : field, electric field:V/m, ± ; + away from Q, - towards it
+εr : rel. perm., number:, 1 ; relative permittivity; air 1
+q : put there, nC, ± ; another charge put there
+F : force, N, ± ; on q: + away from Q
+= E = Q/(4*π*ε0*εr*r^2)
+= F = q*E
+> Q=6 r=20 q=2 => E=1348.8 F=2.6975e-6
+> E=-4.5e4 r=10 => Q=-50.046
+> Q=1e E=5.1e11 => r=5.3113e-9
+
+{Potential of a charge}
+~ electric potential V=Q/4πε0r point charge potential energy
+Q : charge, nC, ± ; that makes the potential
+r : distance, cm ; from its centre
+V : potential, V, ± ; same sign as Q
+E : field, electric field:V/m, ± ; field strength there
+εr : rel. perm., number:, 1 ; relative permittivity; air 1
+q : put there, nC, ± ; another charge put there
+Ep : energy, work:μJ, ± ; potential energy of q there
+= V = Q/(4*π*ε0*εr*r)
+= E = V/r
+= E = Q/(4*π*ε0*εr*r^2)
+= Ep = q*V
+> Q=5 r=15 q=-2 => V=299.73 E=1998.2 Ep=-0.59945
+> V=-300 r=40 => Q=-13.345
+> V=900 E=3000 => r=30 Q=30.027
+
+{Moving a charge}
+~ work done potential difference W=qΔV point charge from r1 to r2
+Q : fixed, nC, ± ; charge that makes the field
+r1 : from, cm ; first distance from Q
+r2 : to, cm ; new distance from Q
+V1 : at r1, V, ± ; potential at the start
+V2 : at r2, V, ± ; potential at the end
+ΔV : change, V, ± ; V2 - V1
+q : moved, nC, ± ; the charge that is moved
+W : work, work:μJ, ± ; needed; - if field does it
+= W = q*ΔV
+= ΔV = V2 - V1
+= V1 = Q/(4*π*ε0*r1)
+= V2 = Q/(4*π*ε0*r2)
+= ΔV = Q/(4*π*ε0)*(1/r2 - 1/r1)
+> Q=10 r1=50 r2=20 q=3 => V1=179.84 V2=449.59 W=0.80926
+> V1=200 V2=-100 q=-4 => ΔV=-300 W=1.2
+
+{Released near a charge}
+~ speed gained repelled kinetic energy proton approaching alpha conservation of energy
+Q : fixed, nC, ± ; charge that makes the field
+q : moving, charge:e, ± ; of the moving particle
+m : its mass, kg ; p 1.67e-27, alpha 6.65e-27
+r1 : from, small length:nm ; first distance from Q
+v1 : speed 1, m/s ; 0 if released from rest
+r2 : to, small length:nm ; second distance from Q
+v2 : speed 2, m/s
+ΔEk : ke gained, small energy:eV, ± ; increase in kinetic energy
+! It never gets there
+= ΔEk = Q*q/(4*π*ε0)*(1/r1 - 1/r2)
+= ΔEk = m*(v2^2 - v1^2)/2
+= v2^2 = v1^2 + 2*ΔEk/m
+> Q=1e q=1 m=1.673e-27 r1=0.1 v1=2e4 r2=0.5 => ΔEk=11.51 v2=51005
+> Q=50 q=1 m=9.11e-31 v1=0 r1=5e7 r2=2e7 => none
+> Q=1.264e-8 q=2 m=6.646e-27 r1=100 r2=0.01 v1=1e7 => v2=9.9451e6
+> Q=79e q=2 m=6.646e-27 r1=1 v1=1e6 r2=1e-6 => none
+
+{Head-on closest approach}
+~ two charges kinetic energy to potential alpha particle nucleus distance
+Q1 : charge 1, charge:e ; the moving particle; alpha 2
+Q2 : charge 2, charge:e ; the fixed one; gold 79
+Ek : ke, small energy:MeV ; kinetic energy far away
+r : closest, small length:fm ; distance at which it stops
+F : force, N ; repulsion at that distance
+m : mass, kg ; alpha 6.65e-27
+v : speed, m/s ; far away
+= Ek = Q1*Q2/(4*π*ε0*r)
+= F = Q1*Q2/(4*π*ε0*r^2)
+= Ek = m*v^2/2
+> Q1=2 Q2=79 Ek=5 m=6.646e-27 => r=45.463 F=17.597 v=1.5516e7
+> Q1=1 Q2=1 r=2 => Ek=0.71934
+
+{Uniform field: plates}
+~ parallel plates E=V/d force acceleration electron work
+V : p.d., V ; between the plates
+d : separation, mm ; distance between the plates
+E : field, electric field:V/m
+q : charge, charge:e, 1 ; of the particle; electron 1
+F : force, N ; on the particle
+m : mass, kg ; electron 9.11e-31
+a : accel., m/s²
+W : energy, small energy:eV ; gained from plate to plate
+= E = V/d
+= F = q*E
+= F = q*V/d
+= F = m*a
+= W = q*V
+= W = F*d
+> V=600 d=20 q=1 m=9.11e-31 => E=30000 F=4.8e-15 a=5.2689e15 W=600
+> F=3.2e-14 d=5 q=2 => V=500 E=1e5
+> E=3e6 d=0.5 => V=1500
+
+{Electron gun}
+~ accelerated through a p.d. eV=½mv² speed proton ion charged particle
+V : p.d., V ; accelerating p.d.
+q : charge, charge:e, 1 ; electron, proton 1; alpha 2
+m : mass, kg, 9.11e-31 ; the electron's is there
+u : at first, m/s, 0 ; speed before
+v : speed, m/s ; after the p.d.
+ΔEk : ke gained, small energy:eV ; = q × V
+Ek : new ke, small energy:eV ; kinetic energy at the end
+p : momentum, momentum:kg m/s ; at the end
+λ : de Broglie, small length:nm ; its de Broglie wavelength
+= ΔEk = q*V
+= v^2 = u^2 + 2*q*V/m
+= ΔEk = m*(v^2 - u^2)/2
+= Ek = m*v^2/2
+= p = m*v
+= λ = h/p
+> V=2000 m=9.11e-31 u=0 q=1 => v=2.6505e7 Ek=2000 λ=0.027458
+> v=2e6 m=1.673e-27 q=1 u=0 => V=20913
+> V=100 u=5e6 => v=7.7541e6
+
+{Moving along a field}
+~ electron slowed stopped uniform field distance time acceleration
+E : field, electric field:V/m, ± ; negative if it slows it down
+q : charge, charge:e, 1 ; size; electron, proton 1
+m : mass, kg, 9.11e-31 ; the electron's is there
+a : accel., m/s², ± ; negative if slowing down
+u : at first, m/s ; speed at the start
+v : at end, m/s ; 0 if it is stopped
+s : distance, cm ; along the field
+t : time, ns
+! E is negative if it slows it
+V : p.d., V , ± ; between start and end
+= a = q*E/m
+= v = u + a*t
+= v^2 = u^2 + 2*a*s
+= s = (u + v)*t/2
+= V = E*s
+> E=-1000 u=5e6 v=0 q=1 m=9.11e-31 => s=7.1172 t=28.469 V=-71.172
+> u=0 s=2 v=8e6 => a=1.6e15 E=9110 V=182.2 t=5
+
+{Charged drop: Millikan}
+~ between plates oil drop held still balanced weight number of electrons stationary sphere
+m : mass, kg ; of the drop or sphere
+r : radius, length:μm ; of the drop, if round
+ρ : density, kg/m³ ; of the drop (oil 900)
+V : p.d., V ; between the plates
+d : separation, mm ; distance between the plates
+E : field, electric field:V/m
+q : charge, charge:C ; on the drop
+n : electrons, number: ; charge as a number of e
+a : accel., m/s², 0, ± ; upwards; 0 if held still
+= q*E - m*g = m*a
+= E = V/d
+= m = 4*π*r^3*ρ/3
+= q = n*e
+> r=1.2 ρ=900 V=1500 d=8 a=0 => m=6.5144e-15 q=3.4083e-19 n=2.1302
+> n=5 m=9.8e-15 d=6 => V=721.04
+> m=1e-14 n=6 V=900 d=5 => a=7.47
+
+{Electron between plates}
+~ deflection parabola beam enters at right angles time angle leaving speed
+v : entry, m/s ; at right angles to the field
+L : length, cm ; of the plates
+V : p.d., V ; between the plates
+d : separation, cm ; distance between the plates
+E : field, electric field:V/m
+q : charge, charge:e, 1
+m : mass, kg, 9.11e-31 ; the electron's is there
+a : accel., m/s² ; towards one plate
+t : time, ns ; spent between the plates
+y : deflection, cm ; sideways, while in the field
+vy : sideways, m/s ; sideways speed on leaving
+θ : angle, ° ; turned through on leaving
+v2 : exit, m/s ; speed on leaving
+= y = a*t^2/2
+= t = L/v
+= E = V/d
+= a = q*E/m
+= vy = a*t
+= tan(θ) = vy/v
+= v2^2 = v^2 + vy^2
+> v=2e7 L=5 V=200 d=2 q=1 m=9.11e-31 => t=2.5 a=1.7563e15 y=0.54885 vy=4.3908e6 θ=12.382
+> v=3e7 L=6 d=3 y=1.5 => t=2 a=7.5e15 V=1281.1
+
+{Electron beam to a screen}
+~ gun then deflecting plates deflection tube cathode ray spot angle
+Va : gun p.d., V ; accelerating p.d. of the gun
+Vp : plates, V ; p.d. between the plates
+L : length, cm ; of the plates
+d : separation, cm ; distance between the plates
+y : at end, cm ; deflection leaving plates
+θ : angle, ° ; of the beam after the plates
+D : to screen, cm ; from the end of the plates
+Y : on screen, cm ; deflection on the screen
+! It hits one of the plates
+g : gap left, cm ; from the plate on leaving
+= y = Vp*L^2/(4*d*Va)
+= tan(θ) = Vp*L/(2*d*Va)
+= Y = y + D*tan(θ)
+= g = d/2 - y
+> Va=2000 Vp=80 L=5 d=2 D=20 => y=0.125 θ=2.8624 Y=1.125 g=0.875
+> Va=1500 L=6 d=3 y=0.5 => Vp=250
+> Va=500 Vp=400 L=8 d=2 => none
+
+{Field between two charges}
+~ resultant electric field strength potential on the line midpoint
+Q1 : charge 1, nC, ±
+Q2 : charge 2, nC, ±
+r1 : to Q1, cm ; from the point to Q1
+r2 : to Q2, cm ; from the point to Q2
+d : apart, cm ; distance between the charges
+E1 : from Q1, electric field:V/m, ± ; + means pointing towards Q2
+E2 : from Q2, electric field:V/m, ± ; + means pointing towards Q1
+E : resultant, electric field:V/m, ± ; + means pointing towards Q2
+V : potential, V, ± ; total of the two
+q : put there, nC, ± ; a charge put at the point
+F : force, small force:μN, ± ; on q; + towards Q2
+= E = E1 - E2
+= E1 = Q1/(4*π*ε0*r1^2)
+= E2 = Q2/(4*π*ε0*r2^2)
+= d = r1 + r2
+= V = Q1/(4*π*ε0*r1) + Q2/(4*π*ε0*r2)
+= F = q*E
+> Q1=4 Q2=-6 d=20 r1=10 q=2 => E1=3596.7 E2=-5395.1 E=8991.8 V=-179.84 F=17.984
+> Q1=9 Q2=5 r1=6 r2=4 => E=-5619.9 V=2472.7
+
+{Field beyond two charges}
+~ resultant electric field on the line outside dipole potential
+Q1 : far one, nC, ± ; the charge further away
+Q2 : near one, nC, ± ; the charge nearer the point
+d : apart, cm ; distance between the charges
+r2 : to Q2, cm ; from point to the near one
+r1 : to Q1, cm ; from point to the far one
+E1 : from Q1, electric field:V/m, ± ; + means away from Q1
+E2 : from Q2, electric field:V/m, ± ; + means away from Q2
+E : resultant, electric field:V/m, ± ; + means away from both
+V : potential, V, ± ; total of the two
+= E = E1 + E2
+= E1 = Q1/(4*π*ε0*r1^2)
+= E2 = Q2/(4*π*ε0*r2^2)
+= r1 = d + r2
+= V = Q1/(4*π*ε0*r1) + Q2/(4*π*ε0*r2)
+> Q1=8 Q2=-3 d=6 r2=4 => r1=10 E=-9666.2 V=44.959
+> Q1=5 E1=4500 d=5 E=0 => r1=9.9954 E2=-4500
+
+{Two charges at an angle}
+~ resultant field force right angle square corner triangle vector third charge
+Q1 : charge 1, nC, ±
+r1 : distance 1, cm ; from the point to Q1
+Q2 : charge 2, nC, ±
+r2 : distance 2, cm ; from the point to Q2
+θ : angle, °, 90 ; at the point, Q1 to Q2
+E1 : from Q1, electric field:V/m, ± ; + means away from Q1
+E2 : from Q2, electric field:V/m, ± ; + means away from Q2
+E : resultant, electric field:V/m
+φ : direction, ° ; from the direction of E1
+V : potential, V, ± ; total of the two
+q : put there, nC ; size of a charge put there
+F : force, small force:μN ; on q
+= E = sqrt(E1^2 + E2^2 + 2*E1*E2*cos(θ))
+= E1 = Q1/(4*π*ε0*r1^2)
+= E2 = Q2/(4*π*ε0*r2^2)
+= cos(φ) = (E1 + E2*cos(θ))/E
+= V = Q1/(4*π*ε0*r1) + Q2/(4*π*ε0*r2)
+= F = q*E
+> Q1=5 Q2=5 r1=10 r2=10 θ=60 q=2 => E=7787.1 φ=30 V=899.18 F=15.574
+> Q1=3 r1=3 Q2=-8 r2=4 => E=54034 V=-899.18
+
+{Zero field: like charges}
+~ neutral point null both positive between them equal fields
+Q1 : charge 1, nC ; its size
+Q2 : charge 2, nC ; its size
+d : apart, cm ; distance between the charges
+x1 : from Q1, cm ; from the zero point to Q1
+x2 : from Q2, cm ; from the zero point to Q2
+= Q1/x1^2 = Q2/x2^2
+= d = x1 + x2
+= x1 = d/(1 + sqrt(Q2/Q1))
+= x2 = d/(1 + sqrt(Q1/Q2))
+> Q1=9 Q2=4 d=20 => x1=12 x2=8
+> Q1=2 x1=5 d=15 => Q2=8 x2=10
+
+{Zero field: opposite signs}
+~ neutral point null positive and negative outside unlike beyond the smaller charge
+Q1 : larger, nC ; size of the bigger charge
+Q2 : smaller, nC ; size of the smaller charge
+d : apart, cm ; distance between the charges
+x2 : from Q2, cm ; on the side away from Q1
+x1 : from Q1, cm ; from the zero point to Q1
+! Q1 must be the larger charge
+= Q1/x1^2 = Q2/x2^2
+= x1 = d + x2
+= d = x2*(sqrt(Q1/Q2) - 1)
+> Q1=9 Q2=4 d=10 => x2=20 x1=30
+> Q1=8 d=6 x2=6 => Q2=2
+> Q1=2 Q2=5 d=10 => none
+
+{Zero potential}
+~ point where the potential is zero opposite charges between
+Q1 : charge 1, nC ; its size
+Q2 : charge 2, nC ; its size; opposite sign
+d : apart, cm ; distance between the charges
+x1 : from Q1, cm ; from the point to Q1
+x2 : from Q2, cm ; from the point to Q2
+E : field, electric field:V/m ; field strength at that point
+= Q1/x1 = Q2/x2
+= d = x1 + x2
+= x1 = d*Q1/(Q1 + Q2)
+= E = Q1/(4*π*ε0*x1^2) + Q2/(4*π*ε0*x2^2)
+> Q1=6 Q2=2 d=20 => x1=15 x2=5 E=9591.3
+> Q1=5 x1=10 d=16 => Q2=3
+
+{Charged sphere}
+~ surface potential field strength Van de Graaff dome spark breakdown metal
+Q : charge, nC, ± ; on the sphere
+R : radius, cm ; of the sphere
+Vs : surface, V, ± ; potential of the sphere
+Es : surface, electric field:V/m, ± ; field; sparks at about 3e6
+r : distance, cm ; from the centre, outside it
+V : potential, V, ± ; at that distance
+E : field, electric field:V/m, ± ; at that distance
+s : density, surface charge:μC/m², ± ; charge on each m² of surface
+= Vs = Q/(4*π*ε0*R)
+= Es = Q/(4*π*ε0*R^2)
+= Es = Vs/R
+= V = Q/(4*π*ε0*r)
+= E = Q/(4*π*ε0*r^2)
+= s = Q/(4*π*R^2)
+> Q=200 R=15 r=50 => Vs=11989 Es=79927 V=3596.7 E=7193.4 s=0.70736
+> Es=3e6 R=12 => Vs=3.6e5 Q=4804.4
+
+{Balls hung on threads}
+~ two charged spheres repel angle to vertical tension pith suspended
+m : each ball, g ; mass of each ball
+L : thread, cm ; length of each thread
+θ : angle, ° ; of threads to the vertical
+d : apart, cm ; between the balls; same hook
+F : force, mN ; electric force on each
+T : tension, mN ; in each thread
+Q : each charge, nC ; if they are equal
+= F = m*g*tan(θ)
+= d = 2*L*sin(θ)
+= F = Q^2/(4*π*ε0*d^2)
+= T*cos(θ) = m*g
+= T*sin(θ) = F
+> m=0.5 L=30 θ=8 => d=8.3504 F=0.68935 Q=23.121 T=4.9532
+> Q=40 d=10 m=2 => F=1.4387 θ=4.1939
+
+{Ball hung between plates}
+~ charged sphere thread uniform horizontal field angle tension
+m : ball, g ; mass of the ball
+q : charge, nC ; on the ball
+V : p.d., V ; between the vertical plates
+d : separation, cm ; distance between the plates
+E : field, electric field:V/m
+F : force, mN ; electric force on the ball
+θ : angle, ° ; of thread to the vertical
+T : tension, mN ; in the thread
+= m*g*tan(θ) = q*E
+= E = V/d
+= F = q*E
+= T*cos(θ) = m*g
+= T*sin(θ) = F
+> m=0.2 V=4000 d=10 q=5 => E=4e4 F=0.2 θ=5.8204 T=1.9722
+> m=0.1 θ=10 d=8 q=3 => V=4612.7
+
+{Electric force and gravity}
+~ ratio gravitational electrostatic electron proton comparison
+Q1 : charge 1, charge:e, 1 ; its size
+Q2 : charge 2, charge:e, 1 ; its size
+m1 : mass 1, kg ; electron 9.11e-31
+m2 : mass 2, kg ; proton 1.67e-27
+r : distance, small length:nm ; cancels out in the ratio
+FE : electric, N
+FG : gravity, N ; gravitational force
+x : FE/FG, number: ; how many times stronger
+= x = Q1*Q2/(4*π*ε0*G*m1*m2)
+= FE = Q1*Q2/(4*π*ε0*r^2)
+= FG = G*m1*m2/r^2
+= x = FE/FG
+> Q1=1 Q2=1 m1=9.11e-31 m2=1.673e-27 r=0.053 => x=2.2644e39 FE=8.1947e-8 FG=3.619e-47
+> m1=1.673e-27 m2=1.673e-27 r=2fm => FE=57.548 x=1.233e36
+
+{Field from potentials}
+~ electric potential gradient equipotentials E=ΔV/Δr graph area
+V1 : at first, V, ± ; potential, first place
+V2 : at second, V, ± ; potential, second place
+Δr : distance, cm ; from the first to the second
+E : field, electric field:V/m, ± ; + if it points to the second
+q : charge, nC, ± ; of a charge moved across
+W : work, work:μJ, ± ; needed to move q across
+= E = -(V2 - V1)/Δr
+= W = q*(V2 - V1)
+> V1=500 V2=300 Δr=4 q=2 => E=5000 W=-0.4
+> E=-2000 Δr=5 V1=0 => V2=100
+
+{Hydrogen atom: orbit}
+~ electron proton Bohr centripetal speed energy frequency ionisation
+r : radius, small length:nm ; of the electron's orbit
+Z : protons, number:, 1 ; in the nucleus; hydrogen 1
+F : force, N ; attraction by the nucleus
+v : speed, m/s ; of the electron
+f : frequency, Hz ; orbits per second
+Ek : kinetic, small energy:eV
+Ep : potential, small energy:eV, ±
+E : total, small energy:eV, ± ; Ek + Ep
+= F = Z*e^2/(4*π*ε0*r^2)
+= F = me*v^2/r
+= v = 2*π*r*f
+= Ek = me*v^2/2
+= Ek = Z*e^2/(8*π*ε0*r)
+= Ep = -Z*e^2/(4*π*ε0*r)
+= E = Ek + Ep
+= E = -Z*e^2/(8*π*ε0*r)
+> r=0.053 Z=1 => F=8.1947e-8 v=2.1835e6 f=6.5568e15 Ek=13.573 E=-13.573
+> E=-3.4 => r=0.21157 Ep=-6.8
+
+{Force at a new distance}
+~ Coulomb ratio inverse square doubled halved proportion change
+F1 : force 1, N
+r1 : distance 1, cm
+F2 : force 2, N
+r2 : distance 2, cm
+x : charges ×, number:, 1 ; Q1Q2 becomes this many times
+εr : rel. perm., number:, 1 ; of a material put between
+= F2/F1 = x*(r1/r2)^2/εr
+> F1=0.08 r1=4 r2=12 => F2=0.0088889
+> F1=0.02 r1=10 r2=5 x=2 => F2=0.16
+> F1=6 F2=1.5 r1=3 => r2=6
+
+{Spheres touched together}
+~ identical metal charge shared conservation force before and after
+Q1 : charge 1, nC, ±, * ; before touching
+Q2 : charge 2, nC, ±, * ; before touching
+Q : each after, nC, ±, * ; if the spheres are identical
+r : distance, cm ; before and after touching
+F1 : before, small force:μN, ±, * ; force; attraction negative
+F2 : after, small force:μN, * ; force afterwards (repulsion)
+n : electrons, number:, * ; number that move across
+= Q = (Q1 + Q2)/2
+= F1 = Q1*Q2/(4*π*ε0*r^2)
+= F2 = Q^2/(4*π*ε0*r^2)
+= n*e = abs(Q1 - Q2)/2
+> Q1=8 Q2=-2 r=5 => Q=3 F1=-57.548 F2=32.37 n=3.125e10
+> Q=4 Q1=10 => Q2=-2

@@ -1,0 +1,748 @@
+# AQA Engineering option: rotational dynamics, thermodynamics and engines.
+unit turns: rad=1, rev=6.283185307179586, °=0.017453292519943295
+unit heat or power: J=1, kJ=1e3, MJ=1e6, W=1, kW=1e3, MW=1e6
+unit fuel flow: kg/s=1, g/s=1e-3, kg/h=2.7777777777777778e-4, kg/min=1.6666666666666666e-2
+unit fuel volume flow: m³/s=1, litre/h=2.7777777777777776e-7, cm³/s=1e-6, l/min=1.6666666666666667e-5
+unit calorific value: MJ/kg=1e6, J/kg=1, kJ/kg=1e3
+unit calorific value by volume: MJ/m³=1e6, J/m³=1, kJ/m³=1e3, MJ/l=1e9
+
+[Rotation (engineering)]
+
+{Rotational motion}
+~ angular equations of motion constant angular acceleration ω=ω0+αt suvat revolutions
+θ : angle, turns:rad, ± ; turned through; 1 rev = 2π
+ω1 : at first, rad/s, ± ; angular speed at the start
+ω2 : at end, rad/s, ± ; angular speed at the end
+α : ang. acc., rad/s², ±
+t : time, s
+= ω2 = ω1 + α*t
+= θ = (ω1 + ω2)*t/2
+= θ = ω1*t + α*t^2/2
+= θ = ω2*t - α*t^2/2
+= ω2^2 = ω1^2 + 2*α*θ
+> ω1=0 ω2=150 t=12 => α=12.5 θ=900
+> ω1=1200rpm ω2=0 θ=80rev => α=-15.708 t=8
+
+{Turning speed}
+~ rpm revolutions per minute angular speed rim speed period conversion
+ω : ang. speed, rad/s
+n : revs, angular speed:rpm ; in rev per minute
+f : frequency, Hz ; turns per second
+T : period, s ; time for one turn
+r : radius, m ; distance from the axle
+v : rim speed, m/s ; speed at that distance
+a : centripetal, m/s² ; acceleration there
+= ω = 2*π*f
+= n = ω
+= f = 1/T
+= v = ω*r
+= a = ω^2*r
+> n=3000 r=0.2 => ω=314.16 f=50 T=0.02 v=62.832 a=19739
+> v=15 r=0.3 => ω=50 n=477.46
+
+{Inertia: up to 4 masses}
+~ moment of inertia point masses I=Σmr² combined system adding
+m1 : mass 1, kg, ?
+r1 : from axis, m, ?
+m2 : mass 2, kg, ?
+r2 : from axis, m, ?
+m3 : mass 3, kg, ?
+r3 : from axis, m, ?
+m4 : mass 4, kg, ?
+r4 : from axis, m, ?
+I : inertia, kg m² ; total moment of inertia
+= I = sum(m1*r1^2, m2*r2^2, m3*r3^2, m4*r4^2)
+> m1=0.5 r1=0.2 m2=0.5 r2=0.2 m3=0.3 r3=0.4 => I=0.088
+> m1=2 r1=0.3 m2=1.5 I=0.42 => r2=0.4
+
+{Inertia: disc, hoop, ball}
+~ moment of inertia solid cylinder flywheel sphere I=1/2mr² density thickness
+k : shape, number: ; disc 0.5, hoop 1, ball 0.4
+m : mass, kg
+r : radius, m
+I : inertia, kg m² ; moment of inertia
+ω : ang. speed, rad/s
+Ek : energy, J ; rotational kinetic energy
+= I = k*m*r^2
+= Ek = I*ω^2/2
+> k=0.5 m=20 r=0.3 ω=100 => I=0.9 Ek=4500
+> k=1 m=1.2 I=0.108 => r=0.3
+> k=0.4 r=0.1 I=0.02 => m=5
+
+{Inertia of a disc flywheel}
+~ moment of inertia density thickness solid cylinder steel mass
+ρ : density, kg/m³ ; steel about 7800
+r : radius, m
+b : thickness, cm
+m : mass, kg
+I : inertia, kg m² ; moment of inertia
+= m = ρ*π*r^2*b
+= I = m*r^2/2
+= I = ρ*π*r^4*b/2
+> ρ=7800 r=0.25 b=4 => m=61.261 I=1.9144
+> I=2 ρ=7800 b=5 => r=0.23903
+
+{Inertia: wheel with spokes}
+~ moment of inertia rim hoop rods hub disc combined bicycle turbine blades
+mr : rim, kg ; mass of the rim (a hoop)
+r : radius, m ; of the rim: length of spokes
+n : spokes, number:, 0 ; how many spokes or blades
+ms : a spoke, kg, 0 ; mass of one spoke (a rod)
+md : disc, kg, 0 ; mass of a solid disc or hub
+rd : its radius, m, 0 ; radius of the disc or hub
+I : inertia, kg m² ; total moment of inertia
+= I = mr*r^2 + n*ms*r^2/3 + md*rd^2/2
+> mr=1.5 r=0.3 n=8 ms=0.05 md=0.4 rd=0.05 => I=0.1475
+> mr=0 r=0.6 n=3 ms=0.2 => I=0.072
+> I=0.2 r=0.4 => mr=1.25
+
+{Disc carrying masses}
+~ moment of inertia turntable roundabout children point masses on a disc
+M : disc, kg ; mass of the solid disc
+R : its radius, m
+I0 : disc only, kg m² ; or platform's inertia
+n : masses, number:, 1 ; number of equal masses
+m : each, kg ; mass of one of them
+r : from axis, m ; distance of masses from axis
+I : total, kg m² ; total moment of inertia
+= I0 = M*R^2/2
+= I = I0 + n*m*r^2
+> M=80 R=1.5 n=2 m=30 r=1.2 => I0=90 I=176.4
+> I=5 I0=2 n=3 m=1 => r=1
+
+{Rod about centre or end}
+~ moment of inertia uniform rod beam blade
+m : mass, kg
+L : length, m
+Ic : at centre, kg m² ; axis through its middle
+Ie : at end, kg m² ; axis through one end
+= Ic = m*L^2/12
+= Ie = m*L^2/3
+> m=0.6 L=0.5 => Ic=0.0125 Ie=0.05
+> Ie=2 m=1.5 => L=2
+
+{Rotational kinetic energy}
+~ flywheel E=1/2Iω² speeding up slowing down energy stored change power
+I : inertia, kg m² ; moment of inertia
+ω1 : at first, rad/s
+ω2 : at end, rad/s
+E1 : at first, kJ ; kinetic energy at the start
+E2 : at end, kJ ; kinetic energy at the end
+ΔE : change, kJ, ± ; negative if it slows down
+t : time, s ; time taken
+P : power, kW, ± ; mean power
+= E1 = I*ω1^2/2
+= E2 = I*ω2^2/2
+= ΔE = E2 - E1
+= P = ΔE/t
+> I=0.8 ω1=400 ω2=250 t=5 => E1=64 E2=25 ΔE=-39 P=-7.8
+> ω1=0 E2=30 ω2=6000rpm => I=0.15198
+> I=2.5 ΔE=-20 ω1=150 => ω2=80.623
+
+{Torque and acceleration}
+~ T=Iα T=Fr friction couple net torque speeds up time revolutions
+F : force, N ; tangential, at the radius r
+r : radius, m
+T : torque, moment:N m ; that drives it
+Tf : friction, moment:N m, 0 ; frictional torque
+I : inertia, kg m² ; moment of inertia
+α : ang. acc., rad/s², ±
+ω1 : at first, rad/s, 0
+ω2 : at end, rad/s
+t : time, s
+θ : angle, turns:rad ; turned through
+= T - Tf = I*α
+= T = F*r
+= ω2 = ω1 + α*t
+= θ = (ω1 + ω2)*t/2
+= ω2^2 = ω1^2 + 2*α*θ
+> F=40 r=0.25 Tf=2 I=0.5 ω1=5 t=4 => T=10 α=16 ω2=69 θ=148
+> T=12 ω2=60 t=5 => α=12 I=1 θ=150
+> I=1.2 T=0 ω1=50 ω2=0 t=25 => α=-2 Tf=2.4 θ=625
+
+{Friction stops a wheel}
+~ frictional torque slows flywheel to rest number of turns time energy
+I : inertia, kg m² ; moment of inertia
+ω : at first, rad/s ; angular speed at the start
+t : to stop, s
+θ : turns, turns:rev ; turned while stopping
+α : slowing, rad/s² ; angular deceleration
+Tf : friction, moment:N m ; frictional torque
+E : energy, J ; kinetic energy lost
+= Tf = I*α
+= α = ω/t
+= θ = ω*t/2
+= ω^2 = 2*α*θ
+= E = I*ω^2/2
+= E = Tf*θ
+> I=0.3 ω=80 t=64 => α=1.25 Tf=0.375 E=960 θ=407.44
+> ω=300rpm θ=40 I=2 => Tf=3.927 t=16
+
+{Torque: work and power}
+~ P=Tω W=Tθ motor engine shaft output revolutions
+T : torque, moment:N m
+ω : ang. speed, rad/s
+P : power, kW
+θ : angle, turns:rev ; turned through
+W : work, kJ
+t : time, s
+= P = T*ω
+= W = T*θ
+= P = W/t
+= θ = ω*t
+> T=180 ω=3000rpm t=10 => P=56.549 W=565.49 θ=500
+> P=45 ω=250 => T=180
+> T=0.5 W=1 => θ=318.31
+
+{Angular impulse}
+~ change in angular momentum torque time TΔt=Δ(Iω) area torque-time graph
+I : inertia, kg m² ; moment of inertia
+ω1 : at first, rad/s, ± ; angular speed at the start
+ω2 : at end, rad/s, ± ; angular speed at the end
+L1 : at first, angular momentum:N m s, ± ; angular momentum Iω
+L2 : at end, angular momentum:N m s, ± ; angular momentum Iω
+ΔL : change, angular momentum:N m s, ± ; angular impulse; graph area
+T : torque, moment:N m, ± ; mean torque
+t : time, s
+= ΔL = T*t
+= ΔL = L2 - L1
+= L1 = I*ω1
+= L2 = I*ω2
+= ΔL = I*(ω2 - ω1)
+> I=0.6 ω1=20 ω2=95 t=3 => ΔL=45 T=15 L1=12 L2=57
+> T=-4 t=5 I=0.5 ω2=10 => ω1=50
+
+{Skater: I changes}
+~ conservation of angular momentum pulls arms in spinning faster star collapses diver
+I1 : inertia 1, kg m² ; moment of inertia at first
+ω1 : speed 1, rad/s
+I2 : inertia 2, kg m² ; moment of inertia afterwards
+ω2 : speed 2, rad/s
+L : momentum, angular momentum:N m s ; angular momentum, stays same
+E1 : energy 1, J ; rotational k.e. at first
+E2 : energy 2, J ; rotational k.e. afterwards
+W : work done, J, ± ; pulling in; gain of k.e.
+= I1*ω1 = I2*ω2
+= L = I1*ω1
+= L = I2*ω2
+= E1 = I1*ω1^2/2
+= E2 = I2*ω2^2/2
+= W = E2 - E1
+> I1=4.2 ω1=3 I2=1.4 => ω2=9 L=12.6 E1=18.9 E2=56.7 W=37.8
+> ω1=2 ω2=5 I1=6 => I2=2.4
+
+{Clutch: two wheels join}
+~ conservation of angular momentum discs coupled common speed energy lost friction torque time
+I1 : wheel 1, kg m² ; its moment of inertia
+ω1 : speed 1, rad/s, ±
+I2 : wheel 2, kg m² ; its moment of inertia
+ω2 : speed 2, rad/s, ± ; 0 if at rest at first
+ω : together, rad/s, ± ; speed when joined
+E1 : ke before, J ; total, both wheels
+E2 : ke after, J
+El : lost, J ; becomes heat in the clutch
+t : time, s ; until they turn together
+T : torque, moment:N m, ± ; mean, on wheel 2
+= (I1 + I2)*ω = I1*ω1 + I2*ω2
+= E1 = I1*ω1^2/2 + I2*ω2^2/2
+= E2 = (I1 + I2)*ω^2/2
+= El = E1 - E2
+= T = I2*(ω - ω2)/t
+> I1=0.8 ω1=120 I2=0.4 ω2=30 t=0.5 => ω=90 E1=5940 E2=4860 El=1080 T=48
+> I1=2 ω1=50 ω2=0 ω=40 => I2=0.5
+
+{Mass lands on a turntable}
+~ conservation of angular momentum dropped sticks child roundabout moves in or out
+I : turntable, kg m² ; its inertia without the mass
+ω1 : at first, rad/s
+m : mass, kg ; of each object
+n : number, number:, 1 ; of equal objects
+r1 : at first, m, 0 ; from axis; 0 if dropped on
+r2 : at end, m ; distance from the axis
+ω2 : at end, rad/s
+ΔE : ke change, J, ± ; negative if lost
+= (I + n*m*r1^2)*ω1 = (I + n*m*r2^2)*ω2
+= ΔE = (I + n*m*r2^2)*ω2^2/2 - (I + n*m*r1^2)*ω1^2/2
+> I=0.05 ω1=4 m=0.2 r1=0 r2=0.15 n=1 => ω2=3.6697 ΔE=-0.033028
+> I=200 m=30 n=2 r1=1.8 r2=0.5 ω1=1.5 => ω2=2.7516
+> I=0.02 ω1=10 ω2=8 r2=0.1 => m=0.5
+
+{Object hits a pivoted rod}
+~ bullet door conservation of angular momentum sticks tangential jumps on roundabout
+m : object, kg
+v : its speed, m/s ; at 90° to the radius
+r : from axis, m ; where it hits and sticks
+I : rod, kg m² ; inertia of the rod or disc
+ω : together, rad/s ; angular speed afterwards
+L : momentum, angular momentum:N m s ; angular momentum
+El : lost, J ; kinetic energy lost
+= m*v*r = (I + m*r^2)*ω
+= L = m*v*r
+= El = m*v^2/2 - (I + m*r^2)*ω^2/2
+> m=0.02 v=200 r=0.6 I=0.5 => L=2.4 ω=4.7319 El=394.32
+> m=30 r=2 ω=1 I=180 => v=5
+
+{Falling mass turns a wheel}
+~ flywheel axle string experiment find moment of inertia friction torque tension
+m : mass, kg ; falling mass on the string
+r : axle, cm ; radius the string winds on
+I : wheel, kg m² ; its moment of inertia
+Tf : friction, moment:N m, 0 ; frictional torque
+a : accel., m/s² ; of the falling mass
+F : tension, N ; in the string
+α : ang. acc., rad/s²
+h : falls, m ; distance from rest
+t : time, s
+v : speed, m/s ; of the mass after falling h
+ω : wheel, rad/s ; angular speed then
+Ew : wheel ke, J ; rotational kinetic energy
+! Friction is too big to start
+= m*g - F = m*a
+= F*r - Tf = I*α
+= a = α*r
+= a = (m*g*r - Tf)*r/(I + m*r^2)
+= h = a*t^2/2
+= v = a*t
+= v^2 = 2*a*h
+= v = ω*r
+= Ew = I*ω^2/2
+> m=0.5 r=3 I=0.02 Tf=0.01 h=1.2 => a=0.2012 t=3.4538 F=4.8044
+> m=0.2 r=2 h=1 t=5 => a=0.08 I=0.00973 ω=20
+
+{Rolling down a slope}
+~ cylinder sphere hoop height speed energy translational rotational without slipping
+k : shape, number: ; disc 0.5, hoop 1, ball 0.4
+h : height, m ; vertical height it drops
+v : speed, m/s ; at the bottom, from rest
+m : mass, kg
+r : radius, m
+I : inertia, kg m² ; k × m × r²
+ω : ang. speed, rad/s
+Et : linear, J ; translational kinetic energy
+Er : rotational, J ; rotational kinetic energy
+E : total, J ; m × g × h
+= g*h = (1 + k)*v^2/2
+= v = ω*r
+= I = k*m*r^2
+= Et = m*v^2/2
+= Er = I*ω^2/2
+= E = m*g*h
+= E = Et + Er
+> k=0.5 h=0.6 m=2 r=0.05 => v=2.8014 ω=56.029 I=0.0025 Et=7.848 Er=3.924 E=11.772
+> k=0.4 v=3 => h=0.6422
+> v=2 h=0.4077 => k=1
+
+{Rolling: acceleration}
+~ time to roll down incline angle ball cylinder without slipping friction
+k : shape, number: ; disc 0.5, hoop 1, ball 0.4
+θ : slope, ° ; angle to the horizontal
+a : accel., m/s²
+s : distance, m ; along the slope, from rest
+t : time, s
+v : speed, m/s ; at the bottom
+= a = g*sin(θ)/(1 + k)
+= s = a*t^2/2
+= v = a*t
+= v^2 = 2*a*s
+> k=0.4 θ=10 s=2 => a=1.2168 t=1.8131 v=2.2062
+> θ=5 s=1.5 t=2.5 => a=0.48 k=0.78125
+
+{Gears and belts}
+~ gear ratio teeth torque speed driver driven pulley efficiency
+n1 : driver, number: ; teeth (or radius) of driver
+n2 : driven, number: ; teeth (or radius) of driven
+G : ratio, number: ; gear ratio: driven ÷ driver
+ω1 : driver, rpm
+ω2 : driven, rpm
+T1 : driver, moment:N m ; input torque
+T2 : driven, moment:N m ; output torque
+P1 : power in, W
+P2 : power out, W
+η : efficiency, %, 100
+= G = n2/n1
+= G = ω1/ω2
+= P1 = T1*ω1
+= P2 = T2*ω2
+= η = P2/P1
+= T2 = η*G*T1
+> n1=20 n2=60 ω1=1500 T1=8 η=90 => G=3 ω2=500 T2=21.6 P1=1256.6 P2=1131
+> ω1=3000 ω2=750 T2=100 => G=4 T1=25
+
+{Gearbox driving wheels}
+~ vehicle engine torque driving force wheel radius speed gear ratio power
+Te : engine, moment:N m ; engine torque
+ωe : engine, rpm ; engine speed
+G : ratio, number: ; engine turns per wheel turn
+η : efficiency, %, 100
+Tw : wheels, moment:N m ; torque at the wheels
+ωw : wheels, rpm
+r : radius, m ; of the wheels
+F : drive, N ; driving force at the road
+v : speed, km/h ; of the vehicle
+P : power, kW ; from the engine
+= G = ωe/ωw
+= Tw = η*G*Te
+= Tw = F*r
+= v = ωw*r
+= P = Te*ωe
+> Te=150 ωe=3000 G=8 η=92 r=0.3 => Tw=1104 ωw=375 F=3680 v=42.412 P=47.124
+> v=90 r=0.3125 G=5 F=640 => ωw=763.94 Te=40 P=16
+
+{Winch lifting a load}
+~ motor drum cable torque tension accelerating load moment of inertia
+m : load, kg
+a : accel., m/s², 0, ± ; upwards; 0 at steady speed
+r : drum, m ; radius of the drum
+I : drum, kg m², 0 ; its moment of inertia
+Tf : friction, moment:N m, 0 ; frictional torque
+F : tension, N ; in the cable
+α : ang. acc., rad/s², ±
+T : torque, moment:N m ; from the motor
+v : speed, m/s ; of the load
+ω : drum, rad/s
+P : power, kW ; from the motor at that speed
+= F = m*(g + a)
+= a = α*r
+= T = F*r + Tf + I*α
+= v = ω*r
+= P = T*ω
+> m=50 a=0.6 r=0.15 I=0.4 Tf=5 v=1.5 => F=520.5 T=84.675 P=0.84675
+> m=200 r=0.2 P=3 => T=392.4 ω=7.6453
+
+{Flywheel feeds a machine}
+~ punching press motor energy speed falls smooth torque recover
+W : each punch, kJ ; energy needed each time
+t : interval, s ; time between punches
+P : motor, kW ; mean power of the motor
+tp : punch time, s, 0 ; time taken by each punch
+ΔE : flywheel, kJ ; energy the flywheel gives
+I : inertia, kg m² ; of the flywheel
+ω1 : before, rad/s ; speed before the punch
+ω2 : after, rad/s ; speed after the punch
+! It gives more than it holds
+= P = W/t
+= ΔE = W - P*tp
+= ΔE = I*(ω1^2 - ω2^2)/2
+> W=6 t=3 tp=0.3 ω1=60 ω2=50 => P=2 ΔE=5.4 I=9.8182
+> W=4 t=2 I=5 ω1=80 => ω2=69.282
+
+{KERS: flywheel in a car}
+~ regenerative braking kinetic energy recovery system vehicle stored efficiency
+M : car, kg
+v1 : at first, m/s ; speed before braking
+v2 : at end, m/s, 0 ; speed after braking
+Ec : car loses, kJ ; kinetic energy lost by car
+η : stored, %, 100 ; share stored in the flywheel
+Ew : flywheel, kJ ; energy the flywheel gains
+I : inertia, kg m² ; of the flywheel
+ω1 : at first, rad/s, 0 ; flywheel before
+ω2 : at end, rad/s ; flywheel afterwards
+= Ec = M*(v1^2 - v2^2)/2
+= Ew = η*Ec
+= Ew = I*(ω2^2 - ω1^2)/2
+> M=1200 v1=30 v2=15 η=70 I=0.6 ω1=500 => Ec=405 Ew=283.5 ω2=1093.2
+> M=900 v1=20 ω2=2000 => Ec=180 I=0.09
+
+[Engines (engineering)]
+
+{First law: Q = ΔU + W}
+~ thermodynamics heat internal energy work done by gas
+Q : heat in, kJ, ± ; negative if heat is lost
+ΔU : change, kJ, ± ; increase in internal energy
+W : work, kJ, ± ; by the gas; - if compressed
+= Q = ΔU + W
+> Q=50 W=18 => ΔU=32
+> ΔU=2.5 W=-2.5 => Q=0
+> Q=-3 ΔU=-1 => W=-2
+
+{Constant pressure change}
+~ isobaric W=pΔV first law temperature volume work heat
+p : pressure, kPa
+V1 : volume 1, m³
+T1 : temp. 1, K
+V2 : volume 2, m³
+T2 : temp. 2, K
+n : amount, mol
+W : work, kJ, ± ; done by the gas
+γ : gamma, number:, 1.4 ; air 1.4, monatomic 1.67
+ΔU : change, kJ, ± ; increase in internal energy
+Q : heat in, kJ, ±
+= W = p*(V2 - V1)
+= V1/T1 = V2/T2
+= p*V1 = n*R*T1
+= p*V2 = n*R*T2
+= Q = ΔU + W
+= ΔU = W/(γ - 1)
+> p=200 V1=0.01 T1=300 V2=0.025 γ=1.4 => T2=750 W=3 n=0.80225 ΔU=7.5 Q=10.5
+> p=101 V1=0.02 V2=0.05 Q=10 => W=3.03 ΔU=6.97
+
+{Constant volume change}
+~ isovolumetric no work first law pressure temperature heat combustion
+V : volume, m³
+p1 : pressure 1, kPa
+T1 : temp. 1, K
+p2 : pressure 2, kPa
+T2 : temp. 2, K
+n : amount, mol
+γ : gamma, number:, 1.4 ; air 1.4, monatomic 1.67
+Q : heat in, kJ, ± ; all becomes internal energy
+= p1/T1 = p2/T2
+= p1*V = n*R*T1
+= p2*V = n*R*T2
+= Q = V*(p2 - p1)/(γ - 1)
+> V=5e-4 p1=1800 T1=700 p2=4500 γ=1.4 => T2=1750 Q=3.375 n=0.15472
+> V=0.02 p1=100 p2=250 Q=4.5 => γ=1.6667
+
+{Isothermal change}
+~ constant temperature pV constant boyle work ln slow compression
+p1 : pressure 1, kPa
+V1 : volume 1, m³
+p2 : pressure 2, kPa
+V2 : volume 2, m³
+T : temp., K
+n : amount, mol
+W : work, kJ, ± ; by the gas; equals heat in
+= p1*V1 = p2*V2
+= p1*V1 = n*R*T
+= W = p1*V1*ln(V2/V1)
+> p1=600 V1=0.01 V2=0.03 T=300 => p2=200 n=2.4067 W=6.5917
+> p1=100 p2=800 V2=0.002 => V1=0.016 W=-3.3271
+
+{Adiabatic change}
+~ pV^γ constant no heat rapid compression expansion compression ratio diesel temperature rise
+γ : gamma, number:, 1.4 ; air 1.4, monatomic 1.67
+p1 : pressure 1, kPa
+V1 : volume 1, cm³
+T1 : temp. 1, K
+p2 : pressure 2, kPa
+V2 : volume 2, cm³
+T2 : temp. 2, K
+r : V1/V2, number: ; compression ratio
+n : amount, mol
+W : work, J, ± ; by the gas; - if compressed
+= p1*V1^γ = p2*V2^γ
+= r = V1/V2
+= p2/p1 = r^γ
+= T2/T1 = r^(γ - 1)
+= p1*V1/T1 = p2*V2/T2
+= p1*V1 = n*R*T1
+= W = (p1*V1 - p2*V2)/(γ - 1)
+> γ=1.4 p1=101 V1=500 T1=293 V2=30 => r=16.667 p2=5186.9 T2=902.83 W=-262.77 n=0.020741
+> p1=100 p2=2500 V1=400 => V2=40.136
+> r=18 T1=300 => T2=953.3
+
+{Find γ from two states}
+~ adiabatic check index exponent pressure volume test
+p1 : pressure 1, kPa
+V1 : volume 1, cm³
+p2 : pressure 2, kPa
+V2 : volume 2, cm³
+γ : index, number: ; γ if the change is adiabatic
+x : pV ratio, number: ; p2V2/p1V1; 1 if isothermal
+= γ = ln(p2/p1)/ln(V1/V2)
+= x = p2*V2/(p1*V1)
+> p1=100 V1=600 p2=696.4 V2=150 => γ=1.4 x=1.741
+> p1=1200 V1=100 V2=300 γ=1.33 => p2=278.36
+
+{Work from a p-V diagram}
+~ area of loop counting squares work done per cycle indicator diagram
+n : squares, number: ; number inside the loop
+x : wide, cm³ ; volume of one square's width
+y : high, kPa ; pressure of its height
+A : one square, J ; work shown by one square
+W : work, J ; net work in each cycle
+= W = n*A
+= A = x*y
+> n=68 x=50 y=100 => A=5 W=340
+> W=600 x=20 y=200 => A=4 n=150
+
+{Indicated power}
+~ engine area of p-V loop cycles per second number of cylinders four stroke
+W : per cycle, J ; area of one p-V loop
+N : cylinders, number:
+ω : speed, rpm ; engine speed
+s : revs/cycle, number:, 2 ; four-stroke 2, two-stroke 1
+f : cycles, Hz ; per second, each cylinder
+P : indicated, kW ; indicated power
+= P = W*f*N
+= f = ω/(2*π*s)
+> W=450 N=4 ω=2400 s=2 => f=20 P=36
+> P=30 N=2 f=50 => W=300 ω=6000
+> W=200 ω=3000 P=10 N=1 => s=1
+
+{Engine efficiencies}
+~ input power calorific value fuel flow brake friction thermal mechanical overall
+r : fuel, fuel flow:kg/s ; mass of fuel each second
+CV : calorific, calorific value:MJ/kg ; energy from each kg
+Pin : input, kW ; power supplied by the fuel
+Pi : indicated, kW ; power from the p-V loops
+Pb : brake, kW ; output power at the shaft
+Pf : friction, kW ; power lost to friction
+ηt : thermal, % ; indicated ÷ input
+ηm : mechanical, % ; brake ÷ indicated
+ηo : overall, % ; brake ÷ input
+= Pin = r*CV
+= Pf = Pi - Pb
+= ηt = Pi/Pin
+= ηm = Pb/Pi
+= ηo = Pb/Pin
+= ηo = ηt*ηm
+> r=2.4e-3 CV=45 Pi=42 Pb=35 => Pin=108 Pf=7 ηt=38.889 ηm=83.333 ηo=32.407
+> Pb=20 ηo=25 CV=40 => Pin=80 r=0.002
+> ηt=40 ηm=85 Pin=150 => Pi=60 Pb=51 Pf=9
+
+{Fuel by volume}
+~ input power calorific value litres per hour gas flow density fuel used
+V : flow, fuel volume flow:litre/h ; volume used per second, hour
+ρ : density, kg/m³ ; of the fuel
+r : mass flow, fuel flow:g/s
+CV : per kg, calorific value:MJ/kg ; calorific value
+Cv : per m³, calorific value by volume:MJ/m³ ; calorific value of a gas
+P : input, kW ; input power
+t : time, hours
+m : fuel used, kg
+= r = V*ρ
+= P = r*CV
+= P = V*Cv
+= Cv = ρ*CV
+= m = r*t
+> V=9 ρ=750 CV=44 t=2 => r=1.875 P=82.5 m=13.5 Cv=33000
+> P=50 Cv=39 => V=4615.4
+
+{Brake power}
+~ output torque engine speed dynamometer rope brake spring balance
+F1 : load, N ; bigger force on the rope
+F2 : spring, N, 0 ; smaller force on the rope
+r : radius, m ; of the drum
+T : torque, moment:N m
+ω : speed, rpm
+Pb : brake, kW ; brake (output) power
+= T = (F1 - F2)*r
+= Pb = T*ω
+> F1=220 F2=30 r=0.2 ω=1200 => T=38 Pb=4.7752
+> Pb=60 ω=4000 => T=143.24
+
+{Heat engine}
+~ maximum theoretical efficiency Carnot source sink second law heat rejected
+QH : from hot, heat or power:kJ ; heat (or power) taken in
+QC : to cold, heat or power:kJ ; heat (or power) rejected
+W : work, heat or power:kJ ; work (or power) out
+η : efficiency, % ; actual efficiency
+TH : hot, K ; temperature of the source
+TC : cold, K ; temperature of the sink
+ηM : maximum, % ; greatest possible efficiency
+x : η/max, % ; actual as a share of maximum
+! That breaks the second law
+u : wasted, percentage:% ; max. minus actual efficiency
+= η = W/QH
+= W = QH - QC
+= η = (QH - QC)/QH
+= ηM = (TH - TC)/TH
+= x = η/ηM
+= u = ηM - η
+> QH=500 QC=350 TH=800 TC=300 => W=150 η=30 ηM=62.5 x=48 u=32.5
+> TC=20°C ηM=60 => TH=732.5
+> W=2MW η=40 => QH=5000 QC=3000
+> TH=500 TC=300 η=50 => none
+
+{Combined heat and power}
+~ CHP plant useful heating electrical overall efficiency
+Pin : fuel, MW ; input power from the fuel
+Pe : electrical, MW ; electrical power out
+Ph : heating, MW ; useful heat supplied
+Pw : wasted, MW
+ηe : electrical, % ; efficiency, electricity only
+η : overall, % ; useful power out ÷ input
+= Pin = Pe + Ph + Pw
+= ηe = Pe/Pin
+= η = (Pe + Ph)/Pin
+> Pin=60 Pe=21 Ph=27 => Pw=12 ηe=35 η=80
+> Pe=10 ηe=40 η=85 => Pin=25 Ph=11.25 Pw=3.75
+
+{Refrigerator}
+~ coefficient of performance COP cold space reversed heat engine ideal maximum
+QC : from cold, heat or power:kJ ; heat (or power) taken out
+W : work, heat or power:kJ ; work (or power) put in
+QH : to hot, heat or power:kJ ; heat (or power) given out
+COP : COP, number: ; actual: QC ÷ W
+TC : cold, °C ; of the cold space
+TH : hot, °C ; of the surroundings
+CM : max. COP, number: ; ideal: TC/(TH - TC)
+= COP = QC/W
+= QH = QC + W
+= CM = TC/(TH - TC)
+= COP = QC/(QH - QC)
+= QH = QC*(1 + 1/COP)
+= TH = TC*(1 + 1/CM)
+> QC=300 W=100 TC=-5 TH=25 => QH=400 COP=3 CM=8.9333
+> COP=4 QH=500W => QC=0.4 W=0.1
+> CM=10 TH=20 => TC=-6.6364
+> CM=7 TC=7 => TH=47
+
+{Heat pump}
+~ coefficient of performance COP heating a house reversed heat engine ideal maximum
+QH : to house, heat or power:kJ ; heat (or power) delivered
+W : work, heat or power:kJ ; work (or power) put in
+QC : from cold, heat or power:kJ ; heat (or power) taken in
+COP : COP, number: ; actual: QH ÷ W
+TH : hot, °C ; temperature of the house
+TC : cold, °C ; of the ground or air outside
+CM : max. COP, number: ; ideal: TH/(TH - TC)
+= COP = QH/W
+= QH = QC + W
+= CM = TH/(TH - TC)
+= COP = QH/(QH - QC)
+= QC = QH*(1 - 1/COP)
+= TC = TH*(1 - 1/CM)
+> QH=12 W=3 TH=40 TC=5 => QC=9 COP=4 CM=8.9429
+> COP=3.5 QC=5 => W=2 QH=7
+> CM=8 TC=7 => TH=47
+> QC=9 COP=4 => QH=12 W=3
+
+{Fridge: time to cool}
+~ refrigerator freezer COP cools water makes ice power time
+P : power, W ; put into the fridge
+COP : COP, number: ; QC ÷ W
+m : mass, kg ; of water or food
+c : s.h.c., J/kg K, 4200
+ΔT : cooled by, temperature change:°C
+l : freezing, specific latent heat:kJ/kg, 0 ; latent; 334 if it freezes
+QC : removed, kJ ; heat taken from it
+t : time, min
+W : energy, kJ ; work done by the fridge
+QH : to room, kJ ; heat given to the room
+= QC = m*(c*ΔT + l)
+= COP = QC/W
+= W = P*t
+= QH = QC + W
+> P=80 COP=3 m=1.5 c=4200 ΔT=15 l=334 => QC=595.5 W=198.5 t=41.354 QH=794
+> P=100 COP=2.5 t=20 m=2 => QC=300 ΔT=35.714
+
+{Cylinder: bore and stroke}
+~ piston swept volume compression ratio clearance engine capacity
+d : bore, mm ; diameter of the cylinder
+s : stroke, mm ; distance the piston moves
+Vs : swept, cm³ ; volume swept by the piston
+Vc : clearance, cm³ ; smallest volume of the gas
+V : largest, cm³ ; largest volume of the gas
+r : ratio, number: ; compression ratio
+N : cylinders, number:
+C : capacity, litre ; swept volume of all of them
+= Vs = π*d^2*s/4
+= V = Vs + Vc
+= r = V/Vc
+= C = N*Vs
+> d=80 s=90 Vc=50 N=4 => Vs=452.39 V=502.39 r=10.048 C=1.8096
+> C=2 N=4 r=11 => Vs=500 Vc=50 V=550
+
+{Petrol cycle: ideal}
+~ Otto theoretical efficiency compression ratio air standard
+r : ratio, number: ; compression ratio
+γ : gamma, number:, 1.4
+η : efficiency, % ; of the ideal (Otto) cycle
+QH : heat in, J ; each cycle
+W : work, J ; net work in each cycle
+= η = 1 - 1/r^(γ - 1)
+= η = W/QH
+> r=9 γ=1.4 QH=900 => η=58.476 W=526.28
+> η=55 => r=7.3615

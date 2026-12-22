@@ -1,0 +1,447 @@
+# AQA option: electronics. Op-amps, filters, digital signals, communications.
+unit small length: mm=1e-3, μm=1e-6, m=1
+unit bit rate: kbit/s=1e3, bit/s=1, Mbit/s=1e6, Gbit/s=1e9
+unit data: MB=8e6, kB=8e3, bit=1, Mbit=1e6, GB=8e9
+unit responsivity: A/W=1, mA/mW=1, μA/μW=1
+unit light intensity: W/m²=1, mW/cm²=10, μW/cm²=1e-2
+unit field sensitivity: mV/mT=1, V/T=1, mV/G=10
+
+[Electronics (option)]
+
+{Inverting amplifier}
+~ op-amp operational amplifier gain -Rf/Rin virtual earth saturation feedback
+Rin : input R, kΩ ; input resistor
+Rf : feedback, kΩ ; feedback resistor
+G : gain, number:, ± ; negative: output is inverted
+Vin : input, V, ±
+Vout : output, V, ±
+I : current, mA, ± ; the same through Rin and Rf
+Vs : supply, V ; limits the output
+Vm : max. input, V ; largest before it saturates
+! Gain must be negative
+= Vout/Vin = -Rf/Rin
+= G = -Rf/Rin
+= Vout = G*Vin
+= I = Vin/Rin
+= Vout = -I*Rf
+= Vm = Vs*Rin/Rf
+> Rin=10 Rf=47 Vin=0.5 Vs=12 => G=-4.7 Vout=-2.35 I=0.05 Vm=2.5532
+> Vin=-0.2 Vout=5 Rin=4 => Rf=100 G=-25
+> Vin=0.2 Vout=5 Rin=4 => none
+
+{Non-inverting amplifier}
+~ op-amp operational amplifier gain 1+Rf/R1 saturation feedback buffer follower
+Rf : feedback, kΩ ; from the output to V-
+R1 : to 0 V, kΩ ; from V- to 0 V
+G : gain, number:
+Vin : input, V, ±
+Vout : output, V, ±
+I : current, mA, ± ; through Rf and R1
+Vs : supply, V ; limits the output
+Vm : max. input, V ; largest before it saturates
+! Gain can't be less than 1
+= Vout/Vin = 1 + Rf/R1
+= G = 1 + Rf/R1
+= Vout = G*Vin
+= I = Vin/R1
+= Vs = G*Vm
+> Rf=90 R1=10 Vin=0.3 Vs=15 => G=10 Vout=3 I=0.03 Vm=1.5
+> Vin=0.25 Vout=4 R1=2 => G=16 Rf=30
+> G=0.5 R1=10 => none
+
+{Summing amplifier}
+~ op-amp adder mixer inverting several inputs DAC digital to analogue weighted
+Rf : feedback, kΩ
+R1 : input R 1, kΩ
+V1 : input 1, V, ±
+R2 : input R 2, kΩ
+V2 : input 2, V, ±
+R3 : input R 3, kΩ, ? ; blank if there are only two
+V3 : input 3, V, ±, ? ; blank if there are only two
+I : total I, mA, ± ; current through Rf
+Vout : output, V, ± ; inverted
+= Vout = -Rf*sum(V1/R1, V2/R2, V3/R3)
+= Vout = -I*Rf
+= I = sum(V1/R1, V2/R2, V3/R3)
+> Rf=20 R1=10 V1=0.5 R2=5 V2=0.3 R3=4 V3=-0.2 => Vout=-1.2 I=0.06
+> Rf=10 R1=10 V1=1 R2=5 Vout=-4 => V2=1.5 I=0.4
+
+{Difference amplifier}
+~ op-amp subtractor differential amplifier two inputs strain gauge bridge common noise
+Rf : feedback, kΩ ; also from V+ to 0 V
+R1 : input R, kΩ ; both input resistors
+Va : input at +, V, ± ; the non-inverting side
+Vb : input at -, V, ± ; the inverting side
+Vd : difference, V, ± ; Va - Vb
+G : gain, number: ; difference gain Rf/R1
+Vout : output, V, ±
+= Vout = (Va - Vb)*Rf/R1
+= G = Rf/R1
+= Vd = Va - Vb
+= Vout = G*Vd
+> Rf=100 R1=5 Va=2.45 Vb=2.40 => G=20 Vd=0.05 Vout=1
+> Vout=-3 G=15 Vb=1.5 R1=2 => Vd=-0.2 Va=1.3 Rf=30
+
+{Comparator with dividers}
+~ op-amp open loop switching light temperature sensor LDR thermistor reference voltage divider
+Vs : supply, V ; across both dividers
+R1 : top left, kΩ ; from the supply to V+
+R2 : low left, kΩ ; from V+ to 0 V
+Va : V+, V ; p.d. across R2
+R3 : top right, kΩ ; from the supply to V-
+R4 : low right, kΩ ; from V- to 0 V
+Vb : V-, V ; p.d. across R4
+Vd : V+ - V-, V, ± ; output high if above 0
+Rx : switch R4, kΩ ; R4 when the output switches
+= Va = Vs*R2/(R1 + R2)
+= Vb = Vs*R4/(R3 + R4)
+= Vd = Va - Vb
+= Rx/R3 = R2/R1
+> Vs=9 R1=20 R2=10 R3=10 R4=8 => Va=3 Vb=4 Vd=-1 Rx=5
+> Vs=12 Va=4 R1=10 R3=47 => R2=5 Rx=23.5
+
+{Open-loop gain}
+~ op-amp Vout=A(V+ - V-) saturation smallest input difference comparator
+A : open gain, number: ; open-loop gain A(OL)
+Va : V+, V, ± ; non-inverting input
+Vb : V-, V, ± ; inverting input
+Vd : V+ - V-, mV, ± ; difference between inputs
+Vout : output, V, ± ; if it doesn't saturate
+Vs : supply, V ; limits the output
+Vm : saturates, mV ; smallest difference needed
+= Vout = A*(Va - Vb)
+= Vd = Va - Vb
+= Vout = A*Vd
+= Vm = Vs/A
+> A=1.0e5 Va=2.00005 Vb=2 Vs=15 => Vd=0.05 Vout=5 Vm=0.15
+> A=2.0e5 Vout=-8 Vb=1 => Vd=-0.04 Va=0.99996
+
+{Gain and bandwidth}
+~ real op-amp gain bandwidth product unity gain frequency response
+P : gain × B, MHz ; gain-bandwidth product
+G : gain, number: ; size of the closed-loop gain
+B : bandwidth, kHz
+Vin : input, mV
+Vout : output, V
+= P = G*B
+= Vout = G*Vin
+> P=1.2 G=40 Vin=25 => B=30 Vout=1
+> P=3 B=20 => G=150
+
+{LC resonance}
+~ resonant frequency tuned circuit inductor capacitor filter radio tuning band-pass f0=1/2π√LC
+L : inductance, mH
+C : capacitance, nF
+f0 : resonance, kHz ; resonant frequency
+= f0 = 1/(2*π*sqrt(L*C))
+> L=2.5 C=0.4 => f0=159.15
+> f0=100 C=1 => L=2.533
+
+{LC tuning range}
+~ variable capacitor radio tuner frequencies highest lowest
+L : inductance, mH
+C1 : smallest C, pF
+f1 : highest f, kHz ; with the smallest C
+C2 : largest C, pF
+f2 : lowest f, kHz ; with the largest C
+= f1 = 1/(2*π*sqrt(L*C1))
+= f2 = 1/(2*π*sqrt(L*C2))
+= f1/f2 = sqrt(C2/C1)
+> L=0.2 C1=50 C2=450 => f1=1591.5 f2=530.52
+> f1=1500 f2=500 C2=360 => C1=40 L=0.28145
+
+{Q factor and bandwidth}
+~ quality factor resonance curve response 50% energy half power filter selectivity
+f0 : resonance, kHz ; resonant frequency
+f1 : lower f, kHz ; 50% energy, or 71% of peak V
+f2 : upper f, kHz ; 50% energy, or 71% of peak V
+B : bandwidth, kHz ; f2 - f1
+Q : Q factor, number:
+V0 : peak V, V ; p.d. at resonance
+V : at f1 or f2, V ; peak ÷ √2
+! Upper must be above lower
+= Q = f0/B
+= B = f2 - f1
+= f0 = (f1 + f2)/2
+= V = V0/sqrt(2)
+> f0=465 B=9.3 V0=2 => Q=50 f1=460.35 f2=469.65 V=1.414
+> f1=95 f2=105 => f0=100 B=10 Q=10
+
+{ADC: levels & resolution}
+~ analogue to digital converter bits quantisation voltage resolution number of levels binary step
+n : bits, number: ; bits in each sample
+N : levels, number: ; number of levels, 2^n
+V : range, V ; full range of input p.d.
+ΔV : resolution, mV ; range ÷ number of levels
+Vx : one input, V ; a p.d. to be converted
+x : its level, number: ; Vx ÷ step: round it down
+= N = 2^n
+= ΔV = V/N
+= ΔV = V/2^n
+= x = Vx/ΔV
+= Vx = x*V/N
+> n=8 V=5 Vx=3.3 => N=256 ΔV=19.531 x=168.96
+> ΔV=2.5 V=2.56 => N=1024 n=10
+
+{Sampling and bit rate}
+~ sampling rate Nyquist twice highest frequency data rate digital audio file size recording bits per sample
+fm : highest f, kHz ; highest signal frequency
+fs : sampling, kHz ; at least twice the highest f
+n : bits, number: ; bits in each sample
+c : channels, number:, 1 ; 2 for stereo
+r : bit rate, kbit/s ; bits sent every second
+t : duration, s
+D : data, MB ; size of the recording
+= fs = 2*fm
+= r = fs*n*c
+= D = r*t
+> fm=20 n=16 c=2 t=180 => fs=40 r=1280 D=28.8
+> r=64 n=8 => fs=8 fm=4
+
+{Bits limited by noise}
+~ OCR B signal to noise ratio number of useful bits b=log2(V/Vnoise) resolution
+V : total p.d., mV ; signal and noise together
+Vn : noise, mV ; variation due to noise
+x : V ÷ noise, number:
+b : bits, number: ; most useful; round down
+fs : sampling, kHz
+r : bit rate, kbit/s ; if exactly b bits are used
+! Noise must be the smaller
+= x = V/Vn
+= 2^b = x
+= r = fs*b
+> V=640 Vn=10 fs=44.1 => x=64 b=6 r=264.6
+> b=8 V=512 => Vn=2
+
+{Time-division multiplex}
+~ TDM several signals share one channel samples time slots bit duration number of channels
+N : signals, number: ; number of signals sharing
+fs : sampling, kHz ; samples per second of each
+n : bits, number: ; bits in each sample
+r : total rate, kbit/s ; bits per second on the link
+T : between, μs ; time between samples, 1/fs
+ts : time slot, μs ; for one sample of one signal
+tb : one bit, μs ; duration of one bit
+= r = N*fs*n
+= T = 1/fs
+= T = N*ts
+= ts = n*tb
+= tb = 1/r
+> N=32 fs=8 n=8 => r=2048 T=125 ts=3.90625 tb=0.48828
+> r=1.0Mbit/s fs=10 n=10 => N=10 T=100 ts=10 tb=1
+
+{AM and FM bandwidth}
+~ amplitude modulation frequency modulation sidebands carrier deviation 2fM 2(Δf+fM)
+fc : carrier, kHz ; carrier frequency
+fm : signal, kHz ; highest signal frequency
+Ba : AM width, kHz ; bandwidth for AM, 2fM
+l : AM lowest f, kHz ; lower sideband, fc - fM
+h : AM highest, kHz ; upper sideband, fc + fM
+Δf : deviation, kHz ; FM: greatest change of fc
+Bf : FM width, kHz ; bandwidth for FM
+= Ba = 2*fm
+= Bf = 2*(Δf + fm)
+= l = fc - fm
+= h = fc + fm
+= Ba = h - l
+> fc=1000 fm=4.5 Δf=75 => Ba=9 l=995.5 h=1004.5 Bf=159
+> l=693 h=707 => fc=700 fm=7 Ba=14
+> Bf=180 fm=15 => Δf=75
+
+{Channels in a band}
+~ how many radio stations fit in frequency range bandwidth guard band
+f1 : band from, MHz ; lowest frequency
+f2 : band to, MHz ; highest frequency
+W : band width, MHz ; whole range available
+B : each needs, kHz ; bandwidth of one channel
+g : gap, kHz, 0 ; guard band for each channel
+N : channels, number: ; W ÷ (B + g): round it down
+! Highest must be above lowest
+= N = W/(B + g)
+= W = f2 - f1
+> f1=88 f2=108 B=180 g=20 => W=20 N=100
+> W=1.2 N=60 g=2 => B=18
+
+{MOSFET switch}
+~ transistor load drain source gate on resistance power dissipated VDS
+VD : supply, V ; VDD
+RL : load, Ω
+RD : R when on, Ω ; drain-source resistance
+I : current, A ; drain current
+VDS : across it, V ; drain-source p.d.
+VL : load p.d., V
+P : heat in it, W ; power in the MOSFET
+PL : load power, W
+= I = VD/(RL + RD)
+= VDS = I*RD
+= VL = I*RL
+= VD = VL + VDS
+= P = I^2*RD
+= PL = I^2*RL
+= P = VDS*I
+= PL = VL*I
+> VD=12 RL=5.9 RD=0.1 => I=2 VDS=0.2 VL=11.8 P=0.4 PL=23.6
+> VD=5 VDS=0.5 I=0.3 => RL=15 VL=4.5 P=0.15
+
+{MOSFET sensor circuit}
+~ gate threshold voltage Vth potential divider thermistor LDR switches on
+Vs : supply, V
+Vt : threshold, V ; gate p.d. that turns it on
+Rg : gate-0 V, kΩ ; between the gate and 0 V
+Rt : to supply, kΩ ; between supply and gate
+I : divider I, mA ; none goes into the gate
+! Threshold must be < supply
+= Vt = Vs*Rg/(Rg + Rt)
+= Vs = I*(Rg + Rt)
+= Vt = I*Rg
+= Vs - Vt = I*Rt
+> Vs=9 Vt=2.4 Rg=12 => Rt=33 I=0.2
+> Vs=5 Rg=10 Rt=15 => Vt=2 I=0.2
+
+{Zener voltage regulator}
+~ Zener diode reference constant voltage series resistor breakdown minimum current load
+Vs : supply, V
+Vz : Zener p.d., V ; breakdown p.d. = output p.d.
+R : series R, Ω
+RL : load, Ω
+I : supply I, mA ; in the series resistor
+IL : load I, mA
+Iz : Zener I, mA ; must stay above its minimum
+P : Zener P, W ; power in the Zener diode
+PR : R's power, W ; power in the series resistor
+! Zener gets no current
+= Vs - Vz = I*R
+= I = IL + Iz
+= Vz = IL*RL
+= P = Vz*Iz
+= PR = I^2*R
+= PR = (Vs - Vz)*I
+> Vs=12 Vz=5.1 R=100 RL=300 => I=69 IL=17 Iz=52 P=0.2652 PR=0.4761
+> Vs=9 Vz=5.6 IL=20 Iz=5 => I=25 R=136 RL=280
+
+{Photodiode}
+~ responsivity photocurrent light power quantum efficiency wavelength dark current reverse biased scintillator
+S : responsiv., responsivity:A/W ; current per watt of light
+F : intensity, light intensity:W/m² ; of the light
+A : active area, mm² ; light-sensitive area
+P : light power, mW ; falling on the diode
+Id : dark I, nA, 0 ; current with no light
+Ip : photo I, μA ; current due to the light
+I : total I, μA
+R : load, kΩ ; or feedback R of an op-amp
+V : output, V ; p.d. across R
+λ : wavelength, nm
+η : efficiency, % ; electrons per photon
+! These values are impossible
+= Ip = S*P
+= P = F*A
+= I = Ip + Id
+= V = I*R
+= S = η*e*λ/(h*c)
+> S=0.45 F=2 A=7.5 Id=5 R=100 λ=850 => P=0.015 Ip=6.75 I=6.755 V=0.6755 η=65.812
+> V=2 R=50 S=0.5 => I=40 Ip=40 P=0.08
+
+{Hall effect sensor}
+~ magnetic field output voltage sensitivity quiescent position attitude gaussmeter
+V0 : no field, V ; output when B = 0
+k : sensitiv., field sensitivity:mV/mT ; output change per mT
+B : field, mT, ± ; negative: the other way
+V : output, V
+ΔV : change, mV, ± ; output minus no-field output
+= V = V0 + k*B
+= ΔV = k*B
+= ΔV = V - V0
+> V0=2.5 k=13 B=40 => ΔV=520 V=3.02
+> V0=2.5 V=1.9 B=-20 => k=30 ΔV=-600
+
+{Hall sensor: rotation}
+~ tachometer speedometer magnet on wheel pulses per second rpm bicycle speed
+N : pulses, number: ; number counted
+t : time, s
+n : magnets, number:, 1 ; pulses in each turn
+f : rotations, angular speed:rev/s ; rotations each second
+r : wheel r, m ; radius of the wheel
+v : speed, m/s ; speed of the rim, or vehicle
+= f = 2*π*N/(n*t)
+= v = f*r
+> N=48 t=4 n=2 r=0.35 => f=6 v=13.195
+> v=8 r=0.32 t=1 => f=3.9789 N=3.9789
+
+{Pulses: duty cycle}
+~ astable clock mark space ratio period frequency square wave PWM average voltage
+tH : time high, ms ; the mark
+tL : time low, ms ; the space
+T : period, ms
+f : frequency, Hz
+D : duty cycle, % ; percentage of the time high
+m : mark/space, number: ; mark-space ratio
+V : peak p.d., V ; p.d. when high (0 when low)
+Vm : mean p.d., V
+! Time high must be < period
+= f = 1/T
+= T = tH + tL
+= D = tH/T
+= m = tH/tL
+= m = D/(1 - D)
+= Vm = D*V
+> tH=3 tL=2 V=5 => T=5 f=200 D=60 m=1.5 Vm=3
+> f=1000 D=25 => T=1 tH=0.25 tL=0.75 m=0.33333
+> f=50 tH=30 => none
+
+{555 astable and monostable}
+~ 555 timer oscillator clock RC frequency duty cycle time delay pulse
+R1 : R1, kΩ ; from the supply
+R2 : R2, kΩ ; C discharges through this
+C : capacitance, μF
+tH : time high, ms ; 0.69(R1 + R2)C
+tL : time low, ms ; 0.69R2C
+T : period, ms
+f : frequency, Hz
+D : duty cycle, % ; percentage of the time high
+tm : one pulse, ms ; as a monostable: 1.1 R1 C
+! Duty cycle is at least 50%
+= f = 1/T
+= T = ln(2)*(R1 + 2*R2)*C
+= tH = ln(2)*(R1 + R2)*C
+= tL = ln(2)*R2*C
+= T = tH + tL
+= D = tH/T
+= D = (R1 + R2)/(R1 + 2*R2)
+= tm = 1.1*R1*C
+> R1=10 R2=20 C=1 => tH=20.794 tL=13.863 T=34.657 f=28.854 D=60 tm=11
+> f=100 D=75 C=0.1 => T=10 tH=7.5 tL=2.5 R2=36.067 R1=72.135
+
+{Counters: divide frequency}
+~ flip-flop modulo-n counter binary BCD Johnson ring clock output frequency reset
+fc : clock in, Hz ; clock (input) frequency
+N : modulo, number: ; pulses per cycle: 10 for BCD
+f : clock out, Hz ; frequency after dividing
+T : period out, s ; time for one full cycle
+m : highest, number: ; largest count reached, N - 1
+k : flip-flops, number: ; needed for a binary counter
+j : Johnson, number: ; flip-flops, Johnson counter
+= f = fc/N
+= T = 1/f
+= m = N - 1
+= k = -floor(-ln(N)/ln(2))
+= N = 2*j
+> fc=1000 N=10 => f=100 T=0.01 m=9 k=4 j=5
+> fc=32768 f=1 => N=32768 k=15 m=32767
+
+{Several counters in a row}
+~ cascade frequency division modulo stages seconds minutes clock
+fc : clock in, Hz ; clock (input) frequency
+N1 : modulo 1, number: ; the first divides by this
+N2 : modulo 2, number:, 1 ; second counter
+N3 : modulo 3, number:, 1 ; third counter
+f1 : after 1, Hz ; output of the first counter
+f2 : after 2, Hz ; output of the second counter
+f3 : after 3, Hz ; output of the third counter
+T : period out, s ; one cycle of the last one
+= f3 = fc/(N1*N2*N3)
+= f1 = fc/N1
+= f2 = f1/N2
+= f3 = f2/N3
+= T = 1/f3
+> fc=1000 N1=10 N2=10 N3=10 => f1=100 f2=10 f3=1 T=1
+> fc=50 f1=5 f3=0.5 => N1=10 N2=1 N3=10 T=2

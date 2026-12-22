@@ -5,9 +5,7 @@ unit volts per division: V/div=1, mV/div=1e-3
 unit lens power: D=1
 unit f² against tension: Hz²/N=1
 
-[Waves and optics]
-
-# --- Describing waves ---
+[Waves and sound]
 
 {Wave equation}
 ~ wave speed frequency wavelength period v = f λ progressive transverse longitudinal
@@ -34,23 +32,6 @@ E : photon, eV ; energy of one photon
 > λ=500 => f=600 E=2.486
 > f=100MHz => λ=3m T=10
 > E=5keV => λ=0.2486
-
-{Counting waves}
-~ ripple tank several waves crests wavefronts number of waves passing
-N : waves, number:, 1 ; number of waves (crests - 1)
-x : length, cm ; length of the N waves
-t : their time, s ; time for N waves to pass
-λ : wavelength, cm
-f : frequency, Hz
-T : period, s
-v : speed, m/s
-= λ = x/N
-= f = N/t
-= f = 1/T
-= v = f*λ
-= v = x/t
-> N=10 x=25 t=4 => λ=2.5 f=2.5 v=0.0625
-> N=6 f=12 v=0.3 => x=15 t=0.5 T=0.08333
 
 {Phase difference: 2 points}
 ~ phase difference between two points distance apart fraction of a wavelength radians degrees
@@ -118,25 +99,6 @@ f : frequency, Hz
 > s=1.2 D=4 tb=0.5 => φ=108 Δt=0.6 f=500
 > φ=60 f=100 tb=2 => D=5 s=0.8333
 
-{Particles in a wave}
-~ amplitude maximum speed acceleration of a particle distance moved oscillation
-A : amplitude, mm
-f : frequency, Hz
-λ : wavelength, m
-v : wave speed, m/s
-vm : max. speed, m/s ; of a particle in the wave
-am : max. accel, m/s² ; of a particle in the wave
-N : cycles, number:, 1
-s : it moves, mm ; distance in N cycles (4AN)
-= vm = 2*π*f*A
-= am = (2*π*f)^2*A
-= v = f*λ
-= s = 4*A*N
-> A=2 f=50 λ=0.4 => vm=0.6283 am=197.4 v=20 s=8
-> vm=1.5 f=100 v=340 N=3 => A=2.387 s=28.65 λ=3.4
-
-# --- Travel times ---
-
 {Echo, sonar and radar}
 ~ echoes reflection pulse depth distance there and back ultrasound time
 d : distance, m ; to the reflector (one way)
@@ -146,77 +108,6 @@ v : wave speed, m/s
 > v=1500 t=0.24 => d=180
 > d=85 v=340 => t=0.5
 > d=45km v=1c => t=3e-4
-
-{EM wave travel time}
-~ light radio signal satellite delay time distance speed of light sun earth moon
-s : distance, astro:km
-t : time, s ; one way
-= s = c*t
-> s=1AU => t=500
-> t=0.12 => s=36000
-
-{Pulses: length and range}
-~ pulse duration number of waves in a pulse repetition frequency smallest distance maximum range radar ultrasound
-τ : lasts, μs ; duration of one pulse
-f : frequency, MHz
-v : wave speed, m/s
-λ : wavelength, mm
-L : length, mm ; length of the pulse
-N : waves, number: ; waves in one pulse
-dm : nearest, mm ; echo clear of its own pulse
-fp : pulses/s, Hz ; pulse repetition frequency
-dx : farthest, m ; echo back before next pulse
-= L = v*τ
-= v = f*λ
-= N = f*τ
-= dm = v*τ/2
-= dx = v/(2*fp)
-> τ=2 f=3 v=1540 fp=2000 => L=3.08 N=6 λ=0.5133 dm=1.54 dx=0.385
-> N=5 f=2 dm=1.875 dx=0.15 => τ=2.5 v=1500 fp=5000
-
-{Fast and slow waves}
-~ lightning thunder earthquake seismic p s waves flash bang delay epicentre distance two speeds
-v1 : fast wave, km/s ; e.g. P-waves or light
-v2 : slow wave, km/s ; e.g. S-waves or sound
-Δt : gap, s ; between the two arriving
-d : distance, km ; to the source
-t1 : fast time, s
-t2 : slow time, s
-= Δt = d*(1/v2 - 1/v1)
-= t1 = d/v1
-= t2 = d/v2
-= Δt = t2 - t1
-> v1=8 v2=4.5 Δt=70 => d=720 t1=90
-> d=1700m v1=1c v2=340m/s => Δt=5
-
-{Speed of sound, 2 mics}
-~ speed of sound practical two microphones oscilloscope time delay phase
-x : mics apart, m
-Δt : delay, ms ; between the microphones
-v : speed, m/s
-f : frequency, Hz
-λ : wavelength, m
-φ : phase diff., phase:° ; between the microphones
-= v = x/Δt
-= v = f*λ
-= φ = 2*π*x/λ
-= φ = 2*π*f*Δt
-> x=0.85 Δt=2.5 f=500 => v=340 λ=0.68 φ=450
-> x=0.2 φ=180 f=850 => v=340 Δt=0.5882
-
-{Speed of sound, moving mic}
-~ speed of sound practical microphone oscilloscope in phase again signal generator lissajous
-x : mic moved, m
-n : times, number:, 1 ; times back in phase
-λ : wavelength, m
-f : frequency, Hz
-v : speed, m/s
-= x = n*λ
-= v = f*λ
-> x=0.68 n=4 f=2000 => λ=0.17 v=340
-> f=1.5kHz v=336 n=5 => x=1.12
-
-# --- Stationary waves ---
 
 {Stationary wave on string}
 ~ standing wave harmonic tension mass per unit length guitar string first harmonic fundamental nodes
@@ -333,7 +224,7 @@ v : sound speed, m/s, 340
 > L=0.6 f=850 v=340 => n=3
 
 {Pipe closed at one end}
-~ stationary wave sound air column bottle clarinet harmonic end correction resonance tube water
+~ stationary wave sound air column bottle clarinet harmonic end correction resonance tube water ear canal
 L : length, m
 ec : end corr., cm, 0 ; at the open end; 0 if none
 n : harmonic, number:, 1 ; odd numbers only: 1, 3, 5
@@ -375,10 +266,96 @@ v : speed, m/s, 3.00e8 ; delete it for sound
 > N=5 x=34 f=2kHz => λ=17 v=340
 > f=2.45 N=2 => x=6.122
 
-# --- Interference ---
+{Speed of sound, 2 mics}
+~ speed of sound practical two microphones oscilloscope time delay phase
+x : mics apart, m
+Δt : delay, ms ; between the microphones
+v : speed, m/s
+f : frequency, Hz
+λ : wavelength, m
+φ : phase diff., phase:° ; between the microphones
+= v = x/Δt
+= v = f*λ
+= φ = 2*π*x/λ
+= φ = 2*π*f*Δt
+> x=0.85 Δt=2.5 f=500 => v=340 λ=0.68 φ=450
+> x=0.2 φ=180 f=850 => v=340 Δt=0.5882
+
+{Speed of sound, moving mic}
+~ speed of sound practical microphone oscilloscope in phase again signal generator lissajous
+x : mic moved, m
+n : times, number:, 1 ; times back in phase
+λ : wavelength, m
+f : frequency, Hz
+v : speed, m/s
+= x = n*λ
+= v = f*λ
+> x=0.68 n=4 f=2000 => λ=0.17 v=340
+> f=1.5kHz v=336 n=5 => x=1.12
+
+{Counting waves}
+~ ripple tank several waves crests wavefronts number of waves passing
+N : waves, number:, 1 ; number of waves (crests - 1)
+x : length, cm ; length of the N waves
+t : their time, s ; time for N waves to pass
+λ : wavelength, cm
+f : frequency, Hz
+T : period, s
+v : speed, m/s
+= λ = x/N
+= f = N/t
+= f = 1/T
+= v = f*λ
+= v = x/t
+> N=10 x=25 t=4 => λ=2.5 f=2.5 v=0.0625
+> N=6 f=12 v=0.3 => x=15 t=0.5 T=0.08333
+
+{EM wave travel time}
+~ light radio signal satellite delay time distance speed of light sun earth moon
+s : distance, astro:km
+t : time, s ; one way
+= s = c*t
+> s=1AU => t=500
+> t=0.12 => s=36000
+
+{Pulses: length and range}
+~ pulse duration number of waves in a pulse repetition frequency smallest distance maximum range radar ultrasound
+τ : lasts, μs ; duration of one pulse
+f : frequency, MHz
+v : wave speed, m/s
+λ : wavelength, mm
+L : length, mm ; length of the pulse
+N : waves, number: ; waves in one pulse
+dm : nearest, mm ; echo clear of its own pulse
+fp : pulses/s, Hz ; pulse repetition frequency
+dx : farthest, m ; echo back before next pulse
+= L = v*τ
+= v = f*λ
+= N = f*τ
+= dm = v*τ/2
+= dx = v/(2*fp)
+> τ=2 f=3 v=1540 fp=2000 => L=3.08 N=6 λ=0.5133 dm=1.54 dx=0.385
+> N=5 f=2 dm=1.875 dx=0.15 => τ=2.5 v=1500 fp=5000
+
+{Fast and slow waves}
+~ lightning thunder earthquake seismic p s waves flash bang delay epicentre distance two speeds
+v1 : fast wave, km/s ; e.g. P-waves or light
+v2 : slow wave, km/s ; e.g. S-waves or sound
+Δt : gap, s ; between the two arriving
+d : distance, km ; to the source
+t1 : fast time, s
+t2 : slow time, s
+= Δt = d*(1/v2 - 1/v1)
+= t1 = d/v1
+= t2 = d/v2
+= Δt = t2 - t1
+> v1=8 v2=4.5 Δt=70 => d=720 t1=90
+> d=1700m v1=1c v2=340m/s => Δt=5
+
+[Interference, diffraction]
 
 {Young's double slit}
-~ fringe spacing separation slit screen interference laser double slits several fringes w = λD/s
+~ fringe spacing separation slit screen interference laser double slits several fringes w = λD/s λ = ax/D
 λ : wavelength, nm
 s : slits apart, mm ; between the slits' centres
 D : to screen, m
@@ -390,33 +367,25 @@ x : their width, mm ; width of those n gaps
 > λ=633 s=0.25 D=2 n=8 => w=5.064 x=40.51
 > x=18 n=10 s=0.5 D=1.5 => w=1.8 λ=600
 
-{Young's slits changed}
-~ double slit fringe spacing ratio doubled halved colour new
-w1 : old gap, mm ; old fringe spacing
-w2 : new gap, mm ; new fringe spacing
-kD : distance ×, number:, 1 ; new slit-screen ÷ old
-ks : slits ×, number:, 1 ; new slit separation ÷ old
-kλ : wavelen. ×, number:, 1 ; new wavelength ÷ old
-= w2 = w1*kλ*kD/ks
-> w1=1.2 kD=2 ks=0.5 => w2=4.8
-> w1=2 w2=1.5 => kλ=0.75
-
-{Young's slits uncertainty}
-~ double slit practical percentage uncertainty wavelength fringe
-w : fringe gap, mm
-Δw : uncert. w, mm
-s : slits apart, mm
-Δs : uncert. s, mm
-D : to screen, m
-ΔD : uncert. D, m
+{Diffraction grating}
+~ d sin θ = n λ lines per mm order angle greatest highest maximum number of orders spots laser spectrometer
+N : lines, /mm ; lines per mm
+d : spacing, μm ; between slits: 1/N
+n : order, number:, 1
 λ : wavelength, nm
-pλ : uncert. λ, % ; percentage uncertainty in λ
-Δλ : uncert. λ, nm ; absolute uncertainty in λ
-= λ = w*s/D
-= pλ = Δw/w + Δs/s + ΔD/D
-= Δλ = pλ*λ
-> w=1.8 Δw=0.05 s=0.5 Δs=0.01 D=1.5 ΔD=0.005 => λ=600 pλ=5.111 Δλ=30.67
-> λ=650 pλ=4 w=2.6 Δw=0.05 s=0.4 Δs=0.005 => D=1.6 ΔD=0.01323
+θ : angle, ° ; from the straight-on beam
+θ2 : both sides, ° ; between the two nth orders
+nm : top order, number: ; greatest order there is
+sp : spots, number: ; all of them, with the centre
+! No such order: sin θ > 1
+= d*sin(θ) = n*λ
+= d = 1/N
+= θ2 = 2*θ
+= nm = floor(d/λ)
+= sp = 2*nm + 1
+> N=300 λ=590 n=2 => d=3.333 θ=20.73 nm=5 sp=11
+> N=500 n=2 θ=36.9 => λ=600.4 θ2=73.8
+> N=600 λ=650 n=3 => none
 
 {Path difference}
 ~ interference constructive destructive whole number half wavelengths maximum minimum coherent phase
@@ -452,6 +421,72 @@ xd : dark at, mm ; nth dark, from the centre
 = xd = (n - 0.5)*λ*D/s
 > λ=590 s=0.3 D=1.8 n=3 => Δb=1.77 xb=10.62 Δd=1.475 xd=8.85
 > xd=4.5 n=2 D=2 s=0.5 => λ=750 xb=6
+
+{Grating onto a screen}
+~ diffraction grating distance on screen central maximum tan θ spectrum laser practical
+N : lines, /mm
+d : spacing, μm ; between slits: 1/N
+n : order, number:, 1
+λ : wavelength, nm
+D : to screen, m
+x : from centre, cm ; on the screen
+X : both sides, cm ; between the two nth orders
+θ : angle, °
+! No such order: sin θ > 1
+= d*sin(θ) = n*λ
+= tan(θ) = x/D
+= d = 1/N
+= X = 2*x
+> N=300 λ=633 D=1.5 => θ=10.95 x=29.01
+> X=88 D=1 n=1 N=600 => θ=23.75 λ=671.2
+
+{Grating: two wavelengths}
+~ diffraction grating angular separation spectrum width visible white light sodium lines red violet dispersion
+N : lines, /mm
+n : order, number:, 1
+λ1 : shorter, nm ; e.g. violet, 400 nm
+λ2 : longer, nm ; e.g. red, 700 nm
+θ1 : its angle, ° ; of the shorter wavelength
+θ2 : its angle, ° ; of the longer wavelength
+Δθ : between, ° ; angle between the two
+D : to screen, m
+Δx : on screen, cm ; distance between them
+! No such order: sin θ > 1
+= sin(θ1) = n*λ1*N
+= sin(θ2) = n*λ2*N
+= Δθ = θ2 - θ1
+= Δx = D*(tan(θ2) - tan(θ1))
+> N=500 λ1=400 λ2=700 D=2 => θ1=11.54 θ2=20.49 Δθ=8.95 Δx=33.9
+> θ1=20 Δθ=5 λ1=450 n=2 D=1 => N=380 λ2=556 Δx=10.23
+
+{Grating: number of lines}
+~ diffraction grating width total number lines per metre slit spacing
+W : width, mm ; of the grating
+K : all lines, number: ; lines in that width
+N : lines, /mm ; lines per mm
+d : spacing, μm ; between slits
+= N = K/W
+= d = 1/N
+= d = W/K
+> W=25 K=15000 => N=600 d=1.667
+> d=2 W=1.5cm => N=500 K=7500
+
+{Single slit diffraction}
+~ width of central maximum minimum angle gap a sin θ = n λ first minimum
+a : slit width, mm
+λ : wavelength, nm
+n : minimum, number:, 1 ; nth dark, from the centre
+θ : its angle, ° ; from the centre
+D : to screen, m
+y : from centre, mm ; that minimum, on the screen
+W : central max, mm ; its whole width
+! No minimum: gap < λ
+= sin(θ) = n*λ/a
+= tan(θ) = y/D
+= W = 2*D*tan(asin(λ/a))
+> a=0.1 λ=600 D=2 => θ=0.3438 y=12 W=24
+> W=30 D=2.5 λ=650 n=2 => a=0.1083 y=30
+> a=5cm λ=3cm D=1 => θ=36.87 y=750
 
 {Two sources: right angle}
 ~ interference two loudspeakers directly in front of one path difference pythagoras microwave
@@ -492,6 +527,64 @@ v : speed, m/s, 340
 > D=10 s=2 y=3 f=680 => r1=10.2 r2=10.77 Δr=0.5723 m=1.145
 > D=5 s=1.5 m=1 λ=0.4 => y=1.398 f=850
 
+{Young's slits changed}
+~ double slit fringe spacing ratio doubled halved colour new
+w1 : old gap, mm ; old fringe spacing
+w2 : new gap, mm ; new fringe spacing
+kD : distance ×, number:, 1 ; new slit-screen ÷ old
+ks : slits ×, number:, 1 ; new slit separation ÷ old
+kλ : wavelen. ×, number:, 1 ; new wavelength ÷ old
+= w2 = w1*kλ*kD/ks
+> w1=1.2 kD=2 ks=0.5 => w2=4.8
+> w1=2 w2=1.5 => kλ=0.75
+
+{Young's slits uncertainty}
+~ double slit practical percentage uncertainty wavelength fringe
+w : fringe gap, mm
+Δw : uncert. w, mm
+s : slits apart, mm
+Δs : uncert. s, mm
+D : to screen, m
+ΔD : uncert. D, m
+λ : wavelength, nm
+pλ : uncert. λ, % ; percentage uncertainty in λ
+Δλ : uncert. λ, nm ; absolute uncertainty in λ
+= λ = w*s/D
+= pλ = Δw/w + Δs/s + ΔD/D
+= Δλ = pλ*λ
+> w=1.8 Δw=0.05 s=0.5 Δs=0.01 D=1.5 ΔD=0.005 => λ=600 pλ=5.111 Δλ=30.67
+> λ=650 pλ=4 w=2.6 Δw=0.05 s=0.4 Δs=0.005 => D=1.6 ΔD=0.01323
+
+{Grating uncertainty}
+~ diffraction grating practical uncertainty angle wavelength percentage
+N : lines, /mm
+n : order, number:, 1
+θ : angle, °
+Δθ : uncert. θ, °
+λ : wavelength, nm
+Δλ : uncert. λ, nm
+pλ : uncert. λ, % ; percentage uncertainty in λ
+= λ = sin(θ)/(n*N)
+= Δλ = (sin(θ + Δθ) - sin(θ - Δθ))/(2*n*N)
+= pλ = Δλ/λ
+> N=300 n=2 θ=20.5 Δθ=0.5 => λ=583.7 Δλ=13.62 pλ=2.334
+> λ=590 N=600 Δθ=0.2 => θ=20.73 pλ=0.9222
+
+{Overlapping orders}
+~ diffraction grating two wavelengths same angle coincide
+n1 : order, number:, 1 ; of the first wavelength
+λ1 : wavelength, nm ; the first
+n2 : order, number: ; of the second wavelength
+λ2 : wavelength, nm ; the second
+N : lines, /mm
+θ : angle, ° ; where both are seen
+! Not possible: sin θ > 1
+= n1*λ1 = n2*λ2
+= sin(θ) = n1*λ1*N
+= sin(θ) = n2*λ2*N
+> n1=2 λ1=660 n2=3 N=300 => λ2=440 θ=23.33
+> θ=30 N=400 n1=2 n2=3 => λ1=625 λ2=416.7
+
 {Superposing two waves}
 ~ interference resultant amplitude phase difference intensity maximum minimum contrast unequal
 A1 : larger, mm ; larger amplitude
@@ -509,125 +602,33 @@ kI : I max÷min, number: ; loudest ÷ quietest intensity
 > A1=4 A2=3 φ=90 => A=5 Ax=7 An=1 kI=49
 > A1=5 kI=9 φ=60 => A2=2.5 A=6.614
 
-# --- Diffraction ---
+{Anti-reflection coating}
+~ thin film quarter wavelength lens coating blooming destructive thickness
+λ0 : λ in air, nm ; light that isn't reflected
+n : coating, number: ; its refractive index
+λ : λ inside, nm ; wavelength in the coating
+t : thickness, nm ; thinnest that works: λ/4
+= t = λ0/(4*n)
+= λ = λ0/n
+= t = λ/4
+> λ0=550 n=1.38 => λ=398.6 t=99.64
+> t=100 λ0=520 => n=1.3 λ=400
 
-{Diffraction grating}
-~ d sin θ = n λ lines per mm order angle greatest highest maximum number of orders spots laser spectrometer
-N : lines, /mm ; lines per mm
-d : spacing, μm ; between slits: 1/N
-n : order, number:, 1
-λ : wavelength, nm
-θ : angle, ° ; from the straight-on beam
-θ2 : both sides, ° ; between the two nth orders
-nm : top order, number: ; greatest order there is
-sp : spots, number: ; all of them, with the centre
-! No such order: sin θ > 1
-= d*sin(θ) = n*λ
-= d = 1/N
-= θ2 = 2*θ
-= nm = floor(d/λ)
-= sp = 2*nm + 1
-> N=300 λ=590 n=2 => d=3.333 θ=20.73 nm=5 sp=11
-> N=500 n=2 θ=36.9 => λ=600.4 θ2=73.8
-> N=600 λ=650 n=3 => none
+{Soap or oil film colours}
+~ thin film interference reflection bright dark constructive destructive path difference
+n : film index, number: ; with air on both sides
+t : thickness, nm
+m : number, number:, 1 ; which one: 1, 2, 3...
+Δ : path diff., nm ; optical: 2nt
+λb : bright λ, nm ; strongly reflected
+λd : dark λ, nm ; not reflected
+= Δ = 2*n*t
+= Δ = (m - 0.5)*λb
+= Δ = m*λd
+> n=1.33 t=300 m=2 => Δ=798 λb=532 λd=399
+> λb=600 n=1.33 => Δ=300 t=112.8
 
-{Grating: number of lines}
-~ diffraction grating width total number lines per metre slit spacing
-W : width, mm ; of the grating
-K : all lines, number: ; lines in that width
-N : lines, /mm ; lines per mm
-d : spacing, μm ; between slits
-= N = K/W
-= d = 1/N
-= d = W/K
-> W=25 K=15000 => N=600 d=1.667
-> d=2 W=1.5cm => N=500 K=7500
-
-{Grating onto a screen}
-~ diffraction grating distance on screen central maximum tan θ spectrum laser practical
-N : lines, /mm
-d : spacing, μm ; between slits: 1/N
-n : order, number:, 1
-λ : wavelength, nm
-D : to screen, m
-x : from centre, cm ; on the screen
-X : both sides, cm ; between the two nth orders
-θ : angle, °
-! No such order: sin θ > 1
-= d*sin(θ) = n*λ
-= tan(θ) = x/D
-= d = 1/N
-= X = 2*x
-> N=300 λ=633 D=1.5 => θ=10.95 x=29.01
-> X=88 D=1 n=1 N=600 => θ=23.75 λ=671.2
-
-{Grating: two wavelengths}
-~ diffraction grating angular separation spectrum width visible white light sodium lines red violet dispersion
-N : lines, /mm
-n : order, number:, 1
-λ1 : shorter, nm ; e.g. violet, 400 nm
-λ2 : longer, nm ; e.g. red, 700 nm
-θ1 : its angle, ° ; of the shorter wavelength
-θ2 : its angle, ° ; of the longer wavelength
-Δθ : between, ° ; angle between the two
-D : to screen, m
-Δx : on screen, cm ; distance between them
-! No such order: sin θ > 1
-= sin(θ1) = n*λ1*N
-= sin(θ2) = n*λ2*N
-= Δθ = θ2 - θ1
-= Δx = D*(tan(θ2) - tan(θ1))
-> N=500 λ1=400 λ2=700 D=2 => θ1=11.54 θ2=20.49 Δθ=8.95 Δx=33.9
-> θ1=20 Δθ=5 λ1=450 n=2 D=1 => N=380 λ2=556 Δx=10.23
-
-{Overlapping orders}
-~ diffraction grating two wavelengths same angle coincide
-n1 : order, number:, 1 ; of the first wavelength
-λ1 : wavelength, nm ; the first
-n2 : order, number: ; of the second wavelength
-λ2 : wavelength, nm ; the second
-N : lines, /mm
-θ : angle, ° ; where both are seen
-! Not possible: sin θ > 1
-= n1*λ1 = n2*λ2
-= sin(θ) = n1*λ1*N
-= sin(θ) = n2*λ2*N
-> n1=2 λ1=660 n2=3 N=300 => λ2=440 θ=23.33
-> θ=30 N=400 n1=2 n2=3 => λ1=625 λ2=416.7
-
-{Grating uncertainty}
-~ diffraction grating practical uncertainty angle wavelength percentage
-N : lines, /mm
-n : order, number:, 1
-θ : angle, °
-Δθ : uncert. θ, °
-λ : wavelength, nm
-Δλ : uncert. λ, nm
-pλ : uncert. λ, % ; percentage uncertainty in λ
-= λ = sin(θ)/(n*N)
-= Δλ = (sin(θ + Δθ) - sin(θ - Δθ))/(2*n*N)
-= pλ = Δλ/λ
-> N=300 n=2 θ=20.5 Δθ=0.5 => λ=583.7 Δλ=13.62 pλ=2.334
-> λ=590 N=600 Δθ=0.2 => θ=20.73 pλ=0.9222
-
-{Single slit diffraction}
-~ width of central maximum minimum angle gap a sin θ = n λ first minimum
-a : slit width, mm
-λ : wavelength, nm
-n : minimum, number:, 1 ; nth dark, from the centre
-θ : its angle, ° ; from the centre
-D : to screen, m
-y : from centre, mm ; that minimum, on the screen
-W : central max, mm ; its whole width
-! No minimum: gap < λ
-= sin(θ) = n*λ/a
-= tan(θ) = y/D
-= W = 2*D*tan(asin(λ/a))
-> a=0.1 λ=600 D=2 => θ=0.3438 y=12 W=24
-> W=30 D=2.5 λ=650 n=2 => a=0.1083 y=30
-> a=5cm λ=3cm D=1 => θ=36.87 y=750
-
-# --- Refraction ---
+[Refraction, light, lenses]
 
 {Refraction (Snell's law)}
 ~ refractive index angle of incidence snell n1 sin θ1 glass water air speed of light
@@ -683,112 +684,6 @@ t : time, ns ; to go through it
 = t = n*L/c
 > n=1.5 λ0=600 L=3 => v=2e8 λ=400 f=500 E=2.072 t=0.15
 > λ=450 λ0=600 t=2 => n=1.333 v=2.25e8 L=45
-
-{Refraction using speeds}
-~ water waves deep shallow seismic sound wavefronts refraction speed ratio wavelength
-v1 : speed 1, m/s ; before
-v2 : speed 2, m/s ; after
-θ1 : incidence, ° ; from the normal
-θ2 : refraction, ° ; from the normal
-λ1 : λ before, cm
-λ2 : λ after, cm
-f : frequency, Hz ; the same in both
-! No refraction: it reflects
-= sin(θ1)/sin(θ2) = v1/v2
-= v1 = f*λ1
-= v2 = f*λ2
-= λ1/λ2 = v1/v2
-= sin(θ1)/sin(θ2) = λ1/λ2
-> v1=0.3 v2=0.2 θ1=45 f=10 => θ2=28.13 λ1=3 λ2=2
-> θ1=30 θ2=20 λ1=4 f=5 => λ2=2.736 v1=0.2 v2=0.1368
-> v1=1500 v2=3000 θ1=40 => none
-
-{Index from 5 readings}
-~ refractive index practical glass block mean pins angles incidence refraction repeat average
-i1 : i, °, ? ; incidence angle, reading 1
-r1 : r, °, ? ; refraction angle, reading 1
-i2 : i, °, ? ; reading 2
-r2 : r, °, ? ; reading 2
-i3 : i, °, ? ; reading 3
-r3 : r, °, ? ; reading 3
-i4 : i, °, ? ; reading 4
-r4 : r, °, ? ; reading 4
-i5 : i, °, ? ; reading 5
-r5 : r, °, ? ; reading 5
-n : mean index, number:
-Δn : uncert. n, number: ; half the range
-= n = mean(sin(i1)/sin(r1), sin(i2)/sin(r2), sin(i3)/sin(r3), sin(i4)/sin(r4), sin(i5)/sin(r5))
-= Δn = halfrange(sin(i1)/sin(r1), sin(i2)/sin(r2), sin(i3)/sin(r3), sin(i4)/sin(r4), sin(i5)/sin(r5))
-> i1=20 r1=13 i2=40 r2=25.5 i3=60 r3=35 => n=1.508 Δn=0.01367
-> i1=30 r1=19.5 i2=50 r2=30.7 => n=1.499
-
-{Index with uncertainty}
-~ refractive index practical protractor uncertainty percentage maximum minimum
-i : incidence, °
-Δi : uncert. i, °
-r : refraction, °
-Δr : uncert. r, °
-n : index, number:
-nx : largest, number: ; biggest n the data allow
-nn : smallest, number: ; smallest n the data allow
-Δn : uncert. n, number: ; half the range
-p : uncert. n, %
-= n = sin(i)/sin(r)
-= nx = sin(i + Δi)/sin(r - Δr)
-= nn = sin(i - Δi)/sin(r + Δr)
-= Δn = (nx - nn)/2
-= p = Δn/n
-> i=50 Δi=0.5 r=31 Δr=0.5 => n=1.487 nx=1.52 nn=1.455 Δn=0.0325
-> n=1.5 i=60 Δi=1 Δr=1 => r=35.26 nx=1.553 p=3.478
-
-{Real and apparent depth}
-~ refractive index practical travelling microscope pool looks shallower
-R : real depth, cm
-A : apparent, cm ; how deep it looks from above
-n : refr. index, number:
-d : looks up by, cm ; how much it seems raised
-= n = R/A
-= d = R - A
-> R=12 A=9 => n=1.333 d=3
-> R=2 n=1.6 => A=1.25 d=0.75
-
-{Through a parallel block}
-~ rectangular glass block lateral sideways shift displacement time path refraction
-i : incidence, ° ; from the normal, in air
-n : refr. index, number:
-r : refraction, ° ; inside the block
-w : thickness, mm ; of the block
-p : path inside, mm
-d : shift, mm ; sideways, from its old line
-t : time inside, ns
-= sin(i) = n*sin(r)
-= p = w/cos(r)
-= d = p*sin(i - r)
-= t = n*p/c
-> i=45 n=1.5 w=60 => r=28.13 p=68.03 d=19.75 t=0.3402
-> i=50 r=30 p=69.28 => n=1.532 w=60 d=23.7
-
-{Prism (two faces)}
-~ triangular prism block corner refraction deviation emerge total internal reflection apex angle
-n : refr. index, number:
-A : apex angle, ° ; of the prism; a block: 90
-i : incidence, ° ; at the first face, in air
-r : refraction, ° ; inside, at the first face
-j : at 2nd face, °, ± ; inside, from the normal
-θc : critical, ° ; critical angle
-e : comes out, °, ± ; from the normal, in air
-δ : turned by, °, ± ; total change of direction
-! No way out: j > critical
-= sin(i) = n*sin(r)
-= j = A - r
-= sin(θc) = 1/n
-= sin(e) = n*sin(j)
-= δ = i + e - A
-> n=1.5 A=60 i=50 => r=30.71 j=29.29 e=47.21 θc=41.81 δ=37.21
-> n=1.5 A=90 i=40 => none
-> A=60 r=28 j=32 i=45 => n=1.506 e=52.95
-
-# --- Optical fibres ---
 
 {Optical fibre}
 ~ core cladding critical angle acceptance angle total internal reflection maximum angle end
@@ -860,65 +755,79 @@ t2 : slow time, μs
 > L=3 n1=1.45 n2=1.47 => t1=14.5 t2=14.7 Δt=200
 > Δt=60 L=1.2 n1=1.48 => n2=1.495
 
-# --- Intensity and polarisation ---
+{Through a parallel block}
+~ rectangular glass block lateral sideways shift displacement time path refraction
+i : incidence, ° ; from the normal, in air
+n : refr. index, number:
+r : refraction, ° ; inside the block
+w : thickness, mm ; of the block
+p : path inside, mm
+d : shift, mm ; sideways, from its old line
+t : time inside, ns
+= sin(i) = n*sin(r)
+= p = w/cos(r)
+= d = p*sin(i - r)
+= t = n*p/c
+> i=45 n=1.5 w=60 => r=28.13 p=68.03 d=19.75 t=0.3402
+> i=50 r=30 p=69.28 => n=1.532 w=60 d=23.7
 
-{Intensity and amplitude}
-~ intensity proportional to amplitude squared ratio
-A1 : amplit. 1, mm
-A2 : amplit. 2, mm
-kA : A2 ÷ A1, number:
-I1 : intens. 1, W/m²
-I2 : intens. 2, W/m²
-kI : I2 ÷ I1, number:
-= kI = kA^2
-= kA = A2/A1
-= kI = I2/I1
-> A1=2 A2=6 I1=0.5 => kI=9 I2=4.5
-> I1=8 I2=2 A1=3 => kA=0.5 A2=1.5
+{Prism (two faces)}
+~ triangular prism block corner refraction deviation emerge total internal reflection apex angle
+n : refr. index, number:
+A : apex angle, ° ; of the prism; a block: 90
+i : incidence, ° ; at the first face, in air
+r : refraction, ° ; inside, at the first face
+j : at 2nd face, °, ± ; inside, from the normal
+θc : critical, ° ; critical angle
+e : comes out, °, ± ; from the normal, in air
+δ : turned by, °, ± ; total change of direction
+! No way out: j > critical
+= sin(i) = n*sin(r)
+= j = A - r
+= sin(θc) = 1/n
+= sin(e) = n*sin(j)
+= δ = i + e - A
+> n=1.5 A=60 i=50 => r=30.71 j=29.29 e=47.21 θc=41.81 δ=37.21
+> n=1.5 A=90 i=40 => none
+> A=60 r=28 j=32 i=45 => n=1.506 e=52.95
 
-{Intensity and distance}
-~ inverse square law point source power spherical detector area received energy
-P : power, W ; of the source
-r : distance, m
-I : intensity, W/m²
-A : detector, cm² ; area that collects the wave
-Pd : received, W ; power on the detector
-t : time, s
-E : energy, J ; received in that time
-= I = P/(4*π*r^2)
-= Pd = I*A
-= E = Pd*t
-> P=60 r=2 A=5 t=60 => I=1.194 Pd=0.0005968 E=0.03581
-> I=0.5 P=100 => r=3.989
-> E=1mJ t=100 A=1 r=5 => Pd=1e-5 I=0.1 P=31.42
+{Refraction using speeds}
+~ water waves deep shallow seismic sound wavefronts refraction speed ratio wavelength
+v1 : speed 1, m/s ; before
+v2 : speed 2, m/s ; after
+θ1 : incidence, ° ; from the normal
+θ2 : refraction, ° ; from the normal
+λ1 : λ before, cm
+λ2 : λ after, cm
+f : frequency, Hz ; the same in both
+! No refraction: it reflects
+= sin(θ1)/sin(θ2) = v1/v2
+= v1 = f*λ1
+= v2 = f*λ2
+= λ1/λ2 = v1/v2
+= sin(θ1)/sin(θ2) = λ1/λ2
+> v1=0.3 v2=0.2 θ1=45 f=10 => θ2=28.13 λ1=3 λ2=2
+> θ1=30 θ2=20 λ1=4 f=5 => λ2=2.736 v1=0.2 v2=0.1368
+> v1=1500 v2=3000 θ1=40 => none
 
-{Moving from a source}
-~ inverse square law intensity ratio two distances amplitude point source
-r1 : distance 1, m
-r2 : distance 2, m
-I1 : intens. 1, W/m²
-I2 : intens. 2, W/m²
-A1 : amplit. 1, mm
-A2 : amplit. 2, mm
-= I1/I2 = (r2/r1)^2
-= A1/A2 = r2/r1
-= I1/I2 = (A1/A2)^2
-> r1=2 r2=6 I1=0.9 A1=3 => I2=0.1 A2=1
-> I1=5 I2=0.2 r1=1.2 A2=4 => r2=6 A1=20
-
-{Power, area, intensity}
-~ laser beam spot diameter sunlight solar panel energy intensity = power / area
-P : power, W
-d : diameter, mm ; if the beam is a circle
-A : area, mm²
-I : intensity, W/m²
-t : time, s
-E : energy, J ; in that time
-= I = P/A
-= A = π*d^2/4
-= E = P*t
-> P=5mW d=2 t=10 => A=3.142 I=1592 E=0.05
-> I=1000 A=1.6m² t=1hours => P=1600 E=5.76MJ
+{Index with uncertainty}
+~ refractive index practical protractor uncertainty percentage maximum minimum
+i : incidence, °
+Δi : uncert. i, °
+r : refraction, °
+Δr : uncert. r, °
+n : index, number:
+nx : largest, number: ; biggest n the data allow
+nn : smallest, number: ; smallest n the data allow
+Δn : uncert. n, number: ; half the range
+p : uncert. n, %
+= n = sin(i)/sin(r)
+= nx = sin(i + Δi)/sin(r - Δr)
+= nn = sin(i - Δi)/sin(r + Δr)
+= Δn = (nx - nn)/2
+= p = Δn/n
+> i=50 Δi=0.5 r=31 Δr=0.5 => n=1.487 nx=1.52 nn=1.455 Δn=0.0325
+> n=1.5 i=60 Δi=1 Δr=1 => r=35.26 nx=1.553 p=3.478
 
 {Polarisation: Malus' law}
 ~ polarising filter polaroid angle transmitted intensity cos squared microwave grille
@@ -950,7 +859,54 @@ I3 : after 3rd, W/m²
 > Iu=80 θ1=30 θ2=60 => I1=40 I2=30 I3=7.5
 > Iu=10 I2=2.5 I3=1.25 => θ1=45 θ2=45
 
-# --- Lenses ---
+{Intensity and distance}
+~ inverse square law point source power spherical detector area received energy
+P : power, W ; of the source
+r : distance, m
+I : intensity, W/m²
+A : detector, cm² ; area that collects the wave
+Pd : received, W ; power on the detector
+t : time, s
+E : energy, J ; received in that time
+= I = P/(4*π*r^2)
+= Pd = I*A
+= E = Pd*t
+> P=60 r=2 A=5 t=60 => I=1.194 Pd=0.0005968 E=0.03581
+> I=0.5 P=100 => r=3.989
+> E=1mJ t=100 A=1 r=5 => Pd=1e-5 I=0.1 P=31.42
+
+{Intensity and amplitude}
+~ intensity proportional to amplitude squared ratio moving away from a point source two distances inverse square
+A1 : amplit. 1, mm
+A2 : amplit. 2, mm
+kA : A2 ÷ A1, number:
+I1 : intens. 1, W/m²
+I2 : intens. 2, W/m²
+kI : I2 ÷ I1, number:
+r1 : distance 1, m ; from a point source, if any
+r2 : distance 2, m ; from the same source
+= kI = kA^2
+= kA = A2/A1
+= kI = I2/I1
+= kI = (r1/r2)^2
+= kA = r1/r2
+> r1=2 r2=6 I1=0.9 A1=3 => I2=0.1 A2=1 kI=0.1111
+> A1=2 A2=6 I1=0.5 => kI=9 I2=4.5
+> I1=8 I2=2 A1=3 r1=1.5 => kA=0.5 A2=1.5 r2=3
+
+{Power, area, intensity}
+~ laser beam spot diameter sunlight solar panel energy intensity = power / area
+P : power, W
+d : diameter, mm ; if the beam is a circle
+A : area, mm²
+I : intensity, W/m²
+t : time, s
+E : energy, J ; in that time
+= I = P/A
+= A = π*d^2/4
+= E = P*t
+> P=5mW d=2 t=10 => A=3.142 I=1592 E=0.05
+> I=1000 A=1.6m² t=1hours => P=1600 E=5.76MJ
 
 {Lens equation}
 ~ converging diverging convex concave thin lens focal length object image distance magnification real virtual power dioptre 1/f = 1/u + 1/v
@@ -1024,48 +980,3 @@ m : magnif., number:, ± ; v/u; negative: upside down
 = m = v/u
 > u=-30 f=20 => v=60 P=5 Cu=-3.333 Cv=1.667 m=-2
 > v=15 u=-60 => f=12 m=-0.25
-
-{Image from two lenses}
-~ two lens system microscope telescope separated second lens object final image
-u1 : object, cm ; distance to the first lens
-f1 : 1st focal, cm, ±
-v1 : 1st image, cm, ± ; distance from the first lens
-d : apart, cm ; between the two lenses
-u2 : 2nd object, cm, ± ; from first image: d - v1
-f2 : 2nd focal, cm, ±
-v2 : last image, cm, ± ; from lens 2; minus: virtual
-m : magnif., number: ; overall
-= 1/f1 = 1/u1 + 1/v1
-= u2 = d - v1
-= 1/f2 = 1/u2 + 1/v2
-= m = abs(v1*v2/(u1*u2))
-> u1=30 f1=20 d=75 f2=10 => v1=60 u2=15 v2=30 m=4
-> v2=-25 f2=5 f1=2 u1=2.2 => v1=22 u2=4.167 d=26.17 m=60
-
-# --- Films ---
-
-{Anti-reflection coating}
-~ thin film quarter wavelength lens coating blooming destructive thickness
-λ0 : λ in air, nm ; light that isn't reflected
-n : coating, number: ; its refractive index
-λ : λ inside, nm ; wavelength in the coating
-t : thickness, nm ; thinnest that works: λ/4
-= t = λ0/(4*n)
-= λ = λ0/n
-= t = λ/4
-> λ0=550 n=1.38 => λ=398.6 t=99.64
-> t=100 λ0=520 => n=1.3 λ=400
-
-{Soap or oil film colours}
-~ thin film interference reflection bright dark constructive destructive path difference
-n : film index, number: ; with air on both sides
-t : thickness, nm
-m : number, number:, 1 ; which one: 1, 2, 3...
-Δ : path diff., nm ; optical: 2nt
-λb : bright λ, nm ; strongly reflected
-λd : dark λ, nm ; not reflected
-= Δ = 2*n*t
-= Δ = (m - 0.5)*λb
-= Δ = m*λd
-> n=1.33 t=300 m=2 => Δ=798 λb=532 λd=399
-> λb=600 n=1.33 => Δ=300 t=112.8

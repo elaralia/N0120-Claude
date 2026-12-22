@@ -1,0 +1,592 @@
+[Motion]
+
+{SUVAT}
+~ constant uniform acceleration equations of motion kinematics distance speed time
+s : distance, m, ± ; displacement, + one way only
+u : start, m/s, ± ; speed at the start
+v : final, m/s, ± ; speed at the end
+a : accel., m/s², ± ; negative when slowing down
+t : time, s
+= v = u + a*t
+= s = (u+v)*t/2
+= v^2 = u^2 + 2*a*s
+= s = u*t + a*t^2/2
+= s = v*t - a*t^2/2
+> u=5 a=2 t=6 => v=17 s=66
+> s=50 u=20 v=0 => a=-4 t=5
+> s=120 v=30 t=5 => u=18 a=2.4
+> s=-10 u=5 a=-9.81 => t=2.026 v=-14.88
+
+{Speed, distance and time}
+~ velocity steady constant speed displacement average gradient
+s : distance, m
+t : time, s
+v : speed, m/s ; steady or average speed
+= v = s/t
+> s=400 t=50 => v=8
+> v=108km/h t=2 => s=60
+> s=1.5km v=340 => t=4.412
+
+{Falling from rest}
+~ free fall dropped gravity g reaction time ruler trapdoor electromagnet practical
+h : height, m ; distance fallen
+t : time, s
+v : speed, m/s ; after falling that far
+g : gravity, m/s², 9.81
+= h = g*t^2/2
+= v = g*t
+= v^2 = 2*g*h
+= h = v*t/2
+> h=45 => v=29.71 t=3.029
+> h=1.2 t=0.495 => g=9.795 v=4.848
+> t=0.18 => h=0.1589 v=1.766
+
+{Thrown straight up}
+~ vertical throw maximum height time of flight returns ball upwards
+u : start, m/s ; speed it is thrown up at
+H : highest, m ; greatest height above start
+t1 : to the top, s ; time to reach the top
+T : back at, s ; time to return to the start
+t : time, s ; any time you choose
+h : height, m, ± ; height above start at time t
+v : velocity, m/s, ± ; at time t; - when going down
+g : gravity, m/s², 9.81
+! It never gets that high
+= u^2 = 2*g*H
+= u = g*t1
+= T = 2*t1
+= v^2 = u^2 - 2*g*h
+= v = u - g*t
+= h = u*t - g*t^2/2
+> u=20 h=15 => H=20.39 t1=2.039 T=4.077 v=10.28 t=0.9907
+> H=5 => u=9.905 T=2.019
+> T=3 t=1 => u=14.72 h=9.81 v=4.905
+> u=10 h=8 => none
+
+{Thrown from a height}
+~ vertical cliff building balloon dropped upwards downwards ground lands
+h : height, m ; of the start above ground
+u : start, m/s, ± ; + if thrown up, - if down
+t : time, s ; to reach the ground
+v : lands at, m/s ; speed at the ground
+Y : rise, m ; above the start if thrown up
+g : gravity, m/s², 9.81
+= v^2 = u^2 + 2*g*h
+= t = (u + v)/g
+= h = g*t^2/2 - u*t
+= Y = u^2/(2*g)
+> h=30 u=12 => v=27.07 t=3.982 Y=7.339
+> h=30 u=-5 => v=24.77 t=2.015
+> h=20 t=3 => u=8.048 v=21.38
+
+{Stopping distance}
+~ thinking braking reaction time car driver brakes deceleration force
+v : speed, m/s ; before braking
+tr : reaction, s ; the driver's reaction time
+x : thinking, m ; thinking distance
+a : braking, m/s² ; deceleration
+b : braking, m ; braking distance
+S : stopping, m ; thinking + braking distance
+t : time, s ; from braking until it stops
+m : mass, kg
+F : force, N ; average braking force
+= S = x + b
+= x = v*tr
+= v^2 = 2*a*b
+= S = v*tr + v^2/(2*a)
+= v = a*t
+= b = v*t/2
+= F = m*a
+> v=25 tr=0.7 a=6.5 m=1200 => x=17.5 b=48.08 S=65.58 t=3.846 F=7800
+> S=50 tr=0.6 a=6 => v=21.16 x=12.69 b=37.31
+> v=30 S=96 b=75 => x=21 tr=0.7 a=6 t=5
+
+{Accelerate, steady, brake}
+~ multi stage journey train lift from rest trapezium velocity time graph stations
+v : top speed, m/s
+a1 : speeds up, m/s² ; acceleration from rest
+t1 : time 1, s ; speeding up
+s1 : distance 1, m ; speeding up
+t2 : time 2, s ; at steady speed, 0 if none
+s2 : distance 2, m ; at steady speed
+a3 : slows, m/s² ; deceleration to rest
+t3 : time 3, s ; slowing down
+s3 : distance 3, m ; slowing down
+S : total, m ; whole distance
+T : total, s ; whole time
+= v = a1*t1
+= s1 = v*t1/2
+= v^2 = 2*a1*s1
+= s2 = v*t2
+= v = a3*t3
+= s3 = v*t3/2
+= v^2 = 2*a3*s3
+= S = s1 + s2 + s3
+= T = t1 + t2 + t3
+= S = v*(T + t2)/2
+> a1=2 t1=10 t2=30 a3=4 => v=20 s1=100 s2=600 t3=5 s3=50 S=750 T=45
+> S=1200 T=80 v=20 a1=0.8 => t2=40 t1=25 t3=15 a3=1.333
+> S=100 t2=0 T=20 => v=10
+
+{Velocity-time graph}
+~ area under trapezium triangle gradient displacement sections stages
+v0 : at start, m/s, ±
+t1 : 1st part, s ; how long the 1st part lasts
+v1 : after it, m/s, ± ; velocity after the 1st part
+t2 : 2nd part, s, ? ; may be left out
+v2 : after it, m/s, ±, ? ; velocity after the 2nd part
+t3 : 3rd part, s, ? ; may be left out
+v3 : after it, m/s, ±, ? ; velocity after the 3rd part
+a1 : 1st accel., m/s², ± ; gradient of the first part
+a2 : 2nd accel., m/s², ± ; gradient of the 2nd part
+a3 : 3rd accel., m/s², ± ; gradient of the 3rd part
+s : distance, m, ± ; area under all the parts
+T : total, s ; whole time
+= a1 = (v1 - v0)/t1
+= a2 = (v2 - v1)/t2
+= a3 = (v3 - v2)/t3
+= s = sum((v0+v1)*t1/2, (v1+v2)*t2/2, (v2+v3)*t3/2)
+= T = sum(t1, t2, t3)
+> v0=0 t1=4 v1=12 t2=6 v2=12 t3=2 v3=4 => s=112 T=12 a1=3 a2=0 a3=-4
+> v0=5 t1=10 a1=1.5 => v1=20 s=125
+> v0=0 v1=8 s=20 => t1=5 a1=1.6
+
+{Average speed, 2 or 3 legs}
+~ journey stages mean total distance total time whole
+s1 : distance 1, m
+v1 : speed 1, m/s
+t1 : time 1, s
+s2 : distance 2, m
+v2 : speed 2, m/s ; 0 if it stops for a while
+t2 : time 2, s
+s3 : distance 3, m, ? ; may be left out
+v3 : speed 3, m/s, ? ; may be left out
+t3 : time 3, s, ? ; may be left out
+S : total, m
+T : total, s
+V : average, m/s ; total distance ÷ total time
+= V = S/T
+= s1 = v1*t1
+= s2 = v2*t2
+= s3 = v3*t3
+= S = sum(s1, s2, s3)
+= T = sum(t1, t2, t3)
+> s1=1200 v1=20 s2=600 t2=60 => t1=60 v2=10 S=1800 T=120 V=15
+> s1=100 v1=5 s2=100 V=8 => T=25 t2=5 v2=20
+> v1=10 t1=30 v2=0 t2=20 s3=500 t3=50 => S=800 T=100 V=8
+
+{Smooth slope from rest}
+~ inclined plane ramp acceleration g sin slides down no friction air track
+θ : slope, ° ; angle to the horizontal
+L : slides, m ; distance along the slope
+h : drops, m ; vertical height lost
+a : accel., m/s²
+v : speed, m/s ; after that distance
+t : time, s
+g : gravity, m/s², 9.81
+= a = g*sin(θ)
+= h = L*sin(θ)
+= v^2 = 2*a*L
+= v = a*t
+= L = a*t^2/2
+> θ=30 L=2 => a=4.905 h=1 v=4.429 t=0.9031
+> L=1.5 t=1.2 => a=2.083 θ=12.26 v=2.5
+> h=0.4 L=1.6 => θ=14.48 a=2.453 v=2.801
+
+{Two light gates}
+~ trolley card data logger acceleration practical glider air track
+L : card, cm ; length of the card
+t1 : gate 1, s ; time the card blocks gate 1
+t2 : gate 2, s ; time the card blocks gate 2
+v1 : speed 1, m/s
+v2 : speed 2, m/s
+s : between, m ; distance between the gates
+T : between, s ; time between the gates
+a : accel., m/s², ±
+= v1 = L/t1
+= v2 = L/t2
+= v2^2 = v1^2 + 2*a*s
+= v2 = v1 + a*T
+= s = (v1 + v2)*T/2
+> L=10 t1=0.125 t2=0.05 s=0.6 => v1=0.8 v2=2 a=2.8 T=0.4286
+> L=5 t1=0.1 t2=0.04 T=0.5 => a=1.5 s=0.4375
+
+{One light gate, from rest}
+~ trolley card falling acceleration g practical data logger
+L : card, cm ; length of the card
+t : blocked, s ; time card blocks the gate
+v : speed, m/s ; at the gate
+s : travels, m ; from rest to the gate
+a : accel., m/s²
+T : takes, s ; from rest to the gate
+= v = L/t
+= v^2 = 2*a*s
+= v = a*T
+= s = v*T/2
+> L=5 t=0.025 s=0.8 => v=2 a=2.5 T=0.8
+> L=2 a=9.81 s=0.5 => v=3.132 t=6.386e-3
+
+{Ticker tape or video}
+~ strobe photo frames dots equal intervals speed acceleration stroboscope
+d1 : 1st gap, cm ; distance in one interval
+d2 : 2nd gap, cm ; distance in the next one
+T : interval, s ; time for each one
+f : per second, Hz ; frames, dots or flashes
+v1 : speed 1, m/s ; average in the 1st interval
+v2 : speed 2, m/s ; average in the 2nd interval
+a : accel., m/s², ±
+= v1 = d1/T
+= v2 = d2/T
+= a = (v2 - v1)/T
+= f = 1/T
+> d1=2.4 d2=3 f=50 => T=0.02 v1=1.2 v2=1.5 a=15
+> a=9.81 T=0.1 d1=12 => v1=1.2 v2=2.181 d2=21.81
+
+{Acceleration from a graph}
+~ gradient find g s against t squared v squared free fall practical straight line
+k1 : gradient, m/s² ; of s (up) against t² (along)
+k2 : gradient, m/s² ; of v² (up) against s (along)
+a : accel., m/s² ; or g for a falling object
+p : from 9.81, %, ± ; % difference from 9.81 m/s²
+= a = 2*k1
+= a = k2/2
+= p = (a - 9.81)/9.81
+> k1=4.85 => a=9.7 k2=19.4 p=-1.121
+> k2=3 => a=1.5 k1=0.75
+
+{Bouncing ball}
+~ rebound floor contact time height lost energy bounce average force
+h1 : dropped, m ; height it falls from
+v1 : lands at, m/s
+t1 : falls for, s
+h2 : rebound, m ; height it bounces up to
+v2 : leaves at, m/s
+t2 : rises for, s
+p : lost, % ; share of energy lost
+tc : contact, ms ; time touching the floor
+a : accel., m/s² ; average during contact, up
+m : mass, g
+F : floor, N ; average force from the floor
+g : gravity, m/s², 9.81
+! It can't bounce higher
+= v1^2 = 2*g*h1
+= v1 = g*t1
+= v2^2 = 2*g*h2
+= v2 = g*t2
+= p = 1 - h2/h1
+= a = (v1 + v2)/tc
+= F = m*(a + g)
+> h1=1.5 h2=0.9 tc=20 m=60 => v1=5.425 v2=4.202 t1=0.553 t2=0.4283 p=40 a=481.4 F=29.47
+> h1=2 p=30 => h2=1.4 v2=5.241
+
+{Two moving objects}
+~ relative velocity meet collide approaching gap overtaking trains cars
+d : gap, m ; B is this far ahead of A
+vA : speed A, m/s ; A heads for B
+vB : velocity B, m/s, ± ; negative if coming towards A
+v : relative, m/s ; how fast the gap closes
+t : meet after, s
+sA : A travels, m
+sB : B travels, m, ±
+! A never reaches B
+= v = vA - vB
+= d = v*t
+= sA = vA*t
+= sB = vB*t
+= sA = sB + d
+> d=100 vA=30 vB=-20 => v=50 t=2 sA=60 sB=-40
+> d=40 t=8 vB=20 => v=5 vA=25 sA=200
+> vA=10 vB=15 d=50 => none
+
+{Catching up from rest}
+~ police car chase accelerates overtakes constant speed same distance motorbike
+u : steady, m/s ; the one at a constant speed
+d : head start, m, 0 ; how far ahead that one is
+a : accel., m/s² ; of the chaser, from rest
+t : time, s ; until it catches up
+s : distance, m ; travelled by the chaser
+v : speed, m/s ; of the chaser, catching up
+= u*t + d = a*t^2/2
+= s = a*t^2/2
+= s = u*t + d
+= v = a*t
+> u=30 a=4 d=50 => t=16.51 s=545.4 v=66.06
+> u=30 a=4 => t=15 s=450 v=60
+> u=20 t=8 => a=5 s=160
+
+{Rocket: engine then coasts}
+~ two stage vertical burn fuel runs out maximum height free fall falls back
+a : accel., m/s² ; upwards, engine on
+t1 : burns for, s
+v : speed, m/s ; when the engine stops
+h1 : height, m ; when the engine stops
+h2 : coasts, m ; more height, engine off
+H : highest, m ; greatest height
+t2 : coasts for, s ; engine off until the top
+t3 : falls for, s ; from the top to the ground
+T : total, s ; launch until it lands
+w : lands at, m/s ; speed at the ground
+g : gravity, m/s², 9.81
+= H = h1 + h2
+= v = a*t1
+= h1 = v*t1/2
+= v^2 = 2*a*h1
+= v^2 = 2*g*h2
+= v = g*t2
+= H = g*t3^2/2
+= T = t1 + t2 + t3
+= w = g*t3
+> a=15 t1=8 => v=120 h1=480 h2=733.9 H=1214 t2=12.23 t3=15.73 T=35.96 w=154.3
+> v=50 t1=5 => a=10 h1=125 h2=127.4 H=252.4
+
+{Stone down a well}
+~ splash sound echo depth dropped time heard mine shaft
+h : depth, m
+v : sound, m/s, 340 ; speed of sound
+t1 : falls for, s
+t2 : sound, s ; time for the sound to return
+T : heard at, s ; time from letting go
+g : gravity, m/s², 9.81
+= T = t1 + t2
+= h = g*t1^2/2
+= h = v*t2
+= T = sqrt(2*h/g) + h/v
+> h=40 => t1=2.856 t2=0.1176 T=2.973
+> T=2.973 => h=40 t2=0.1176
+
+[Projectiles and velocity]
+
+{Projectile: horizontal}
+~ thrown fired sideways cliff table lands range time of flight impact speed angle
+u : speed, m/s ; horizontal, does not change
+h : height, m ; it falls through
+t : time, s ; in the air
+R : range, m ; horizontal distance
+vy : down, m/s ; vertical speed as it lands
+v : lands at, m/s ; speed as it lands
+φ : angle, ° ; below horizontal as it lands
+g : gravity, m/s², 9.81
+= h = g*t^2/2
+= R = u*t
+= vy = g*t
+= vy^2 = 2*g*h
+= v^2 = u^2 + vy^2
+= tan(φ) = vy/u
+= u = v*cos(φ)
+= vy = v*sin(φ)
+> u=15 h=20 => t=2.019 R=30.29 vy=19.81 v=24.85 φ=52.87
+> R=8 u=12 => t=0.6667 h=2.18
+> h=1.25 R=3 => u=5.943
+
+{Projectile: from ground}
+~ angle range maximum height time of flight kicked level ground launch
+u : speed, m/s ; at launch
+θ : angle, ° ; above horizontal, at launch
+ux : along, m/s ; horizontal part, constant
+uy : up, m/s ; vertical part at launch
+t1 : to the top, s ; time to the highest point
+T : lands at, s ; whole time in the air
+H : highest, m ; greatest height
+R : range, m ; lands at the same level
+g : gravity, m/s², 9.81
+! It can't go that far
+= ux = u*cos(θ)
+= uy = u*sin(θ)
+= uy = g*t1
+= T = 2*t1
+= uy^2 = 2*g*H
+= R = ux*T
+= tan(θ) = uy/ux
+= u^2 = ux^2 + uy^2
+= tan(θ) = 4*H/R
+= R = 2*u^2*sin(θ)*cos(θ)/g
+> u=25 θ=40 => ux=19.15 uy=16.07 H=13.16 T=3.276 t1=1.638 R=62.74
+> u=20 R=30 => θ=23.68
+> u=20 R=30 => θ=66.32
+> H=5 R=40 => θ=26.57 u=22.15
+> T=2 R=30 => ux=15 uy=9.81 u=17.92 θ=33.18
+
+{Projectile: from a height}
+~ cliff shot put angle launch lands lower range basketball building
+u : speed, m/s ; at launch
+θ : angle, °, ± ; above horizontal, - if below
+h : height, m ; launch point above landing
+ux : along, m/s ; horizontal part, constant
+uy : up, m/s, ± ; vertical part at launch
+t : time, s ; in the air
+R : range, m ; horizontal distance
+Y : rise, m ; above launch, if going up
+vy : down, m/s ; vertical speed as it lands
+v : lands at, m/s ; speed as it lands
+φ : angle, ° ; below horizontal as it lands
+g : gravity, m/s², 9.81
+= ux = u*cos(θ)
+= uy = u*sin(θ)
+= vy^2 = uy^2 + 2*g*h
+= t = (uy + vy)/g
+= h = g*t^2/2 - uy*t
+= R = ux*t
+= Y = uy^2/(2*g)
+= tan(θ) = uy/ux
+= u^2 = ux^2 + uy^2
+= v^2 = ux^2 + vy^2
+= tan(φ) = vy/ux
+= h = g*R^2/(2*u^2*cos(θ)^2) - R*tan(θ)
+> u=20 θ=30 h=15 => ux=17.32 uy=10 t=3.043 R=52.71 Y=5.097 vy=19.86 v=26.35 φ=48.90
+> u=10 θ=-20 h=15 => t=1.435 R=13.48 v=19.86
+> θ=30 h=15 R=52.71 => u=20 t=3.043
+> R=10 t=1.5 h=2 => ux=6.667 uy=6.024 θ=42.10 u=8.985
+
+{Projectile: hits a target}
+~ passes over wall net bar goal distance height position at time speed there
+u : speed, m/s ; at launch
+θ : angle, °, ± ; above horizontal, - if below
+x : along, m ; horizontal distance to there
+y : up, m, ± ; height there above launch
+t : time, s ; to get there
+ux : along, m/s ; horizontal part, constant
+uy : up, m/s, ± ; vertical part at launch
+vy : up there, m/s, ± ; vertical part; - if falling
+v : speed, m/s ; when it is there
+g : gravity, m/s², 9.81
+! It can't reach there
+= x = ux*t
+= y = uy*t - g*t^2/2
+= vy = uy - g*t
+= v^2 = ux^2 + vy^2
+= ux = u*cos(θ)
+= uy = u*sin(θ)
+= tan(θ) = uy/ux
+= u^2 = ux^2 + uy^2
+= y = x*tan(θ) - g*x^2/(2*u^2*cos(θ)^2)
+> u=18 θ=50 x=12 => t=1.037 y=9.025 ux=11.57 uy=13.79 vy=3.614 v=12.12
+> θ=45 x=20 y=3 => u=15.19 t=1.862
+> x=10 y=2 t=0.8 => ux=12.5 uy=6.424 u=14.05 θ=27.20
+
+{Velocity components}
+~ resolve horizontal vertical speed direction angle vector
+v : speed, m/s
+θ : angle, °, ± ; from the x direction
+vx : along x, m/s, ± ; often horizontal
+vy : along y, m/s, ± ; often vertical
+= v^2 = vx^2 + vy^2
+= tan(θ/2) = vy/(v + vx)
+= vx = v*cos(θ)
+= vy = v*sin(θ)
+= tan(θ) = vy/vx
+> v=30 θ=25 => vx=27.19 vy=12.68
+> vx=6 vy=-8 => v=10 θ=-53.13
+> vx=-3 vy=4 => v=5 θ=126.87
+> v=20 vx=10 => θ=60 vy=17.32
+> v=20 vx=10 => θ=-60 vy=-17.32
+> vy=12 θ=30 => v=24 vx=20.78
+
+{Adding two velocities}
+~ resultant aircraft plane wind boat current vector direction bearing
+v1 : 1st speed, m/s ; such as a plane in still air
+θ1 : direction, °, ±, * ; from x axis, anticlockwise
+v2 : 2nd speed, m/s ; such as the wind
+θ2 : direction, °, ±, * ; left is 180°, down is -90°
+X : total x, m/s, ±, *
+Y : total y, m/s, ±, *
+v : resultant, m/s
+θ : direction, °, ± ; of the resultant
+= v = sqrt(X^2 + Y^2)
+= tan(θ/2) = Y/(v + X)
+= tan(θ2/2) = (Y - v1*sin(θ1))/(v2 + X - v1*cos(θ1))
+= X = v1*cos(θ1) + v2*cos(θ2)
+= Y = v1*sin(θ1) + v2*sin(θ2)
+= v2^2 = (X - v1*cos(θ1))^2 + (Y - v1*sin(θ1))^2
+= X = v*cos(θ)
+= Y = v*sin(θ)
+> v1=8 θ1=20 v2=6 θ2=65 => X=10.05 Y=8.174 v=12.96 θ=39.11
+> v1=5 θ1=30 v2=3 θ2=120 => X=2.830 Y=5.098 v=5.831 θ=60.96
+> v1=200 θ1=90 v2=40 θ2=0 => X=40 Y=200 v=204 θ=78.69
+> v=204 θ=78.69 v1=200 θ1=90 => v2=40.0 X=40 Y=200
+> v=10 θ=0 v1=10 θ1=60 => v2=10 θ2=-60
+> X=-3 Y=-4 => v=5 θ=-126.9
+
+{Change in velocity}
+~ vector subtraction relative average acceleration turns corner rebounds direction
+v1 : before, m/s
+θ1 : direction, °, ±, * ; from x axis, anticlockwise
+v2 : after, m/s
+θ2 : direction, °, ±, * ; left is 180°, down is -90°
+X : change x, m/s, ±, *
+Y : change y, m/s, ±, *
+Δv : change, m/s ; size of the change
+θ : direction, °, ± ; of the change
+t : takes, s
+a : accel., m/s² ; average acceleration
+= X = v2*cos(θ2) - v1*cos(θ1)
+= Y = v2*sin(θ2) - v1*sin(θ1)
+= Δv = sqrt(X^2 + Y^2)
+= tan(θ/2) = Y/(Δv + X)
+= a = Δv/t
+> v1=12 θ1=15 v2=20 θ2=70 t=4 => X=-4.751 Y=15.69 Δv=16.39 θ=106.8 a=4.098
+> v1=20 θ1=10 v2=15 θ2=100 t=5 => X=-22.30 Y=11.30 Δv=25 θ=153.1 a=5
+> v1=20 θ1=0 v2=15 θ2=90 t=5 => X=-20 Y=15 Δv=25 θ=143.1 a=5
+> Δv=12 a=30 => t=0.4
+
+{Boat aimed straight across}
+~ river crossing current drift resultant velocity swimmer downstream
+vb : boat, m/s ; its speed in still water
+vr : river, m/s ; speed of the current
+w : width, m ; of the river
+v : actual, m/s ; the resultant speed
+θ : pushed off, ° ; angle from straight across
+t : time, s ; to cross
+x : drift, m ; distance carried downstream
+= v^2 = vb^2 + vr^2
+= tan(θ) = vr/vb
+= w = vb*t
+= x = vr*t
+= vb = v*cos(θ)
+= vr = v*sin(θ)
+= x = w*tan(θ)
+> vb=3 vr=1.5 w=60 => v=3.354 θ=26.57 t=20 x=30
+> w=50 t=25 x=20 => vb=2 vr=0.8 v=2.154 θ=21.80
+
+{Boat aimed upstream}
+~ river crossing directly opposite bank current resultant heading swimmer
+vb : boat, m/s ; its speed in still water
+vr : river, m/s ; speed of the current
+θ : aim, ° ; upstream of straight across
+v : actual, m/s ; its speed straight across
+w : width, m ; of the river
+t : time, s ; to cross
+! The river is too fast
+= sin(θ) = vr/vb
+= v = vb*cos(θ)
+= vb^2 = v^2 + vr^2
+= w = v*t
+= tan(θ) = vr/v
+> vb=3 vr=1.5 w=60 => θ=30 v=2.598 t=23.09
+> w=40 t=20 vr=1.5 => v=2 vb=2.5 θ=36.87
+> vb=1 vr=2 => none
+
+{Journey with two legs}
+~ displacement distance vector walks north east average speed velocity direction
+d1 : 1st leg, m
+θ1 : direction, °, ±, * ; from east, anticlockwise
+d2 : 2nd leg, m
+θ2 : direction, °, ±, * ; north 90°, west 180°
+t : time, s ; for the whole journey
+D : distance, m ; total distance travelled
+X : east, m, ±, * ; total x
+Y : north, m, ±, * ; total y
+s : displaced, m ; straight from start to end
+θ : direction, °, ± ; of the displacement
+c : speed, m/s ; average: distance ÷ time
+v : velocity, m/s ; average: displacement ÷ time
+= X = d1*cos(θ1) + d2*cos(θ2)
+= Y = d1*sin(θ1) + d2*sin(θ2)
+= s = sqrt(X^2 + Y^2)
+= tan(θ/2) = Y/(s + X)
+= D = d1 + d2
+= c = D/t
+= v = s/t
+> d1=500 θ1=25 d2=300 θ2=80 t=400 => D=800 c=2 X=505.2 Y=506.8 s=715.6 θ=45.09 v=1.789
+> d1=5 θ1=20 d2=8 θ2=130 t=10 => X=-0.4438 Y=7.839 s=7.851 θ=93.24
+> d1=300 θ1=90 d2=400 θ2=0 t=350 => D=700 X=400 Y=300 s=500 θ=36.87 c=2 v=1.429
+> D=1000 d1=400 c=1.25 => t=800 d2=600

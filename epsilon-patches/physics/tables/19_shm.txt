@@ -1,0 +1,537 @@
+unit time squared: s²=1
+unit gradient T²-l: s²/m=1, s²/cm=1e2
+unit gradient T²-m: s²/kg=1, s²/g=1e3
+unit per second squared: /s²=1
+
+[Simple harmonic motion]
+
+{SHM: speed and accel.}
+~ a=-ω²x maximum velocity vmax amax amplitude displacement v=ω√(A²-x²) harmonic
+A : amplitude, m ; most displacement
+T : period, s
+f : frequency, Hz
+ω : angular f., rad/s ; angular frequency 2πf
+x : position, m, ± ; displacement from the centre
+v : speed there, m/s ; speed at that displacement
+a : accel., m/s², ± ; acceleration there: -ω²x
+vm : max. speed, m/s ; at the centre: ωA
+am : max. acc., m/s² ; at the ends: ω²A
+! Not possible: x is beyond A
+= a = -ω^2*x
+= v = ω*sqrt(A^2-x^2)
+= vm = ω*A
+= am = ω^2*A
+= ω = 2*π*f
+= ω = 2*π/T
+= f = 1/T
+= am = ω*vm
+> A=0.05 T=0.8 x=0.03 => f=1.25 ω=7.854 v=0.31416 a=-1.8506 vm=0.3927 am=3.084
+> vm=2 am=40 => ω=20 A=0.1 T=0.31416
+> x=0.02 a=-5 A=0.04 => ω=15.811 v=0.5477
+> A=0.05 x=0.06 f=2 => none
+
+{x = A cos ωt}
+~ displacement time equation released from the end maximum starts at amplitude SHM graph
+A : amplitude, m
+T : period, s
+f : frequency, Hz
+ω : angular f., rad/s ; angular frequency 2πf
+t : time, s, * ; since it was at x = +A
+x : position, m, ± ; displacement at that time
+v : velocity, m/s, ± ; - if going back past
+a : accel., m/s², ±
+= x = A*cos(ω*t)
+= v = -A*ω*sin(ω*t)
+= a = -ω^2*x
+= ω = 2*π*f
+= ω = 2*π/T
+= f = 1/T
+> A=0.12 T=2 t=0.3 => x=0.07053 v=-0.30499 a=-0.6961 ω=3.1416
+> A=0.05 f=4 x=-0.02 => t=0.07887 a=12.633
+> A=0.1 T=1.5 t=2 => x=-0.05 v=-0.3628
+
+{x = A sin ωt}
+~ displacement time equation starts from the centre equilibrium middle passes SHM graph
+A : amplitude, m
+T : period, s
+f : frequency, Hz
+ω : angular f., rad/s ; angular frequency 2πf
+t : time, s, * ; since x = 0, moving in +
+x : position, m, ± ; displacement at that time
+v : velocity, m/s, ±
+a : accel., m/s², ±
+= x = A*sin(ω*t)
+= v = A*ω*cos(ω*t)
+= a = -ω^2*x
+= ω = 2*π*f
+= ω = 2*π/T
+= f = 1/T
+> A=0.12 T=2 t=0.3 => x=0.09708 v=0.22159 a=-0.9582 ω=3.1416
+> A=0.05 f=4 x=0.03 => t=0.025604 v=1.0053
+> A=0.1 T=1.5 t=1 => x=-0.08660 v=-0.20944
+
+{Energy in SHM}
+~ kinetic potential total oscillator half m ω² A² spring
+m : mass, kg
+A : amplitude, m
+f : frequency, Hz
+ω : angular f., rad/s ; angular frequency 2πf
+k : stiffness, N/m ; force per metre: k = mω²
+x : position, m, ± ; displacement from the centre
+v : speed there, m/s
+Et : total, J ; total energy = most Ek
+Ek : kinetic, J ; kinetic energy there
+Ep : potential, J ; potential energy there
+! Not possible: x is beyond A
+= Et = m*ω^2*A^2/2
+= Ep = m*ω^2*x^2/2
+= Ek = m*v^2/2
+= Et = Ek + Ep
+= Ek = m*ω^2*(A^2-x^2)/2
+= ω = 2*π*f
+= k = m*ω^2
+= Et = k*A^2/2
+= Ep = k*x^2/2
+> m=0.2 A=0.1 f=1.5 x=0.06 => ω=9.425 k=17.765 Et=0.08883 Ep=0.03198 Ek=0.05685 v=0.7540
+> Et=0.5 A=0.2 m=0.4 => k=25 ω=7.906 f=1.2583
+> m=0.5 Et=0.09 Ep=0.03 => Ek=0.06 v=0.4899
+
+{Energy shares: x and A}
+~ fraction ratio kinetic equals potential half amplitude percent multiple choice
+r : x ÷ A, number: ; displacement ÷ amplitude
+p : Ep share, % ; potential ÷ total energy
+q : Ek share, % ; kinetic ÷ total energy
+s : v ÷ vmax, number: ; speed ÷ maximum speed
+A : amplitude, m
+x : position, m
+= p = r^2
+= q = 1 - r^2
+= q = 1 - p
+= q = s^2
+= r = x/A
+> r=0.5 A=0.08 => p=25 q=75 s=0.8660 x=0.04
+> q=50 A=0.1 => r=0.7071 x=0.07071
+> s=0.6 => r=0.8 p=64
+
+{Times in an oscillation}
+~ how long between positions fraction of cycle time above beyond x each cycle
+A : amplitude, m
+x : position, m ; distance from the centre
+T : period, s
+t1 : centre-x, s ; time from the centre to x
+t2 : x-end, s ; time from x to the end
+tb : beyond x, s ; per cycle, on that one side
+= t1 = T*asin(x/A)/(2*π)
+= t2 = T*acos(x/A)/(2*π)
+= tb = 2*t2
+= t1 + t2 = T/4
+> A=0.1 x=0.05 T=3 => t1=0.25 t2=0.5 tb=1
+> tb=4 T=12 A=2 => x=1 t1=1
+
+{Acceleration graph}
+~ a against x gradient straight line minus ω² defining equation
+S : gradient, per second squared:/s² ; its size, without the minus
+ω : angular f., rad/s ; angular frequency 2πf
+f : frequency, Hz
+T : period, s
+A : amplitude, m ; largest x on the graph
+am : max. acc., m/s² ; largest a on the graph
+vm : max. speed, m/s
+= S = am/A
+= S = ω^2
+= ω = 2*π*f
+= f = 1/T
+= vm = ω*A
+> am=3.2 A=0.05 => S=64 ω=8 f=1.2732 T=0.7854 vm=0.4
+> f=2 A=0.03 => S=157.91 am=4.737
+
+{Speeds at two positions}
+~ find amplitude and frequency from two displacements and speeds
+x1 : position 1, m ; distance from the centre
+v1 : speed 1, m/s
+x2 : position 2, m
+v2 : speed 2, m/s
+ω : angular f., rad/s ; angular frequency 2πf
+T : period, s
+A : amplitude, m
+= ω^2*(x2^2 - x1^2) = v1^2 - v2^2
+= v1^2 = ω^2*(A^2 - x1^2)
+= v2^2 = ω^2*(A^2 - x2^2)
+= ω = 2*π/T
+> x1=0.03 v1=0.4 x2=0.04 v2=0.3 => ω=10 A=0.05 T=0.6283
+> A=0.1 x1=0.06 v1=1.6 x2=0.08 => ω=20 v2=1.2
+
+{Force in SHM}
+~ restoring force resultant proportional to displacement maximum force
+m : mass, kg
+T : period, s
+ω : angular f., rad/s ; angular frequency 2π/T
+k : per metre, N/m ; force per metre: k = mω²
+x : position, m, ± ; displacement from the centre
+F : force, N, ± ; towards the centre: -kx
+A : amplitude, m
+Fm : max. force, N ; most resultant force
+= F = -k*x
+= k = m*ω^2
+= ω = 2*π/T
+= Fm = k*A
+> m=0.3 T=0.6 x=0.04 A=0.1 => ω=10.472 k=32.90 F=-1.3159 Fm=3.290
+> F=-6 x=0.15 m=0.4 => k=40 ω=10 T=0.6283
+
+{Phase difference}
+~ two oscillators time lag fraction of a cycle radians degrees behind ahead out of step
+T : period, s
+f : frequency, Hz
+Δt : time lag, s ; time between matching points
+n : in cycles, number: ; part of a cycle
+φ : phase, ° ; phase difference
+= φ = 2*π*Δt/T
+= n = Δt/T
+= f = 1/T
+= φ = 2*π*n
+> T=0.8 Δt=0.1 => φ=45 n=0.125 f=1.25
+> φ=1.2rad f=50 => Δt=3.820e-3 n=0.19099
+
+{Back in step}
+~ two pendulums different periods together again in phase same time swings
+T1 : shorter T, s ; period of the faster one
+T2 : longer T, s ; period of the slower one
+t : time, s ; until they are in step again
+n1 : swings 1, number: ; swings of the faster one
+n2 : swings 2, number: ; swings of the slower one
+= 1/t = 1/T1 - 1/T2
+= n1 = t/T1
+= n2 = t/T2
+= n1 = n2 + 1
+> T1=1.9 T2=2 => t=38 n1=20 n2=19
+> t=60 T1=1.5 => T2=1.5385 n1=40
+
+{Damping: each cycle}
+~ ratio of successive amplitudes percentage decrease energy lost per cycle light
+A0 : amplitude, cm ; amplitude at first
+r : kept, % ; share of A kept each cycle
+n : cycles, number:
+An : amplitude, cm ; after those cycles
+p : energy left, % ; share left after n cycles
+w : lost/cycle, % ; share of energy lost in each
+= An = A0*r^n
+= p = (An/A0)^2
+= w = 1 - r^2
+> A0=8 r=95 n=10 => An=4.790 p=35.85 w=9.75
+> A0=10 An=5 n=6 => r=89.09 p=25 w=20.63
+> A0=6 An=1 w=19 => r=90 n=17.01
+
+{Damping: decay with time}
+~ exponential amplitude half-life constant ratio light damping ln graph
+A0 : amplitude, cm ; amplitude at first
+λ : decay, decay constant:/s ; λ in A = A0 × e^(-λt)
+t : time, s
+A : then, cm ; amplitude at that time
+th : half time, s ; time for A to halve
+p : energy left, % ; share of the energy left
+= A = A0*exp(-λ*t)
+= th = ln(2)/λ
+= p = (A/A0)^2
+= p = exp(-2*λ*t)
+> A0=12 λ=0.05 t=20 => A=4.415 th=13.863 p=13.534
+> A0=8 A=2 t=30 => λ=0.04621 th=15 p=6.25
+
+{Resonance: car over bumps}
+~ driving frequency natural suspension springs speed spacing ridges washboard road
+M : mass, kg ; mass that bounces
+n : springs, number:, 4
+k : stiffness, N/m ; spring constant of each
+m : added load, kg ; people or load getting in
+e : sinks by, cm ; how far that load lowers it
+f : natural f., Hz ; natural frequency
+T : period, s
+d : bump gap, m ; distance between the bumps
+v : speed, m/s ; speed for resonance
+= f = v/d
+= T = 2*π*sqrt(M/(n*k))
+= f = 1/T
+= m*g = n*k*e
+> M=1200 k=3e4 d=10 m=300 => T=0.6283 f=1.5915 v=15.915 e=2.4525
+> m=320 e=2 M=1500 d=8 => k=39240 T=0.6142 v=13.025
+
+{Resonance: machine}
+~ washing machine motor engine rpm unbalanced driving frequency natural spring mounting shakes
+ω : drive, rpm ; speed at resonance
+f : frequency, Hz ; driving = natural frequency
+T : period, s
+m : mass, kg ; mass that shakes
+n : springs, number:, 1
+k : stiffness, N/m ; spring constant of each
+= f = 1/T
+= ω = 2*π*f
+= T = 2*π*sqrt(m/(n*k))
+> m=60 n=4 k=9000 => T=0.2565 f=3.898 ω=233.9
+> ω=800 m=20 n=1 => f=13.333 k=1.4037e5
+
+{Platform: when it leaves}
+~ vibrating plate sand block contact lost reaction vertical oscillation coin loudspeaker
+A : amplitude, mm
+f : frequency, Hz
+am : max. acc., m/s² ; largest acceleration
+fm : highest f, Hz ; it leaves if f is higher
+m : mass, kg ; mass on the platform
+Nt : at top, N ; push from it at the top
+Nb : at bottom, N ; push from it at the bottom
+! Leaves it: ω²A is over g
+= Nt = m*(g-am)
+= Nb = m*(g+am)
+= am = (2*π*f)^2*A
+= fm = sqrt(g/A)/(2*π)
+> A=5 f=6 m=0.2 => am=7.106 fm=7.050 Nt=0.5408 Nb=3.383
+> fm=10 => A=2.485
+> A=10 f=8 m=0.1 => none
+
+{Piston or loudspeaker}
+~ engine stroke rpm cone maximum speed acceleration force
+s : stroke, cm ; end to end = 2 × amplitude
+A : amplitude, cm
+ω : speed, rpm ; turns per minute (engine)
+f : frequency, Hz
+vm : max. speed, m/s
+am : max. acc., m/s²
+m : mass, kg
+F : max. force, N
+= A = s/2
+= ω = 2*π*f
+= vm = ω*A
+= am = ω^2*A
+= F = m*am
+> s=9 ω=3000 m=0.4 => A=4.5 f=50 vm=14.137 am=4441 F=1776.5
+> am=2000 f=100 => A=0.5066 vm=3.183
+
+{Tide: depth of water}
+~ harbour high low tide boat hours SHM depth at a time
+hh : high tide, m ; depth at high tide
+hl : low tide, m ; depth at low tide
+A : amplitude, m
+hm : middle, m ; mean depth
+T : period, hours, 12.4 ; high tide to high tide
+t : time, hours, * ; time after high tide
+d : depth, m ; depth at that time
+! It is never that deep
+= hh = hm + A
+= hl = hm - A
+= A = (hh-hl)/2
+= hm = (hh+hl)/2
+= d = hm + A*cos(2*π*t/T)
+> hh=11 hl=5 T=12 t=2 => A=3 hm=8 d=9.5
+> hh=9 hl=3 d=4.5 => t=4.1333 A=3
+> hh=9 hl=3 d=10 => none
+
+[Springs and pendulums]
+
+{Mass on a spring}
+~ T=2π√(m/k) vertical extension at rest trolley oscillation stiffness hung
+m : mass, kg
+k : stiffness, N/m ; spring constant
+T : period, s
+f : frequency, Hz
+ω : angular f., rad/s ; angular frequency 2πf
+e : at rest, m ; extension at rest, hanging
+A : amplitude, m
+vm : max. speed, m/s
+am : max. acc., m/s²
+= T = 2*π*sqrt(m/k)
+= f = 1/T
+= ω = 2*π/T
+= m*g = k*e
+= T = 2*π*sqrt(e/g)
+= vm = ω*A
+= am = ω^2*A
+> m=0.4 k=25 A=0.03 => T=0.7948 f=1.2582 ω=7.906 e=0.15696 vm=0.23717 am=1.875
+> e=0.08 => T=0.5674 f=1.7624
+> T=1.2 m=0.5 => k=13.708
+
+{Simple pendulum}
+~ T=2π√(l/g) length swings timing measure g planet moon
+l : length, m ; to the centre of the bob
+g : gravity, N/kg, 9.81
+T : period, s
+f : frequency, Hz
+n : swings, number: ; number of complete swings
+t : time, s ; time for all of them
+= T = 2*π*sqrt(l/g)
+= f = 1/T
+= T = t/n
+> l=0.8 n=20 => T=1.7943 f=0.5573 t=35.886
+> l=1.2 t=44 n=20 => T=2.2 g=9.788
+> T=2 g=1.6 => l=0.16211
+
+{Pendulum: height, tension}
+~ released angle maximum speed lowest point tension energy bob string swing
+l : length, m ; length of the string
+θ : angle, ° ; largest, to the vertical
+h : height, m ; rise above the lowest point
+v : max. speed, m/s ; at the lowest point
+m : bob, kg ; mass of the bob
+E : energy, J ; Ep at end = Ek at the lowest
+F : lowest, N ; tension at the lowest point
+Fe : at the end, N ; tension at the largest angle
+= v = sqrt(2*g*h)
+= h = l*(1-cos(θ))
+= E = m*g*h
+= F = m*g + m*v^2/l
+= Fe = m*g*cos(θ)
+= E = m*v^2/2
+> l=1.5 θ=25 m=0.2 => h=0.14054 v=1.6605 E=0.27573 F=2.3296 Fe=1.7782
+> v=0.8 l=0.9 => h=0.03262 θ=15.47
+
+{Pendulum: small swings}
+~ amplitude maximum speed acceleration angle radians SHM arc
+l : length, m
+g : gravity, N/kg, 9.81
+T : period, s
+ω : angular f., rad/s ; angular frequency 2π/T
+A : amplitude, m ; sideways from the centre
+θ : angle, ° ; largest angle: A = lθ
+vm : max. speed, m/s
+am : max. acc., m/s²
+= T = 2*π*sqrt(l/g)
+= ω = sqrt(g/l)
+= ω = 2*π/T
+= A = l*θ
+= vm = ω*A
+= am = ω^2*A
+> l=1.4 A=0.08 => T=2.3736 ω=2.6471 θ=3.274 vm=0.21177 am=0.5606
+> T=2 θ=5 => l=0.9940 A=0.08674 vm=0.2725
+
+{T² graph for a pendulum}
+~ gradient required practical find g straight line length
+S : gradient, gradient T²-l:s²/m ; T² up, l along
+g : gravity, N/kg
+l : length, m ; any point on the line
+T : period, s
+= S = 4*π^2/g
+= T^2 = S*l
+> S=4.05 l=0.6 => g=9.748 T=1.5588
+> T=1.8 l=0.8 => S=4.05 g=9.748
+> g=1.62 => S=24.37
+
+{T² graph for a spring}
+~ gradient intercept required practical find k straight line mass effective mass of the spring
+S : gradient, gradient T²-m:s²/kg ; T² up, m along
+k : stiffness, N/m ; spring constant
+c : intercept, time squared:s², 0 ; where it meets the T² axis
+m0 : effective, kg ; spring's effective mass: c/S
+m : mass, kg ; any point on the line
+T : period, s
+= S = 4*π^2/k
+= T^2 = S*m + c
+= m0 = c/S
+> S=1.6 c=0.04 m=0.3 => k=24.67 m0=0.025 T=0.7211
+> k=40 m=0.2 => S=0.98696 T=0.4443
+
+{Mass on several springs}
+~ identical springs series parallel side by side in a line combined period network
+k0 : one spring, N/m ; spring constant of each
+np : abreast, number:, 1 ; how many side by side
+ns : in a line, number:, 1 ; how many, one after another
+k : combined, N/m
+m : mass, kg
+T : period, s
+f : frequency, Hz
+= k = k0*np/ns
+= T = 2*π*sqrt(m/k)
+= f = 1/T
+> k0=30 np=2 ns=3 m=0.5 => k=20 T=0.9935 f=1.0066
+> T=0.8 m=0.4 k0=12.3 ns=1 => k=24.67 np=2.006
+
+{Mass on two springs}
+~ trolley between two different springs parallel series period
+k1 : spring 1, N/m
+k2 : spring 2, N/m
+m : mass, kg
+kp : abreast, N/m ; side by side, or either side
+Tp : period, s ; side by side, or either side
+ks : in a line, N/m ; one hung from the other
+Ts : period, s ; for one hung from the other
+= kp = k1 + k2
+= Tp = 2*π*sqrt(m/kp)
+= 1/ks = 1/k1 + 1/k2
+= Ts = 2*π*sqrt(m/ks)
+> k1=20 k2=30 m=0.8 => kp=50 Tp=0.7948 ks=12 Ts=1.6223
+> k1=25 m=0.9 Tp=0.8 => kp=55.52 k2=30.52
+
+{Changing the mass}
+~ added extra mass new period unknown mass astronaut body mass ratio two periods
+m1 : mass, kg ; mass at first
+T1 : period, s ; period at first
+Δm : added, kg, ± ; mass added
+m2 : new mass, kg
+T2 : new period, s
+k : stiffness, N/m ; spring constant
+= m2 = m1 + Δm
+= T1 = 2*π*sqrt(m1/k)
+= T2 = 2*π*sqrt(m2/k)
+= m1/T1^2 = m2/T2^2
+= m1 = Δm*T1^2/(T2^2 - T1^2)
+= k = 4*π^2*Δm/(T2^2 - T1^2)
+> T1=0.6 T2=0.75 Δm=0.1 => m1=0.17778 m2=0.27778 k=19.496
+> m1=0.4 T1=0.9 m2=0.9 => T2=1.35 Δm=0.5 k=19.496
+
+{Pendulums compared}
+~ another planet moon longer ratio of periods same clock
+l1 : length 1, m
+g1 : gravity 1, N/kg, 9.81
+T1 : period 1, s
+l2 : length 2, m
+g2 : gravity 2, N/kg, 9.81
+T2 : period 2, s
+= T1 = 2*π*sqrt(l1/g1)
+= T2 = 2*π*sqrt(l2/g2)
+= T2/T1 = sqrt(l2*g1/(l1*g2))
+> l1=1 l2=1 g2=1.62 => T1=2.006 T2=4.936
+> T1=2 T2=3 l1=0.994 g1=9.81 g2=9.81 => l2=2.2365
+
+{Bobbing: force in spring}
+~ vertical spring maximum minimum tension extension lowest highest point slack
+m : mass, kg
+k : stiffness, N/m ; spring constant
+e : at rest, m ; extension at rest
+A : amplitude, m
+Fb : lowest, N ; spring's pull at the lowest
+Ft : highest, N ; spring's pull at the highest
+T : period, s
+! Goes slack: A is more than e
+= m*g = k*e
+= Fb = k*(e+A)
+= Ft = k*(e-A)
+= T = 2*π*sqrt(m/k)
+= Fb - Ft = 2*k*A
+= Fb + Ft = 2*m*g
+> m=0.5 k=40 A=0.05 => e=0.12263 Fb=6.905 Ft=2.905 T=0.7025
+> Fb=12 Ft=4 k=80 => A=0.05 m=0.8155 e=0.1
+
+{Liquid in a U-tube}
+~ column oscillates length of liquid manometer
+L : liquid, m ; whole length of the liquid
+g : gravity, N/kg, 9.81
+T : period, s
+f : frequency, Hz
+A : amplitude, m
+vm : max. speed, m/s
+= T = 2*π*sqrt(L/(2*g))
+= f = 1/T
+= vm = 2*π*f*A
+> L=0.6 A=0.04 => T=1.0988 f=0.9101 vm=0.22873
+> T=1 => L=0.4970
+
+{Floating and bobbing}
+~ buoy tube test-tube cylinder water upthrust hydrometer
+m : mass, kg
+A : area, cm² ; cross-section at the surface
+ρ : liquid, kg/m³, 1000 ; density of the liquid
+d : depth, m ; depth under water at rest
+T : period, s
+f : frequency, Hz
+= T = 2*π*sqrt(m/(ρ*A*g))
+= T = 2*π*sqrt(d/g)
+= m = ρ*A*d
+= f = 1/T
+> m=0.05 A=4 => d=0.125 T=0.7093 f=1.4099
+> T=1.5 m=2 => d=0.5591 A=35.77

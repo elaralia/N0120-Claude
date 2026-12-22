@@ -1,0 +1,423 @@
+[Circular motion]
+
+{Circular motion}
+~ centripetal force acceleration angular speed velocity period frequency string breaking tension space station artificial gravity rpm
+m : mass, kg
+r : radius, m
+v : speed, m/s
+ω : angular sp., rad/s ; angular speed
+T : period, s ; time for one turn
+f : frequency, Hz ; turns per second
+a : accel., m/s² ; towards the centre
+F : force, N ; towards the centre
+= F = m*v^2/r
+= v = ω*r
+= ω = 2*π/T
+= ω = 2*π*f
+= f = 1/T
+= v = 2*π*r/T
+= a = v^2/r
+= a = ω^2*r
+= a = v*ω
+= F = m*a
+= F = m*ω^2*r
+> m=0.2 r=0.8 T=0.5 => ω=12.566 v=10.053 a=126.33 F=25.27 f=2
+> m=1200 v=15 F=5400 => r=50 a=4.5 ω=0.3
+> F=20 m=0.1 r=0.5 => v=10 ω=20 T=0.3142
+> a=9.81 r=100 => ω=0.3132 T=20.06 v=31.32
+
+{Angle turned and distance}
+~ radians arc length revolutions wheel rim tyre rolling rpm angular displacement hands of a clock
+r : radius, m
+v : rim speed, m/s ; = speed of a rolling wheel
+ω : angular sp., rad/s ; angular speed
+f : frequency, Hz ; turns per second
+t : time, s
+θ : angle, ° ; angle turned in that time
+N : turns, number: ; number of turns in that time
+s : distance, m ; round the arc = rolled along
+= θ = ω*t
+= ω = 2*π*f
+= v = ω*r
+= s = θ*r
+= s = v*t
+= θ = 2*π*N
+= N = f*t
+> r=0.35 v=14 t=60 => ω=40 f=6.366 N=381.97 s=840 θ=2400rad
+> ω=1200rpm t=0.01 r=0.05 => θ=72 v=6.283 N=0.2 s=0.06283
+> θ=60 r=2 t=0.5 => s=2.094 v=4.189
+
+{Car on a flat bend}
+~ friction coefficient roundabout skid cornering maximum speed corner cyclist
+v : speed, m/s
+r : radius, m
+m : mass, kg
+F : friction, N ; friction needed for the bend
+μ : grip, number: ; friction coefficient μ
+Fm : most, N ; most friction available: μmg
+vm : max. speed, m/s ; it skids if it goes faster
+= F = m*v^2/r
+= Fm = μ*m*g
+= vm = sqrt(μ*g*r)
+= Fm = m*vm^2/r
+> v=12 r=40 m=900 μ=0.6 => F=3240 Fm=5297 vm=15.344
+> vm=20 r=50 => μ=0.8155
+
+{Banked track or aircraft}
+~ banking angle no friction reaction lift horizontal component plane turning cyclist leaning velodrome train cant
+θ : angle, ° ; slope of the track
+r : radius, m
+v : speed, m/s
+m : mass, kg
+W : weight, N
+N : reaction, N ; normal reaction (or lift)
+F : centripetal, N ; = horizontal part of N
+= tan(θ) = v^2/(g*r)
+= N*cos(θ) = m*g
+= N*sin(θ) = F
+= F = m*v^2/r
+= W = m*g
+= tan(θ) = F/W
+= N^2 = W^2 + F^2
+> θ=20 r=80 m=1000 => v=16.901 N=10440 F=3570.6 W=9810
+> v=150 r=5000 m=6e4 => θ=24.64 N=6.476e5 F=2.7e5
+
+{Banked track with friction}
+~ down the slope normal reaction sideways fast bend grip
+θ : angle, ° ; slope of the track
+r : radius, m
+v : speed, m/s
+m : mass, kg
+F : centripetal, N ; resultant, horizontal
+N : reaction, N ; normal reaction
+Ff : friction, N, ± ; down the slope (- if up it)
+v0 : ideal, m/s ; speed that needs no friction
+= F = m*v^2/r
+= N = m*g*cos(θ) + F*sin(θ)
+= Ff = F*cos(θ) - m*g*sin(θ)
+= v0 = sqrt(g*r*tan(θ))
+> θ=20 r=80 v=25 m=1000 => F=7812.5 N=11890 Ff=3986.1 v0=16.901
+> θ=10 r=60 m=1200 Ff=0 => F=2075.7 v=10.187
+
+{Conical pendulum}
+~ mass on a string horizontal circle angle to the vertical tension ball in a bowl
+L : string, m ; length of the string
+θ : angle, ° ; to the vertical
+r : radius, m ; radius of the circle
+h : depth, m ; circle's depth below the top
+m : mass, kg
+F : tension, N
+v : speed, m/s
+ω : angular sp., rad/s ; angular speed
+T : period, s
+! Too slow for the string
+= F*cos(θ) = m*g
+= F = m*ω^2*L
+= r = L*sin(θ)
+= h = L*cos(θ)
+= r^2 + h^2 = L^2
+= tan(θ) = v^2/(g*r)
+= tan(θ) = r/h
+= v = ω*r
+= ω = 2*π/T
+= T = 2*π*sqrt(h/g)
+> L=1.2 θ=30 m=0.15 => F=1.6991 r=0.6 h=1.0392 v=1.8433 ω=3.0724 T=2.0451
+> L=0.8 T=1.5 m=0.2 => h=0.5591 θ=45.66 F=2.807
+> L=1 m=0.1 F=2 => θ=60.63 r=0.8714
+
+{Fairground swing ride}
+~ chair-o-plane chairs on chains rotating platform angle carousel
+R : top radius, m ; axle to the top of the chain
+L : chain, m ; length of the chain
+θ : angle, ° ; of the chain to the vertical
+r : radius, m ; radius of the riders' circle
+ω : angular sp., rad/s ; angular speed
+T : period, s
+v : speed, m/s
+m : mass, kg ; mass of the rider and chair
+F : tension, N ; in the chain
+= r = R + L*sin(θ)
+= tan(θ) = ω^2*r/g
+= tan(θ) = v^2/(g*r)
+= v = ω*r
+= ω = 2*π/T
+= F*cos(θ) = m*g
+= F*sin(θ) = m*ω^2*r
+> R=4 L=5 θ=35 m=75 => r=6.868 ω=1.0001 v=6.8686 T=6.283 F=898.2
+> R=3 L=4 T=6 => θ=28.864 r=4.931
+
+{Vertical circle: free}
+~ ball on a string rod top bottom tension energy conserved minimum speed slack
+r : radius, m
+m : mass, kg
+vb : at bottom, m/s ; speed at the bottom
+vt : at top, m/s ; speed at the top
+Fb : bottom, N ; tension at the bottom
+Ft : top, N ; tension at the top
+v1 : least top, m/s ; least speed at top for taut
+v2 : least bot., m/s ; least speed at the bottom
+! String goes slack at the top
+= vb^2 = vt^2 + 4*g*r
+= Fb = m*vb^2/r + m*g
+= Ft = m*vt^2/r - m*g
+= Fb - Ft = 6*m*g
+= v1 = sqrt(g*r)
+= v2 = sqrt(5*g*r)
+> r=0.8 m=0.3 vb=7 => vt=4.196 Fb=21.318 Ft=3.660 v1=2.801 v2=6.264
+> m=0.5 Ft=0 r=1 => vt=3.132 vb=7.004 Fb=29.43
+> r=1 vb=6 m=0.2 => none
+
+{Vertical circle: steady}
+~ constant speed bucket of water ferris big wheel washing machine drum tension reaction top bottom aircraft loop
+m : mass, kg
+r : radius, m
+v : speed, m/s
+ω : angular sp., rad/s ; angular speed
+F : centripetal, N ; tension when level with it
+Ft : top, N ; tension or push there
+Fb : bottom, N ; tension or push there
+vm : least v, m/s ; to stay in contact at top
+! Falls: too slow at the top
+= F = m*v^2/r
+= Ft = F - m*g
+= Fb = F + m*g
+= v = ω*r
+= Fb - Ft = 2*m*g
+= vm = sqrt(g*r)
+> m=0.5 r=0.9 v=4 => ω=4.444 F=8.889 Ft=3.984 Fb=13.794 vm=2.971
+> m=0.2 r=0.6 Fb=10 => F=8.038 v=4.911
+> m=1 r=2 v=3 => none
+
+{Big wheel: rider in a seat}
+~ ferris wheel seat push reaction top bottom apparent weight upright steady
+m : mass, kg ; mass of the rider
+r : radius, m
+v : speed, m/s
+T : period, s ; time for one turn
+F : centripetal, N
+Nt : top, N ; seat's push at the top
+Nb : bottom, N ; seat's push at the bottom
+! Rider lifts off the seat
+= F = m*v^2/r
+= Nt = m*g - F
+= Nb = m*g + F
+= Nb - Nt = 2*F
+= v = 2*π*r/T
+> m=70 r=60 T=60 => v=6.283 F=46.06 Nt=640.6 Nb=732.8
+> m=60 r=8 Nt=400 => F=188.6 v=5.015
+
+{Hump-back bridge}
+~ car over hill top reaction leaves the road maximum speed weightless
+m : mass, kg
+v : speed, m/s
+r : radius, m ; radius of the curve
+W : weight, N
+F : centripetal, N ; resultant, downwards
+N : reaction, N ; push from the road
+vm : max. speed, m/s ; it leaves the road if faster
+! Leaves the road: too fast
+= N = W - F
+= F = m*v^2/r
+= W = m*g
+= vm = sqrt(g*r)
+> m=1000 v=15 r=40 => W=9810 F=5625 N=4185 vm=19.81
+> vm=25 => r=63.71
+> v=25 r=40 m=1000 => none
+
+{Bottom of a dip}
+~ valley rollercoaster pilot pulling out of a dive reaction seat g-force apparent weight
+m : mass, kg
+v : speed, m/s
+r : radius, m ; radius of the curve
+W : weight, N
+F : centripetal, N ; resultant, upwards
+N : reaction, N ; push from the seat or road
+n : in g, number: ; N ÷ weight
+= N = W + F
+= F = m*v^2/r
+= W = m*g
+= n = N/W
+> m=80 v=60 r=300 => W=784.8 F=960 N=1744.8 n=2.223
+> n=5 v=100 m=75 => r=254.8 N=3678.75
+
+{Loop-the-loop}
+~ rollercoaster toy car track height released from vertical loop minimum height energy
+H : start, m ; height above the bottom
+u : start speed, m/s, 0
+r : radius, m ; radius of the loop
+vb : at bottom, m/s ; speed at the bottom
+vt : at top, m/s ; speed at the top of the loop
+m : mass, kg
+Nb : bottom, N ; push from the track there
+Nt : top, N ; push from the track there
+Hm : least H, m ; least H, if from rest: 2.5r
+! Falls off: H is too small
+= vb^2 = u^2 + 2*g*H
+= vt^2 = u^2 + 2*g*(H - 2*r)
+= Nb = m*vb^2/r + m*g
+= Nt = m*vt^2/r - m*g
+= Hm = 2.5*r
+= vb^2 = vt^2 + 4*g*r
+> H=30 u=2 r=10 m=500 => vb=24.3434 vt=14.1492 Nb=34535.0 Nt=5105.0 Hm=25
+> H=30 r=10 m=500 => vb=24.26 vt=14.007 Nb=34335 Nt=4905 Hm=25
+> m=0.05 r=0.15 Nt=0 => vt=1.2130 H=0.375 vb=2.7125
+> H=0.3 r=0.15 m=0.05 => none
+
+{Swing: speed and tension}
+~ pendulum rope tarzan any angle lowest point release vertical circle position
+L : length, m ; length of the string
+v0 : at lowest, m/s ; speed at the lowest point
+θ : angle, ° ; string to the vertical
+h : height, m ; above the lowest point
+v : speed there, m/s ; speed at that angle
+m : mass, kg
+F0 : lowest, N ; tension at the lowest point
+F : tension, N ; tension at that angle
+! It can't reach that angle
+= v^2 = v0^2 - 2*g*h
+= h = L*(1-cos(θ))
+= F0 = m*v0^2/L + m*g
+= F = m*v^2/L + m*g*cos(θ)
+> L=2 θ=40 v=1.5 m=30 => h=0.4679 v0=3.383 F0=465.9 F=259.2
+> L=5 θ=50 v=0 m=70 => v0=5.919 F0=1177.2 F=441.4
+> L=1 v0=3 v=0 => h=0.4587 θ=57.23
+
+{Whirling bung experiment}
+~ required practical rubber bung hanging masses washers glass tube string centripetal
+M : hung mass, g ; hanging masses or washers
+m : bung, g ; mass going round
+r : radius, m
+N : turns, number: ; number of turns timed
+t : time, s ; time for all of them
+T : period, s
+v : speed, m/s
+F : force, N ; weight hung = centripetal
+= F = M*g
+= F = m*v^2/r
+= T = t/N
+= v = 2*π*r/T
+= F = 4*π^2*m*r/T^2
+> M=100 m=20 r=0.7 N=20 => F=0.981 v=5.860 T=0.7506 t=15.01
+> m=25 r=0.6 N=10 t=6 => T=0.6 v=6.283 F=1.6449 M=167.7
+
+{Object on a turntable}
+~ coin slides off rotating disc friction roundabout rpm
+r : radius, cm ; distance from the centre
+ω : angular sp., rpm ; angular speed
+T : period, s
+m : mass, g
+F : friction, N ; friction needed
+μ : least μ, number: ; least friction coefficient
+v : speed, m/s
+= F = m*ω^2*r
+= μ*g = ω^2*r
+= F = μ*m*g
+= ω = 2*π/T
+= v = ω*r
+> r=12 ω=45 m=5 => T=1.3333 F=0.013324 μ=0.27164 v=0.5655
+> μ=0.4 r=15 => ω=48.84 v=0.7672
+
+{Rotor ride: pinned to wall}
+~ fairground rotating drum friction floor drops wall of death reaction
+r : radius, m
+ω : angular sp., rad/s ; angular speed
+T : period, s
+v : speed, m/s
+m : mass, kg
+N : push, N ; push from the wall
+μ : least μ, number: ; least friction coefficient
+Ff : friction, N ; = weight
+= N = m*ω^2*r
+= Ff = m*g
+= Ff = μ*N
+= μ*ω^2*r = g
+= ω = 2*π/T
+= v = ω*r
+> r=2.5 T=2 m=60 => ω=3.142 N=1480.4 μ=0.3976 v=7.854 Ff=588.6
+> μ=0.4 r=3 => ω=2.859 T=2.1975
+
+{Centrifuge}
+~ rpm g-force training astronaut spin relative acceleration blood
+ω : angular sp., rpm ; angular speed
+r : radius, cm
+a : accel., m/s²
+n : in g, number: ; acceleration ÷ 9.81
+v : speed, m/s
+m : mass, g
+F : force, N ; on that mass
+= a = ω^2*r
+= n = a/g
+= v = ω*r
+= F = m*a
+= a = v^2/r
+> ω=3000 r=15 m=10 => a=14804 n=1509.1 v=47.12 F=148.04
+> n=6 r=10m => a=58.86 ω=23.17 v=24.26
+
+{Whirling on a spring}
+~ elastic string stretches extension horizontal circle rubber
+k : stiffness, N/m ; spring constant
+L0 : natural, m ; length with no load
+m : mass, kg
+ω : angular sp., rad/s ; angular speed
+x : extension, m
+r : radius, m ; = stretched length
+F : tension, N
+! Too fast for the spring
+= F = k*x
+= r = L0 + x
+= F = m*ω^2*r
+= x = m*ω^2*L0/(k - m*ω^2)
+> k=50 L0=0.4 m=0.2 ω=8 => x=0.13763 r=0.53763 F=6.882
+> k=80 x=0.05 L0=0.3 m=0.1 => F=4 r=0.35 ω=10.69
+
+{Spin of the Earth}
+~ equator latitude rotation weight difference planet day surface speed
+R : planet, km, 6370 ; radius of the planet
+T : one turn, hours, 24 ; period of rotation
+φ : latitude, °, 0 ; 0 at the equator
+r : circle, km ; radius of your circle
+ω : angular sp., rad/s ; angular speed
+v : speed, m/s
+a : accel., m/s² ; centripetal acceleration
+m : mass, kg
+F : force, N ; = weight lost at the equator
+= v = ω*r
+= ω = 2*π/T
+= r = R*cos(φ)
+= a = ω^2*r
+= F = m*a
+> φ=52 m=70 => r=3921.8 v=285.2 a=0.02074 ω=7.272e-5 F=1.4518
+> φ=0 m=80 => v=463.2 a=0.03369 F=2.695
+> R=6370 φ=0 a=9.81 => T=1.4063
+
+{Wheels joined by a belt}
+~ gears pulleys chain bicycle cog ratio rim speed
+r1 : radius 1, cm
+ω1 : speed 1, rpm ; angular speed of wheel 1
+f1 : freq. 1, Hz ; turns per second of wheel 1
+r2 : radius 2, cm
+ω2 : speed 2, rpm ; angular speed of wheel 2
+f2 : freq. 2, Hz ; turns per second of wheel 2
+v : belt speed, m/s ; the same at both rims
+= ω1*r1 = ω2*r2
+= v = ω1*r1
+= v = ω2*r2
+= ω1 = 2*π*f1
+= ω2 = 2*π*f2
+> r1=10 ω1=60 r2=4 => ω2=150 v=0.6283 f1=1 f2=2.5
+> v=5 r1=2 r2=8 => ω1=2387 ω2=596.8
+
+{Speed by spinning discs}
+~ molecules bullet holes slots rotating shaft angle between
+d : gap, m ; distance between the discs
+ω : angular sp., rad/s ; angular speed
+f : frequency, Hz ; turns per second
+θ : angle, ° ; discs turn as it crosses
+t : time, s ; time to cross
+v : speed, m/s ; of the bullet or molecule
+= v = d/t
+= θ = ω*t
+= ω = 2*π*f
+= v = d*ω/θ
+> d=0.8 f=50 θ=36 => t=0.002 v=400 ω=314.16
+> v=350 d=1.5 θ=60 => t=4.286e-3 f=38.89

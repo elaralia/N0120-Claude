@@ -1,0 +1,695 @@
+# Magnetic fields, induction and alternating current.
+unit particle energy: eV=1.60e-19, J=1, keV=1.60e-16, MeV=1.60e-13
+unit gradient m-I: g/A=1e-3, kg/A=1
+unit flux linkage: Wb=1, mWb=1e-3, μWb=1e-6
+unit screen scale: V/div=1, mV/div=1e-3
+unit time base: ms/div=1e-3, μs/div=1e-6, s/div=1
+unit charge density: /m³=1
+
+[Magnetic fields]
+
+{Force on a wire}
+~ F=BIl sinθ current carrying conductor magnetic flux density motor effect
+B : flux dens., mT ; magnetic flux density
+I : current, A
+l : length, cm ; of wire inside the field
+N : wires, number:, 1 ; or turns, each with length l
+θ : angle, °, 90, * ; between wire and field
+F : force, N
+= F = B*I*l*sin(θ)*N
+> B=80 I=3.5 l=12 => F=0.0336
+> B=50 I=4 l=25 θ=30 => F=0.025
+> F=0.018 I=2 l=6 => B=150
+> F=0.6 B=200 I=1.5 l=5 N=1 => none
+> F=0.01 B=100 I=2 l=10 => θ=30
+
+{Wire held up by a field}
+~ weight balanced magnetic force levitate horizontal wire suspended density mass per metre
+B : flux dens., mT ; horizontal, at 90° to wire
+I : current, A
+l : length, cm
+m : mass, g ; of the wire
+μ : per metre, mass per length:g/m ; mass of each metre
+ρ : density, kg/m³ ; copper 8960
+d : diameter, mm ; of the wire
+W : weight, N
+= B*I*l = m*g
+= B*I = μ*g
+= m = μ*l
+= μ = ρ*π*d^2/4
+= W = m*g
+> l=20 m=5 I=8 d=0.9 => B=30.656 μ=25 W=0.04905 ρ=39298
+> ρ=8960 d=1 B=60 => I=1.1506
+
+{Wire hung on threads}
+~ tension changes springs supported magnetic force up or down swing angle
+m : mass, g ; of the wire
+B : flux dens., mT
+I : current, A, ± ; negative if reversed
+l : length, cm ; in the field
+F : force, mN, ± ; magnetic; positive: upwards
+T : each thread, mN ; tension in each of the two
+T0 : no current, mN ; tension in each, no current
+= F = B*I*l
+= 2*T = m*g - F
+= 2*T0 = m*g
+! The wire is lifted up
+> m=8 B=60 I=5 l=15 => F=45 T=16.74 T0=39.24
+> m=6 I=-4 l=20 T=40 => B=26.425
+
+{Wire swings sideways}
+~ hung wire vertical field angle to vertical equilibrium tension rod on slope
+m : mass, g ; of the wire or rod
+B : flux dens., mT ; vertical
+I : current, A
+l : length, cm ; in the field
+F : force, mN ; horizontal magnetic force
+θ : angle, ° ; threads to vertical; slope
+T : tension, mN ; total; reaction on a slope
+= F = B*I*l
+= tan(θ) = F/(m*g)
+= T*cos(θ) = m*g
+= T*sin(θ) = F
+> m=10 B=100 I=4 l=20 => F=80 θ=39.197 T=126.58
+> m=5 θ=15 l=10 B=50 => I=2.6286
+
+{Current balance}
+~ top-pan balance reading change magnets practical flux density gradient of mass current graph
+m1 : before, g ; reading with no current
+m2 : after, g ; reading with the current on
+Δm : change, g, ± ; of the reading
+F : force, mN, ± ; on the magnets, and the wire
+I : current, A
+l : length, cm ; of wire inside the field
+B : flux dens., mT, ±
+G : gradient, gradient m-I:g/A, ± ; of a graph of Δm against I
+= F = B*I*l
+= F = Δm*g
+= Δm = m2 - m1
+= G = Δm/I
+= G*g = B*l
+> m1=142.35 m2=143.87 I=3 l=5 => Δm=1.52 F=14.911 B=99.408 G=0.50667
+> G=0.4 l=8 => B=49.05
+
+{Balance with a rider}
+~ current balance moments pivot wire frame rider small mass equilibrium
+m : rider, g ; mass that balances it
+x : rider at, cm ; from the pivot
+y : wire at, cm ; from the pivot
+B : flux dens., mT
+I : current, A
+l : length, cm ; of wire in the field
+F : force, mN ; on the wire
+= F*y = m*g*x
+= F = B*I*l
+> m=0.2 x=6 y=10 I=3 l=5 => F=1.1772 B=7.848
+> B=30 I=2 l=8 y=12 m=0.5 => x=11.743
+
+{Force on a moving charge}
+~ F=Bqv sinθ electron proton particle acceleration
+B : flux dens., mT
+q : charge, charge:e, 1 ; its size
+v : speed, m/s
+θ : angle, °, 90, * ; between its velocity and B
+F : force, N
+m : mass, kg ; electron 9.11e-31
+a : accel., m/s²
+= F = B*q*v*sin(θ)
+= F = m*a
+> B=40 v=2e7 m=9.11e-31 q=1 => F=1.28e-13 a=1.405e17
+> F=4e-14 B=500 q=2 => v=2.5e5
+> F=2.4e-14 B=150 q=1 v=2e6 => θ=30
+
+{Charge circling in a field}
+~ circular path radius r=mv/Bq momentum period electron proton bubble chamber track
+B : flux dens., T
+q : charge, charge:e, 1 ; its size
+m : mass, kg ; electron 9.11e-31
+v : speed, m/s
+r : radius, cm
+p : momentum, momentum:kg m/s
+F : force, N ; towards the centre
+T : period, s
+f : frequency, Hz ; circles per second
+Ek : ke, particle energy:eV ; kinetic energy
+= r = m*v/(B*q)
+= p = B*q*r
+= p = m*v
+= F = B*q*v
+= F = m*v^2/r
+= T = 2*π*m/(B*q)
+= T = 2*π*r/v
+= f = 1/T
+= Ek = m*v^2/2
+= Ek = p^2/(2*m)
+> B=0.02 q=1 m=9.11e-31 v=1.5e7 => r=0.42703 F=4.8e-14 T=1.7887e-9 f=5.5905e8 Ek=640.55
+> B=1.2 r=35 q=1 => p=6.72e-20
+> Ek=5e6 m=1.673e-27 r=40 q=1 => B=0.8084
+
+{Accelerated, then circles}
+~ electron gun fine beam tube specific charge e/m p.d. magnetic field radius
+V : p.d., V ; accelerating p.d.
+q : charge, charge:e, 1 ; its size
+m : mass, kg ; electron 9.11e-31
+v : speed, m/s
+B : flux dens., mT
+r : radius, cm ; of the circle
+d : diameter, cm ; of the circle
+S : q/m, specific charge:C/kg ; specific charge
+= q*V = m*v^2/2
+= r = m*v/(B*q)
+= S = q/m
+= v^2 = 2*S*V
+= v = S*B*r
+= S = 2*V/(B^2*r^2)
+= d = 2*r
+> V=250 q=1 m=9.11e-31 B=1.2 => v=9.371e6 r=4.4463
+> V=300 B=1.5 d=8 => S=1.6667e11
+> V=2000 q=1 B=100 r=24 => m=2.304e-26
+
+{Mass spectrometer}
+~ two isotopes ions separation detector same accelerating p.d. semicircle
+V : p.d., V ; accelerating p.d.
+q : charge, charge:e, 1 ; of each ion
+B : flux dens., T
+m1 : ion 1, u ; mass of the lighter ion
+m2 : ion 2, u ; mass of the heavier ion
+v1 : speed 1, m/s
+v2 : speed 2, m/s
+r1 : radius 1, cm
+r2 : radius 2, cm
+s : gap, cm ; apart after half a turn
+= m1 = q*B^2*r1^2/(2*V)
+= m2 = q*B^2*r2^2/(2*V)
+= v1^2 = 2*q*V/m1
+= v2^2 = 2*q*V/m2
+= m1/m2 = (r1/r2)^2
+= s = 2*(r2 - r1)
+> V=5000 q=1 B=0.4 m1=35 m2=37 => r1=15.07 v1=1.659e5 s=0.84915
+> m1=20 r1=15 r2=15.73 => m2=21.994
+
+{Isotopes at the same speed}
+~ mass spectrometer after a velocity selector ions separation
+v : speed, m/s ; the same for both ions
+q : charge, charge:e, 1 ; of each ion
+B : flux dens., T
+m1 : ion 1, u ; mass of the lighter ion
+m2 : ion 2, u ; mass of the heavier ion
+r1 : radius 1, cm
+r2 : radius 2, cm
+s : gap, cm ; apart after half a turn
+= r1 = m1*v/(B*q)
+= r2 = m2*v/(B*q)
+= m1/m2 = r1/r2
+= s = 2*(r2 - r1)
+= s = 2*(m2 - m1)*v/(B*q)
+> v=2e5 q=1 B=0.5 m1=12 m2=14 => r1=4.983 s=1.661
+> r1=20 r2=21 m1=60 => m2=63 s=2
+
+{Velocity selector}
+~ crossed electric and magnetic fields undeflected Eq=Bqv straight e/m electron
+V : p.d., V ; between the plates
+d : separation, cm ; distance between the plates
+E : field, electric field:V/m
+B : flux dens., mT
+v : speed, m/s ; that goes straight through
+q : charge, charge:e, 1
+F : force, N ; each force on the particle
+Va : gun p.d., V ; p.d. that gives that speed
+S : q/m, specific charge:C/kg ; specific charge
+= v = E/B
+= E = V/d
+= F = q*E
+= F = B*q*v
+= S = v^2/(2*Va)
+> V=1200 d=4 B=1.5 Va=1140 => E=30000 v=2e7 F=4.8e-15 S=1.7544e11
+> v=4e5 B=200 d=5 => V=4000
+
+{Cyclotron}
+~ dees frequency maximum kinetic energy number of turns accelerator proton
+B : flux dens., T
+q : charge, charge:e, 1
+m : mass, kg, 1.673e-27 ; the proton's is there
+R : dee radius, cm ; largest radius
+f : frequency, MHz ; of the alternating p.d.
+v : max. speed, m/s ; on leaving
+Ek : max. ke, particle energy:MeV
+V : gap p.d., kV ; p.d. each time it crosses
+n : crossings, number: ; of the gap; 2 in each turn
+N : turns, number: ; whole circles
+t : time, time:μs ; spent inside
+= f = B*q/(2*π*m)
+= v = B*q*R/m
+= Ek = m*v^2/2
+= Ek = n*q*V
+= n = 2*N
+= t = N/f
+> B=0.8 q=1 m=1.673e-27 R=50 V=20 => f=12.177 v=3.8255e7 Ek=7.6509 n=382.55 t=15.708
+> Ek=10 R=45 q=1 => B=1.0162
+> f=12 m=6.646e-27 q=2 => B=1.5659
+
+{Comparing two paths}
+~ ratio of radii same field proton alpha different mass charge speed energy
+rm : m2/m1, number:, 1 ; ratio of the masses
+rq : q2/q1, number:, 1 ; ratio of the charges
+rB : B2/B1, number:, 1 ; ratio of the flux densities
+rv : v2/v1, number: ; ratio of the speeds
+rE : ke2/ke1, number: ; ratio of kinetic energies
+rV : V2/V1, number: ; ratio of accelerating p.d.s
+rr : r2/r1, number: ; ratio of the radii
+rT : T2/T1, number: ; ratio of the periods
+= rr = rm*rv/(rq*rB)
+= rE = rm*rv^2
+= rE = rq*rV
+= rT = rm/(rq*rB)
+> rm=4 rq=2 rV=1 => rE=2 rv=0.70711 rr=1.4142 rT=2
+> rv=1 rm=4 rq=2 => rr=2 rE=4
+> rr=2 => rv=2
+
+{Helical path}
+~ spiral electron at an angle to the field pitch components
+B : flux dens., mT
+q : charge, charge:e, 1
+m : mass, kg, 9.11e-31 ; the electron's is there
+v : speed, m/s
+θ : angle, ° ; between its velocity and B
+r : radius, cm ; of the spiral
+T : period, time:ns ; time for one turn
+P : pitch, cm ; distance along B each turn
+= r = m*v*sin(θ)/(B*q)
+= T = 2*π*m/(B*q)
+= P = v*cos(θ)*T
+> B=5 v=1e7 θ=60 q=1 m=9.11e-31 => r=0.98619 T=7.155 P=3.5775
+> r=2 B=8 θ=40 => v=4.3717e7
+
+{Hall effect}
+~ Hall voltage probe semiconductor charge carriers number density drift velocity
+B : flux dens., mT
+I : current, A
+b : thickness, mm ; of the slice, along B
+d : width, mm ; the Hall p.d. is across this
+n : carriers, charge density:/m³ ; free charges in each m³
+q : charge, charge:e, 1 ; of each carrier
+v : drift, m/s ; mean drift velocity
+VH : Hall p.d., mV ; Hall voltage
+E : field, electric field:V/m ; across the slice
+= VH = B*I/(n*q*b)
+= VH = B*v*d
+= I = n*q*v*b*d
+= E = VH/d
+> B=60 I=0.05 b=0.5 d=8 n=1.5e22 q=1 => VH=2.5 v=5.2083 E=0.3125
+> VH=0.09 I=2 b=0.1 n=8.5e28 => B=61200
+> VH=12 d=6 B=500 => v=4
+
+{Torque on a coil}
+~ motor couple rectangular turns moment BANI
+B : flux dens., mT
+I : current, A
+N : turns, number:
+a : side, cm ; side that the force is on
+b : width, cm ; distance between those sides
+A : area, cm²
+θ : angle, °, 0 ; between coil's plane and B
+F : force, N ; on each side of length a
+T : torque, moment:N m
+= T = B*A*N*I*cos(θ)
+= A = a*b
+= F = B*I*a*N
+> B=120 I=2 N=50 a=6 b=4 θ=20 => A=24 F=0.72 T=0.027063
+> T=0.05 N=200 B=250 a=5 b=4 θ=30 => I=0.57735
+
+{Field of a long wire}
+~ straight wire flux density μ0I/2πr distance
+I : current, A
+r : distance, cm ; from the centre of the wire
+B : flux dens., T
+= B = μ0*I/(2*π*r)
+> I=5 r=2 => B=5e-5
+> B=1e-5 r=10 => I=5
+
+{Field in a solenoid}
+~ long coil turns per metre μ0nI flux inside
+I : current, A
+N : turns, number:
+L : length, cm ; of the solenoid
+n : turns/m, per length:/m ; turns in each metre
+μr : rel. perm., number:, 1 ; of the core; air 1
+B : flux dens., mT ; inside
+A : area, cm² ; of its cross-section
+Φ : flux, μWb ; through the solenoid
+= B = μ0*μr*n*I
+= n = N/L
+= Φ = B*A
+> I=2 N=400 L=25 A=5 => n=1600 B=4.0212 Φ=2.0106
+> B=4 n=2000 => I=1.5915
+
+{Force between two wires}
+~ parallel currents attract repel per metre definition of the ampere
+I1 : current 1, A
+I2 : current 2, A
+d : apart, cm ; between the two wires
+l : length, m ; of each wire
+B1 : field, μT ; of wire 1 at wire 2
+F : force, mN ; attract if same direction
+f : per metre, force per metre:mN/m
+= F = μ0*I1*I2*l/(2*π*d)
+= B1 = μ0*I1/(2*π*d)
+= f = μ0*I1*I2/(2*π*d)
+= f = B1*I2
+= f = F/l
+> I1=10 I2=15 d=3 l=2 => F=2 B1=66.667 f=1
+> f=2 d=5 I1=20 => I2=25
+
+{Field of two wires}
+~ resultant flux density parallel currents between outside neutral point
+I1 : current 1, A, ± ; negative if the other way
+r1 : to wire 1, cm ; from the point to wire 1
+I2 : current 2, A, ± ; negative if the other way
+r2 : to wire 2, cm ; from the point to wire 2
+B1 : of wire 1, μT, ±
+B2 : of wire 2, μT, ±
+Bb : between, μT, ± ; total, between the wires
+Bo : outside, μT, ± ; total, point outside them
+= B1 = μ0*I1/(2*π*r1)
+= B2 = μ0*I2/(2*π*r2)
+= Bb = B1 - B2
+= Bo = B1 + B2
+> I1=6 r1=4 I2=3 r2=6 => B1=30 B2=10 Bb=20 Bo=40
+> Bb=0 I1=8 r1=10 r2=5 => I2=4
+
+[Induction and AC]
+
+{Flux and flux linkage}
+~ Φ=BA cosθ weber turns coil area angle normal
+B : flux dens., mT
+r : radius, cm ; if the coil is round
+A : area, cm² ; of the coil
+N : turns, number:, 1
+θ : angle, °, 0 ; between B and coil's normal
+Φ : flux, mWb ; through one turn
+L : linkage, flux linkage:mWb ; flux linkage NΦ
+= Φ = B*A*cos(θ)
+= L = N*Φ
+= L = B*A*N*cos(θ)
+= A = π*r^2
+> B=70 r=3 N=200 θ=40 => A=28.274 Φ=0.15162 L=30.323
+> L=4 N=500 A=2 => B=40
+
+{Emf from changing flux}
+~ Faraday's law induced emf rate of change flux linkage field falls to zero charge
+N : turns, number:
+A : area, cm² ; of the coil
+B1 : at first, mT, ± ; flux density at the start
+B2 : at end, mT, ±, * ; negative if it is reversed
+ΔL : change, flux linkage:mWb ; of the flux linkage NΦ
+t : time, s ; time taken by the change
+E : emf, V ; mean induced emf (its size)
+R : resistance, Ω ; of the whole circuit
+I : current, A ; mean induced current
+Q : charge, mC ; that flows
+= E = ΔL/t
+= ΔL = abs(B2 - B1)*A*N
+= I = E/R
+= Q = I*t
+= Q = ΔL/R
+> N=300 A=12 B1=50 B2=0 t=0.2 R=5 => ΔL=18 E=0.09 I=0.018 Q=3.6
+> N=100 A=4 B1=250 B2=-250 E=0.4 => t=0.05
+> E=2 t=0.05 => ΔL=100
+
+{Coil turned or pulled out}
+~ induced emf rotated through an angle flipped quarter turn removed from the field Earth
+B : flux dens., mT
+A : area, cm² ; of the coil
+N : turns, number:
+θ1 : at first, °, 0 ; angle between B and normal
+θ2 : at end, ° ; 90 also if out of the field
+ΔL : change, flux linkage:mWb ; of the flux linkage NΦ
+t : time, s ; time taken
+E : emf, V ; mean induced emf (its size)
+R : resistance, Ω ; of the whole circuit
+Q : charge, mC ; that flows
+= ΔL = B*A*N*abs(cos(θ1) - cos(θ2))
+= E = ΔL/t
+= Q = ΔL/R
+> B=60 A=20 N=150 θ1=20 θ2=80 t=0.1 R=4 => ΔL=13.789 E=0.13789 Q=3.4472
+> N=250 A=8 θ1=0 θ2=180 Q=5 R=10 => B=125
+
+{Conductor cutting a field}
+~ emf Blv moving rod wire aircraft wing rails force to pull power current
+B : flux dens., mT
+l : length, m
+v : speed, m/s
+θ : angle, °, 90, * ; between B and motion's plane
+E : emf, V ; induced
+R : resistance, Ω ; if it is in a circuit
+I : current, A ; induced
+F : force, N ; needed to keep it moving
+P : power, W ; needed; becomes heat in R
+= E = B*l*v*sin(θ)
+= I = E/R
+= F = B*I*l*sin(θ)
+= P = E*I
+= P = F*v
+> B=400 l=0.25 v=6 θ=90 R=1.5 => E=0.6 I=0.4 F=0.04 P=0.24
+> B=0.05 l=60 v=240 θ=65 => E=0.65254
+> E=0.9 l=0.3 v=5 => B=600
+
+{Bar falling on rails}
+~ terminal velocity magnetic braking sliding conductor slope steady speed Lenz
+m : bar, g ; mass of the bar
+θ : slope, °, 90 ; of the rails; 90 if vertical
+B : flux dens., T ; at right angles to the rails
+l : length, cm ; of the bar between the rails
+R : resistance, Ω ; of the circuit
+v : terminal, m/s ; steady speed
+E : emf, V ; at the steady speed
+I : current, A ; at the steady speed
+F : force, N ; magnetic, up the rails
+P : heating, W ; power becoming heat
+= F = m*g*sin(θ)
+= F = B*I*l
+= E = B*l*v
+= I = E/R
+= v = m*g*sin(θ)*R/(B^2*l^2)
+= P = F*v
+= P = I^2*R
+> m=20 θ=30 B=0.5 l=30 R=0.8 => v=3.488 F=0.0981 I=0.654 E=0.5232 P=0.34217
+> m=50 l=20 R=0.1 v=2 => B=0.78302
+
+{Rotating rod or disc}
+~ emf helicopter blade spoke wheel propeller fan swept area
+B : flux dens., mT ; along the axle
+L : length, m ; of the rod, from the axle
+f : frequency, Hz ; turns per second
+ω : ang. speed, rpm
+A : swept, area:m² ; area swept in one turn
+v : tip, m/s ; speed of the end of the rod
+E : emf, V ; from the axle to the end
+= E = B*A*f
+= A = π*L^2
+= ω = 2*π*f
+= E = B*ω*L^2/2
+= v = ω*L
+> B=30 L=0.4 f=12 => A=0.50265 E=0.18096 ω=720 v=30.159
+> E=0.05 L=5 ω=240 => B=0.15915
+
+{Generator: rotating coil}
+~ ac emf BANω sin peak rpm alternator dynamo time
+B : flux dens., mT
+A : area, cm² ; of the coil
+N : turns, number:
+ω : ang. speed, rpm
+f : frequency, Hz ; turns per second
+T : period, time:ms ; time for one turn
+E0 : peak emf, V
+Er : rms emf, V
+t : at time, time:ms ; since the emf was zero
+E : emf at t, V, ± ; E0 sin(ωt)
+L : linkage, flux linkage:mWb, ± ; flux linkage NΦ at time t
+= E0 = B*A*N*ω
+= E = E0*sin(ω*t)
+= ω = 2*π*f
+= T = 1/f
+= Er = E0/sqrt(2)
+= L = B*A*N*cos(ω*t)
+> B=80 A=50 N=200 f=25 t=4 => ω=1500 E0=12.566 Er=8.8858 E=7.3863 L=64.721
+> E0=325 f=50 N=500 A=200 => B=103.45
+> E0=12 ω=3000 N=100 B=150 => A=25.465
+
+{Search coil in an AC field}
+~ alternating flux density peak emf solenoid practical oscilloscope
+N : turns, number: ; of the search coil
+r : radius, mm ; of the search coil
+A : area, cm² ; of the search coil
+θ : angle, °, 0 ; between B and coil's normal
+B0 : peak field, mT ; peak flux density
+f : frequency, Hz ; of the alternating current
+E0 : peak emf, V ; induced in the search coil
+Er : rms emf, V
+= E0 = 2*π*f*N*B0*A*cos(θ)
+= A = π*r^2
+= Er = E0/sqrt(2)
+> N=500 r=10 B0=4 f=50 => A=3.1416 E0=0.19739 Er=0.13958
+> E0=0.2 N=1000 A=1.5 f=200 θ=30 => B0=1.2252
+
+{Transformer}
+~ turns ratio primary secondary voltage current efficiency step up step down
+Np : primary, number: ; turns on the primary coil
+Ns : secondary, number: ; turns on the secondary coil
+Vp : primary, V
+Vs : secondary, V
+Ip : primary, A
+Is : secondary, A
+Pp : power in, W
+Ps : power out, W
+η : efficiency, %, 100
+R : load, Ω ; joined to the secondary
+= Vs/Vp = Ns/Np
+= Pp = Ip*Vp
+= Ps = Is*Vs
+= η = Ps/Pp
+= R = Vs/Is
+> Np=1200 Ns=60 Vp=230 Is=4 η=90 => Vs=11.5 Ps=46 Ip=0.22222 R=2.875
+> Vp=230 Vs=12 R=6 => Is=2 Ps=24 Ip=0.10435
+> Vp=11000 Vs=230 Ns=100 => Np=4782.6
+
+{Power transmission}
+~ power lines cables loss I²R national grid voltage drop efficiency high voltage
+P : sent, kW ; power put into the cables
+V : p.d., kV ; at the sending end
+I : current, A
+R : cables, Ω ; of both cables together
+Pl : lost, kW ; power heating the cables
+Vd : p.d. drop, V ; across the cables
+Pr : received, kW ; power at the far end
+Vr : far end, V ; p.d. at the far end
+η : efficiency, %
+= P = I*V
+= Pl = I^2*R
+= Vd = I*R
+= Pr = P - Pl
+= Vr = V - Vd
+= η = Pr/P
+! The cables can't carry that
+> P=500 V=11 R=4 => I=45.455 Pl=8.2645 Vd=181.82 Pr=491.74 Vr=10818 η=98.347
+> P=20 R=0.5 Pl=1 => I=44.721 V=0.44721
+
+{Transmission at a higher V}
+~ step up voltage reduces power loss ratio squared same power cables
+V1 : p.d. 1, kV ; first transmission p.d.
+I1 : current 1, A
+P1 : loss 1, kW ; power lost at V1
+V2 : p.d. 2, kV ; second transmission p.d.
+I2 : current 2, A
+P2 : loss 2, kW ; power lost at V2
+x : loss ratio, number: ; loss 1 ÷ loss 2
+= P1/P2 = (V2/V1)^2
+= I1*V1 = I2*V2
+= x = P1/P2
+= x = (V2/V1)^2
+= x = (I1/I2)^2
+> V1=25 V2=400 P1=1280 I1=800 => P2=5 I2=50 x=256
+> V1=11 x=100 => V2=110
+
+{Grid with transformers}
+~ station step up line step down consumer whole system power lost ideal
+P : power, MW ; sent by the power station
+Vg : generator, kV ; p.d. of the generator
+n1 : step-up, number: ; turns Ns ÷ Np, first one
+V : line, kV ; p.d. sent along the line
+I : current, A ; in the line
+R : line, Ω ; total resistance of the line
+Pl : lost, kW ; power heating the line
+Ve : line end, kV ; p.d. at the end of the line
+n2 : step-down, number: ; turns Np ÷ Ns, second one
+Vc : consumer, V ; p.d. for the consumers
+η : efficiency, %
+= V = n1*Vg
+= P = I*V
+= Pl = I^2*R
+= Ve = V - I*R
+= Vc = Ve/n2
+= η = 1 - Pl/P
+! The line can't carry that
+> P=40 Vg=25 n1=10 R=20 n2=1000 => V=250 I=160 Pl=512 Ve=246.8 Vc=246.8 η=98.72
+> Vg=11 V=132 I=300 R=5 Vc=230 => n1=12 P=39.6 n2=567.39
+
+{AC: rms and peak}
+~ root mean square alternating current voltage mean power peak-to-peak mains
+Vr : rms, V ; rms p.d.; mains 230 V
+V0 : peak, V ; peak p.d.
+Vpp : pk-to-pk, V ; peak-to-peak p.d.
+Ir : rms, A ; rms current
+I0 : peak, A ; peak current
+R : resistance, Ω
+P : mean power, W
+P0 : peak power, W
+= Vr = V0/sqrt(2)
+= Vpp = 2*V0
+= Ir = I0/sqrt(2)
+= Vr = Ir*R
+= V0 = I0*R
+= P = Ir*Vr
+= P = Vr^2/R
+= P = Ir^2*R
+= P0 = I0*V0
+= P0 = 2*P
+> Vr=230 R=50 => V0=325.27 Vpp=650.54 Ir=4.6 I0=6.5054 P=1058 P0=2116
+> V0=17 P=60 => Vr=12.021 Ir=4.9913 R=2.4083
+> P0=100 R=4 => I0=5 P=50
+
+{AC on an oscilloscope}
+~ trace y-gain volts per division time base cro peak frequency period
+Gy : y-gain, screen scale:V/div ; volts per division
+Tb : time base, time base:ms/div
+y : height, number: ; divisions, top to bottom
+x : width, number: ; divisions across the cycles
+n : cycles, number:, 1 ; whole cycles in that width
+Vpp : pk-to-pk, V ; peak-to-peak p.d.
+V0 : peak, V
+Vr : rms, V
+T : period, time:ms
+f : frequency, Hz
+= Vpp = y*Gy
+= V0 = Vpp/2
+= Vr = V0/sqrt(2)
+= n*T = x*Tb
+= f = 1/T
+> Gy=5 y=6 Tb=2 x=10 n=2.5 => Vpp=30 V0=15 Vr=10.607 T=8 f=125
+> Vr=10 y=5.66 f=50 Tb=5 => Gy=4.9972 x=4
+
+{AC at a time t}
+~ V=V0 sin(2πft) instantaneous alternating voltage current
+V0 : peak, V
+f : frequency, Hz
+T : period, time:ms
+t : time, time:ms, * ; since it was zero, rising
+V : p.d. at t, V, ±
+R : resistance, Ω
+I : current, A, ± ; at time t
+= V = V0*sin(2*π*f*t)
+= T = 1/f
+= I = V/R
+> V0=325 f=50 t=3 R=65 => T=20 V=262.93 I=4.0451
+> V0=10 V=5 T=20 => t=1.6667
+
+{DC motor: back emf}
+~ electric motor spinning coil armature resistance induced emf starting current
+V : supply, V ; p.d. of the supply
+Eb : back emf, V ; induced in the spinning coil
+R : coil, Ω ; resistance of the coil
+I : current, A ; when running
+Is : starting, A ; current before it turns
+Pi : power in, W
+Pm : mechanical, W ; power out (without friction)
+Ph : heating, W ; power heating the coil
+η : efficiency, %
+= V = Eb + I*R
+= Is = V/R
+= Pi = I*V
+= Pm = Eb*I
+= Ph = I^2*R
+= Pi = Pm + Ph
+= η = Pm/Pi
+> V=12 R=1.5 I=2 => Eb=9 Is=8 Pi=24 Pm=18 Ph=6 η=75
+> V=240 Eb=220 I=5 => R=4 Pm=1100
