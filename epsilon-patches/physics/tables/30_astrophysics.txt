@@ -264,7 +264,7 @@ kI : I1 ÷ I2, number:
 {Black hole}
 ~ schwarzschild radius event horizon mass average density supermassive R = 2GM/c²
 M : mass, star mass:kg
-R : radius, km ; event horizon: Schwarzschild
+R : radius, astro:km ; event horizon: Schwarzschild
 V : volume, m³ ; inside the event horizon
 ρ : density, kg/m³ ; average, inside the horizon
 = R = 2*G*M/c^2
@@ -273,6 +273,7 @@ V : volume, m³ ; inside the event horizon
 > M=1e31 => R=14.82 ρ=7.331e17
 > R=1.2e10 => M=8.096e39 V=7.238e39
 > M=4e6Msun => R=1.18e7
+> R=30AU => M=3.036e39
 
 {Supernova or burst: energy}
 ~ energy released gamma ray burst compared with the sun lifetime power luminosity
@@ -519,6 +520,20 @@ t : transit, hours ; across the star's middle
 = t = 2*R/v
 > M=1.99e30 T=3.5 R=6.96e8 => a=6.749e6 v=140.2 t=2.757
 > a=1.5e8 T=365 R=7e8 => v=29.89 M=2.009e30 t=13.01
+
+{Planet's temperature}
+~ exoplanet habitable zone average surface temperature black body absorbs emits stefan star luminosity
+P : star power, luminosity:W ; luminosity of its star
+d : orbit rad., astro:AU ; distance from the star
+I : intensity, W/m² ; of starlight at the planet
+a : reflected, %, 0 ; part it reflects (albedo)
+T : temp., K ; average, as a black body
+λm : peak, μm ; brightest λ the planet emits
+= I = P/(4*π*d^2)
+= I*(1 - a) = 4*σ*T^4
+= λm*T = W
+> P=3.83e26 d=1 a=30 => I=1354.6 T=254.3 λm=11.4
+> P=1.0e25 T=288 => d=0.1506 I=1560.3
 
 {Exoplanet: star's wobble}
 ~ radial velocity method doppler shift star centre of mass planet mass

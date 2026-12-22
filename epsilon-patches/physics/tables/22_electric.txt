@@ -4,6 +4,7 @@ unit small length: nm=1e-9, m=1, mm=1e-3, μm=1e-6, pm=1e-12, fm=1e-15
 unit small force: μN=1e-6, N=1, mN=1e-3, nN=1e-9
 unit work: μJ=1e-6, J=1, mJ=1e-3, nJ=1e-9, eV=1.60e-19
 unit surface charge: C/m²=1, μC/m²=1e-6
+unit slope of V-1/r: V m=1
 
 [Electric fields]
 
@@ -50,7 +51,7 @@ F : force, N, ± ; on q: + away from Q
 > Q=1e E=5.1e11 => r=5.3113e-9
 
 {Potential of a charge}
-~ electric potential V=Q/4πε0r point charge potential energy
+~ electric potential V=Q/4πε0r point charge potential energy gradient of graph of V against 1/r
 Q : charge, nC, ± ; that makes the potential
 r : distance, cm ; from its centre
 V : potential, V, ± ; same sign as Q
@@ -58,12 +59,16 @@ E : field, electric field:V/m, ± ; field strength there
 εr : rel. perm., number:, 1 ; relative permittivity; air 1
 q : put there, nC, ± ; another charge put there
 Ep : energy, work:μJ, ± ; potential energy of q there
+k : V-1/r slope, slope of V-1/r:V m, ± ; graph of V against 1/r
 = V = Q/(4*π*ε0*εr*r)
 = E = V/r
 = E = Q/(4*π*ε0*εr*r^2)
 = Ep = q*V
+= k = V*r
+= k = Q/(4*π*ε0*εr)
 > Q=5 r=15 q=-2 => V=299.73 E=1998.2 Ep=-0.59945
 > V=-300 r=40 => Q=-13.345
+> k=54 r=30 => Q=6.0045 V=180 E=600
 > V=900 E=3000 => r=30 Q=30.027
 
 {Moving a charge}
@@ -256,13 +261,15 @@ E : resultant, electric field:V/m, ± ; + means pointing towards Q2
 V : potential, V, ± ; total of the two
 q : put there, nC, ± ; a charge put at the point
 F : force, small force:μN, ± ; on q; + towards Q2
+W : work, work:μJ, ± ; to bring q from far away
 = E = E1 - E2
 = E1 = Q1/(4*π*ε0*r1^2)
 = E2 = Q2/(4*π*ε0*r2^2)
 = d = r1 + r2
 = V = Q1/(4*π*ε0*r1) + Q2/(4*π*ε0*r2)
 = F = q*E
-> Q1=4 Q2=-6 d=20 r1=10 q=2 => E1=3596.7 E2=-5395.1 E=8991.8 V=-179.84 F=17.984
+= W = q*V
+> Q1=4 Q2=-6 d=20 r1=10 q=2 => E1=3596.7 E2=-5395.1 E=8991.8 V=-179.84 F=17.984 W=-0.35967
 > Q1=9 Q2=5 r1=6 r2=4 => E=-5619.9 V=2472.7
 
 {Field beyond two charges}
@@ -294,16 +301,18 @@ r2 : distance 2, cm ; from the point to Q2
 E1 : from Q1, electric field:V/m, ± ; + means away from Q1
 E2 : from Q2, electric field:V/m, ± ; + means away from Q2
 E : resultant, electric field:V/m
-φ : direction, ° ; from the direction of E1
+φ : direction, ° ; from 'away from Q1' line
 V : potential, V, ± ; total of the two
 q : put there, nC ; size of a charge put there
 F : force, small force:μN ; on q
 = E = sqrt(E1^2 + E2^2 + 2*E1*E2*cos(θ))
 = E1 = Q1/(4*π*ε0*r1^2)
 = E2 = Q2/(4*π*ε0*r2^2)
+= E2^2 = E1^2 + E^2 - 2*E1*E*cos(φ)
 = cos(φ) = (E1 + E2*cos(θ))/E
 = V = Q1/(4*π*ε0*r1) + Q2/(4*π*ε0*r2)
 = F = q*E
+> Q1=3 Q2=4 r1=5 r2=5 q=1 => E=17984 φ=53.13 V=1258.9 F=17.984
 > Q1=5 Q2=5 r1=10 r2=10 θ=60 q=2 => E=7787.1 φ=30 V=899.18 F=15.574
 > Q1=3 r1=3 Q2=-8 r2=4 => E=54034 V=-899.18
 
@@ -352,7 +361,7 @@ E : field, electric field:V/m ; field strength at that point
 > Q1=5 x1=10 d=16 => Q2=3
 
 {Charged sphere}
-~ surface potential field strength Van de Graaff dome spark breakdown metal
+~ surface potential field strength Van de Graaff dome spark breakdown metal capacitance of an isolated sphere C=4πε0R energy stored
 Q : charge, nC, ± ; on the sphere
 R : radius, cm ; of the sphere
 Vs : surface, V, ± ; potential of the sphere
@@ -360,6 +369,8 @@ Es : surface, electric field:V/m, ± ; field; sparks at about 3e6
 r : distance, cm ; from the centre, outside it
 V : potential, V, ± ; at that distance
 E : field, electric field:V/m, ± ; at that distance
+C : capacitance, pF ; of the sphere on its own
+U : energy, mJ ; energy it stores
 s : density, surface charge:μC/m², ± ; charge on each m² of surface
 = Vs = Q/(4*π*ε0*R)
 = Es = Q/(4*π*ε0*R^2)
@@ -367,7 +378,11 @@ s : density, surface charge:μC/m², ± ; charge on each m² of surface
 = V = Q/(4*π*ε0*r)
 = E = Q/(4*π*ε0*r^2)
 = s = Q/(4*π*R^2)
+= C = 4*π*ε0*R
+= Q = C*Vs
+= U = Q*Vs/2
 > Q=200 R=15 r=50 => Vs=11989 Es=79927 V=3596.7 E=7193.4 s=0.70736
+> R=20 Vs=1.5e5 => Q=3335.8 C=22.239 U=250.19
 > Es=3e6 R=12 => Vs=3.6e5 Q=4804.4
 
 {Balls hung on threads}

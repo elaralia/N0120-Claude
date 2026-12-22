@@ -106,7 +106,7 @@ vc : classical, speed of light:c ; speed from Ek = mv²/2
 ~ electron gun thermionic emission accelerated speed anode potential difference beam current
 V : anode p.d., V ; accelerating p.d.
 Ek : kinetic E., eV
-v : speed, speed:m/s
+v : speed, speed:m/s ; only right well below c
 em : e/m, C/kg, 1.76e11 ; specific charge of electron
 I : current, mA
 n : electrons, /s ; reaching the anode a second

@@ -71,7 +71,7 @@ E1 : 1 electron, eV ; energy of each electron
 > W=5.0e8 Q=5 t=2ms => V=1.0e8 I=2500 P=2.5e11
 
 {Resistivity of a wire}
-~ resistivity ρ=RA/L cross-sectional area diameter conductivity constantan nichrome copper
+~ resistivity ρ=RA/L cross-sectional area diameter conductivity constantan nichrome copper heating element heater coil power
 L : length, m
 d : diameter, mm
 A : area, mm² ; cross-sectional area
@@ -79,13 +79,18 @@ A : area, mm² ; cross-sectional area
 R : resistance, Ω
 V : p.d., V ; across the wire
 I : current, A
+P : power, W ; heating in the wire
 σ : conduct., electrical conductivity:S/m ; conductivity, 1/ρ
 = ρ = R*A/L
 = A = π*d^2/4
 = V = I*R
+= P = V*I
+= P = V^2/R
+= P = I^2*R
 = σ = 1/ρ
 > L=1.5 d=0.38 ρ=4.9e-7 V=3.0 => A=0.11341 R=6.4808 I=0.4629
 > R=8 ρ=1.1e-6 L=2.0 => d=0.59173
+> V=230 P=1500 d=0.4 ρ=1.1e-6 => R=35.267 L=4.0288 I=6.5217
 > V=1.2 I=0.4 A=0.05 ρ=5.0e-7 => L=0.3 R=3
 
 {Drift velocity (I = nAve)}
@@ -507,7 +512,7 @@ I : current, A
 V : supply, V ; p.d. across them all
 R1 : resistor 1, Ω
 R2 : resistor 2, Ω
-R3 : resistor 3, Ω, ? ; blank if there are only two
+R3 : resistor 3, Ω, ? ; leave blank, or internal r
 I : current, A ; the same everywhere
 R : total R, Ω ; total resistance
 V1 : p.d. of R1, V
@@ -938,6 +943,9 @@ P : total power, W ; from the cell, εI
 PR : power in R, W ; useful power
 Pr : power in r, W ; wasted inside the cell
 η : efficiency, %
+t : time, s
+W : from cell, J ; all the energy from the cell
+WR : into R, J ; useful energy in that time
 ! Terminal p.d. must be < emf
 = ε = I*(R + r)
 = ε = V + I*r
@@ -950,8 +958,11 @@ Pr : power in r, W ; wasted inside the cell
 = Pr = I^2*r
 = Pr = v*I
 = P = PR + Pr
+= W = P*t
+= WR = PR*t
 = η = V/ε
 = η = R/(R + r)
+> ε=9 r=1.5 R=6 t=300 => I=1.2 W=3240 WR=2592 V=7.2
 > ε=1.5 r=0.6 R=2.4 => I=0.5 V=1.2 v=0.3 P=0.75 PR=0.6 Pr=0.15 η=80
 > ε=12 V=11.2 I=4 => r=0.2 R=2.8 PR=44.8
 > ε=6 r=1 PR=8 => R=2 I=2

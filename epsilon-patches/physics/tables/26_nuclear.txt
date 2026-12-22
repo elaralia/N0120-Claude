@@ -2,7 +2,7 @@
 # energy, fission and fusion. Mass defects in u are turned into energy with the
 # data sheets' 1 u = 931.5 MeV, not with c² = 9.00e16.
 unit particle mass: kg=1, u=1.661e-27, me=9.11e-31, mp=1.673e-27, MeV/c²=1.7777777777777777e-30, GeV/c²=1.7777777777777777e-27
-unit mass in u: u=1, kg=6.020469656833233e26
+unit mass in u: u=1, kg=6.020469656833233e26, MeV/c²=1.0735373054213634e-3, GeV/c²=1.0735373054213634
 unit activity per mass: Bq/kg=1, Bq/g=1e3, kBq/kg=1e3, MBq/kg=1e6, GBq/kg=1e9, TBq/kg=1e12
 unit gamma k: m²/s=1, m²/min=1.6666666666666666e-2, cm²/min=1.6666666666666667e-6
 
@@ -402,20 +402,28 @@ H : to halve, number: ; steps until half are left
 > N0=600 p=0.16667 n=4 => N=289.4 H=3.802
 > N0=500 N=120 n=8 => p=0.1634
 
-{Two sources, same A}
-~ equal activity time two isotopes different half-lives
-A1 : source 1, Bq ; its activity at the start
-T1 : half-life, days ; of source 1
-A2 : source 2, Bq ; its activity at the start
-T2 : half-life, days ; of source 2
-t : time, days ; when both are equal
-A : activity, Bq ; of each one at that time
-! They are never equal
-= ln(A1/A2) = ln(2)*t*(1/T1 - 1/T2)
-= A = A1*0.5^(t/T1)
-= A = A2*0.5^(t/T2)
-> A1=800 T1=2.0 A2=100 T2=8.0 => t=8 A=50
-> A1=640 T1=3.0 t=12 T2=6.0 => A=40 A2=160
+{Two isotopes decaying}
+~ two sources equal activity time ratio of isotopes uranium 235 238 abundance different half-lives
+A1 : 1 at first, number: ; activity, nuclei or % of 1
+A2 : 2 at first, number: ; the same for isotope 2
+r0 : ratio 1:2, number: ; at first: isotope 1 ÷ 2
+T1 : half-life, days ; of isotope 1
+T2 : half-life, days ; of isotope 2
+t : time, days ; time gone by
+B1 : 1 later, number: ; activity, nuclei or % of 1
+B2 : 2 later, number:
+r : later 1:2, number:, 1 ; 1: when both are equal
+! They never have this ratio
+= r0 = A1/A2
+= r = B1/B2
+= B1 = A1*0.5^(t/T1)
+= B2 = A2*0.5^(t/T2)
+= ln(r0/r) = ln(2)*t*(1/T1 - 1/T2)
+> A1=800 T1=2.0 A2=100 T2=8.0 => t=8 B1=50 B2=50
+> A1=640 T1=3.0 t=12 T2=6.0 => B1=40 A2=160
+> B1=0.72 B2=99.28 T1=7.04e8years T2=4.47e9years t=2.0e9years => r0=0.03811
+> r0=0.030 B1=0.72 B2=99.28 T1=7.04e8years T2=4.47e9years => t=1.713e9years
+> A1=100 A2=200 T1=2.0 T2=8.0 => none
 
 {Steady decay chain}
 ~ equilibrium parent daughter uranium radium equal activity ratio secular
@@ -451,6 +459,7 @@ b : per nucleon, MeV ; binding energy per nucleon
 > Z=2 A=4 M=4.00151 => N=2 Δm=0.03039 E=28.31 b=7.077
 > Z=26 N=30 M=55.92067 => b=8.795
 > b=7.59 A=235 => E=1783.65 Δm=1.915
+> Z=2 N=2 M=3727.4MeV/c² mp=938.3MeV/c² mn=939.6MeV/c² => E=28.4 b=7.1
 > Z=3 N=4 E=39.24 => M=7.014
 
 {Binding E. (atomic mass)}
@@ -476,11 +485,11 @@ b : per nucleon, MeV ; binding energy per nucleon
 ~ q-value mass difference fission fusion released products reactants u MeV
 m1 : before 1, mass in u:u ; mass of 1st one before
 m2 : before 2, mass in u:u, 0 ; 0 if one nucleus decays
-m3 : after 1, mass in u:u ; mass of 1st product
-m4 : after 2, mass in u:u, 0
-m5 : after 3, mass in u:u, 0
 k : neutrons, number:, 0 ; free neutrons after
 mn : neutron m., mass in u:u, 1.00867
+m3 : after 1, mass in u:u ; mass of 1st product
+m4 : after 2, mass in u:u, 0 ; 0: none; clear it to find it
+m5 : after 3, mass in u:u, 0
 Δm : mass lost, mass in u:u, ± ; before - after
 Q : energy out, MeV, ± ; negative: must be put in
 = Q = 931.5e6*e*Δm
@@ -524,6 +533,7 @@ r : mass rate, kg/s ; mass lost each second
 
 {Fission power station}
 ~ nuclear reactor uranium-235 mass of fuel per day fissions per second efficiency enriched
+M : molar mass, g/mol, 235 ; of the fissile isotope
 Po : power out, MW ; electrical power
 η : efficiency, %, 100
 P : reactor P, MW ; thermal power from fission
@@ -531,7 +541,6 @@ E : each, MeV ; energy from one fission
 n : fissions/s, /s ; fissions each second
 t : time, days
 NT : fissions, number: ; fissions in this time
-M : molar mass, g/mol, 235 ; of the fissile isotope
 m : mass used, mass:kg ; of the fissile isotope
 w : enriched, %, 100 ; share that is fissile
 mf : fuel, mass:kg ; total mass of fuel
@@ -543,6 +552,7 @@ mf : fuel, mass:kg ; total mass of fuel
 > Po=1200 η=35 E=200 t=1.0 w=3.0 => P=3429 n=1.071e20 NT=9.257e24 m=3.614 mf=120.5
 > P=3000 E=200 m=1000 => t=316.3
 > E=3.2e-11J P=500 => n=1.562e19
+> Po=900 mf=80 w=4 t=1 E=200 => η=29.64 P=3036
 
 {Energy from nuclear fuel}
 ~ 1 kg fission fusion total energy complete kilogram compare
@@ -609,7 +619,7 @@ v : alpha speed, m/s
 ~ electron antineutrino positron neutrino maximum kinetic energy mass difference
 mP : parent, mass in u:u ; nuclear mass
 mD : daughter, mass in u:u ; nuclear mass
-mβ : beta mass, mass in u:u, 0.00054858 ; 0 if using atomic masses
+mβ : beta mass, mass in u:u, 0.00054858 ; atomic masses: 0, β+ 0.0011
 Δm : mass lost, mass in u:u
 Q : energy out, MeV ; also the greatest β energy
 Eβ : beta's Ek, MeV

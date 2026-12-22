@@ -49,7 +49,7 @@ F : force, N
 Fx : along x, N, ± ; F cos θ, often horizontal
 Fy : along y, N, ± ; F sin θ, often vertical
 = F^2 = Fx^2 + Fy^2
-= tan(θ/2) = Fy/(F + Fx)
+= θ = acos(Fx/F)*(1 + 2*floor(Fy/(2*F)))
 = Fx = F*cos(θ)
 = Fy = F*sin(θ)
 = tan(θ) = Fy/Fx
@@ -90,6 +90,21 @@ F : resultant, N
 > F1=10 F2=7 F=5 => θ=152.3 φ=40.54
 > F1=20 F2=20 F=34.64 => θ=60 φ=30
 
+{Two equal pulls}
+~ tugs barge catapult symmetrical cables string picture resultant tension each side steady speed drag
+T : each pull, N ; one of the two equal forces
+α : each side, ° ; each pull to the middle line
+θ : between, ° ; angle between the two pulls
+F : resultant, N ; = drag at a steady speed
+m : mass, kg
+a : accel., m/s² ; if nothing else acts
+= F = 2*T*cos(α)
+= θ = 2*α
+= F = m*a
+> T=12000 α=25 m=5e5 => θ=50 F=21751 a=0.0435
+> F=40000 θ=60 m=8e6 => T=23094 α=30 a=0.005
+> T=30 θ=90 m=0.05 => F=42.43 a=848.5
+
 {Adding up to 4 forces}
 ~ resultant coplanar vectors components direction several
 F1 : force 1, N, ?
@@ -104,13 +119,15 @@ X : total x, N, ± ; all the x components
 Y : total y, N, ± ; all the y components
 F : resultant, N
 θ : direction, °, ± ; of the resultant
+! Balanced: F is 0
 = X = sum(F1*cos(θ1), F2*cos(θ2), F3*cos(θ3), F4*cos(θ4))
 = Y = sum(F1*sin(θ1), F2*sin(θ2), F3*sin(θ3), F4*sin(θ4))
 = F = sqrt(X^2 + Y^2)
-= tan(θ/2) = Y/(F + X)
+= θ = acos(X/F)*(1 + 2*floor(Y/(2*F)))
 > F1=10 θ1=0 F2=6 θ2=90 F3=8 θ3=210 => X=3.072 Y=2 F=3.666 θ=33.07
 > F1=5 θ1=30 F2=12 θ2=150 F3=3 θ3=-90 F4=4 θ4=200 => X=-9.821 Y=4.132 F=10.66 θ=157.2
 > X=-6 Y=8 => F=10 θ=126.9
+> F1=10 θ1=180 F2=4 θ2=0 => F=6 θ=180
 
 {Slope: sliding down}
 ~ inclined plane ramp friction acceleration smooth rough skier
@@ -120,7 +137,7 @@ m : mass, kg
 f : friction, N ; 0 if the slope is smooth
 P : down slope, N ; part of weight along slope
 N : normal, N ; reaction, at 90° to slope
-a : accel., m/s², ± ; down the slope
+a : accel., m/s², ± ; -: slows, or stays if still
 g : gravity, N/kg, 9.81
 = P = m*g*sin(θ)
 = N = m*g*cos(θ)
@@ -176,7 +193,7 @@ m : mass, kg
 N : normal, N ; reaction from the ground
 μ : coeff., number: ; coefficient of friction
 f : friction, N ; the most it can be
-a : accel., m/s², ±
+a : accel., m/s², ± ; -: slows, or stays if still
 g : gravity, N/kg, 9.81
 = f = μ*N
 = N = m*g
@@ -194,7 +211,7 @@ m : mass, kg
 H : forward, N ; horizontal part of the pull
 N : normal, N ; reaction from the ground
 f : friction, N
-a : accel., m/s², ±
+a : accel., m/s², ± ; -: slows, or stays if still
 g : gravity, N/kg, 9.81
 ! It would lift off the ground
 = H = F*cos(θ)
@@ -207,7 +224,7 @@ g : gravity, N/kg, 9.81
 
 {Lift moving up or down}
 ~ elevator tension cable apparent weight reaction scales accelerating person
-a : accel., m/s², ± ; + if up, - if down
+a : accel., m/s², ± ; up is +; slowing upward is -
 m : passenger, kg ; mass of the person or load
 M : lift, kg ; mass of the empty lift
 N : floor push, N ; what bathroom scales show
@@ -304,7 +321,7 @@ g : gravity, N/kg, 9.81
 f : friction, N, 0 ; down the slope
 a : accel., m/s² ; of both, as the mass falls
 T : tension, N
-! It would slide the other way
+! m is too light to pull M up
 = (M + m)*a = m*g - M*g*sin(θ) - f
 = T = m*(g - a)
 = T - M*g*sin(θ) - f = M*a
@@ -520,12 +537,14 @@ X : x part, N, ± ; x component of missing force
 Y : y part, N, ± ; y component of missing force
 F : missing, N ; force needed for equilibrium
 θ : direction, °, ± ; of the missing force
+! Already balanced
 = X = -sum(F1*cos(θ1), F2*cos(θ2), F3*cos(θ3))
 = Y = -sum(F1*sin(θ1), F2*sin(θ2), F3*sin(θ3))
 = F = sqrt(X^2 + Y^2)
-= tan(θ/2) = Y/(F + X)
+= θ = acos(X/F)*(1 + 2*floor(Y/(2*F)))
 > F1=20 θ1=0 F2=15 θ2=120 => X=-12.5 Y=-12.99 F=18.03 θ=-133.9
 > F1=30 θ1=90 F2=40 θ2=0 F3=10 θ3=180 => X=-30 Y=-30 F=42.43 θ=-135
+> F1=10 θ1=0 F2=4 θ2=0 => F=14 θ=180
 
 {Three forces balanced}
 ~ equilibrium closed triangle of forces Lami sine cosine rule angles between
@@ -650,14 +669,15 @@ p : pressure, kPa
 h : depth, m ; or height of the column
 ρ : density, kg/m³ ; water 1000, sea about 1030
 p : liquid, kPa ; pressure due to the liquid
+g : gravity, N/kg, 9.81
 p0 : on top, kPa, 101 ; atmospheric pressure
 P : total, kPa
-g : gravity, N/kg, 9.81
 = p = h*ρ*g
 = P = p + p0
 > h=30 ρ=1025 => p=301.7 P=402.7
 > h=0.76 ρ=13600 => p=101.4
 > P=500 ρ=1000 => p=399 h=40.67
+> P=350 h=25 ρ=1030 => p=252.6 p0=97.4
 
 {Upthrust under a liquid}
 ~ Archimedes principle immersed submerged string tension apparent weight density
@@ -728,6 +748,7 @@ F : drag, N ; viscous drag
 {Falling sphere: viscosity}
 ~ Stokes terminal velocity ball bearing oil glycerol viscometer upthrust
 r : radius, mm ; of the ball
+d : diameter, mm ; of the ball
 ρs : ball, kg/m³ ; density of the ball
 ρL : liquid, kg/m³ ; density of the liquid
 s : falls, m ; distance timed
@@ -741,12 +762,13 @@ g : gravity, N/kg, 9.81
 ! The ball would not sink
 = v = 2*r^2*g*(ρs - ρL)/(9*η)
 = v = s/t
+= d = 2*r
 = W = 4/3*π*r^3*ρs*g
 = U = 4/3*π*r^3*ρL*g
 = F = W - U
 = F = 6*π*η*r*v
 > r=1 ρs=7800 ρL=1260 η=1.4 s=0.2 => v=0.01018 t=19.64 W=3.205e-4 U=5.178e-5 F=2.687e-4
-> s=0.5 t=8 r=1.5 ρs=2500 ρL=900 => v=0.0625 η=0.1256
+> s=0.5 t=8 d=3 ρs=2500 ρL=900 => v=0.0625 η=0.1256
 
 {Hydraulic press}
 ~ brake jack piston lift pressure same force multiplier

@@ -201,7 +201,7 @@ I : comes back, W/m² ; reflected intensity
 
 {Ultrasound: echo depth}
 ~ a-scan b-scan time delay depth organ thickness foetus head two echoes
-c : speed, m/s, 1540 ; of ultrasound in the body
+c : speed, m/s, 1540 ; the same all the way down
 t1 : 1st echo, μs ; time there and back
 d1 : 1st depth, mm
 t2 : 2nd echo, μs ; time there and back
@@ -298,7 +298,7 @@ Px : X-rays, W ; power of the X-rays
 Ph : heat, W ; heat to the target each sec.
 n : electrons/s, number:
 m : target, kg ; mass of the target (anode)
-c : heat cap., J/kg K ; specific heat capacity
+c : s.h.c., J/kg K ; specific heat cap. of target
 H : heats up at, K/s ; if no heat escapes
 = P = V*I
 = Px = η*P
@@ -392,20 +392,23 @@ Ek : electron, keV ; kinetic energy it gains
 {MRI: Larmor frequency}
 ~ magnetic resonance imaging precession radio frequency proton spin gyromagnetic field gradient slice
 B0 : main field, T ; at the centre
-G : gradient, mT/m, 0 ; extra field per metre; or 0
-x : distance, cm, 0, ± ; along the gradient
-B : field there, T
 γ : γ/2π, MHz/T, 42.6 ; protons: 42.6 MHz per tesla
+G : gradient, mT/m ; extra field per metre
+x : distance, cm, ± ; along the gradient
+ΔB : extra, mT, 0, ± ; from the gradient; 0 if none
+B : field there, T
 f : frequency, MHz ; radio waves that resonate
 E : photon, eV
 λ : wavelength, m ; of the radio waves
 = f = γ*B
-= B = B0 + G*x
+= B = B0 + ΔB
+= ΔB = G*x
 = E = h*f
 = c = f*λ
 > B0=1.5 G=20 x=10 => B=1.502 f=63.99
 > B0=1.5 => f=63.9 E=2.648e-7 λ=4.695
 > f=127.8 => B0=3
+> B0=1.5 G=10 f=63.99 => x=21.13
 
 {Effective half-life}
 ~ biological physical half-life radioisotope tracer patient excreted 1/TE = 1/TB + 1/TP activity left
@@ -509,7 +512,7 @@ I : power dens., W/m² ; power density (intensity)
 t : time, s
 E : energy, J
 m : mass, mg ; of tissue it vaporises
-c : heat cap., J/kg K, 4200 ; specific heat capacity
+c : s.h.c., J/kg K, 4200 ; specific heat capacity
 Δθ : heated by, temperature change:K, 63 ; 37 °C to 100 °C: 63
 Lv : latent h., MJ/kg, 2.26 ; 0 if it isn't vaporised
 = E = P*t
@@ -527,9 +530,12 @@ wR : radiation, number:, 1 ; weighting factor; alpha 20
 H : equivalent, mSv ; equivalent dose
 wT : tissue, number:, 1 ; tissue weighting; body 1
 He : effective, mSv ; effective dose
+x : risk, % ; of cancer, at 5% per sievert
 = D = E/m
 = H = wR*D
 = He = wT*H
+= x = 0.05*He
+> D=20 m=70 => He=20 x=0.1 E=1.4
 > E=3e-3 m=1.5 wR=20 wT=0.12 => D=2 H=40 He=4.8
 > H=50 m=70 => D=50 E=3.5
 

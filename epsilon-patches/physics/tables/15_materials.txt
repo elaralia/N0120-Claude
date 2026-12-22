@@ -250,7 +250,7 @@ k : gradient, N/m ; of the straight part
 F2 : max. force, N
 x2 : max. ext., mm ; most extension
 xp : permanent, mm ; extension left when unloaded
-W : work done, J ; done stretching it
+W : work done, J ; if both parts are straight
 Eb : got back, J ; energy given back unloading
 Q : energy lost, J ; heats and deforms it
 = k = F1/x1
@@ -492,9 +492,9 @@ x : extension, mm ; the same for both
 {Lift cable}
 ~ accelerating elevator crane strands stress extension upwards tension cables
 m : load, kg ; mass of the lift and people
+N : cables, number:, 1 ; number of cables or strands
 a : accel., m/s², 0, ± ; upwards; 0 if steady
 T : tension, N ; total tension
-N : cables, number:, 1 ; number of cables or strands
 d : diameter, mm ; of one cable
 A : area, mm² ; of one cable
 σ : stress, MPa
@@ -508,6 +508,7 @@ x : stretch, mm ; extension of the cable
 > m=1200 a=1.5 N=4 d=12 L=30 E=200 => T=13572 A=113.10 σ=30.00 x=4.500
 > σ=80 A=150 N=2 a=2 => T=24000 m=2032.2
 > m=500 T=6000 => a=2.19
+> m=100 σ=5 A=250 => T=1250 a=2.69
 
 {Hanging by its own weight}
 ~ cable longest length before it breaks rope weight density stress at the top ocean mine

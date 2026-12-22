@@ -4,6 +4,7 @@ unit time base: s/div=1, ms/div=1e-3, μs/div=1e-6, ns/div=1e-9
 unit volts per division: V/div=1, mV/div=1e-3
 unit lens power: D=1
 unit f² against tension: Hz²/N=1
+unit fringe gradient: mm/m=1e-3
 
 [Waves and sound]
 
@@ -212,30 +213,37 @@ v : speed, m/s
 {Pipe open at both ends}
 ~ stationary wave sound air column organ flute harmonic end correction resonance
 L : length, m
-ec : end corr., cm, 0 ; at each end; 0 if not given
+ec : end corr., cm, 0 ; each end; to find it, type n
 n : harmonic, number:, 1 ; 1, 2, 3...
 f : frequency, Hz
 v : sound speed, m/s, 340
 λ : wavelength, m
+f1 : 1st harm., Hz ; first harmonic (fundamental)
 = L + 2*ec = n*λ/2
 = v = f*λ
+= f = n*f1
 > L=0.5 => f=340 λ=1
+> f1=170 n=3 v=340 => f=510 L=1
 > f=512 n=2 v=330 ec=0.9 => λ=0.6445 L=0.6265
 > L=0.6 f=850 v=340 => n=3
 
 {Pipe closed at one end}
 ~ stationary wave sound air column bottle clarinet harmonic end correction resonance tube water ear canal
 L : length, m
-ec : end corr., cm, 0 ; at the open end; 0 if none
+ec : end corr., cm, 0 ; open end; to find it, type n
 n : harmonic, number:, 1 ; odd numbers only: 1, 3, 5
 f : frequency, Hz
 v : sound speed, m/s, 340
 λ : wavelength, m
+f1 : 1st harm., Hz ; first harmonic (fundamental)
 = L + ec = n*λ/4
 = v = f*λ
+= f = n*f1
+> f=255 n=3 v=340 => f1=85 L=1
 > L=0.25 => f=340 λ=1
 > L=0.75 n=3 f=335 => λ=1 v=335
 > f=256 v=340 ec=1 => L=0.322
+> L=0.160 f=512 n=1 v=340 => ec=0.6016
 
 {Resonance tube: 2 lengths}
 ~ speed of sound practical tuning fork water first second resonance end correction
@@ -537,6 +545,22 @@ kλ : wavelen. ×, number:, 1 ; new wavelength ÷ old
 = w2 = w1*kλ*kD/ks
 > w1=1.2 kD=2 ks=0.5 => w2=4.8
 > w1=2 w2=1.5 => kλ=0.75
+
+{Young's slits: gradient}
+~ double slit practical graph fringe spacing against distance screen moved farther back change
+D1 : distance 1, m ; slits to screen
+w1 : gap 1, mm ; fringe spacing at distance 1
+D2 : distance 2, m
+w2 : gap 2, mm ; fringe spacing at distance 2
+ΔD : moved, m ; how much farther away
+G : gradient, mm/m ; of w against D: λ/s
+s : slits apart, mm
+λ : wavelength, nm
+= G = (w2 - w1)/ΔD
+= ΔD = D2 - D1
+= λ = G*s
+> D1=0.5 w1=0.75 D2=2.5 w2=3.35 s=0.45 => G=1.3 λ=585 ΔD=2
+> w1=2.0 w2=2.9 ΔD=0.60 λ=633 => G=1.5 s=0.422
 
 {Young's slits uncertainty}
 ~ double slit practical percentage uncertainty wavelength fringe

@@ -3,6 +3,9 @@ unit big mass: kg=1, Earth=5.97e24, Sun=1.99e30
 unit period constant: s²/m³=1
 unit distance: km=1e3, m=1, Mm=1e6, AU=1.50e11, ly=9.46e15
 unit potential gradient: N/kg=1, J/kg m=1
+unit gradient of T²-r³: s²/m³=1
+unit gradient of g-1/r²: N m²/kg=1, m³/s²=1
+unit gradient of V-1/r: J m/kg=1
 
 [Gravitational fields]
 
@@ -205,6 +208,7 @@ V : potential, gravitational potential:MJ/kg, ± ; total of the two potentials
 = g = sqrt(g1^2 + g2^2 + 2*g1*g2*cos(θ))
 = g1 = G*M1/r1^2
 = g2 = G*M2/r2^2
+= g2^2 = g1^2 + g^2 - 2*g1*g*cos(φ)
 = cos(φ) = (g1 + g2*cos(θ))/g
 = V = -G*M1/r1 - G*M2/r2
 > M1=2e30 r1=1e8 M2=2e30 r2=1e8 θ=60 => V=-2668 g=0.023106 φ=30
@@ -249,17 +253,36 @@ K : T²/r³, period constant:s²/m³ ; the same for both orbits
 M : central, big mass:kg ; mass of the body it orbits
 = (T2/T1)^2 = (r2/r1)^3
 = rT = T2/T1
+= rT^2 = (r2/r1)^3
+= rT*rv^3 = 1
 = rv = sqrt(r1/r2)
 = K = T1^2/r1^3
 = K = T2^2/r2^3
 = K = 4*π^2/(G*M)
 > r1=1AU T1=365 r2=5.2AU => T2=4328.1 rT=11.858 rv=0.43853 K=2.9467e-19 M=2.0086e30
+> rT=8 r1=1e5 => r2=4e5 rv=0.5
 > r1=4.22e5 T1=1.77 T2=7.15 => r2=1.0704e6
+
+{Mass from a graph}
+~ gradient of T² against r³ v² against 1/r g against 1/r² V against 1/r straight line log T log r Kepler
+k1 : T²-r³, gradient of T²-r³:s²/m³ ; gradient of T² against r³
+k2 : g-1/r², gradient of g-1/r²:N m²/kg ; gradient; also v² - 1/r
+k3 : V-1/r, gradient of V-1/r:J m/kg, ± ; gradient: negative, -GM
+c : lg T cut, number:, ± ; y-cut of a lg T-lg r graph
+M : central, big mass:kg ; mass that makes the field
+= k1 = 4*π^2/(G*M)
+= k2 = G*M
+= k3 = -G*M
+= c = log(k1)/2
+= k1 = 4*π^2/k2
+> k1=2.97e-19 => M=1.9929e30 c=-9.2636
+> k2=4.0e14 => M=5.997e24 k3=-4.0e14 k1=9.8696e-14
+> k3=-4.9e12 => M=7.3463e22
 
 {Geostationary orbit}
 ~ geosynchronous 24 hours equator height television communication satellite signal delay
 M : planet, big mass:kg, 5.97e24 ; mass; the Earth's is there
-R : its radius, distance:km, 6370 ; radius of the planet
+R : its radius, distance:km, 6370 ; the Earth's is there
 T : day, hours, 24 ; time for the planet to turn
 r : orbit, distance:km ; radius of the orbit
 h : height, distance:km ; above the surface
@@ -431,11 +454,11 @@ S : scale reads, N ; weight felt at the equator
 > g=9.81 R=6370 ga=0 => a=9.81 T=1.4064
 
 {Fastest spin of a star}
-~ pulsar neutron star breaks up minimum period density
+~ pulsar neutron star breaks up minimum period density low orbit just above the surface satellite skims planet
 M : mass, big mass:Sun
 R : radius, distance:km
 ρ : density, kg/m³
-T : period, time:ms ; least, or it would fly apart
+T : period, time:ms ; least; or of lowest orbit
 v : equator, m/s ; speed of the surface
 = ρ = 3*π/(G*T^2)
 = T^2 = 4*π^2*R^3/(G*M)

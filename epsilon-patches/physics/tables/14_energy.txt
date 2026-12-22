@@ -51,13 +51,13 @@ Ep : gained, J, ± ; change of potential energy
 {Ek and Ep: no losses}
 ~ falling conservation of energy rollercoaster slide smooth slope gpe to ke thrown up
 h : drop, m, ± ; height lost (- if it rises)
+g : gravity, N/kg, 9.81
 u : start speed, m/s, 0
 v : end speed, m/s
 θ : slope, ° ; angle to the horizontal
 L : along slope, m ; distance along the slope
 m : mass, kg
 Ep : Ep lost, J, ± ; Ep lost = Ek gained
-g : gravity, N/kg, 9.81
 ! It can't get that high
 = v^2 = u^2 + 2*g*h
 = h = L*sin(θ)
@@ -67,6 +67,7 @@ g : gravity, N/kg, 9.81
 > u=12 v=0 => h=-7.339
 > L=5 θ=30 => h=2.5 v=7.004
 > u=5 h=-2 => none
+> h=2 v=10 => u=7.796
 
 {Ek and Ep with resistance}
 ~ friction losses energy lost drag slope rollercoaster average resistive force slide
@@ -79,15 +80,17 @@ Ek : Ek gained, J, ±
 Wr : wasted, J ; work against resistance
 L : path length, m ; distance along the path
 Fr : resistance, N ; average resistive force
-f : wasted part, % ; share of the Ep lost
+f : wasted part, % ; share of the energy at first
 ! Gains more than it had
 = Ep = Ek + Wr
+= v^2 + 2*g*max(-h, 0) = (1-f)*(u^2 + 2*g*max(h, 0))
 = Ep = m*g*h
 = Ek = m*v^2/2 - m*u^2/2
 = Wr = Fr*L
-= f*Ep = Wr
 > m=60 h=15 v=14 L=50 => Ep=8829 Ek=5880 Wr=2949 Fr=58.98 f=33.40
 > m=600 h=30 Fr=400 L=120 u=2 => v=20.79 Wr=48000
+> h=12 f=20 => v=13.72
+> m=15000 u=25 v=0 h=-8 L=90 => Ep=-1.1772e6 Ek=-4.6875e6 Wr=3.5103e6 Fr=39003 f=74.89
 > m=2 h=1 v=5 => none
 
 {Work and kinetic energy}
@@ -151,9 +154,12 @@ F : driving, N ; driving force
 D : drag, N ; total resistive force
 m : mass, kg
 a : accel., m/s², ±
+vm : top speed, m/s ; if the drag stays the same
 = F = P/v
 = F - D = m*a
-> P=45kW v=20 D=750 m=1000 => F=2250 a=1.5
+= vm = P/D
+> P=45kW v=20 D=750 m=1000 => F=2250 a=1.5 vm=60
+> P=60kW D=1200 => vm=50
 > m=1200 a=0.8 D=600 v=15 => F=1560 P=23400
 
 {Top speed when drag ∝ v²}
@@ -195,6 +201,29 @@ Rh : climb rate, m/s ; height gained each second
 > m=80 θ=5 v=6 R=20 => F=88.40 P=530.4
 > m=1200 n=20 P=30kW v=25 => F=1200 R=611.4 θ=2.866
 > P=300 m=75 n=10 R=15 => v=3.387
+
+{Uphill: engine's work}
+~ car driving climbs hill accelerating energy supplied work done by engine cyclist motor resistance average power
+m : mass, kg
+h : climbs, m, ±, 0 ; - if it goes downhill
+R : resistance, N, 0 ; drag and friction
+u : start speed, m/s, 0
+v : end speed, m/s ; same as start if steady
+L : distance, m ; along road; type 0 if no R
+Ep : Ep gained, J, ±
+Ek : Ek gained, J, ±
+Wr : against R, J ; work against resistance
+W : engine, J ; done by the engine or person
+t : time, s
+P : power, W ; average useful power
+= W = Ep + Ek + Wr
+= Ep = m*g*h
+= Ek = m*v^2/2 - m*u^2/2
+= Wr = R*L
+= P = W/t
+> m=1200 h=20 u=10 v=15 R=500 L=300 t=24 => Ep=235440 Ek=75000 Wr=150000 W=460440 P=19185
+> m=80 h=30 u=6 v=6 L=600 W=36000 => Ep=23544 Ek=0 Wr=12456 R=20.76
+> m=1000 h=10 L=50 P=20kW t=10 => W=200000 v=14.28
 
 {Climbing stairs}
 ~ personal power student steps running up
@@ -517,13 +546,15 @@ J : impulse, N s, ±, * ; on 2 (minus this on 1)
 Eb : Ek before, J
 Ea : Ek after, J
 Q : Ek lost, J, ± ; 0 if elastic
+f : part lost, %, ± ; share of the Ek lost
 = m1*u1 + m2*u2 = m1*v1 + m2*v2
 = J = m2*(v2-u2)
 = J = m1*(u1-v1)
 = Eb = m1*u1^2/2 + m2*u2^2/2
 = Ea = m1*v1^2/2 + m2*v2^2/2
 = Q = Eb - Ea
-> m1=3 u1=4 m2=2 u2=-1 v1=1 => v2=3.5 J=9 Eb=25 Ea=13.75 Q=11.25
+= f = Q/Eb
+> m1=3 u1=4 m2=2 u2=-1 v1=1 => v2=3.5 J=9 Eb=25 Ea=13.75 Q=11.25 f=45
 > m1=0.2 u1=5 v1=-1 v2=3 => m2=0.4 Q=0.6
 
 {Elastic collision}
@@ -752,8 +783,8 @@ F : force, N ; average force
 d : diameter, cm ; diameter of the jet
 A : area, cm² ; cross-section of the jet
 v : speed, m/s ; speed of the water
-w : rebound, m/s, 0 ; 0 if it doesn't bounce back
 ρ : density, kg/m³, 1000
+w : rebound, m/s, 0 ; 0 if it doesn't bounce back
 Rm : mass rate, kg/s ; mass per second
 F : force, N ; on the wall or the hose
 P : power, W ; Ek of the water per second
@@ -764,6 +795,7 @@ P : power, W ; Ek of the water per second
 > A=5 v=20 => Rm=10 F=200 P=2000 d=2.523
 > F=150 d=2 => v=21.85 Rm=6.866
 > Rm=3 v=12 w=4 => F=48
+> A=4 v=15 F=150 => Rm=6 w=10
 
 {Hovering helicopter/drone}
 ~ rotor downwards air lift blades thrust hover

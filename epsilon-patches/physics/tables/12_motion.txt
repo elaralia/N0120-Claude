@@ -69,14 +69,14 @@ h : height, m ; of the start above ground
 u : start, m/s, ± ; + if thrown up, - if down
 t : time, s ; to reach the ground
 v : lands at, m/s ; speed at the ground
-Y : rise, m ; above the start if thrown up
+Y : rise, m ; above start; 0 if thrown -
 g : gravity, m/s², 9.81
 = v^2 = u^2 + 2*g*h
 = t = (u + v)/g
 = h = g*t^2/2 - u*t
-= Y = u^2/(2*g)
+= Y = max(u, 0)^2/(2*g)
 > h=30 u=12 => v=27.07 t=3.982 Y=7.339
-> h=30 u=-5 => v=24.77 t=2.015
+> h=30 u=-5 => v=24.77 t=2.015 Y=0
 > h=20 t=3 => u=8.048 v=21.38
 
 {Stopping distance}
@@ -128,6 +128,29 @@ T : total, s ; whole time
 > S=1200 T=80 v=20 a1=0.8 => t2=40 t1=25 t3=15 a3=1.333
 > S=100 t2=0 T=20 => v=10
 
+{Speed up, then steady}
+~ sprinter runner race accelerates uniformly constant speed two stage car lights
+u : start, m/s, 0 ; 0 if it starts from rest
+a : accel., m/s² ; in the first part
+t1 : speeds up, s ; time spent accelerating
+v : steady, m/s ; constant speed it reaches
+s1 : distance 1, m ; while speeding up
+t2 : then, s ; time at the steady speed
+s2 : distance 2, m ; at the steady speed
+S : total, m ; whole distance
+T : total, s ; whole time
+= v = u + a*t1
+= s1 = (u + v)*t1/2
+= v^2 = u^2 + 2*a*s1
+= s2 = v*t2
+= S = s1 + s2
+= T = t1 + t2
+= S = v*T - (v - u)*t1/2
+= s1 = u*t1 + a*t1^2/2
+> S=100 T=10.4 t1=2.5 => v=10.93 a=4.372 s1=13.66 s2=86.34 t2=7.9
+> a=3 v=12 t2=20 => t1=4 s1=24 s2=240 S=264 T=24
+> u=5 a=2 t1=4 S=172 => v=13 s1=36 t2=10.46
+
 {Velocity-time graph}
 ~ area under trapezium triangle gradient displacement sections stages
 v0 : at start, m/s, ±
@@ -140,7 +163,7 @@ v3 : after it, m/s, ±, ? ; velocity after the 3rd part
 a1 : 1st accel., m/s², ± ; gradient of the first part
 a2 : 2nd accel., m/s², ± ; gradient of the 2nd part
 a3 : 3rd accel., m/s², ± ; gradient of the 3rd part
-s : distance, m, ± ; area under all the parts
+s : displaced, m, ± ; area; under the axis is -
 T : total, s ; whole time
 = a1 = (v1 - v0)/t1
 = a2 = (v2 - v1)/t2
@@ -279,6 +302,25 @@ g : gravity, m/s², 9.81
 > h1=1.5 h2=0.9 tc=20 m=60 => v1=5.425 v2=4.202 t1=0.553 t2=0.4283 p=40 a=481.4 F=29.47
 > h1=2 p=30 => h2=1.4 v2=5.241
 
+{Two balls in the air}
+~ one dropped another thrown up same time pass meet collide height stones
+h : apart, m ; A starts this far above B
+g : gravity, m/s², 9.81
+uA : A at first, m/s, ±, 0 ; up is +; 0 if dropped
+uB : B at first, m/s, ± ; up is +
+t : they meet, s ; time after both are let go
+y : height, m, ± ; where they meet, above B
+vA : A then, m/s, ± ; velocity of A as they meet
+vB : B then, m/s, ± ; velocity of B as they meet
+! They don't meet
+= h = (uB - uA)*t
+= y = uB*t - g*t^2/2
+= vA = uA - g*t
+= vB = uB - g*t
+> h=30 uB=20 => t=1.5 y=18.96 vA=-14.72 vB=5.285
+> h=12 t=0.8 => uB=15 y=8.861
+> h=20 y=5 uB=15 => t=0.3805 uA=-37.56
+
 {Two moving objects}
 ~ relative velocity meet collide approaching gap overtaking trains cars
 d : gap, m ; B is this far ahead of A
@@ -299,20 +341,25 @@ sB : B travels, m, ±
 > vA=10 vB=15 d=50 => none
 
 {Catching up from rest}
-~ police car chase accelerates overtakes constant speed same distance motorbike
+~ police car chase accelerates overtakes constant speed same distance motorbike from rest delay
 u : steady, m/s ; the one at a constant speed
+t0 : late by, s ; the chaser starts this late
 d : head start, m, 0 ; how far ahead that one is
 a : accel., m/s² ; of the chaser, from rest
-t : time, s ; until it catches up
+t : time, s ; from chaser's start to catch
 s : distance, m ; travelled by the chaser
 v : speed, m/s ; of the chaser, catching up
 = u*t + d = a*t^2/2
 = s = a*t^2/2
 = s = u*t + d
 = v = a*t
+= s = v*t/2
+= d = u*t0
 > u=30 a=4 d=50 => t=16.51 s=545.4 v=66.06
 > u=30 a=4 => t=15 s=450 v=60
 > u=20 t=8 => a=5 s=160
+> u=30 v=60 a=4 => t=15 s=450
+> u=25 t0=4 a=5 => d=100 t=13.06 s=426.6
 
 {Rocket: engine then coasts}
 ~ two stage vertical burn fuel runs out maximum height free fall falls back
@@ -426,14 +473,14 @@ g : gravity, m/s², 9.81
 = t = (uy + vy)/g
 = h = g*t^2/2 - uy*t
 = R = ux*t
-= Y = uy^2/(2*g)
+= Y = max(uy, 0)^2/(2*g)
 = tan(θ) = uy/ux
 = u^2 = ux^2 + uy^2
 = v^2 = ux^2 + vy^2
 = tan(φ) = vy/ux
 = h = g*R^2/(2*u^2*cos(θ)^2) - R*tan(θ)
 > u=20 θ=30 h=15 => ux=17.32 uy=10 t=3.043 R=52.71 Y=5.097 vy=19.86 v=26.35 φ=48.90
-> u=10 θ=-20 h=15 => t=1.435 R=13.48 v=19.86
+> u=10 θ=-20 h=15 => t=1.435 R=13.48 v=19.86 Y=0
 > θ=30 h=15 R=52.71 => u=20 t=3.043
 > R=10 t=1.5 h=2 => ux=6.667 uy=6.024 θ=42.10 u=8.985
 
@@ -470,7 +517,7 @@ v : speed, m/s
 vx : along x, m/s, ± ; often horizontal
 vy : along y, m/s, ± ; often vertical
 = v^2 = vx^2 + vy^2
-= tan(θ/2) = vy/(v + vx)
+= θ = acos(vx/v)*(1 + 2*floor(vy/(2*v)))
 = vx = v*cos(θ)
 = vy = v*sin(θ)
 = tan(θ) = vy/vx
@@ -491,12 +538,15 @@ X : total x, m/s, ±, *
 Y : total y, m/s, ±, *
 v : resultant, m/s
 θ : direction, °, ± ; of the resultant
+! Not possible, or v is 0
 = v = sqrt(X^2 + Y^2)
-= tan(θ/2) = Y/(v + X)
-= tan(θ2/2) = (Y - v1*sin(θ1))/(v2 + X - v1*cos(θ1))
+= θ = acos(X/v)*(1 + 2*floor(Y/(2*v)))
+= v2^2 = (X - v1*cos(θ1))^2 + (Y - v1*sin(θ1))^2
+= v1^2 = (X - v2*cos(θ2))^2 + (Y - v2*sin(θ2))^2
+= θ2 = acos((X - v1*cos(θ1))/v2)*(1 + 2*floor((Y - v1*sin(θ1))/(2*v2)))
+= θ1 = acos((X - v2*cos(θ2))/v1)*(1 + 2*floor((Y - v2*sin(θ2))/(2*v1)))
 = X = v1*cos(θ1) + v2*cos(θ2)
 = Y = v1*sin(θ1) + v2*sin(θ2)
-= v2^2 = (X - v1*cos(θ1))^2 + (Y - v1*sin(θ1))^2
 = X = v*cos(θ)
 = Y = v*sin(θ)
 > v1=8 θ1=20 v2=6 θ2=65 => X=10.05 Y=8.174 v=12.96 θ=39.11
@@ -504,6 +554,8 @@ v : resultant, m/s
 > v1=200 θ1=90 v2=40 θ2=0 => X=40 Y=200 v=204 θ=78.69
 > v=204 θ=78.69 v1=200 θ1=90 => v2=40.0 X=40 Y=200
 > v=10 θ=0 v1=10 θ1=60 => v2=10 θ2=-60
+> v=5 θ=180 v1=3 θ1=0 => v2=8 θ2=180
+> v1=250 θ1=90 v2=50 θ2=180 => X=-50 Y=250 v=254.95 θ=101.3
 > X=-3 Y=-4 => v=5 θ=-126.9
 
 {Change in velocity}
@@ -518,11 +570,12 @@ Y : change y, m/s, ±, *
 θ : direction, °, ± ; of the change
 t : takes, s
 a : accel., m/s² ; average acceleration
+! Not possible, or no change
 = X = v2*cos(θ2) - v1*cos(θ1)
 = Y = v2*sin(θ2) - v1*sin(θ1)
 = Δv = sqrt(X^2 + Y^2)
-= tan(θ/2) = Y/(Δv + X)
 = a = Δv/t
+= θ = acos(X/Δv)*(1 + 2*floor(Y/(2*Δv)))
 > v1=12 θ1=15 v2=20 θ2=70 t=4 => X=-4.751 Y=15.69 Δv=16.39 θ=106.8 a=4.098
 > v1=20 θ1=10 v2=15 θ2=100 t=5 => X=-22.30 Y=11.30 Δv=25 θ=153.1 a=5
 > v1=20 θ1=0 v2=15 θ2=90 t=5 => X=-20 Y=15 Δv=25 θ=143.1 a=5
@@ -579,13 +632,14 @@ s : displaced, m ; straight from start to end
 θ : direction, °, ± ; of the displacement
 c : speed, m/s ; average: distance ÷ time
 v : velocity, m/s ; average: displacement ÷ time
+! Impossible, or ends at start
 = X = d1*cos(θ1) + d2*cos(θ2)
 = Y = d1*sin(θ1) + d2*sin(θ2)
 = s = sqrt(X^2 + Y^2)
-= tan(θ/2) = Y/(s + X)
 = D = d1 + d2
 = c = D/t
 = v = s/t
+= θ = acos(X/s)*(1 + 2*floor(Y/(2*s)))
 > d1=500 θ1=25 d2=300 θ2=80 t=400 => D=800 c=2 X=505.2 Y=506.8 s=715.6 θ=45.09 v=1.789
 > d1=5 θ1=20 d2=8 θ2=130 t=10 => X=-0.4438 Y=7.839 s=7.851 θ=93.24
 > d1=300 θ1=90 d2=400 θ2=0 t=350 => D=700 X=400 Y=300 s=500 θ=36.87 c=2 v=1.429

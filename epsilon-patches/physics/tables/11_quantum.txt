@@ -65,13 +65,13 @@ f : frequency, Hz
 
 {de Broglie wavelength}
 ~ matter wave particle momentum electron proton neutron accelerated potential difference diffraction kinetic energy
+q : charge, charge:e, 1 ; 1 for electron, 2 for alpha
 m : mass, kg, 9.11e-31 ; electron (proton 1.67e-27)
-v : speed, m/s
+v : speed, m/s ; only right well below c
 p : momentum, kg m/s
 λ : wavelength, nm
 Ek : kinetic E., eV
 V : accel. p.d., V ; p.d. it was accelerated by
-q : charge, charge:e, 1 ; 1 for electron, 2 for alpha
 = λ = h/(m*v)
 = p = m*v
 = λ = h/p
@@ -83,6 +83,7 @@ q : charge, charge:e, 1 ; 1 for electron, 2 for alpha
 > λ=0.10 => V=150.8 v=7.278e6
 > m=1.673e-27 λ=2.0e-14m => v=1.981e7 Ek=2.053e6
 > m=0.16 v=40 => λ=1.036e-25
+> λ=2.0e-12m V=205 => m=1.675e-27
 
 {Photons per second}
 ~ number of photons power light laser lamp rate energy emitted
@@ -643,12 +644,30 @@ E : total E, MeV ; rest + kinetic energy
 > m=9.11e-31 Ek=2.0 => E0=0.5124 E=2.512
 > m=1.776GeV/c² => m=3.157e-27 E0=1776
 
+{Linac drift tubes}
+~ linear accelerator particle physics alternating voltage tube length gaps kinetic energy proton electron
+V : gap p.d., kV ; p.d. as it crosses each gap
+n : gaps, number: ; how many gaps it has crossed
+q : charge, charge:e, 1
+m : mass, particle mass:kg, 1.673e-27 ; proton
+E0 : first Ek, MeV, 0 ; before the first gap
+Ek : Ek now, MeV ; after those n gaps
+v : speed, m/s ; only right well below c
+f : a.c. freq., MHz ; frequency of the supply
+L : next tube, cm ; crossed in half a cycle
+= Ek = E0 + n*q*V
+= Ek = m*v^2/2
+= L = v/(2*f)
+> V=200 n=5 f=25 => Ek=1 v=1.383e7 L=27.66
+> E0=0.75 Ek=4.35 V=300 f=100 => n=12 L=14.42
+> L=20 f=50 n=8 => V=261.4
+
 {Particle reaction energy}
 ~ create collision decay rest energy kinetic energy accelerator minimum threshold kaon pion muon
 E1 : before 1, MeV ; rest energy of 1st particle
 E2 : before 2, MeV, 0 ; 0 if one particle decays
 E3 : after 1, MeV ; rest energy of 1st product
-E4 : after 2, MeV, 0
+E4 : after 2, MeV, 0 ; 0: none; clear it to find it
 E5 : after 3, MeV, 0
 E6 : after 4, MeV, 0
 K1 : Ek before, MeV, 0 ; total kinetic energy before

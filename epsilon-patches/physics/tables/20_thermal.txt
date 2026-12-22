@@ -133,6 +133,32 @@ H : loss, W ; power lost, same for both
 > P1=60 m1=14.6 P2=40 m2=6.6 t=900 => l=2250 H=23.5
 > P1=100 m1=12 H=10 t=300 => l=2250
 
+{Solid heated, then melted}
+~ melting point latent heat of fusion metal wax heating curve temperature time graph flat part stages solidify
+m : mass, kg
+c : s.h.c., J/kg K ; of the solid
+T1 : start, °C
+Tm : melts at, °C ; melting point
+l : latent heat, specific latent heat:kJ/kg ; of fusion
+Q1 : to heat it, kJ ; up to its melting point
+Q2 : to melt it, kJ
+Q : total, kJ
+P : power, W
+t1 : to heat it, s ; sloping part of a graph
+t2 : to melt it, s ; flat part of a graph
+t : total time, s
+= Q1 = m*c*(Tm - T1)
+= Q2 = m*l
+= Q = Q1 + Q2
+= Q1 = P*t1
+= Q2 = P*t2
+= Q = P*t
+= t = t1 + t2
+= Q = m*(c*(Tm - T1) + l)
+> m=0.5 c=130 T1=20 Tm=327 l=23 P=50 => Q1=19.955 Q2=11.5 Q=31.455 t1=399.1 t2=230 t=629.1
+> m=0.25 P=60 T1=25 Tm=55 t1=275 t2=880 => c=2200 l=211.2
+> Q=1000 c=900 T1=20 Tm=660 l=396 => m=1.029
+
 {Water to steam}
 ~ kettle heat then boil two stages latent heat vaporisation
 m : water, kg ; mass heated to 100 °C
@@ -157,8 +183,8 @@ t : time, s
 m : mass, kg
 T1 : ice at, °C, 0 ; temperature of the ice
 ci : ice s.h.c., J/kg K, 2100
-l : latent heat, specific latent heat:kJ/kg, 334
 c : water shc, J/kg K, 4200
+l : latent heat, specific latent heat:kJ/kg, 334
 T2 : water at, °C ; final temperature
 Q1 : warm ice, kJ ; to bring the ice to 0 °C
 Q2 : melt it, kJ
@@ -175,6 +201,7 @@ t : time, s
 > m=0.2 T1=-15 T2=30 P=100 => t=983 Q1=6.3 Q2=66.8 Q3=25.2 Q=98.3
 > P=250 t=400 T1=-10 T2=20 => m=0.22779
 > m=0.5 Q=250 T1=0 => T2=39.524
+> m=0.10 T2=20 P=50 t=870 => l=351
 
 {Ice to steam}
 ~ all stages melting boiling heating curve
@@ -205,10 +232,10 @@ t : time, s
 ~ freezer fridge cooling stages solidify rate of removal
 m : mass, kg
 T1 : water at, °C ; starting temperature
-c : water shc, J/kg K, 4200
-l : latent heat, specific latent heat:kJ/kg, 334
-ci : ice s.h.c., J/kg K, 2100
 T2 : ice at, °C, 0 ; final temperature
+c : water shc, J/kg K, 4200
+ci : ice s.h.c., J/kg K, 2100
+l : latent heat, specific latent heat:kJ/kg, 334
 Q1 : cool water, kJ ; removed to reach 0 °C
 Q2 : freeze it, kJ
 Q3 : cool ice, kJ ; removed below 0 °C
@@ -223,6 +250,7 @@ t : time, min
 = Q = m*(c*(T1 - 273) + l + ci*(273 - T2))
 > m=0.4 T1=18 T2=-5 P=50 => Q=168.04 t=56.013
 > P=80 t=90 T1=20 T2=-18 => m=0.94778
+> m=0.40 T1=20 P=60 t=50 => l=366
 
 {Mixing hot and cold}
 ~ method of mixtures hot metal in water final temperature calorimeter two liquids
@@ -249,23 +277,27 @@ Q : transferred, kJ ; energy from hot to cold
 m1 : drink, kg ; mass of the warm drink
 c1 : its s.h.c., J/kg K, 4200
 T1 : drink at, °C ; starting temperature
+C : container, J/K, 0 ; heat capacity; starts at T1
 m2 : ice, kg ; mass of ice added
 T2 : ice at, °C, 0
 ci : ice s.h.c., J/kg K, 2100
-l : latent heat, specific latent heat:kJ/kg, 334
 c : water shc, J/kg K, 4200 ; for the melted ice
+l : latent heat, specific latent heat:kJ/kg, 334
 T : final temp., °C
 θ : above 0 °C, temperature change:°C ; final temperature above 0 °C
 Q : transferred, kJ ; energy from drink to ice
 ! Not all of the ice melts
-= m1*c1*(T1 - T) = m2*(ci*(273 - T2) + l + c*(T - 273))
-= T = (m1*c1*T1 + m2*(c*273 - l - ci*(273 - T2)))/(m1*c1 + m2*c)
+= (m1*c1 + C)*(T1 - T) = m2*(ci*(273 - T2) + l + c*(T - 273))
+= T = ((m1*c1 + C)*T1 + m2*(c*273 - l - ci*(273 - T2)))/(m1*c1 + C + m2*c)
 = θ = T - 273
-= Q = m1*c1*(T1 - T)
+= Q = (m1*c1 + C)*(T1 - T)
+> m1=0.20 T1=25 m2=0.030 T2=-5 C=46.2 => T=11.68 Q=11.81
+> m1=0.20 T1=30 m2=0.050 C=50 T=9.10 => l=333.8
 > m1=0.3 T1=25 m2=0.04 T2=-6 => T=12.35
 > m1=0.4 T1=30 m2=0.05 => T=17.831
 > m1=0.25 T1=80 T2=-18 T=5 => m2=0.20048
 > m1=0.1 T1=20 m2=0.1 => none
+> m1=0.25 T1=30 m2=0.050 T=11 => l=352.8
 
 {Ice partly melts}
 ~ final temperature 0 °C mass left over not all melts
@@ -288,12 +320,12 @@ mr : left, kg ; ice left over at 0 °C
 {Steam heats water}
 ~ condensing coffee machine milk frother vaporisation burn
 m1 : steam, kg ; mass of steam that condenses
-l : latent heat, specific latent heat:kJ/kg, 2260 ; of vaporisation
 c1 : water shc, J/kg K, 4200 ; for the condensed steam
 m2 : liquid, kg ; mass of the cold liquid
 c2 : its s.h.c., J/kg K, 4200
 T2 : liquid at, °C ; before the steam is added
 C : container, J/K, 0 ; heat capacity of container
+l : latent heat, specific latent heat:kJ/kg, 2260 ; of vaporisation
 T : final temp., °C
 Q : from steam, kJ ; energy given out by steam
 θ : below 100°C, temperature change:°C ; how far below 100 °C
@@ -305,6 +337,8 @@ Q : from steam, kJ ; energy given out by steam
 = θ = 373 - T
 > m1=0.015 m2=0.2 T2=8 c2=3900 C=90 => T=50.547
 > m2=0.25 T2=15 T=65 => m1=0.021811
+> m1=0.010 m2=0.40 T2=15 T=30 => l=2226
+> m1=0.010 m2=0.40 T2=15 T=28.5 C=60 => l=2049
 
 {Water flowing over heater}
 ~ electric shower flow rate power boiler solar panel car radiator
@@ -345,10 +379,10 @@ H : heat loss, W ; the same in both runs
 {Object falls and heats up}
 ~ lead shot tube inverted dropped waterfall gpe to thermal energy
 h : height, m ; height of each fall
-n : drops, number:, 1 ; how many times it falls
 g : gravity, N/kg, 9.81
 c : s.h.c., J/kg K ; lead 130, water 4200
 η : to heat, %, 100 ; share that heats it
+n : drops, number:, 1 ; times it falls or is turned
 ΔT : temp. rise, temperature change:°C
 m : mass, kg ; cancels out, may stay blank
 E : gpe lost, J ; total for all the drops
@@ -357,6 +391,7 @@ E : gpe lost, J ; total for all the drops
 > h=1 n=50 c=130 m=0.2 => ΔT=3.7731 E=98.1
 > h=0.8 n=60 ΔT=3.2 m=0.5 => c=147.15 E=235.44
 > h=120 c=4200 η=80 => ΔT=0.22423
+> h=1.0 c=130 ΔT=4.0 => n=53.01
 
 {Moving object heats up}
 ~ brakes bullet kinetic energy to thermal disc car stops
@@ -374,12 +409,30 @@ c : its s.h.c., J/kg K
 > M=0.01 v1=300 v2=100 m=0.01 c=130 η=60 => ΔT=184.62
 > M=1500 m=32 c=500 ΔT=40 => v1=29.212
 
+{Bullet melts on impact}
+~ lead pellet speed kinetic energy heats to melting point latent heat fusion fraction melted meteor
+v : speed, m/s ; it stops when it hits
+η : to heat, %, 100 ; share of its ke that is used
+c : s.h.c., J/kg K ; lead 130
+T1 : start, °C ; temperature before it hits
+Tm : melts at, °C ; melting point; lead 327
+l : latent heat, specific latent heat:kJ/kg ; of fusion; lead 23
+p : melts, % ; share; over 100: all, hotter
+m : mass, g ; cancels out, may stay blank
+E : ke, J ; kinetic energy it had
+! It doesn't reach melting
+= η*v^2/2 = c*(Tm - T1) + p*l
+= E = m*v^2/2
+> v=400 η=75 c=130 T1=27 Tm=327 l=23 m=10 => p=91.3 E=800
+> c=130 T1=20 Tm=327 l=23 p=100 => v=354.7
+> v=200 c=130 T1=20 Tm=327 l=23 => none
+
 {Cooling by evaporation}
 ~ sweat coffee latent heat vaporisation evaporates
 m : evaporated, g ; mass that evaporates
-l : latent heat, specific latent heat:kJ/kg, 2260
 M : cooled, kg ; mass that is cooled
 c : its s.h.c., J/kg K, 4200
+l : latent heat, specific latent heat:kJ/kg, 2260
 ΔT : temp. fall, temperature change:°C
 Q : energy, kJ ; taken by the evaporation
 P : power, W ; rate of removing energy

@@ -146,7 +146,7 @@ F : tension, N ; in the chain
 > R=4 L=5 θ=35 m=75 => r=6.868 ω=1.0001 v=6.8686 T=6.283 F=898.2
 > R=3 L=4 T=6 => θ=28.864 r=4.931
 
-{Vertical circle: free}
+{Vertical circle: string}
 ~ ball on a string rod top bottom tension energy conserved minimum speed slack
 r : radius, m
 m : mass, kg
@@ -250,6 +250,7 @@ vt : at top, m/s ; speed at the top of the loop
 m : mass, kg
 Nb : bottom, N ; push from the track there
 Nt : top, N ; push from the track there
+vl : least vt, m/s ; to stay on the loop at top
 Hm : least H, m ; least H, if from rest: 2.5r
 ! Falls off: H is too small
 = vb^2 = u^2 + 2*g*H
@@ -257,9 +258,10 @@ Hm : least H, m ; least H, if from rest: 2.5r
 = Nb = m*vb^2/r + m*g
 = Nt = m*vt^2/r - m*g
 = Hm = 2.5*r
+= vl = sqrt(g*r)
 = vb^2 = vt^2 + 4*g*r
 > H=30 u=2 r=10 m=500 => vb=24.3434 vt=14.1492 Nb=34535.0 Nt=5105.0 Hm=25
-> H=30 r=10 m=500 => vb=24.26 vt=14.007 Nb=34335 Nt=4905 Hm=25
+> H=30 r=10 m=500 => vb=24.26 vt=14.007 Nb=34335 Nt=4905 Hm=25 vl=9.905
 > m=0.05 r=0.15 Nt=0 => vt=1.2130 H=0.375 vb=2.7125
 > H=0.3 r=0.15 m=0.05 => none
 

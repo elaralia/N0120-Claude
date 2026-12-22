@@ -207,7 +207,7 @@ s : gap, cm ; apart after half a turn
 > r1=20 r2=21 m1=60 => m2=63 s=2
 
 {Velocity selector}
-~ crossed electric and magnetic fields undeflected Eq=Bqv straight e/m electron
+~ crossed electric and magnetic fields undeflected Eq=Bqv straight e/m electron then mass spectrometer circle radius Bainbridge
 V : p.d., V ; between the plates
 d : separation, cm ; distance between the plates
 E : field, electric field:V/m
@@ -217,11 +217,18 @@ q : charge, charge:e, 1
 F : force, N ; each force on the particle
 Va : gun p.d., V ; p.d. that gives that speed
 S : q/m, specific charge:C/kg ; specific charge
+B2 : next field, T ; where it goes in a circle
+r : radius, cm ; of its circle in that field
+m : mass, kg ; mass of the particle
 = v = E/B
 = E = V/d
 = F = q*E
 = F = B*q*v
 = S = v^2/(2*Va)
+= S = q/m
+= r = v/(S*B2)
+= r = m*v/(q*B2)
+> V=6000 d=5 B=600 B2=0.8 q=1 r=9.5 => E=1.2e5 v=2e5 m=6.08e-26 S=2.6316e6
 > V=1200 d=4 B=1.5 Va=1140 => E=30000 v=2e7 F=4.8e-15 S=1.7544e11
 > v=4e5 B=200 d=5 => V=4000
 
@@ -398,6 +405,7 @@ L : linkage, flux linkage:mWb ; flux linkage NΦ
 {Emf from changing flux}
 ~ Faraday's law induced emf rate of change flux linkage field falls to zero charge
 N : turns, number:
+r : radius, cm ; if the coil is round
 A : area, cm² ; of the coil
 B1 : at first, mT, ± ; flux density at the start
 B2 : at end, mT, ±, * ; negative if it is reversed
@@ -409,16 +417,19 @@ I : current, A ; mean induced current
 Q : charge, mC ; that flows
 = E = ΔL/t
 = ΔL = abs(B2 - B1)*A*N
+= A = π*r^2
 = I = E/R
 = Q = I*t
 = Q = ΔL/R
 > N=300 A=12 B1=50 B2=0 t=0.2 R=5 => ΔL=18 E=0.09 I=0.018 Q=3.6
 > N=100 A=4 B1=250 B2=-250 E=0.4 => t=0.05
+> N=50 r=4 B1=0 B2=120 t=0.3 => A=50.265 ΔL=30.159 E=0.10053
 > E=2 t=0.05 => ΔL=100
 
 {Coil turned or pulled out}
 ~ induced emf rotated through an angle flipped quarter turn removed from the field Earth
 B : flux dens., mT
+r : radius, cm ; if the coil is round
 A : area, cm² ; of the coil
 N : turns, number:
 θ1 : at first, °, 0 ; angle between B and normal
@@ -431,7 +442,9 @@ Q : charge, mC ; that flows
 = ΔL = B*A*N*abs(cos(θ1) - cos(θ2))
 = E = ΔL/t
 = Q = ΔL/R
+= A = π*r^2
 > B=60 A=20 N=150 θ1=20 θ2=80 t=0.1 R=4 => ΔL=13.789 E=0.13789 Q=3.4472
+> B=0.05 N=2000 r=10 θ2=180 t=0.25 => A=314.16 ΔL=6.2832 E=0.025133
 > N=250 A=8 θ1=0 θ2=180 Q=5 R=10 => B=125
 
 {Conductor cutting a field}
@@ -453,6 +466,32 @@ P : power, W ; needed; becomes heat in R
 > B=400 l=0.25 v=6 θ=90 R=1.5 => E=0.6 I=0.4 F=0.04 P=0.24
 > B=0.05 l=60 v=240 θ=65 => E=0.65254
 > E=0.9 l=0.3 v=5 => B=600
+
+{Coil entering a field}
+~ square loop frame moves into or out of a magnetic field constant speed induced emf time side
+B : flux dens., mT
+N : turns, number:, 1
+l : side across, cm ; the side that cuts the field
+w : side along, cm ; the side in line with motion
+v : speed, m/s
+t : time, s ; to go in: while the emf acts
+E : emf, V ; induced while it goes in
+L : linkage, flux linkage:mWb ; flux linkage once inside
+R : resistance, Ω ; of the coil
+I : current, A
+F : force, N ; needed for a steady speed
+Q : charge, mC ; that flows
+= E = B*N*l*v
+= t = w/v
+= L = B*N*l*w
+= E = L/t
+= I = E/R
+= F = B*I*l*N
+= F*v = E*I
+= Q = I*t
+= Q = L/R
+> B=250 N=20 l=8 w=5 v=0.4 R=2 => E=0.16 t=0.125 L=20 I=0.08 F=0.032 Q=10
+> E=0.03 l=6 v=0.5 w=6 N=10 => B=100 t=0.12 L=3.6
 
 {Bar falling on rails}
 ~ terminal velocity magnetic braking sliding conductor slope steady speed Lenz
@@ -501,19 +540,23 @@ N : turns, number:
 ω : ang. speed, rpm
 f : frequency, Hz ; turns per second
 T : period, time:ms ; time for one turn
+L0 : peak link., flux linkage:mWb ; greatest flux linkage BAN
 E0 : peak emf, V
 Er : rms emf, V
 t : at time, time:ms ; since the emf was zero
 E : emf at t, V, ± ; E0 sin(ωt)
 L : linkage, flux linkage:mWb, ± ; flux linkage NΦ at time t
 = E0 = B*A*N*ω
+= L0 = B*A*N
+= E0 = L0*ω
 = E = E0*sin(ω*t)
 = ω = 2*π*f
 = T = 1/f
 = Er = E0/sqrt(2)
-= L = B*A*N*cos(ω*t)
+= L = L0*cos(ω*t)
 > B=80 A=50 N=200 f=25 t=4 => ω=1500 E0=12.566 Er=8.8858 E=7.3863 L=64.721
 > E0=325 f=50 N=500 A=200 => B=103.45
+> L0=55 T=40 => f=25 E0=8.6394 Er=6.109
 > E0=12 ω=3000 N=100 B=150 => A=25.465
 
 {Search coil in an AC field}

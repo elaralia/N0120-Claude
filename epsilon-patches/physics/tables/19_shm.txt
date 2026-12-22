@@ -38,7 +38,7 @@ f : frequency, Hz
 ω : angular f., rad/s ; angular frequency 2πf
 t : time, s, * ; since it was at x = +A
 x : position, m, ± ; displacement at that time
-v : velocity, m/s, ± ; - if going back past
+v : velocity, m/s, ± ; + or - gives its direction
 a : accel., m/s², ±
 = x = A*cos(ω*t)
 = v = -A*ω*sin(ω*t)
@@ -58,7 +58,7 @@ f : frequency, Hz
 ω : angular f., rad/s ; angular frequency 2πf
 t : time, s, * ; since x = 0, moving in +
 x : position, m, ± ; displacement at that time
-v : velocity, m/s, ±
+v : velocity, m/s, ± ; + or - gives its direction
 a : accel., m/s², ±
 = x = A*sin(ω*t)
 = v = A*ω*cos(ω*t)
@@ -74,11 +74,13 @@ a : accel., m/s², ±
 ~ kinetic potential total oscillator half m ω² A² spring
 m : mass, kg
 A : amplitude, m
+T : period, s
 f : frequency, Hz
 ω : angular f., rad/s ; angular frequency 2πf
 k : stiffness, N/m ; force per metre: k = mω²
 x : position, m, ± ; displacement from the centre
-v : speed there, m/s
+v : speed there, m/s ; speed at that displacement
+vm : max. speed, m/s ; at the centre: ωA
 Et : total, J ; total energy = most Ek
 Ek : kinetic, J ; kinetic energy there
 Ep : potential, J ; potential energy there
@@ -89,11 +91,17 @@ Ep : potential, J ; potential energy there
 = Et = Ek + Ep
 = Ek = m*ω^2*(A^2-x^2)/2
 = ω = 2*π*f
+= ω = 2*π/T
+= f = 1/T
+= vm = ω*A
+= Et = m*vm^2/2
 = k = m*ω^2
 = Et = k*A^2/2
 = Ep = k*x^2/2
 > m=0.2 A=0.1 f=1.5 x=0.06 => ω=9.425 k=17.765 Et=0.08883 Ep=0.03198 Ek=0.05685 v=0.7540
 > Et=0.5 A=0.2 m=0.4 => k=25 ω=7.906 f=1.2583
+> m=0.25 T=0.5 A=0.04 => ω=12.566 Et=0.03158 vm=0.5027
+> m=0.3 vm=1.2 A=0.08 => Et=0.216 T=0.4189 k=67.5
 > m=0.5 Et=0.09 Ep=0.03 => Ek=0.06 v=0.4899
 
 {Energy shares: x and A}
@@ -165,6 +173,7 @@ A : amplitude, m
 ~ restoring force resultant proportional to displacement maximum force
 m : mass, kg
 T : period, s
+f : frequency, Hz
 ω : angular f., rad/s ; angular frequency 2π/T
 k : per metre, N/m ; force per metre: k = mω²
 x : position, m, ± ; displacement from the centre
@@ -174,6 +183,8 @@ Fm : max. force, N ; most resultant force
 = F = -k*x
 = k = m*ω^2
 = ω = 2*π/T
+= ω = 2*π*f
+= f = 1/T
 = Fm = k*A
 > m=0.3 T=0.6 x=0.04 A=0.1 => ω=10.472 k=32.90 F=-1.3159 Fm=3.290
 > F=-6 x=0.15 m=0.4 => k=40 ω=10 T=0.6283
@@ -212,14 +223,17 @@ A0 : amplitude, cm ; amplitude at first
 r : kept, % ; share of A kept each cycle
 n : cycles, number:
 An : amplitude, cm ; after those cycles
+x : A left, % ; share of A after n cycles
 p : energy left, % ; share left after n cycles
 w : lost/cycle, % ; share of energy lost in each
-= An = A0*r^n
-= p = (An/A0)^2
+= An = A0*x
+= x = r^n
+= p = x^2
 = w = 1 - r^2
-> A0=8 r=95 n=10 => An=4.790 p=35.85 w=9.75
+> A0=8 r=95 n=10 => An=4.790 x=59.87 p=35.85 w=9.75
 > A0=10 An=5 n=6 => r=89.09 p=25 w=20.63
 > A0=6 An=1 w=19 => r=90 n=17.01
+> r=90 n=5 => p=34.87 x=59.05
 
 {Damping: decay with time}
 ~ exponential amplitude half-life constant ratio light damping ln graph

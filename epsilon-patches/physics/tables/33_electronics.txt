@@ -3,6 +3,7 @@ unit small length: mm=1e-3, μm=1e-6, m=1
 unit bit rate: kbit/s=1e3, bit/s=1, Mbit/s=1e6, Gbit/s=1e9
 unit data: MB=8e6, kB=8e3, bit=1, Mbit=1e6, GB=8e9
 unit responsivity: A/W=1, mA/mW=1, μA/μW=1
+unit light power: mW=1e-3, μW=1e-6, nW=1e-9, W=1
 unit light intensity: W/m²=1, mW/cm²=10, μW/cm²=1e-2
 unit field sensitivity: mV/mT=1, V/T=1, mV/G=10
 
@@ -324,7 +325,7 @@ PR : R's power, W ; power in the series resistor
 S : responsiv., responsivity:A/W ; current per watt of light
 F : intensity, light intensity:W/m² ; of the light
 A : active area, mm² ; light-sensitive area
-P : light power, mW ; falling on the diode
+P : light power, light power:mW ; falling on the diode
 Id : dark I, nA, 0 ; current with no light
 Ip : photo I, μA ; current due to the light
 I : total I, μA

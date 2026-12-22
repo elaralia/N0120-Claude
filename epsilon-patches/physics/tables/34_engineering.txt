@@ -140,7 +140,7 @@ P : power, kW, ± ; mean power
 > I=2.5 ΔE=-20 ω1=150 => ω2=80.623
 
 {Torque and acceleration}
-~ T=Iα T=Fr friction couple net torque speeds up time revolutions
+~ T=Iα T=Fr friction couple net torque speeds up time revolutions work done kinetic energy gained
 F : force, N ; tangential, at the radius r
 r : radius, m
 T : torque, moment:N m ; that drives it
@@ -151,12 +151,15 @@ I : inertia, kg m² ; moment of inertia
 ω2 : at end, rad/s
 t : time, s
 θ : angle, turns:rad ; turned through
+ΔE : ke gained, J, ± ; work done by the net torque
 = T - Tf = I*α
 = T = F*r
 = ω2 = ω1 + α*t
 = θ = (ω1 + ω2)*t/2
 = ω2^2 = ω1^2 + 2*α*θ
-> F=40 r=0.25 Tf=2 I=0.5 ω1=5 t=4 => T=10 α=16 ω2=69 θ=148
+= ΔE = I*(ω2^2 - ω1^2)/2
+= ΔE = (T - Tf)*θ
+> F=40 r=0.25 Tf=2 I=0.5 ω1=5 t=4 => T=10 α=16 ω2=69 θ=148 ΔE=1184
 > T=12 ω2=60 t=5 => α=12 I=1 θ=150
 > I=1.2 T=0 ω1=50 ω2=0 t=25 => α=-2 Tf=2.4 θ=625
 
