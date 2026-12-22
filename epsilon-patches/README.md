@@ -52,7 +52,7 @@ these things:
    the steps stay readable while you follow them in the other apps. Other
    apps can use the same block.
 5. **Home screen order for A-level Maths and Further Maths.** Calculation,
-   Grapher, Equations, Distributions, Hypothesis, Claude, Algebra, 3D graphs,
+   Grapher, Equations, Distributions, Hypothesis, Claude, Algebra, Physics, 3D graphs,
    Statistics,
    Inference, Regression, Sequences, Photos, xkcd, Python, Finance,
    Elements, Reboot, then Settings last. External apps are placed by name
@@ -298,6 +298,38 @@ these things:
 ("build: version 25.2.0") on the `version-25` branch of
 [numworks/epsilon](https://github.com/numworks/epsilon). Epsilon is NumWorks'
 code, so this directory has the patch and a build script, no binaries.
+14. **Physics: every A-level calculation as a table** (`apps/physics/`).
+    Hidden in exam mode. Topics cover AQA, OCR and Edexcel, with the AQA
+    options (astrophysics, medical, engineering, turning points,
+    electronics). Type letters on any list to search all the tables; no
+    Alpha needed.
+    - **Fill in what the question gives.** Everything that follows from it
+      appears in blue straight away, whichever way round the equations have
+      to be used. Grey values are prefilled (g, the Earth's mass, the speed
+      of light in air...); type over them if the question says otherwise.
+    - **Left and Right change the unit** of the selected row: nm, μm, m;
+      eV, MeV, J... A typed number stays as typed, a calculated one is
+      converted.
+    - **OK on a blue value**, or the bar at the bottom, shows the working:
+      the equation rearranged, the numbers put in, the answer in SI and in
+      the unit chosen. When two answers fit, both are given; Left and Right
+      switch the working between them.
+    - Backspace clears a row, and Shift then Backspace the whole table. A red
+      line says when values don't fit together or nothing is possible (no
+      photoelectric emission, total internal reflection...).
+    - Constants are those of the AQA data sheet (h = 6.63×10⁻³⁴, c =
+      3.00×10⁸, e = 1.60×10⁻¹⁹, 1 u = 931.5 MeV), so that answers match mark
+      schemes.
+
+    The tables are text files in [`physics/tables/`](physics/tables/); their
+    format is in [`physics/FORMAT.md`](physics/FORMAT.md).
+    `gen_physics.py` turns them into `apps/physics/data.cpp` (run it after a
+    change, then rebuild), and `check.sh` solves every example in them, and
+    every table again with values left out in every way, with the app's own
+    solver (`apps/physics/engine.cpp`).
+
+    The fonts gain ⁰¹³⁴⁵⁶⁷⁸⁹⁻ (drawn from the smaller digits by the
+    rasteriser), ², Φ, φ, τ, ▸ and ◂.
 
 ## Build
 
