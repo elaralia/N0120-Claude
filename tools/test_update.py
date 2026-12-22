@@ -13,8 +13,8 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-STORAGE = struct.pack("<I", 0xEE0BDDBA) + b"my graphs".ljust(0xA800 - 8, b"\0") + struct.pack("<I", 0xEE0BDDBA)
-EMPTY = struct.pack("<I", 0xEE0BDDBA) + bytes(0xA800 - 8) + struct.pack("<I", 0xEE0BDDBA)
+STORAGE = struct.pack("<I", 0xEE0BDDBA) + b"my graphs".ljust(0xA800, b"\0") + struct.pack("<I", 0xEE0BDDBA)
+EMPTY = struct.pack("<I", 0xEE0BDDBA) + bytes(0xA800) + struct.pack("<I", 0xEE0BDDBA)
 
 FAKE_DFU = r'''#!/usr/bin/env python3
 import json, os, struct, sys
@@ -37,8 +37,8 @@ if "-U" in a:
     assert c["mode"] == "epsilon", "reading back in " + c["mode"]
     at, n = int(s[0], 16), int(s[-1])
     if at == 0x90420000 and "force" not in s: sys.exit("dfu-util: Page at 0x90420000 is not readable")
-    data = header(c["epsilon"] == "new")[:n].ljust(n, b"\0") if at == 0x90420000 else open(d + "/storage", "rb").read()
-    open(opt("-U"), "wb").write(data)
+    data = header(c["epsilon"] == "new")[:n].ljust(n, b"\0") if at == 0x90420000 else open(d + "/storage", "rb").read()[:n]
+    assert not os.path.exists(opt("-U")); open(opt("-U"), "wb").write(data)
 else:
     f = opt("-D"); data = open(f, "rb").read()
     if s[0] and int(s[0], 16) == 0x24036FE0:

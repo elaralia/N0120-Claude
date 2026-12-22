@@ -118,12 +118,12 @@ def dfu(*arguments, quiet=True):
     return r.returncode, r.stdout or ""
 
 
-def upload(address, size, alt):
+def upload(address, size, alt, leave=False):
     """Read from the calculator, or None. Epsilon leaves the start of its own
     slot out of the areas it lists, so dfu-util needs `force` to read it."""
     with tempfile.TemporaryDirectory() as d:
         path = d + "/data"
-        dfu("-a", str(alt), "-s", f"{address:#x}:force:{size}", "-U", path)
+        dfu("-a", str(alt), "-s", f"{address:#x}:{'leave:' if leave else ''}force:{size}", "-U", path)
         data = open(path, "rb").read() if os.path.exists(path) else b""
     return data if len(data) == size else None
 
@@ -174,13 +174,19 @@ def send_request(request):
 
 # ---- graphs, lists and scripts ----
 
+# The size in the header is what fits between two markers of 4 bytes.
+
+def read_storage(h):
+    return upload(h["storage"], h["storage_size"] + 8, 1)
+
+
 def valid_storage(data):
     return (data is not None and len(data) > 8 and struct.unpack_from("<I", data)[0] == STORAGE_MAGIC
             and struct.unpack_from("<I", data, len(data) - 4)[0] == STORAGE_MAGIC)
 
 
 def save_storage(h):
-    data = upload(h["storage"], h["storage_size"], 1) if h else None
+    data = read_storage(h) if h else None
     if not valid_storage(data):
         say("Your graphs, lists and scripts could not be read, so the restart would clear them.")
         if input("Type yes to go on anyway: ").strip().lower() != "yes":
@@ -195,9 +201,11 @@ def save_storage(h):
 def restore_storage(data, h):
     if data is None:
         return
-    if len(data) == h["storage_size"] and valid_storage(upload(h["storage"], h["storage_size"], 1)):
+    if len(data) == h["storage_size"] + 8 and valid_storage(read_storage(h)):
         download(h["storage"], data, 1)
-        if upload(h["storage"], h["storage_size"], 1) == data:
+        if read_storage(h) == data:
+            # Close the connection, so that Epsilon goes on with it.
+            upload(h["apps_flash"], 64, 0, leave=True)
             os.remove(os.path.join(ROOT, ".calculator-storage.bin"))
             say("Graphs, lists and scripts are back.")
             return
