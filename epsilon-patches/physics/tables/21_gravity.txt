@@ -1,0 +1,481 @@
+# Gravitational fields. M, R... are the table's own quantities; G is 6.67e-11.
+unit big mass: kg=1, Earth=5.97e24, Sun=1.99e30
+unit period constant: s²/m³=1
+unit distance: km=1e3, m=1, Mm=1e6, AU=1.50e11, ly=9.46e15
+unit potential gradient: N/kg=1, J/kg m=1
+
+[Gravitational fields]
+
+{Force between two masses}
+~ Newton's law of gravitation F=Gm1m2/r² attraction inverse square
+m1 : mass 1, kg
+m2 : mass 2, kg
+r : distance, m ; between the centres
+F : force, N ; attraction on each of them
+a1 : accel. 1, m/s² ; of mass 1 because of this force
+a2 : accel. 2, m/s² ; of mass 2 because of this force
+= F = G*m1*m2/r^2
+= F = m1*a1
+= F = m2*a2
+> m1=5.97e24 m2=7.35e22 r=3.84e8 => F=1.9848e20 a2=0.0027005 a1=3.3247e-5
+> m1=60 m2=80 F=2e-7 => r=1.2652
+> m1=1500 r=0.8 F=2.3e-6 => m2=14.713
+
+{Field strength of a planet}
+~ g=GM/r² height above surface weight altitude mass of the Earth inverse square
+M : planet, big mass:kg ; mass of the planet or star
+R : radius, distance:km ; radius of the planet
+h : height, distance:km, 0 ; height above the surface
+r : distance, distance:km ; from the centre: R + h
+g : field, N/kg ; field strength at that distance
+g0 : surface g, N/kg ; field strength at the surface
+m : object, kg ; mass of an object there
+F : weight, N ; its weight there
+= g = G*M/r^2
+= r = R + h
+= g0 = G*M/R^2
+= g/g0 = (R/r)^2
+= F = m*g
+> M=5.97e24 R=6370 h=400 m=75 => g=8.6881 g0=9.8134 F=651.6
+> g0=9.81 R=6370 g=2.4525 => r=12740 h=6370
+> R=1740 g=1.62 => M=7.3534e22
+> r=4.2e4 g=0.224 => M=5.9241e24
+
+{Planet: density and g}
+~ mass radius volume mean density of the Earth surface gravity g=4/3πGρR
+M : mass, big mass:kg
+R : radius, distance:km
+d : diameter, distance:km
+V : volume, m³ ; of the whole planet
+ρ : density, kg/m³ ; mean density
+g : surface g, N/kg
+= g = G*M/R^2
+= M = ρ*V
+= V = 4*π*R^3/3
+= g = 4*π*G*ρ*R/3
+= d = 2*R
+> M=6.42e23 R=3390 => g=3.7262 ρ=3934.1
+> g=9.81 R=6370 => ρ=5512.1 M=5.9679e24
+> ρ=3340 g=1.62 => R=1736
+
+{Comparing two planets}
+~ ratio times the mass radius density of Earth surface gravity escape velocity weight
+rM : M2/M1, number: ; how many times the mass
+rR : R2/R1, number: ; how many times the radius
+rρ : ρ2/ρ1, number: ; how many times the density
+rg : g2/g1, number: ; ratio of field strengths
+rv : v2/v1, number: ; ratio of escape velocities
+g1 : planet 1, N/kg, 9.81 ; field strength; Earth 9.81
+g2 : planet 2, N/kg ; field strength on planet 2
+m : object, kg ; mass of an object
+W : weight, N ; its weight on planet 2
+= rg = rM/rR^2
+= rM = rρ*rR^3
+= rg = rρ*rR
+= rv = sqrt(rM/rR)
+= rg = g2/g1
+= W = m*g2
+> rM=0.107 rR=0.532 m=70 => rg=0.37806 g2=3.7088 rρ=0.71064 rv=0.44847 W=259.61
+> rρ=1 g2=4.905 => rR=0.5 rM=0.125
+> rM=95 g2=10.4 => rR=9.4663
+
+{Neutral point, two masses}
+~ zero resultant field equal between Earth and Moon null point
+M1 : mass 1, big mass:kg
+M2 : mass 2, big mass:kg
+d : apart, distance:km ; between the centres
+x1 : from mass 1, distance:km ; neutral point to the centre of 1
+x2 : from mass 2, distance:km ; neutral point to the centre of 2
+g : each, N/kg ; field of each mass at the point
+= M1/x1^2 = M2/x2^2
+= d = x1 + x2
+= x1 = d/(1 + sqrt(M2/M1))
+= g = G*M1/x1^2
+= g = G*M2/x2^2
+> M1=5.97e24 M2=7.35e22 d=3.84e5 => x1=3.4565e5 g=0.003333
+> x1=9 x2=1 M1=8.1e25 => M2=1e24 d=10
+
+{Gravitational potential}
+~ V=-GM/r potential energy surface
+M : planet, big mass:kg ; mass of the planet or star
+R : radius, distance:km ; radius of the planet
+h : height, distance:km, 0 ; height above the surface
+r : distance, distance:km ; from the centre: R + h
+V : potential, gravitational potential:MJ/kg, ± ; always negative
+g : field, N/kg ; field strength at that distance
+m : object, kg ; mass of an object there
+Ep : energy, MJ, ± ; its potential energy (negative)
+= V = -G*M/r
+= r = R + h
+= g = -V/r
+= g = G*M/r^2
+= Ep = m*V
+> M=5.97e24 R=6370 m=100 => V=-62.512 g=9.8134 Ep=-6251.2
+> V=-2.82 R=1740 => M=7.3565e22
+> M=5.97e24 V=-30 R=6370 => h=6903.3
+
+{Work to move a mass}
+~ potential difference energy needed lift rocket mΔV change gpe
+M : planet, big mass:kg ; mass of the planet or star
+r1 : from, distance:km ; first distance from the centre
+r2 : to, distance:km ; new distance from the centre
+V1 : at r1, gravitational potential:MJ/kg, ± ; potential, negative
+V2 : at r2, gravitational potential:MJ/kg, ± ; potential, negative
+ΔV : change, gravitational potential:MJ/kg, ± ; V2 - V1; positive going up
+m : object, kg ; mass that is moved
+W : work, MJ, ± ; gain in potential energy
+= W = m*ΔV
+= ΔV = V2 - V1
+= V1 = -G*M/r1
+= V2 = -G*M/r2
+= ΔV = G*M*(1/r1 - 1/r2)
+> M=5.97e24 r1=6370 r2=6870 m=500 => ΔV=4.5496 W=2274.8 V1=-62.512
+> V1=-62.5 V2=-50 m=20 => ΔV=12.5 W=250
+> W=1000 m=200 V1=-60 M=6e24 => V2=-55 r2=7276.4
+
+{Field from potential}
+~ potential gradient g=-ΔV/Δr equipotentials graph area under g-r graph
+V1 : potential 1, gravitational potential:MJ/kg, ± ; at the lower place
+V2 : potential 2, gravitational potential:MJ/kg, ± ; at the higher place
+ΔV : change, gravitational potential:MJ/kg ; or area under the g-r graph
+Δr : distance, distance:km ; between the two places
+g : field, N/kg ; mean field strength
+m : object, kg
+F : force, N ; on the object
+W : work, MJ ; to move the object up
+= g = ΔV/Δr
+= ΔV = V2 - V1
+= F = m*g
+= W = m*ΔV
+= W = F*Δr
+> V1=-62.5 V2=-61.5 Δr=103 m=5 => g=9.7087 F=48.544 W=5
+> g=1.6 Δr=50 V2=-2.7 => V1=-2.78 ΔV=0.08
+
+{Falling to or leaving a planet}
+~ speed on impact meteorite launched upwards greatest height falls radially energy conservation
+M : planet, big mass:kg ; mass of the planet or star
+r1 : from, distance:km ; first distance from the centre
+v1 : speed there, m/s ; speed at the first distance
+r2 : to, distance:km ; second distance from the centre
+v2 : speed there, m/s ; speed at the second distance
+ΔV : potential, gravitational potential:MJ/kg, ± ; change of potential, V2 - V1
+m : object, kg ; not needed for the speeds
+Ek1 : first ke, MJ ; kinetic energy at the start
+Ek2 : new ke, MJ ; kinetic energy at the end
+! It never gets that far
+= v1^2/2 - v2^2/2 = ΔV
+= ΔV = G*M*(1/r1 - 1/r2)
+= Ek1 = m*v1^2/2
+= Ek2 = m*v2^2/2
+> M=5.97e24 r1=20000 v1=500 r2=6370 m=10 => v2=9244.1 ΔV=-42.602 Ek1=1.25
+> M=5.97e24 r1=6370 v1=5000 v2=0 => r2=7962.1
+> M=7.35e22 r1=1740 v1=1000 r2=5000 => none
+
+{Field between two masses}
+~ resultant field and potential on the line joining Earth and Moon
+M1 : mass 1, big mass:kg
+M2 : mass 2, big mass:kg
+r1 : to mass 1, distance:km ; from the point to its centre
+r2 : to mass 2, distance:km ; from the point to its centre
+d : apart, distance:km ; between the centres
+g1 : from 1, N/kg ; field of mass 1
+g2 : from 2, N/kg ; field of mass 2
+g : resultant, N/kg, ± ; positive: towards mass 1
+V : potential, gravitational potential:MJ/kg, ± ; total of the two potentials
+= g = g1 - g2
+= g1 = G*M1/r1^2
+= g2 = G*M2/r2^2
+= d = r1 + r2
+= V = -G*M1/r1 - G*M2/r2
+> M1=5.97e24 M2=7.35e22 d=384000 r1=192000 => g1=0.010802 g=0.010669 V=-2.0995
+> M1=2e30 M2=1e30 r1=1e8 r2=1e8 => g=0.00667 V=-2001
+
+{Fields at an angle}
+~ resultant gravitational field two stars right angle vector sum
+M1 : mass 1, big mass:kg
+r1 : distance 1, distance:km ; from the point to mass 1
+M2 : mass 2, big mass:kg
+r2 : distance 2, distance:km ; from the point to mass 2
+θ : angle, °, 90 ; between the directions to them
+g1 : from 1, N/kg ; field of mass 1
+g2 : from 2, N/kg ; field of mass 2
+g : resultant, N/kg
+φ : direction, ° ; between resultant and field 1
+V : potential, gravitational potential:MJ/kg, ± ; total of the two potentials
+= g = sqrt(g1^2 + g2^2 + 2*g1*g2*cos(θ))
+= g1 = G*M1/r1^2
+= g2 = G*M2/r2^2
+= cos(φ) = (g1 + g2*cos(θ))/g
+= V = -G*M1/r1 - G*M2/r2
+> M1=6e24 r1=3e5 M2=8e24 r2=4e5 θ=90 => g=0.0055583 φ=36.87 V=-2.668
+> M1=2e30 r1=1e8 M2=2e30 r2=1e8 θ=60 => g=0.023106 φ=30
+
+{Circular orbits}
+~ satellite planet moon speed period T²=4π²r³/GM mass of the Sun Earth black hole galaxy centripetal
+M : central, big mass:kg ; mass of the body in the middle
+R : its radius, distance:km ; radius of the central body
+h : height, distance:km ; of the orbit above its surface
+r : orbit, distance:km ; radius of the orbit: R + h
+v : speed, m/s ; speed in the orbit
+T : period, hours
+ω : ang. speed, rad/s
+a : accel., m/s² ; equals g at that distance
+g0 : surface g, N/kg ; on the central body
+n : per day, number: ; orbits in each 24 hours
+= T^2 = 4*π^2*r^3/(G*M)
+= v^2 = G*M/r
+= r = R + h
+= v = 2*π*r/T
+= ω = 2*π/T
+= a = G*M/r^2
+= a = v^2/r
+= g0 = G*M/R^2
+= n = 86400/T
+> M=5.97e24 R=6370 h=400 => v=7669.3 T=1.5407 a=8.6881 n=15.578
+> r=1AU T=365.25days => M=2.0059e30 v=29865
+> g0=9.81 R=6370 T=1.6 => r=6941.9
+> v=220km/s r=2.5e17 => M=1.8141e41
+> v=7000 T=2 => r=8021.4
+
+{Kepler: two orbits}
+~ T²/r³ constant third law comparing planets moons period distance ratio
+r1 : orbit 1, distance:km ; radius of the first orbit
+T1 : period 1, time:days
+r2 : orbit 2, distance:km ; radius of the second orbit
+T2 : period 2, time:days
+rT : T2/T1, number: ; ratio of the periods
+rv : v2/v1, number: ; ratio of the orbital speeds
+K : T²/r³, period constant:s²/m³ ; the same for both orbits
+M : central, big mass:kg ; mass of the body in the middle
+= (T2/T1)^2 = (r2/r1)^3
+= rT = T2/T1
+= rv = sqrt(r1/r2)
+= K = T1^2/r1^3
+= K = T2^2/r2^3
+= K = 4*π^2/(G*M)
+> r1=1AU T1=365 r2=5.2AU => T2=4328.1 rT=11.858 rv=0.43853 K=2.9467e-19 M=2.0086e30
+> r1=4.22e5 T1=1.77 T2=7.15 => r2=1.0704e6
+
+{Geostationary orbit}
+~ geosynchronous 24 hours equator height television communication satellite signal delay
+M : planet, big mass:kg, 5.97e24 ; mass; the Earth's is there
+R : its radius, distance:km, 6370 ; radius of the planet
+T : day, hours, 24 ; time for the planet to turn
+r : orbit, distance:km ; radius of the orbit
+h : height, distance:km ; above the surface
+v : speed, m/s
+ω : ang. speed, rad/s
+t : signal, s ; time up and back down again
+= r^3 = G*M*T^2/(4*π^2)
+= r = R + h
+= v = 2*π*r/T
+= ω = 2*π/T
+= t = 2*h/c
+> M=5.97e24 R=6370 T=24 => r=42227 h=35857 v=3070.8 ω=7.2722e-5
+> M=6.42e23 R=3390 T=24.6 => r=20414
+
+{Energy of a satellite}
+~ kinetic potential total energy orbit GMm/2r
+M : planet, big mass:kg ; mass of the body in the middle
+m : satellite, kg
+R : its radius, distance:km ; radius of the planet
+h : height, distance:km ; above the surface
+r : orbit, distance:km ; radius of the orbit: R + h
+v : speed, m/s
+Ek : kinetic, MJ
+Ep : potential, MJ, ± ; negative
+E : total, MJ, ± ; Ek + Ep, negative
+= Ek = G*M*m/(2*r)
+= Ep = -G*M*m/r
+= E = -G*M*m/(2*r)
+= E = Ek + Ep
+= r = R + h
+= v^2 = G*M/r
+= Ek = m*v^2/2
+> M=5.97e24 m=850 R=6370 h=800 => Ek=23603 Ep=-47206 E=-23603 v=7452.3
+> Ek=2.5e4 m=1000 M=5.97e24 => r=7964 E=-2.5e4
+
+{Moving to a new orbit}
+~ energy to change orbit satellite raised lowered air resistance speeds up loses energy
+M : planet, big mass:kg ; mass of the body in the middle
+m : satellite, kg
+r1 : orbit 1, distance:km ; radius of the first orbit
+r2 : orbit 2, distance:km ; radius of the new orbit
+v1 : speed 1, m/s
+v2 : speed 2, m/s
+ΔEk : kinetic, MJ, ± ; change of kinetic energy
+ΔEp : potential, MJ, ± ; change of potential energy
+ΔE : total, MJ, ± ; energy needed (gained)
+= ΔE = G*M*m*(1/r1 - 1/r2)/2
+= ΔEp = G*M*m*(1/r1 - 1/r2)
+= ΔEk = -G*M*m*(1/r1 - 1/r2)/2
+= ΔE = ΔEk + ΔEp
+= v1^2 = G*M/r1
+= v2^2 = G*M/r2
+= ΔEk = m*(v2^2 - v1^2)/2
+> M=5.97e24 m=500 r1=6700 r2=8000 => ΔE=2414.5 ΔEk=-2414.5 ΔEp=4828.9 v2=7055.1
+> M=5.97e24 m=1200 r1=7000 ΔE=-300 => r2=6939
+
+{Launching a satellite}
+~ energy from the surface into orbit rocket kinetic plus potential
+M : planet, big mass:kg ; mass of the planet
+m : satellite, kg
+R : radius, distance:km ; radius of the planet
+h : height, distance:km ; of the orbit above the surface
+r : orbit, distance:km ; radius of the orbit: R + h
+v : speed, m/s ; speed in the orbit
+ΔEp : potential, MJ ; gain in potential energy
+Ek : kinetic, MJ ; kinetic energy in the orbit
+E : total, MJ ; least energy, from rest
+= E = ΔEp + Ek
+= ΔEp = G*M*m*(1/R - 1/r)
+= Ek = G*M*m/(2*r)
+= Ek = m*v^2/2
+= v^2 = G*M/r
+= r = R + h
+> M=5.97e24 m=2000 R=6370 h=500 => ΔEp=9099.2 Ek=57962 E=67061
+> M=6.42e23 R=3390 v=3300 m=100 => r=3932.2 Ek=544.5
+
+{Escape velocity}
+~ speed leave planet v=√(2GM/r) atmosphere hydrogen event horizon black hole
+M : planet, big mass:kg ; mass of the planet or star
+R : radius, distance:km ; or distance from the centre
+v : escape, m/s ; escape velocity
+g : field, N/kg ; field strength there
+ρ : density, kg/m³ ; mean density of the planet
+m : object, kg ; not needed for the speed
+E : energy, MJ ; least energy for it to escape
+= v = sqrt(2*G*M/R)
+= v = sqrt(2*g*R)
+= g = G*M/R^2
+= M = 4*π*R^3*ρ/3
+= E = m*v^2/2
+> M=5.97e24 R=6370 m=1000 => v=11181 g=9.8134 ρ=5514 E=62512
+> g=1.62 R=1740 => v=2374.4 M=7.3534e22
+> M=2e31 v=1c => R=29.644
+
+{Gas escaping a planet}
+~ atmosphere rms speed temperature molecule escape velocity hydrogen
+M : planet, big mass:kg
+R : radius, distance:km
+v : escape, m/s ; escape velocity
+T : temp., K ; of the gas
+Mm : molar mass, g/mol ; H2 2, He 4, N2 28, O2 32
+crms : rms, m/s ; rms speed of the molecules
+x : rms/escape, number: ; 1: a typical one escapes
+= v = sqrt(2*G*M/R)
+= crms = sqrt(3*NA*k*T/Mm)
+= x = crms/v
+> M=5.97e24 R=6370 T=1000 Mm=2 => v=11181 crms=3530.6 x=0.31576
+> v=11200 Mm=28 x=1 => T=1.4089e5
+
+{Binary stars}
+~ two stars orbit common centre of mass exoplanet wobble black hole pair period
+M1 : mass 1, big mass:Sun
+M2 : mass 2, big mass:Sun
+d : apart, distance:km ; between the two centres
+r1 : orbit 1, distance:km ; radius of the circle of star 1
+r2 : orbit 2, distance:km ; radius of the circle of star 2
+T : period, time:days ; the same for both
+v1 : speed 1, km/s
+v2 : speed 2, km/s
+F : force, N ; attraction between them
+= T^2 = 4*π^2*d^3/(G*(M1 + M2))
+= M1*r1 = M2*r2
+= d = r1 + r2
+= r1 = d*M2/(M1 + M2)
+= r2 = d*M1/(M1 + M2)
+= M2 = 4*π^2*r1*d^2/(G*T^2)
+= M1 = 4*π^2*r2*d^2/(G*T^2)
+= v1 = 2*π*r1/T
+= v2 = 2*π*r2/T
+= F = G*M1*M2/d^2
+> M1=2 M2=1 d=1AU => T=211.72 r1=5e7 r2=1e8 v1=17.174 F=2.3479e28
+> v1=40 v2=80 T=20 => r1=1.1001e7 d=3.3002e7 M1=2.3869
+
+{Exoplanet: star wobble}
+~ radial velocity planet mass from star's speed Doppler light planet much less than star
+M : star, big mass:Sun ; mass of the star
+T : period, time:days
+r : orbit, distance:AU ; radius of the planet's orbit
+vp : planet, km/s ; speed of the planet
+vs : star, m/s ; speed of the star
+rs : star orbit, distance:km ; radius of the star's circle
+m : planet, big mass:Earth ; mass of the planet
+
+= T^2 = 4*π^2*r^3/(G*M)
+= M*vs = m*vp
+= vp = 2*π*r/T
+= vs = 2*π*rs/T
+= M*rs = m*r
+> M=1.05 T=4.23 vs=56 => r=0.05189 vp=133.81 m=146.47 rs=3257.3
+> r=5.2 T=4333 m=318 => M=1.0071 vs=12.401
+
+{Elliptical orbit, near & far}
+~ comet Kepler second law closest furthest perihelion aphelion speed equal areas
+M : central, big mass:kg ; mass of the Sun or planet
+r1 : nearest, distance:km ; closest distance from the centre
+v1 : speed there, m/s ; fastest
+r2 : furthest, distance:km ; greatest distance from centre
+v2 : speed there, m/s ; slowest
+a : mean, distance:km ; half the length of the ellipse
+T : period, time:days
+= r1*v1 = r2*v2
+= a = (r1 + r2)/2
+= v1^2 = G*M*r2/(r1*a)
+= v2^2 = G*M*r1/(r2*a)
+= T^2 = 4*π^2*a^3/(G*M)
+> M=1.99e30 r1=8.8e7 r2=5.25e9 => a=2.669e9 v1=54470 v2=913.01 T=27523
+> r1=7000 v1=9000 r2=21000 => v2=3000 a=14000
+
+{Spinning planet: weight}
+~ apparent weight at the equator pole scale reading rotation centripetal
+M : planet, big mass:kg
+R : radius, distance:km ; radius at the equator
+T : day, hours ; time for one turn
+ω : ang. speed, rad/s
+g : true g, N/kg ; field strength; weight at pole
+a : centripetal, m/s² ; acceleration at the equator
+ga : apparent, N/kg ; apparent g at the equator
+m : object, kg
+S : scale reads, N ; apparent weight at the equator
+! Spins too fast to stay there
+= g = G*M/R^2
+= ω = 2*π/T
+= a = ω^2*R
+= ga = g - a
+= S = m*ga
+> M=5.97e24 R=6370 T=24 m=70 => g=9.8134 a=0.033688 S=684.58
+> g=9.81 R=6370 ga=0 => a=9.81 T=1.4064
+
+{Fastest spin of a star}
+~ pulsar neutron star breaks up minimum period density
+M : mass, big mass:Sun
+R : radius, distance:km
+ρ : density, kg/m³
+T : least period, time:ms ; or it would fly apart
+v : equator, m/s ; speed of the surface
+= ρ = 3*π/(G*T^2)
+= T^2 = 4*π^2*R^3/(G*M)
+= M = 4*π*R^3*ρ/3
+= v = 2*π*R/T
+> M=1.4 R=12 => ρ=3.849e17 T=0.6059 v=1.2444e8
+> T=33ms => ρ=1.2975e14
+
+{Inside a planet}
+~ below the surface tunnel mine depth field proportional to r uniform density
+R : radius, distance:km ; radius of the planet
+g0 : surface g, N/kg
+r : from centre, distance:km
+D : depth, distance:km ; below the surface
+g : field, N/kg ; field strength at that depth
+ρ : density, kg/m³ ; taken to be uniform
+Mr : mass inside, big mass:kg ; mass closer in than r
+! That is outside the planet
+= g/g0 = r/R
+= D = R - r
+= g = 4*π*G*ρ*r/3
+= g0 = 4*π*G*ρ*R/3
+= Mr = 4*π*r^3*ρ/3
+> R=6370 g0=9.81 D=3185 => g=4.905 r=3185 ρ=5512.1 Mr=7.4599e23
+> R=1740 g0=1.62 g=0.5 => r=537.04 D=1203

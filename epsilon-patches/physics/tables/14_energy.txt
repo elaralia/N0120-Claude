@@ -1,0 +1,923 @@
+unit money: pounds=1, pence=1e-2
+unit energy price: p/kWh=2.7777777777777777e-9
+unit energy density: MJ/l=1e9, MJ/m³=1e6, GJ/m³=1e9, J/m³=1
+
+[Energy and momentum]
+
+{Work done by a force}
+~ energy transferred angle component rope pull sledge barge
+F : force, N
+s : distance, m ; distance moved
+θ : angle, °, 0 ; between force and motion
+Fs : along path, N, ± ; force component along motion
+W : work done, J, ±
+t : time, s
+P : power, W, ±
+= W = F*s*cos(θ)
+= Fs = F*cos(θ)
+= W = Fs*s
+= P = W/t
+> F=250 s=40 θ=30 t=20 => W=8660 Fs=216.5 P=433.0
+> F=60 s=12 => W=720
+> W=1500J F=200 s=10 => θ=41.41
+
+{Kinetic energy}
+~ ke momentum speed mass particle electron
+m : mass, kg
+v : speed, m/s
+Ek : kinetic, J ; kinetic energy
+p : momentum, kg m/s
+= Ek = m*v^2/2
+= p = m*v
+= Ek = p^2/(2*m)
+> m=1200 v=25 => Ek=375000 p=30000
+> Ek=40 p=8 => m=0.8 v=10
+> m=1.673e-27 Ek=5MeV => v=3.093e7
+
+{Potential energy (mgh)}
+~ gravitational gpe height lifting weight
+m : mass, kg
+g : gravity, N/kg, 9.81
+h : height, m, ± ; change of height
+W : weight, N
+Ep : gained, J, ± ; change of potential energy
+= Ep = m*g*h
+= W = m*g
+= Ep = W*h
+> m=70 h=12 => Ep=8240.4 W=686.7
+> Ep=500 m=2.5 => h=20.39
+> Ep=320 m=2 h=100 => g=1.6
+
+{Ek and Ep: no losses}
+~ falling conservation of energy rollercoaster slide smooth slope gpe to ke thrown up
+h : drop, m, ± ; height lost (- if it rises)
+u : start speed, m/s, 0
+v : end speed, m/s
+θ : slope, ° ; angle to the horizontal
+L : along slope, m ; distance along the slope
+m : mass, kg
+Ep : Ep lost, J, ± ; Ep lost = Ek gained
+g : gravity, N/kg, 9.81
+! It can't get that high
+= v^2 = u^2 + 2*g*h
+= h = L*sin(θ)
+= Ep = m*g*h
+= Ep = m*v^2/2 - m*u^2/2
+> h=20 u=3 m=500 θ=30 => v=20.03 Ep=98100 L=40
+> u=12 v=0 => h=-7.339
+> L=5 θ=30 => h=2.5 v=7.004
+> u=5 h=-2 => none
+
+{Ek and Ep with resistance}
+~ friction losses energy lost drag slope rollercoaster average resistive force slide
+m : mass, kg
+h : drop, m, ± ; height lost (- if it rises)
+u : start speed, m/s, 0
+v : end speed, m/s
+Ep : Ep lost, J, ±
+Ek : Ek gained, J, ±
+Wr : wasted, J ; work against resistance
+L : path length, m ; distance along the path
+Fr : resistance, N ; average resistive force
+f : wasted part, % ; share of the Ep lost
+! Gains more than it had
+= Ep = Ek + Wr
+= Ep = m*g*h
+= Ek = m*v^2/2 - m*u^2/2
+= Wr = Fr*L
+= f*Ep = Wr
+> m=60 h=15 v=14 L=50 => Ep=8829 Ek=5880 Wr=2949 Fr=58.98 f=33.40
+> m=600 h=30 Fr=400 L=120 u=2 => v=20.79 Wr=48000
+> m=2 h=1 v=5 => none
+
+{Work and kinetic energy}
+~ accelerating net force distance speed work-energy
+m : mass, kg
+u : start speed, m/s, 0
+v : end speed, m/s
+F : net force, N, ± ; - if it slows down
+s : distance, m
+W : work done, J, ± ; work done = Ek gained
+= W = m*v^2/2 - m*u^2/2
+= W = F*s
+> m=900 u=10 v=25 s=150 => W=236250 F=1575
+> m=0.05 v=400m/s F=8000 => s=0.5
+> m=1000 u=20 F=-4000 s=30 => v=12.65
+
+{Stopping force & distance}
+~ braking crash crumple zone seat belt airbag deceleration impact time penetration stopping distance
+m : mass, kg
+u : speed, m/s ; speed before
+v : end speed, m/s, 0
+t : time, s ; time to stop
+s : distance, m ; stopping distance
+a : decel., m/s² ; deceleration
+F : force, N ; average force
+E : Ek lost, J
+n : in g, number: ; deceleration ÷ 9.81
+= F = m*(u-v)/t
+= F*s = E
+= E = m*u^2/2 - m*v^2/2
+= a = (u-v)/t
+= F = m*a
+= s = (u+v)*t/2
+= u^2 - v^2 = 2*a*s
+= n = a/g
+> m=70 u=15 s=0.6 => F=13125 t=0.08 a=187.5 n=19.11 E=7875
+> m=1200 F=6000 u=30 => s=90 t=6
+> m=0.02 u=400 v=100 s=0.1 => F=15000 t=4e-4
+
+{Power}
+~ rate of energy transfer drag steady speed driving force P=Fv
+P : power, W
+F : force, N ; driving = drag if steady
+v : speed, m/s
+W : work done, J ; energy transferred
+t : time, s
+s : distance, m
+= P = F*v
+= P = W/t
+= W = F*s
+= v = s/t
+> F=350 s=200 t=25 => W=70000 P=2800 v=8
+> P=60kW v=30 => F=2000
+> P=250 t=60 F=50 => W=15000 s=300 v=5
+
+{Engine power and drag}
+~ acceleration driving force resistive car motor
+P : power, W ; engine's useful power
+v : speed, m/s
+F : driving, N ; driving force
+D : drag, N ; total resistive force
+m : mass, kg
+a : accel., m/s², ±
+= F = P/v
+= F - D = m*a
+> P=45kW v=20 D=750 m=1000 => F=2250 a=1.5
+> m=1200 a=0.8 D=600 v=15 => F=1560 P=23400
+
+{Top speed when drag ∝ v²}
+~ maximum speed terminal cubed power ratio double streamlined
+v1 : speed, m/s
+D1 : drag, N ; drag at v1
+P1 : power, W ; power needed at v1
+k : drag/v², number: ; constant in D = kv²
+v2 : new speed, m/s
+D2 : new drag, N
+P2 : new power, W ; power needed at v2
+= P1 = D1*v1
+= D1 = k*v1^2
+= P1 = k*v1^3
+= P2 = D2*v2
+= D2 = k*v2^2
+= P2 = k*v2^3
+= P2/P1 = (v2/v1)^3
+= D2/D1 = (v2/v1)^2
+> P1=40kW v1=40 P2=80kW => v2=50.40 D1=1000 k=0.625
+> D1=300 v1=15 v2=30 => D2=1200 P2=36000
+
+{Power up a slope}
+~ hill cyclist car gradient climbing incline
+m : mass, kg
+θ : slope, ° ; angle to the horizontal
+n : slope 1 in, number: ; climbs 1 m in n m of road
+v : speed, m/s
+a : accel., m/s², 0, ±
+R : resistance, N, 0 ; drag and friction
+F : driving, N ; driving force
+P : power, W ; useful power
+Rh : climb rate, m/s ; height gained each second
+= F = m*g*sin(θ) + R + m*a
+= P = F*v
+= sin(θ) = 1/n
+= Rh = v*sin(θ)
+> m=80 θ=5 v=6 R=20 a=0.5 => F=128.40 P=770.4 Rh=0.5229 n=11.47
+> m=80 θ=5 v=6 R=20 => F=88.40 P=530.4
+> m=1200 n=20 P=30kW v=25 => F=1200 R=611.4 θ=2.866
+> P=300 m=75 n=10 R=15 => v=3.387
+
+{Climbing stairs}
+~ personal power student steps running up
+m : mass, kg
+N : steps, number: ; number of steps
+s : step height, cm
+h : height, m ; total height climbed
+t : time, s
+E : Ep gained, J
+P : power, W ; average power output
+= P = E/t
+= E = m*g*h
+= h = N*s
+> m=65 N=40 s=18 t=12 => h=7.2 E=4591 P=382.6
+> P=400 m=60 h=9 => t=13.24
+
+{Efficiency}
+~ useful wasted input output energy power percentage heat
+Ein : input, J ; total energy put in
+Eout : useful, J ; useful energy out
+Ew : wasted, J ; energy wasted
+η : efficiency, %
+Pin : in, W ; input power
+Pout : useful, W ; useful output power
+Pw : wasted, W ; wasted power
+t : time, s
+! More energy out than in
+= η = Eout/Ein
+= Ein = Eout + Ew
+= η = Pout/Pin
+= Pin = Pout + Pw
+= Pin = Ein/t
+= Pout = Eout/t
+= Pw = Ew/t
+= 1 - η = Pw/Pin
+= 1 - η = Ew/Ein
+> Ein=500 Eout=150 t=10 => η=30 Ew=350 Pin=50 Pw=35
+> η=35 Pout=700MW => Pin=2e9 Pw=1.3e9
+> Pw=30 η=85 => Pin=200 Pout=170
+> Ein=100 Eout=120 => none
+
+{Efficiency in stages}
+~ overall several steps power station chain
+η1 : stage 1, %
+η2 : stage 2, %
+η3 : stage 3, %, 100 ; 100 if there is no stage 3
+η : overall, %
+Pin : in, W ; input power
+Pout : out, W ; useful output power
+Pw : wasted, W
+= η = η1*η2*η3
+= Pout = η*Pin
+= Pin = Pout + Pw
+> η1=90 η2=40 Pin=2000 => η=36 Pout=720 Pw=1280
+> η=30 η1=80 η2=50 Pout=600 => η3=75 Pin=2000
+
+{Motor lifting a load}
+~ winch crane electric motor efficiency current voltage lift
+m : load, kg ; mass lifted
+h : height, m
+t : time, s
+v : speed, m/s ; steady upward speed
+E : Ep gained, J
+Pout : useful, W ; useful output power
+V : p.d., V
+I : current, A
+Pin : in, W ; electrical input power
+η : efficiency, %
+! More energy out than in
+= E = m*g*h
+= Pout = E/t
+= Pout = m*g*v
+= v = h/t
+= Pin = I*V
+= Pout = η*Pin
+> m=0.2 h=0.8 t=4 V=6 I=0.15 => E=1.5696 Pout=0.3924 Pin=0.9 η=43.6 v=0.2
+> η=70 V=230 I=8 m=50 => v=2.626 Pin=1840
+
+{Lift with counterweight}
+~ elevator motor power friction cage
+M : lift, kg ; mass of lift and passengers
+C : counterwt, kg ; mass of the counterweight
+R : friction, N, 0
+v : speed, m/s ; steady upward speed
+F : pull, N ; extra pull from the motor
+P : power, W ; motor's useful power
+= F = (M-C)*g + R
+= P = F*v
+> M=1800 C=1200 R=500 v=2 => F=6386 P=12772
+> P=10kW M=1500 C=1000 v=1.5 => F=6666.7 R=1761.7
+
+{Escalator or ski lift}
+~ people per minute passengers conveyor power
+n : people, decay constant:/min ; people carried per minute
+m : mass each, kg ; mass of one person
+h : height, m ; height each is raised
+Pout : useful, W ; Ep gained per second
+η : efficiency, %, 100
+Pin : in, W ; input power
+= Pout = n*m*g*h
+= Pout = η*Pin
+> n=90 m=70 h=12 η=60 => Pout=12360.6 Pin=20601
+> Pin=15kW η=50 m=65 h=8 => n=88.21
+
+{Pump raising water}
+~ flow rate well fountain litres power volume per second
+V : volume, m³
+t : time, s
+Q : flow, m³/s ; volume per second
+ρ : density, kg/m³, 1000
+Rm : mass rate, kg/s ; mass per second
+h : height, m ; height raised
+v : exit speed, m/s, 0 ; 0 if it isn't mentioned
+Pout : useful, W ; useful output power
+η : efficiency, %, 100
+Pin : in, W ; input power
+= Q = V/t
+= Rm = ρ*Q
+= Pout = Rm*(g*h + v^2/2)
+= Pout = η*Pin
+> V=3 t=60 h=15 η=65 => Rm=50 Pout=7357.5 Pin=11319
+> Q=2litre/s h=8 v=6 => Pout=192.96
+> Pin=2kW η=70 h=20 => Rm=7.136 Q=7.136e-3
+
+{Hydroelectric power}
+~ dam reservoir water falling turbine generator pumped storage
+h : drop, m ; height the water falls
+Q : flow, m³/s ; volume per second
+ρ : density, kg/m³, 1000
+Rm : mass rate, kg/s ; mass per second
+Pin : water, W ; Ep lost per second
+η : efficiency, %, 100
+Pout : output, W ; useful electrical power
+V : volume, m³ ; volume of water used
+t : time, hours ; time to use that volume
+E : energy, J ; electrical, in that time
+= Pin = Rm*g*h
+= Rm = ρ*Q
+= Pout = η*Pin
+= Q = V/t
+= E = Pout*t
+> h=100 V=9e6 t=5 η=80 => Q=500 Pin=4.905e8 Pout=3.924e8 E=7.0632e12
+> h=370 Pout=1800MW η=90 => Q=551.0 Rm=5.51e5
+
+{Tidal barrage}
+~ lagoon tide range basin sea power
+A : area, km² ; area of the basin
+h : tidal range, m ; high to low water level
+ρ : density, kg/m³, 1030 ; density of sea water
+m : water, kg ; mass of water trapped
+E : energy, J ; Ep lost, centre falls h/2
+t : time, hours ; time to empty
+η : efficiency, %, 100
+P : power, W ; average electrical power
+= E = m*g*h/2
+= m = ρ*A*h
+= P = η*E/t
+> A=22 h=8 t=6 η=40 => m=1.8128e11 E=7.1134e12 P=1.3173e8
+> E=1e12J h=5 => A=7.917 m=4.077e10
+
+{Wind or tidal turbine}
+~ blade air kinetic energy per second stream power farm
+r : blade, m ; blade length = radius
+A : area, m² ; area swept out
+ρ : density, kg/m³, 1.2 ; air 1.2, sea water 1030
+v1 : wind speed, m/s ; speed before the turbine
+v2 : behind it, m/s, 0 ; 0 if it isn't mentioned
+Rm : mass rate, kg/s ; mass of air per second
+Pw : from wind, W ; Ek lost per second
+η : efficiency, %, 100
+P : output, W ; output of one turbine
+N : turbines, number:, 1
+Pt : total, W ; output of all the turbines
+= Pw = Rm*(v1^2 - v2^2)/2
+= Rm = ρ*A*v1
+= A = π*r^2
+= P = η*Pw
+= Pt = N*P
+> r=40 v1=12 η=35 => A=5026.5 Rm=72382 Pw=5.2115e6 P=1.8240e6
+> P=1.5MW η=40 v1=10 => A=6250 r=44.60
+> Pw=100kW A=200 => v1=9.410
+> r=30 v1=10 v2=6 Pt=500MW => Pw=1.0857e6 N=460.5
+
+{Solar panels}
+~ intensity sunlight area cells roof
+I : intensity, W/m² ; power per m² of sunlight
+A : area, m²
+η : efficiency, %
+Pin : sunlight, W ; power falling on the panel
+P : output, W ; electrical power
+t : time, hours
+E : energy, kWh ; electrical, in that time
+= P = η*I*A
+= Pin = I*A
+= P = η*Pin
+= E = P*t
+> I=800 A=12 η=18 t=5 => P=1728 E=8.64
+> P=3kW I=1000 η=20 => A=15
+
+{Electricity bill (kWh)}
+~ cost price unit energy appliance kilowatt hour
+P : power, kW
+t : time, hours ; time used each day
+N : days, number:, 1
+E : energy, kWh
+c : price, p/kWh ; price of one kWh
+C : cost, pounds
+= E = P*t*N
+= C = E*c
+> P=2.5 t=3 N=30 c=28 => E=225 C=63
+> C=1.2 c=30 P=2 => E=4 t=2
+
+{Energy from a fuel}
+~ specific energy density burning coal gas biofuel power station
+m : fuel, kg ; mass of fuel burned
+SE : MJ per kg, specific latent heat:MJ/kg ; specific energy of the fuel
+V : volume, m³
+ρ : density, kg/m³ ; density of the fuel
+ED : per m³, MJ/m³ ; energy density of the fuel
+Ein : released, J ; energy released
+η : efficiency, %, 100
+Eout : useful, J ; useful energy
+t : time, hours
+P : power, W ; useful power
+= Ein = SE*m
+= Ein = ED*V
+= ρ = m/V
+= ED = SE*ρ
+= Eout = η*Ein
+= P = Eout/t
+> m=2000 SE=30 η=35 t=1 V=2.5 => Ein=6e10 Eout=2.1e10 P=5.833e6 ρ=800 ED=24000
+> P=500MW t=24 η=40 SE=24 => m=4.5e6
+> V=0.05 ρ=750 SE=46 => Ein=1.725e9 ED=34500
+
+{Fuel used on a journey}
+~ car petrol diesel litres battery range consumption
+V : fuel, litre ; volume of fuel used
+ED : per litre, MJ/l ; energy density of the fuel
+Ein : released, J ; energy from the fuel
+η : efficiency, %
+Eout : useful, J ; useful work done
+F : force, N ; driving = drag if steady
+d : distance, km
+v : speed, m/s
+t : time, s ; time for the journey
+P : power, W ; useful power
+= Eout = F*d
+= Ein = ED*V
+= Eout = η*Ein
+= v = d/t
+= P = Eout/t
+= P = F*v
+> F=500 d=100 η=25 ED=35 v=30 => Eout=5e7 Ein=2e8 V=5.714 P=15000 t=3333
+> V=1 ED=36 η=30 d=18 => F=600
+
+{Momentum change and force}
+~ impulse newton's second law rate of change bounce rebound contact time
+m : mass, kg
+u : before, m/s, ± ; velocity before
+v : after, m/s, ± ; velocity; - if it goes back
+Δp : change, N s, ± ; momentum change = impulse
+t : time, s ; contact time
+F : force, N, ± ; average force
+= Δp = m*v - m*u
+= Δp = F*t
+= F = m*(v-u)/t
+> m=0.06 u=-20 v=30 t=5ms => Δp=3 F=600
+> F=-800 t=0.1 m=2 u=25 => v=-15 Δp=-80
+
+{Force–time graph}
+~ impulse area under triangle rectangle trapezium peak maximum force
+Fm : peak force, N ; maximum force
+t : time, ms ; whole time the force acts
+tf : flat top, ms, 0 ; time at peak: 0 if triangle
+I : impulse, N s ; area under the graph
+Fa : average, N ; average force
+m : mass, kg
+u : before, m/s, 0, ± ; velocity before
+v : after, m/s, ± ; velocity after
+= I = Fm*(t+tf)/2
+= I = Fa*t
+= I = m*v - m*u
+> Fm=2000 t=8 m=0.4 => I=8 Fa=1000 v=20
+> m=0.16 u=-30 v=40 t=2 => I=11.2 Fm=11200
+> Fm=50 t=400 tf=200 m=5 => I=15 v=3
+
+{Impulse: count squares}
+~ area under force time curve graph
+N : squares, number: ; squares under the curve
+Fq : one square, N ; force for one square
+tq : one square, ms ; time for one square
+I : impulse, N s
+m : mass, kg
+u : before, m/s, 0, ± ; velocity before
+v : after, m/s, ± ; velocity after
+= I = N*Fq*tq
+= I = m*v - m*u
+> N=46 Fq=100 tq=1 m=0.16 => I=4.6 v=28.75
+> m=0.06 u=-25 v=35 Fq=50 tq=0.5 => N=144
+
+{Collision: stick together}
+~ inelastic couple join trucks momentum conservation kinetic energy lost
+m1 : mass 1, kg
+u1 : velocity 1, m/s, ±, * ; before; - if going back
+m2 : mass 2, kg
+u2 : velocity 2, m/s, 0, ±, * ; before the collision
+v : both after, m/s, ±, * ; velocity of both together
+Eb : Ek before, J
+Ea : Ek after, J
+Q : Ek lost, J
+f : part lost, % ; share of the Ek lost
+= m1*u1 + m2*u2 = (m1+m2)*v
+= m1*(u1-v) = m2*(v-u2)
+= Eb = m1*u1^2/2 + m2*u2^2/2
+= Ea = (m1+m2)*v^2/2
+= Q = Eb - Ea
+= f = Q/Eb
+> m1=2 u1=3 m2=1 u2=-3 => v=1 Q=12 Eb=13.5 Ea=1.5 f=88.89
+> m1=1200 u1=15 m2=800 => v=9 Eb=135000 Ea=81000 Q=54000 f=40
+> m1=0.5 u1=1.2 v=0.4 => m2=1
+
+{Collision in a line}
+~ momentum conservation 1D separate elastic inelastic trolleys kinetic energy lost impulse
+m1 : mass 1, kg
+u1 : 1 before, m/s, ±, * ; velocity; - if going back
+m2 : mass 2, kg
+u2 : 2 before, m/s, 0, ±, * ; velocity before
+v1 : 1 after, m/s, ±, * ; velocity after
+v2 : 2 after, m/s, ±, * ; velocity after
+J : impulse, N s, ±, * ; on 2 (minus this on 1)
+Eb : Ek before, J
+Ea : Ek after, J
+Q : Ek lost, J, ± ; 0 if elastic
+= m1*u1 + m2*u2 = m1*v1 + m2*v2
+= J = m2*(v2-u2)
+= J = m1*(u1-v1)
+= Eb = m1*u1^2/2 + m2*u2^2/2
+= Ea = m1*v1^2/2 + m2*v2^2/2
+= Q = Eb - Ea
+> m1=3 u1=4 m2=2 u2=-1 v1=1 => v2=3.5 J=9 Eb=25 Ea=13.75 Q=11.25
+> m1=0.2 u1=5 v1=-1 v2=3 => m2=0.4 Q=0.6
+
+{Elastic collision}
+~ kinetic energy conserved 1D snooker newton's cradle equal masses
+m1 : mass 1, kg
+u1 : 1 before, m/s, ± ; velocity; - if going back
+m2 : mass 2, kg
+u2 : 2 before, m/s, 0, ± ; velocity before
+v1 : 1 after, m/s, ± ; velocity after
+v2 : 2 after, m/s, ± ; velocity after
+= m1*u1 + m2*u2 = m1*v1 + m2*v2
+= u1 - u2 = v2 - v1
+= m1*(u1-v1) = m2*(v2-u2)
+= v1 = (m1*u1 + m2*(2*u2 - u1))/(m1+m2)
+= v2 = (m2*u2 + m1*(2*u1 - u2))/(m1+m2)
+> m1=2 u1=6 m2=1 => v1=2 v2=8
+> m1=1 u1=3 m2=3 u2=-1 => v1=-3 v2=1
+> m1=0.3 u1=4 v1=-2 => v2=2 m2=0.9
+
+{Elastic, target at rest}
+~ fraction energy transferred head-on alpha nucleus neutron at rest
+m : mass, kg ; mass of the moving one
+M : target, kg ; mass of the target
+u : speed, m/s ; speed before
+v : after, m/s, ± ; - if it bounces back
+V : target's, m/s ; speed of the target after
+E : Ek before, J
+Et : given over, J ; Ek given to the target
+f : given over, % ; share of the Ek given over
+= v = u*(m-M)/(m+M)
+= V = 2*m*u/(m+M)
+= V = u + v
+= E = m*u^2/2
+= Et = M*V^2/2
+= Et = f*E
+= f = 4*m*M/(m+M)^2
+= 1 - f = v^2/u^2
+> m=1u M=12u u=2e6 => v=-1.6923e6 V=3.077e5 f=28.40
+> m=4u M=14u E=5MeV => Et=3.457e0MeV f=69.14
+> u=6 v=2 m=2 => V=8 M=1
+
+{Slowing down neutrons}
+~ thermal number of collisions reactor carbon elastic repeated
+A : nucleon no., number: ; of the moderator nucleus
+r : Ek kept, % ; share kept in each collision
+E0 : first Ek, J
+n : collisions, number: ; head-on elastic collisions
+En : last Ek, J ; Ek after n collisions
+= r = ((A-1)/(A+1))^2
+= A = (1+sqrt(r))/(1-sqrt(r))
+= En = E0*r^n
+> A=12 E0=2MeV n=10 => r=71.60 En=0.07077MeV
+> A=12 E0=2MeV En=0.025eV => n=54.46
+> r=11.11 => A=2
+
+{Recoil from rest}
+~ explosion gun rifle alpha decay daughter nucleus trolleys spring push apart fission skaters
+m1 : mass 1, kg
+v1 : speed 1, m/s ; opposite direction to 2
+m2 : mass 2, kg
+v2 : speed 2, m/s
+p : momentum, N s ; same size for each
+E1 : Ek of 1, J
+E2 : Ek of 2, J
+E : total Ek, J ; energy released
+= m1*v1 = m2*v2
+= p = m1*v1
+= p = m2*v2
+= E1 = m1*v1^2/2
+= E2 = m2*v2^2/2
+= E = E1 + E2
+= E1*m1 = E2*m2
+= E1 = E*m2/(m1+m2)
+= E2 = E*m1/(m1+m2)
+> m1=0.012 v1=600 m2=4 => v2=1.8 p=7.2 E1=2160 E2=6.48
+> m1=4u m2=206u E=5.4MeV => E1=5.297MeV E2=0.10286MeV v1=1.597e7
+> E=30 m1=2 m2=0.5 => v1=2.449 v2=9.798
+
+{Explosion while moving}
+~ separate stage rocket jump off trolley break apart
+U : velocity, m/s, ± ; velocity before they part
+m1 : mass 1, kg
+v1 : 1 after, m/s, ±
+m2 : mass 2, kg
+v2 : 2 after, m/s, ±
+Eb : Ek before, J
+Ea : Ek after, J
+E : released, J ; Ek gained
+= (m1+m2)*U = m1*v1 + m2*v2
+= m1*(v1-U) = m2*(U-v2)
+= Eb = (m1+m2)*U^2/2
+= Ea = m1*v1^2/2 + m2*v2^2/2
+= E = Ea - Eb
+> U=3 m1=60 m2=40 v1=1 => v2=6 Eb=450 Ea=750 E=300
+> m1=2 v1=10 m2=3 v2=-5 => U=1 E=135
+
+{Bullet into hanging block}
+~ ballistic pendulum swing height embedded speed string
+m : bullet, kg
+u : speed, m/s ; speed of the bullet
+M : block, kg
+V : both after, m/s ; speed just after the hit
+h : rise, m ; height the block swings up
+L : string, m ; length to the block's centre
+θ : swing, ° ; angle swung through
+Q : Ek lost, J ; in the collision
+= m*u = (m+M)*V
+= m*(u-V) = M*V
+= V = sqrt(2*g*h)
+= h = L*(1-cos(θ))
+= Q = m*u^2/2 - (m+M)*V^2/2
+> m=10g u=300 M=1.99 L=1.2 => V=1.5 h=0.1147 Q=447.75 θ=25.25
+> m=8g M=2 L=1.5 θ=20 => h=0.09046 V=1.3322 u=334.4
+
+{Bullet into sliding block}
+~ embedded friction coefficient distance slides table collision then
+m : bullet, kg
+u : speed, m/s ; speed of the bullet
+M : block, kg
+V : both after, m/s ; speed just after the hit
+F : friction, N
+s : slide, m ; distance to stop
+μ : friction, number: ; coefficient: F = μ × weight
+Q : Ek lost, J ; in the collision
+= m*u = (m+M)*V
+= m*(u-V) = M*V
+= F*s = (m+M)*V^2/2
+= F = μ*(m+M)*g
+= Q = m*u^2/2 - (m+M)*V^2/2
+> m=20g u=250 M=1.98 F=5 => V=2.5 s=1.25 μ=0.2548 Q=618.75
+> m=0.01 M=0.99 μ=0.3 s=0.5 => F=2.943 V=1.716 u=171.6
+
+{2D (oblique) collision}
+~ oblique glancing two dimensions angle components snooker alpha
+m1 : mass 1, kg ; the one that is moving
+u1 : 1 before, m/s
+m2 : mass 2, kg ; at rest before
+v1 : 1 after, m/s
+θ1 : 1 turns, ° ; from the first direction
+v2 : 2 after, m/s
+θ2 : 2 goes at, ° ; from it, on the other side
+Eb : Ek before, J
+Ea : Ek after, J
+Q : Ek lost, J, ± ; 0 if elastic
+= m1*u1 = m1*v1*cos(θ1) + m2*v2*cos(θ2)
+= m1*v1*sin(θ1) = m2*v2*sin(θ2)
+= m2*v2 = sqrt((m1*u1 - m1*v1*cos(θ1))^2 + (m1*v1*sin(θ1))^2)
+= m1*v1 = sqrt((m1*u1 - m2*v2*cos(θ2))^2 + (m2*v2*sin(θ2))^2)
+= Eb = m1*u1^2/2
+= Ea = m1*v1^2/2 + m2*v2^2/2
+= Q = Eb - Ea
+> m1=0.2 m2=0.2 u1=5 θ1=30 θ2=60 => v1=4.330 v2=2.5 Eb=2.5 Ea=2.5
+> m1=2 u1=8 m2=3 v1=5 θ1=40 => v2=3.533 θ2=37.34 Q=20.28
+> m1=1 u1=10 m2=4 v2=3 θ2=20 => v1=4.301 θ1=107.4
+
+{Stick together at an angle}
+~ two dimensions right angles cars crossroads junction inelastic vector momentum
+m1 : mass 1, kg
+u1 : speed 1, m/s
+m2 : mass 2, kg
+u2 : speed 2, m/s
+α : between, °, 90 ; angle between their paths
+v : both after, m/s ; speed of both together
+θ : direction, ° ; from the path of 1
+Q : Ek lost, J
+= (m1+m2)*v = sqrt((m1*u1)^2 + (m2*u2)^2 + 2*m1*u1*m2*u2*cos(α))
+= (m2*u2)^2 = (m1*u1)^2 + ((m1+m2)*v)^2 - 2*m1*u1*(m1+m2)*v*cos(θ)
+= m2*u2*sin(α) = (m1+m2)*v*sin(θ)
+= m1*u1 + m2*u2*cos(α) = (m1+m2)*v*cos(θ)
+= Q = m1*u1^2/2 + m2*u2^2/2 - (m1+m2)*v^2/2
+> m1=1200 u1=15 m2=1800 u2=10 => v=8.485 θ=45 Q=117000
+> m1=2 u1=6 m2=1 u2=9 α=60 => v=6.083 θ=25.28
+> m1=1000 m2=1500 v=10 θ=30 α=90 => u1=21.65 u2=8.333
+> m1=1 u1=4 m2=2 u2=5 α=150 => v=2.278 θ=132.99
+
+{Break into three pieces}
+~ explosion two dimensions vector triangle decay third fragment at rest
+m1 : mass 1, kg
+v1 : speed 1, m/s
+m2 : mass 2, kg
+v2 : speed 2, m/s
+α : between, °, 90 ; between the paths of 1 and 2
+m3 : mass 3, kg
+v3 : speed 3, m/s
+θ : direction, ° ; of 3, from backwards of 1
+E : total Ek, J ; energy released
+= m3*v3 = sqrt((m1*v1)^2 + (m2*v2)^2 + 2*m1*v1*m2*v2*cos(α))
+= (m2*v2)^2 = (m1*v1)^2 + (m3*v3)^2 - 2*m1*v1*m3*v3*cos(θ)
+= m2*v2*sin(α) = m3*v3*sin(θ)
+= m1*v1 + m2*v2*cos(α) = m3*v3*cos(θ)
+= E = m1*v1^2/2 + m2*v2^2/2 + m3*v3^2/2
+> m1=1 v1=12 m2=2 v2=8 m3=0.5 => v3=40 θ=53.13 E=536
+> m1=2 v1=5 m2=2 v2=5 α=120 v3=10 => m3=1 θ=60
+
+{Ball bounces off a wall}
+~ oblique impulse angle same speed rebound cushion normal
+m : mass, kg
+v : speed, m/s ; same before and after
+θ : to normal, ° ; path to the normal
+φ : to wall, ° ; path to the wall: 90° - θ
+Δp : change, N s ; momentum change
+t : time, s ; contact time
+F : force, N ; average force
+= Δp = 2*m*v*cos(θ)
+= θ + φ = π/2
+= Δp = F*t
+> m=0.05 v=12 φ=30 t=20ms => θ=60 Δp=0.6 F=30
+> m=0.4 Δp=6 v=10 => θ=41.41 φ=48.59
+
+{Change of direction}
+~ impulse vector momentum angle turned deflected ball bat triangle
+m : mass, kg
+u : speed, m/s ; speed before
+v : new speed, m/s
+θ : turned by, ° ; 180° = straight back
+Δp : change, N s ; size of momentum change
+t : time, s ; contact time
+F : force, N ; average force
+= Δp = m*sqrt(u^2 + v^2 - 2*u*v*cos(θ))
+= Δp = F*t
+> m=0.16 u=30 v=40 θ=90 t=5ms => Δp=8 F=1600
+> m=0.5 u=8 v=6 Δp=7 => θ=180
+
+{Bouncing ball}
+~ dropped rebound height energy lost percentage floor contact force
+h1 : drop, m ; height dropped from
+h2 : rebound, m ; height it bounces to
+v1 : hits at, m/s ; speed just before
+v2 : leaves at, m/s ; speed just after
+f : Ek lost, % ; share lost in the bounce
+m : mass, kg
+Q : energy lost, J
+Δp : change, N s ; momentum change
+t : time, ms ; contact time
+F : net force, N ; average resultant force
+N : from floor, N ; average push from the floor
+= v1 = sqrt(2*g*h1)
+= v2 = sqrt(2*g*h2)
+= f = 1 - h2/h1
+= f = 1 - v2^2/v1^2
+= Q = m*g*(h1-h2)
+= Q = m*v1^2/2 - m*v2^2/2
+= Δp = m*(v1+v2)
+= Δp = F*t
+= N = F + m*g
+> h1=2 h2=1.2 m=0.06 t=10 => v1=6.264 v2=4.852 f=40 Q=0.4709 Δp=0.6670 F=66.70 N=67.29
+> v1=8 f=36 => v2=6.4 h2=2.088
+
+{Force from a water jet}
+~ hose wall momentum per second kinetic energy pressure washer
+d : diameter, cm ; diameter of the jet
+A : area, cm² ; cross-section of the jet
+v : speed, m/s ; speed of the water
+w : rebound, m/s, 0 ; 0 if it doesn't bounce back
+ρ : density, kg/m³, 1000
+Rm : mass rate, kg/s ; mass per second
+F : force, N ; on the wall or the hose
+P : power, W ; Ek of the water per second
+= F = Rm*(v+w)
+= Rm = ρ*A*v
+= A = π*d^2/4
+= P = Rm*v^2/2
+> A=5 v=20 => Rm=10 F=200 P=2000 d=2.523
+> F=150 d=2 => v=21.85 Rm=6.866
+> Rm=3 v=12 w=4 => F=48
+
+{Hovering helicopter/drone}
+~ rotor downwards air lift blades thrust hover
+r : blade, m ; blade length = radius
+N : rotors, number:, 1
+A : area, m² ; total area swept out
+ρ : air, kg/m³, 1.2 ; density of the air
+v : air speed, m/s ; speed given to the air
+Rm : mass rate, kg/s ; mass of air per second
+F : lift, N ; lift = weight when hovering
+M : mass, kg ; mass of the aircraft
+P : power, W ; least power needed
+= F = Rm*v
+= F = ρ*A*v^2
+= Rm = ρ*A*v
+= A = N*π*r^2
+= F = M*g
+= P = Rm*v^2/2
+> r=5 v=15 => A=78.54 Rm=1413.7 F=21206 M=2161.6 P=1.5904e5
+> M=1.2 r=0.12 N=4 => A=0.18096 v=7.363 P=43.34
+
+{Rocket thrust}
+~ exhaust gas ejected fuel burn rate acceleration lift-off space
+Rm : burn rate, kg/s ; mass of gas out per second
+ve : gas speed, m/s ; relative to the rocket
+F : thrust, N
+M : mass, kg ; mass of the rocket at first
+g : gravity, N/kg, 9.81 ; 0 far out in space
+a : accel., m/s², ± ; upwards, at first
+t : time, s
+mf : fuel used, kg ; fuel burned in that time
+M2 : mass left, kg
+a2 : new acc., m/s², ± ; acceleration after that time
+= F = Rm*ve
+= F = M*(g+a)
+= mf = Rm*t
+= M2 = M - mf
+= F = M2*(g+a2)
+> Rm=2500 ve=3000 M=5e5 t=100 => F=7.5e6 a=5.19 M2=2.5e5 a2=20.19
+> F=50 M=800 g=0 ve=2500 => a=0.0625 Rm=0.02
+
+{Many hits: average force}
+~ hail rain machine gun stream of balls pressure per second molecules
+n : hits, decay constant:/s ; number of hits per second
+m : mass each, g
+u : speed, m/s ; speed before
+w : rebound, m/s, 0 ; 0 if they don't bounce back
+F : force, N ; average force
+A : area, m²
+p : pressure, Pa
+= F = n*m*(u+w)
+= p = F/A
+> n=20 m=50 u=8 w=6 A=0.1 => F=14 p=140
+> F=90 m=12 u=750 => n=10
+
+{Conveyor belt}
+~ sand gravel falling onto extra force power mass per second
+m : mass, kg ; mass that lands on the belt
+t : time, s ; time that takes
+Rm : mass rate, kg/s ; mass per second
+v : belt speed, m/s
+F : force, N ; extra force on the belt
+P : power, W ; extra power for the belt
+Ek : Ek per s, W ; Ek gained by it per second
+= F = Rm*v
+= Rm = m/t
+= P = F*v
+= Ek = Rm*v^2/2
+> m=600 t=60 v=1.5 => Rm=10 F=15 P=22.5 Ek=11.25
+> F=24 v=2 => Rm=12 P=48
+
+{Launched by a spring}
+~ elastic energy catapult toy pinball height speed
+k : stiffness, N/m ; spring constant
+x : squashed by, cm ; compression or extension
+Fm : max. force, N
+E : stored, J ; elastic energy
+η : given over, %, 100 ; share that becomes Ek
+m : mass, kg
+v : speed, m/s ; speed as it leaves
+h : height, m ; height reached above there
+= E = k*x^2/2
+= Fm = k*x
+= η*E = m*v^2/2
+= v = sqrt(2*g*h)
+> k=400 x=5 m=0.02 => E=0.5 Fm=20 v=7.071 h=2.548
+> m=0.03 h=3 η=80 k=600 => E=1.1036 x=6.065 v=7.672
+
+{Stopped by springs}
+~ buffers train trolley compress elastic energy barrier
+m : mass, kg
+v : speed, m/s
+n : springs, number:, 1 ; number side by side
+k : stiffness, N/m ; spring constant of each
+x : squashed by, m ; most they are squashed
+E : energy, J ; Ek = elastic energy stored
+F : max. force, N ; most force from them all
+a : max. decel., m/s² ; largest deceleration
+= E = m*v^2/2
+= E = n*k*x^2/2
+= F = n*k*x
+= F = m*a
+= E = F*x/2
+> m=20000 v=1.5 n=2 k=2e5 => E=22500 x=0.3354 F=1.3416e5 a=6.708
+> m=0.8 v=2 x=0.1 => k=320 F=32
+
+{Dropped onto a spring}
+~ falls compression trampoline mgh elastic lowest point
+m : mass, kg
+h : drop, m ; from above the spring's top
+v : hits at, m/s ; speed as it meets the spring
+k : stiffness, N/m ; spring constant
+x : squashed by, m ; most it is squashed
+E : stored, J ; most elastic energy
+F : max. force, N ; most force from the spring
+= m*g*(h+x) = k*x^2/2
+= v = sqrt(2*g*h)
+= E = k*x^2/2
+= F = k*x
+> m=2 h=0.5 k=800 => x=0.1830 v=3.132 E=13.40 F=146.4
+> m=60 h=1.5 x=0.5 => k=9417.6 E=1177.2

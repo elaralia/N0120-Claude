@@ -1,0 +1,58 @@
+# Units: SI value = (number + offset) * factor. The arrows go through a
+# group on the calculator, starting from the unit a table names.
+unit length: m=1, cm=1e-2, mm=1e-3, μm=1e-6, nm=1e-9, pm=1e-12, fm=1e-15, km=1e3
+unit astro: m=1, km=1e3, AU=1.50e11, ly=9.46e15, pc=3.08e16, kpc=3.08e19, Mpc=3.08e22
+unit time: s=1, ms=1e-3, μs=1e-6, ns=1e-9, min=60, hours=3600, days=86400, years=3.156e7
+unit mass: kg=1, g=1e-3, mg=1e-6, μg=1e-9, t=1e3, u=1.661e-27
+unit speed: m/s=1, km/s=1e3, km/h=0.2777777777777778, c=3.00e8
+unit acceleration: m/s²=1
+unit force: N=1, mN=1e-3, kN=1e3, MN=1e6
+unit energy: J=1, mJ=1e-3, kJ=1e3, MJ=1e6, GJ=1e9, kWh=3.6e6, eV=1.60e-19, keV=1.60e-16, MeV=1.60e-13, GeV=1.60e-10
+unit power: W=1, mW=1e-3, kW=1e3, MW=1e6, GW=1e9
+unit frequency: Hz=1, kHz=1e3, MHz=1e6, GHz=1e9, THz=1e12
+unit voltage: V=1, mV=1e-3, μV=1e-6, kV=1e3, MV=1e6
+unit current: A=1, mA=1e-3, μA=1e-6, nA=1e-9, kA=1e3
+unit resistance: Ω=1, mΩ=1e-3, kΩ=1e3, MΩ=1e6
+unit resistivity: Ω m=1
+unit charge: C=1, mC=1e-3, μC=1e-6, nC=1e-9, pC=1e-12, e=1.60e-19, Ah=3600
+unit capacitance: F=1, mF=1e-3, μF=1e-6, nF=1e-9, pF=1e-12
+unit inductance: H=1, mH=1e-3, μH=1e-6
+unit flux density: T=1, mT=1e-3, μT=1e-6
+unit flux: Wb=1, mWb=1e-3, μWb=1e-6
+unit area: m²=1, cm²=1e-4, mm²=1e-6, km²=1e6
+unit volume: m³=1, cm³=1e-6, mm³=1e-9, litre=1e-3
+unit flow: m³/s=1, litre/s=1e-3, cm³/s=1e-6
+unit density: kg/m³=1, g/cm³=1e3
+unit pressure: Pa=1, kPa=1e3, MPa=1e6, GPa=1e9, atm=1.01e5
+unit temperature: K=1, °C=1+273
+unit temperature change: K=1, °C=1
+unit angle: °=0.017453292519943295, rad=1, arcmin=2.908882086657216e-4, arcsec=4.84813681109536e-6
+unit angular speed: rad/s=1, rpm=0.10471975511965977, rev/s=6.283185307179586, °/s=0.017453292519943295
+unit activity: Bq=1, kBq=1e3, MBq=1e6, GBq=1e9, TBq=1e12
+unit decay constant: /s=1, /min=1.6666666666666666e-2, /hour=2.777777777777778e-4, /day=1.1574074074074073e-5, /year=3.168567807351077e-8
+unit number:  =1
+unit percentage: %=1e-2,  =1
+unit spring constant: N/m=1, N/cm=1e2, N/mm=1e3
+unit force per metre: N/m=1, mN/m=1e-3
+unit momentum: kg m/s=1, N s=1
+unit moment: N m=1, N cm=1e-2, kN m=1e3
+unit field strength: N/kg=1
+unit electric field: V/m=1, N/C=1, kV/m=1e3, MV/m=1e6, V/mm=1e3
+unit gravitational potential: J/kg=1, MJ/kg=1e6
+unit specific heat capacity: J/kg K=1, kJ/kg K=1e3
+unit specific latent heat: J/kg=1, kJ/kg=1e3, MJ/kg=1e6
+unit heat capacity: J/K=1, kJ/K=1e3
+unit molar mass: kg/mol=1, g/mol=1e-3
+unit moles: mol=1
+unit mass per length: kg/m=1, g/m=1e-3
+unit mass flow: kg/s=1, g/s=1e-3
+unit per length: /m=1, /cm=1e2, /mm=1e3
+unit number density: /m³=1
+unit specific charge: C/kg=1
+unit intensity: W/m²=1, mW/m²=1e-3, kW/m²=1e3
+unit energy per volume: J/m³=1, MJ/m³=1e6
+unit moment of inertia: kg m²=1, g cm²=1e-7
+unit angular momentum: N m s=1
+unit angular acceleration: rad/s²=1
+unit gradient of temperature: K/m=1
+unit viscosity: Pa s=1, mPa s=1e-3

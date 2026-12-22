@@ -1,0 +1,543 @@
+unit gradient x–F: m/N=1, mm/N=1e-3
+unit gradient x–m: m/kg=1, mm/kg=1e-3, mm/g=1
+
+[Materials]
+
+{Hooke's law}
+~ spring constant extension stiffness elastic energy F=kx natural length hanging mass
+F : force, N ; force = tension in the spring
+m : hung mass, kg ; mass that hangs from it
+k : stiffness, N/m ; spring constant
+x : extension, cm
+L0 : natural, cm ; length with no load
+L : length, cm ; stretched length
+E : stored, J ; elastic energy
+! Longer than its length now
+= F = k*x
+= F = m*g
+= x = L - L0
+= E = k*x^2/2
+= E = F*x/2
+> m=0.4 k=50 L0=20 => F=3.924 x=7.848 L=27.848 E=0.1540
+> F=8 L0=12 L=16 => k=200 E=0.16
+> E=0.5 k=400 => x=5 F=20
+> L0=20 L=15 => none
+
+{Young modulus}
+~ stress strain wire diameter area tensile extension
+F : force, N ; tension in the wire
+d : diameter, mm
+A : area, mm² ; cross-section
+σ : stress, MPa ; force ÷ area
+L : length, m ; original length
+x : extension, mm
+ε : strain, percentage: ; extension ÷ length
+E : Young mod., GPa ; stress ÷ strain
+= E = σ/ε
+= σ = F/A
+= ε = x/L
+= A = π*d^2/4
+= x = F*L/(A*E)
+> F=80 d=0.4 L=2.5 x=8 => A=0.12566 σ=636.6 ε=3.2e-3 E=198.9
+> E=120 A=0.5 L=1.8 F=60 => x=1.8 σ=120 ε=0.001 d=0.7979
+> σ=300 E=200 L=4 => ε=1.5e-3 x=6
+
+{Load hung on a wire}
+~ mass extension given young modulus energy stored steel cable
+m : load, kg ; mass hung from the wire
+d : diameter, mm
+A : area, mm² ; cross-section
+L : length, m ; original length
+E : Young mod., GPa
+F : tension, N ; = weight of the load
+x : extension, mm
+σ : stress, MPa
+W : stored, J ; elastic energy in the wire
+= F = m*g
+= x = F*L/(A*E)
+= A = π*d^2/4
+= σ = F/A
+= W = F*x/2
+> m=5 d=0.5 L=2 E=200 => A=0.19635 F=49.05 x=2.498 σ=249.8 W=0.06127
+> m=12 L=3 E=120 x=2 => A=1.4715 d=1.3688
+
+{Breaking stress}
+~ ultimate tensile strength maximum load force snap safety factor strands rope yield elastic limit
+σb : breaks at, MPa ; breaking (or yield) stress
+n : safety, number:, 1 ; safety factor, 1 if none
+σ : allowed, MPa ; most stress allowed
+d : diameter, mm ; of one wire or strand
+A : area, mm² ; of one wire or strand
+N : wires, number:, 1 ; number of wires or strands
+F : max. force, N
+m : max. mass, kg ; most mass it can hold still
+= F = N*σ*A
+= σ = σb/n
+= A = π*d^2/4
+= F = m*g
+> σb=400 d=1.2 => A=1.1310 F=452.4 m=46.12
+> σb=1500 n=5 N=6 m=2000 => σ=300 F=19620 A=10.9 d=3.725
+
+{Energy in a stretched wire}
+~ elastic strain energy stored area under graph young modulus
+F : force, N ; tension in the wire
+L : length, m ; original length
+d : diameter, mm
+A : area, mm² ; cross-section
+E : Young mod., GPa
+x : extension, mm
+W : stored, J ; elastic energy in the wire
+= W = F*x/2
+= x = F*L/(A*E)
+= A = π*d^2/4
+= W = E*A*x^2/(2*L)
+= W = F^2*L/(2*A*E)
+> F=100 L=2 d=0.8 E=200 => A=0.50265 x=1.9894 W=0.09947
+> W=0.25 E=120 A=1 L=1.5 => F=200 x=2.5
+
+{Energy stored per volume}
+~ elastic strain energy density area under stress strain graph per m³ per unit volume
+σ : stress, MPa
+ε : strain, percentage:
+E : Young mod., GPa
+w : per volume, MJ/m³ ; energy stored per m³
+V : volume, m³ ; volume of the material
+W : stored, J ; energy stored in all of it
+ρ : density, kg/m³
+wm : per kg, specific latent heat:J/kg ; energy stored per kg
+= w = σ*ε/2
+= E = σ/ε
+= w = σ^2/(2*E)
+= w = E*ε^2/2
+= W = w*V
+= wm = w/ρ
+> σ=300 E=200 V=2e-5 ρ=7800 => ε=1.5e-3 w=0.225 W=4.5 wm=28.85
+> w=0.5 ε=0.01 => σ=100 E=10
+
+{Young modulus experiment}
+~ required practical vernier scale test wire comparison searle micrometer mean diameter readings
+m : added mass, kg ; mass added between readings
+s1 : reading 1, mm ; Vernier scale before
+s2 : reading 2, mm ; Vernier scale after
+x : extension, mm
+L : length, m ; original length
+d1 : diameter 1, mm, ?
+d2 : diameter 2, mm, ?
+d3 : diameter 3, mm, ?
+d : mean diam., mm ; mean diameter
+A : area, mm² ; cross-section
+E : Young mod., GPa
+= E = m*g*L/(A*x)
+= x = s2 - s1
+= d = mean(d1, d2, d3)
+= A = π*d^2/4
+> m=6 s1=1.2 s2=3.6 L=2 d1=0.55 d2=0.56 d3=0.57 => x=2.4 d=0.56 A=0.24630 E=199.1
+> d=0.4 L=2.5 x=5.2 E=110 => A=0.12566 m=2.931
+
+{Young modulus from a graph}
+~ gradient force extension mass load required practical stiffness best fit line
+G : F–x grad., N/m ; force up, extension along
+S : x–F grad., gradient x–F:mm/N ; extension up, force along
+Sm : x–m grad., gradient x–m:mm/kg ; extension up, mass along
+L : length, m ; original length
+d : diameter, mm
+A : area, mm² ; cross-section
+E : Young mod., GPa
+= E = G*L/A
+= G = 1/S
+= Sm = g*S
+= A = π*d^2/4
+> G=1.6e4 L=2 d=0.46 => A=0.16619 E=192.55 S=0.0625 Sm=0.6131
+> Sm=0.5 L=1.8 E=200 => S=0.05097 G=19620 A=0.17658 d=0.4742
+
+{Young modulus: uncertainty}
+~ percentage error required practical diameter twice
+F : force, N
+uF : ± force, N, 0 ; absolute uncertainty in F
+L : length, m
+uL : ± length, mm ; absolute uncertainty in L
+x : extension, mm
+ux : ± extension, mm ; uncertainty in the extension
+d : diameter, mm
+ud : ± diameter, mm ; uncertainty in the diameter
+E : Young mod., GPa
+p : % in E, % ; percentage uncertainty in E
+uE : ± E, GPa ; absolute uncertainty in E
+= E = 4*F*L/(π*d^2*x)
+= p = uF/F + uL/L + ux/x + 2*ud/d
+= uE = p*E
+> F=50 uF=0.5 L=2 uL=2 x=2.5 ux=0.1 d=0.5 ud=0.01 => E=203.7 p=9.1 uE=18.54
+> F=60 L=1.5 uL=3 x=4 ux=0.1 d=0.4 p=9.7 => ud=0.014 E=179.0
+
+{Density}
+~ mass volume block cylinder sphere rectangular
+m : mass, kg
+V : volume, m³
+ρ : density, kg/m³
+W : weight, N
+= ρ = m/V
+= W = m*g
+> m=0.54 V=200cm³ => ρ=2700 W=5.297
+> ρ=8.96g/cm³ m=50g => V=5.580cm³
+
+{Density: wire, rod or disc}
+~ cylinder coin length thickness diameter mass
+d : diameter, mm
+A : area, mm² ; cross-section
+L : length, m ; length or thickness
+V : volume, cm³
+m : mass, g
+ρ : density, kg/m³
+= ρ = m/V
+= V = A*L
+= A = π*d^2/4
+> m=21.4 d=20 L=8mm => V=2.5133 ρ=8515
+> ρ=8960 d=0.5 m=8 => V=0.8929 L=4.547
+
+{Density: ball or block}
+~ sphere radius cuboid sides hollow
+d : ball diam., cm ; diameter if it is a ball
+a : side 1, cm ; sides if it is a block
+b : side 2, cm
+h : side 3, cm
+V : volume, cm³
+m : mass, g
+ρ : density, kg/m³
+= ρ = m/V
+= V = π*d^3/6
+= V = a*b*h
+> d=2.5 m=64 => V=8.181 ρ=7823
+> ρ=2700 m=810 a=10 b=5 => V=300 h=6 d=8.306
+
+{Alloy or mixture}
+~ two metals density brass composite percentage volume mass fraction average density
+m1 : mass 1, kg
+V1 : volume 1, m³
+ρ1 : density 1, kg/m³
+m2 : mass 2, kg
+V2 : volume 2, m³
+ρ2 : density 2, kg/m³
+m : total mass, kg
+V : volume, m³ ; total volume
+ρ : density, kg/m³ ; density of the mixture
+f1 : 1 by vol., % ; share of the volume that is 1
+w1 : 1 by mass, % ; share of the mass that is 1
+! Its density must be between
+= ρ1 = m1/V1
+= ρ2 = m2/V2
+= m = m1 + m2
+= V = V1 + V2
+= ρ = m/V
+= f1 = V1/V
+= w1 = m1/m
+= ρ = f1*ρ1 + (1-f1)*ρ2
+= 1/ρ = w1/ρ1 + (1-w1)/ρ2
+= w1*ρ = f1*ρ1
+> ρ1=8900 V1=7e-5 ρ2=7100 V2=3e-5 => m1=0.623 m2=0.213 m=0.836 ρ=8360 f1=70 w1=74.52
+> ρ1=8900 ρ2=7100 ρ=8500 V=2e-4 => f1=77.78 V1=1.5556e-4 m=1.7
+> w1=60 ρ1=8960 ρ2=7140 => ρ=8135.9
+> ρ1=8000 ρ2=7000 ρ=9000 => none
+
+{Springs in parallel}
+~ side by side shared load stiffness spring constant combined
+k1 : spring 1, N/m ; its spring constant
+k2 : spring 2, N/m
+k3 : spring 3, N/m, ?
+k : combined, N/m
+F : force, N ; total force
+x : extension, cm ; the same for each
+F1 : on spring 1, N
+F2 : on spring 2, N
+E : stored, J ; total elastic energy
+= k = sum(k1, k2, k3)
+= F = k*x
+= F1 = k1*x
+= F2 = k2*x
+= E = F*x/2
+> k1=30 k2=50 F=4 => k=80 x=5 F1=1.5 F2=2.5 E=0.1
+> k1=20 k2=20 k=60 x=10 => k3=20 F=6
+
+{Springs in series}
+~ end to end one below the other stiffness spring constant combined
+k1 : spring 1, N/m ; its spring constant
+k2 : spring 2, N/m
+k3 : spring 3, N/m, ?
+k : combined, N/m
+F : force, N ; the same in each
+x : extension, cm ; total extension
+x1 : of spring 1, cm
+x2 : of spring 2, cm
+E : stored, J ; total elastic energy
+= k = par(k1, k2, k3)
+= F = k*x
+= F = k1*x1
+= F = k2*x2
+= E = F*x/2
+> k1=30 k2=60 F=6 => k=20 x=30 x1=20 x2=10 E=0.9
+> k1=40 k=24 => k2=60
+
+{Identical springs combined}
+~ series and parallel network several springs same stiffness mixed
+k0 : one spring, N/m ; spring constant of each
+np : side by side, number:, 1 ; how many side by side
+ns : in a line, number:, 1 ; how many, one after another
+k : combined, N/m
+F : force, N
+x : extension, cm ; total extension
+E : stored, J ; total elastic energy
+= k = k0*np/ns
+= F = k*x
+= E = F*x/2
+> k0=24 np=2 ns=3 F=8 => k=16 x=50 E=2
+> k=100 k0=25 => np=4
+> k0=60 ns=2 F=3 => k=30 x=10
+
+{Stretching it further}
+~ extra work done between two extensions spring energy change increase
+k : stiffness, N/m ; spring constant
+x1 : extension 1, cm
+x2 : extension 2, cm
+F1 : force 1, N
+F2 : force 2, N
+W : work done, J, ± ; energy to go from 1 to 2
+= W = k*(x2^2-x1^2)/2
+= W = (F1+F2)*(x2-x1)/2
+= F1 = k*x1
+= F2 = k*x2
+> k=200 x1=5 x2=8 => F1=10 F2=16 W=0.39
+> F1=6 x1=3 W=0.91 => k=200 x2=10 F2=20
+
+{Past the limit: unloading}
+~ plastic permanent extension proportional elastic limit loading unloading work done energy lost parallel
+F1 : at limit, N ; force at the elastic limit
+x1 : ext. there, mm ; extension at the elastic limit
+k : gradient, N/m ; of the straight part = stiffness
+F2 : max. force, N
+x2 : max. ext., mm ; most extension
+xp : permanent, mm ; extension left when unloaded
+W : work done, J ; stretching it (straight lines)
+Eb : got back, J ; energy given back unloading
+Q : energy lost, J ; heats and deforms it
+= k = F1/x1
+= F2 = k*(x2-xp)
+= W = F1*x1/2 + (F1+F2)*(x2-x1)/2
+= Eb = F2*(x2-xp)/2
+= Q = W - Eb
+> F1=40 x1=2 F2=50 x2=8 => k=20000 xp=5.5 W=0.31 Eb=0.0625 Q=0.2475
+> k=25000 F2=60 xp=3 => x2=5.4 Eb=0.072
+
+{Energy: count the squares}
+~ rubber band hysteresis loop area under force extension graph loading unloading polymer heating
+N1 : loading, number: ; squares under loading line
+N2 : unloading, number:, 0 ; squares under unloading line
+Fq : one square, N ; force for one square
+xq : one square, mm ; extension for one square
+E1 : work done, J ; energy put in, loading
+E2 : got back, J ; energy given back unloading
+Q : lost, J ; heat: area of the loop
+= E1 = N1*Fq*xq
+= E2 = N2*Fq*xq
+= Q = E1 - E2
+= Q = (N1-N2)*Fq*xq
+> N1=52 N2=38 Fq=2 xq=10 => E1=1.04 E2=0.76 Q=0.28
+> E1=0.9 Fq=5 xq=5 => N1=36
+
+{Wires compared (ratios)}
+~ twice the length half diameter ratio multiple choice same material extension energy
+rF : force, number:, 1 ; force on B ÷ force on A
+rL : length, number:, 1 ; length of B ÷ length of A
+rd : diameter, number:, 1 ; diameter of B ÷ of A
+rE : Young mod., number:, 1 ; Young modulus of B ÷ of A
+rA : area, number: ; cross-section of B ÷ of A
+rσ : stress, number: ; stress in B ÷ in A
+rε : strain, number: ; strain of B ÷ of A
+rx : extension, number: ; extension of B ÷ of A
+rW : energy, number: ; energy stored in B ÷ in A
+= rx = rF*rL/(rA*rE)
+= rA = rd^2
+= rσ = rF/rA
+= rε = rσ/rE
+= rx = rε*rL
+= rW = rF*rx
+> rL=2 rd=0.5 => rA=0.25 rx=8 rσ=4 rε=4 rW=8
+> rx=1 rL=3 rE=2 => rA=1.5 rd=1.2247
+> rF=2 rL=0.5 rd=2 rE=0.6 => rx=0.41667 rW=0.8333
+
+{Two wires end to end}
+~ series joined composite same force tension steel brass copper total extension
+F : tension, N ; the same in both
+L1 : length 1, m
+d1 : diameter 1, mm
+E1 : Young 1, GPa ; Young modulus of wire 1
+x1 : ext. 1, mm ; extension of wire 1
+L2 : length 2, m
+d2 : diameter 2, mm
+E2 : Young 2, GPa ; Young modulus of wire 2
+x2 : ext. 2, mm ; extension of wire 2
+x : total ext., mm ; total extension
+W : stored, J ; total elastic energy
+= x = x1 + x2
+= x1 = 4*F*L1/(π*d1^2*E1)
+= x2 = 4*F*L2/(π*d2^2*E2)
+= W = F*x/2
+> F=60 L1=1.5 d1=0.8 E1=200 L2=1 d2=0.8 E2=120 => x1=0.8952 x2=0.9947 x=1.8899 W=0.05670
+> F=80 L1=2 d1=1 E1=200 x=2.5 L2=1.2 d2=1 => x1=1.0186 x2=1.4814 E2=82.51
+
+{Two wires side by side}
+~ parallel composite shared load same extension length reinforced concrete core cable
+L : length, m ; the same for both
+F : total force, N
+d1 : diameter 1, mm
+A1 : area 1, mm² ; cross-section of wire 1
+E1 : Young 1, GPa ; Young modulus of wire 1
+F1 : force 1, N
+d2 : diameter 2, mm
+A2 : area 2, mm² ; cross-section of wire 2
+E2 : Young 2, GPa ; Young modulus of wire 2
+F2 : force 2, N
+x : extension, mm ; the same for both
+= F = F1 + F2
+= F1 = E1*A1*x/L
+= F2 = E2*A2*x/L
+= F1/(A1*E1) = F2/(A2*E2)
+= x = F*L/(A1*E1 + A2*E2)
+= A1 = π*d1^2/4
+= A2 = π*d2^2/4
+> F=300 L=2 A1=1 E1=200 A2=1 E2=100 => x=2 F1=200 F2=100
+> L=1.5 d1=1 E1=210 d2=1 E2=70 F1=150 => F2=50 F=200 x=1.3642
+
+{Lift cable}
+~ accelerating elevator crane strands stress extension upwards tension cables
+m : load, kg ; mass of the lift and people
+a : accel., m/s², 0, ± ; upwards; 0 if steady or still
+T : tension, N ; total tension
+N : cables, number:, 1 ; number of cables or strands
+d : diameter, mm ; of one cable
+A : area, mm² ; of one cable
+σ : stress, MPa
+L : length, m
+E : Young mod., GPa
+x : stretch, mm ; extension of the cable
+= T = m*(g+a)
+= σ = T/(N*A)
+= A = π*d^2/4
+= x = σ*L/E
+> m=1200 a=1.5 N=4 d=12 L=30 E=200 => T=13572 A=113.10 σ=30.00 x=4.500
+> σ=80 A=150 N=2 a=2 => T=24000 m=2032.2
+> m=500 T=6000 => a=2.19
+
+{Hanging under its own weight}
+~ cable longest length before it breaks rope weight density stress at the top ocean mine
+ρ : density, kg/m³
+L : length, m
+m : load, kg, 0 ; mass on the end, 0 if none
+A : area, mm² ; cross-section
+W : own weight, N ; weight of the cable itself
+T : at the top, N ; tension at the top
+σ : top stress, MPa ; stress at the top (the most)
+Lb : longest, km ; own weight then gives this σ
+= σ = T/A
+= W = ρ*A*L*g
+= T = W + m*g
+= σ = ρ*g*L + m*g/A
+= Lb = σ/(ρ*g)
+> ρ=7800 L=500 m=200 A=50 => W=1912.95 T=3874.95 σ=77.50 Lb=1.0128
+> ρ=7800 σ=400 => Lb=5.2276
+> ρ=1140 L=2000 A=100 σ=30 => m=77.81 T=3000
+
+{Bungee jump}
+~ elastic rope cord lowest point maximum extension fall energy greatest speed
+m : jumper, kg
+L0 : cord, m ; cord's length with no load
+k : stiffness, N/m ; spring constant of the cord
+x : max. ext., m ; extension at the lowest point
+h : total fall, m
+Ep : Ep lost, J ; = most elastic energy stored
+F : max. force, N ; most tension in the cord
+a : max. acc., m/s² ; upwards, at the lowest point
+xe : ext. at vm, m ; extension when the speed is most
+vm : max. speed, m/s
+= m*g*(L0+x) = k*x^2/2
+= h = L0 + x
+= Ep = m*g*h
+= Ep = k*x^2/2
+= F = k*x
+= F = m*(g+a)
+= m*g = k*xe
+= m*vm^2/2 = m*g*(L0+xe) - k*xe^2/2
+> m=70 L0=25 k=120 => x=23.58 h=48.58 Ep=33362 F=2829.7 a=30.61 xe=5.7225 vm=23.38
+> m=60 L0=20 h=50 => x=30 k=65.4 F=1962
+
+{Wire pulled down in the middle}
+~ sag two halves stretched horizontal clamped strain tension weight hung centre
+L : length, m ; unstretched, between the ends
+y : sag, cm ; how far the middle drops
+m : hung mass, kg ; mass hung from the middle
+θ : angle, ° ; of each half, to horizontal
+T : tension, N
+x : extension, mm
+ε : strain, percentage:
+A : area, mm² ; cross-section
+σ : stress, MPa
+E : Young mod., GPa
+= tan(θ) = 2*y/L
+= 2*T*sin(θ) = m*g
+= L + x = L/cos(θ)
+= ε = x/L
+= ε = 1/cos(θ) - 1
+= σ = T/A
+= E = σ/ε
+> L=2 y=5 m=0.5 A=0.1 => θ=2.862 T=49.11 x=2.498 ε=1.2492e-3 σ=491.1 E=393.1
+> L=1.6 θ=3 T=40 => m=0.4268 y=4.193 ε=1.3723e-3
+
+{Same volume, new diameter}
+~ drawn thinner wire stretched constant volume
+L1 : length 1, m
+d1 : diameter 1, mm
+A1 : area 1, mm²
+L2 : length 2, m
+d2 : diameter 2, mm
+A2 : area 2, mm²
+V : volume, cm³
+= A1*L1 = A2*L2
+= A1 = π*d1^2/4
+= A2 = π*d2^2/4
+= V = A1*L1
+= V = A2*L2
+= d1^2*L1 = d2^2*L2
+> L1=2 d1=1 L2=8 => d2=0.5 V=1.5708
+> V=0.5 d2=0.2 => L2=15.92
+
+{Stiffness of a wire or cord}
+~ spring constant k=EA/L young modulus
+E : Young mod., GPa
+d : diameter, mm
+A : area, mm² ; cross-section
+L : length, m ; original length
+k : stiffness, N/m ; force ÷ extension
+F : force, N
+x : extension, mm
+= k = E*A/L
+= A = π*d^2/4
+= F = k*x
+> E=200 d=0.5 L=2 F=20 => A=0.19635 k=19635 x=1.0186
+> k=120 L=25 A=1200 => E=2.5e-3
+
+{Atom spacing and stiffness}
+~ crystal molar mass density interatomic distance volume of one atom bond spring
+M : molar mass, g/mol ; mass of a mole
+ρ : density, kg/m³
+ma : one atom, kg ; mass of one atom
+n : atoms/m³, number density:/m³
+Va : one atom, m³ ; volume each one takes up
+r : spacing, nm ; between centres (cubic)
+E : Young mod., GPa
+kb : bond, N/m ; stiffness of one bond
+= ma = M/NA
+= n = ρ/ma
+= Va = 1/n
+= Va = ma/ρ
+= r = Va^(1/3)
+= kb = E*r
+> M=63.5 ρ=8960 E=130 => ma=1.0548e-25 n=8.494e28 Va=1.1773e-29 r=0.2275 kb=29.57
+> r=0.25 M=56 => Va=1.5625e-29 ρ=5953.5

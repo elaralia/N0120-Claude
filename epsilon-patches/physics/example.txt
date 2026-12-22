@@ -1,0 +1,56 @@
+[Sample]
+
+{Photoelectric effect}
+~ threshold frequency stopping potential work function photoelectron
+f : frequency, THz ; frequency of the light
+λ : wavelength, nm ; wavelength of the light
+E : photon, eV ; energy of one photon
+Φ : work func., eV ; work function of the metal
+f0 : threshold, THz ; threshold frequency
+Ek : max. Ek, eV ; most kinetic energy
+v : max. speed, m/s ; fastest photoelectrons
+Vs : stopping V, V ; stopping potential
+! No emission: photon E < Φ
+= E = h*f
+= c = f*λ
+= Φ = h*f0
+= Ek = E - Φ
+= Ek = me*v^2/2
+= Ek = e*Vs
+> λ=300nm Φ=2.3 => E=4.14 Ek=1.84 Vs=1.84 v=8.05e5
+> Φ=4.5 λ=500 => none
+
+{Resistors in parallel}
+R1 : resistor 1, Ω, ?
+R2 : resistor 2, Ω, ?
+R3 : resistor 3, Ω, ?
+R : total, Ω
+= R = par(R1, R2, R3)
+> R1=100 R2=100 => R=50
+> R1=100 R=60 => R2=150
+> R1=30 R2=30 R3=15 => R=7.5
+
+{Pendulum}
+l : length, m
+g : gravity, N/kg, 9.81
+T : period, s
+f : frequency, Hz
+= T = 2*π*sqrt(l/g)
+= f = 1/T
+> l=1 => T=2.006
+> l=1 T=2 => g=9.87
+
+{Constant acceleration}
+s : distance, m, ±
+u : start speed, m/s, ±
+v : final speed, m/s, ±
+a : accel., m/s², ±
+t : time, s
+= v = u + a*t
+= s = (u+v)*t/2
+= s = u*t + a*t^2/2
+= s = v*t - a*t^2/2
+= v^2 = u^2 + 2*a*s
+> u=0 a=9.8 s=20 => v=19.80 t=2.020
+> s=5 u=20 a=-9.8 => t=0.2675 v=17.38
+> s=-10 u=5 a=-9.8 => t=2.03

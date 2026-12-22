@@ -1,0 +1,1346 @@
+# Electricity: charge, resistance, resistivity, circuits, cells, dividers.
+unit electricity price: p/kWh=2.7777777777777776e-7
+unit money: p=1, pounds=100
+unit battery charge: Ah=3600, mAh=3.6, C=1
+unit conductivity: S/m=1
+unit resistance per metre: Ω/m=1, Ω/cm=1e2, kΩ/m=1e3
+unit resistance area: Ω m²=1, Ω mm²=1e-6
+unit drift speed: mm/s=1e-3, m/s=1, μm/s=1e-6
+unit per kelvin: /K=1, /°C=1
+unit kelvin: K=1
+unit light level: lux=1
+unit per volt: /V=1
+unit ohm per volt: Ω/V=1
+unit per ampere: /A=1
+
+[Electricity]
+
+{Ohm's law and power}
+~ resistance current voltage potential difference P=VI I²R V²/R energy component heating filament lamp diode
+V : p.d., V ; potential difference
+I : current, A
+R : resistance, Ω
+P : power, W
+t : time, s
+W : energy, J ; energy transferred
+Q : charge, C ; charge that flows
+= V = I*R
+= P = V*I
+= P = I^2*R
+= P = V^2/R
+= W = P*t
+= W = V*I*t
+= Q = I*t
+= W = V*Q
+= W = I^2*R*t
+= W = V^2*t/R
+> V=230 P=2000 t=60 => I=8.6957 R=26.45 W=120000 Q=521.74
+> P=0.5 R=220 => I=0.047673 V=10.488
+> Q=30 W=360 R=8 => V=12 I=1.5 t=20
+
+{Charge and current}
+~ electrons Q=It number of electrons per second coulomb ampere elementary charge
+I : current, A
+t : time, s
+Q : charge, C
+N : electrons, number: ; number of electrons
+n : each second, /s ; electrons passing per second
+= Q = I*t
+= Q = N*e
+= N = n*t
+= I = n*e
+> I=0.25 t=4min => Q=60 N=3.75e20 n=1.5625e18
+> N=3.0e18 t=8 => Q=0.48 I=0.06
+
+{Resistivity of a wire}
+~ resistivity ρ=RA/L cross-sectional area diameter conductivity constantan nichrome copper
+L : length, m
+d : diameter, mm
+A : area, mm² ; cross-sectional area
+ρ : resistiv., Ω m ; resistivity of the material
+R : resistance, Ω
+V : p.d., V ; across the wire
+I : current, A
+σ : conduct., S/m ; conductivity, 1/ρ
+= ρ = R*A/L
+= A = π*d^2/4
+= V = I*R
+= σ = 1/ρ
+> L=1.5 d=0.38 ρ=4.9e-7 V=3.0 => A=0.11341 R=6.4808 I=0.4629
+> R=8 ρ=1.1e-6 L=2.0 => d=0.59173
+> V=1.2 I=0.4 A=0.05 ρ=5.0e-7 => L=0.3 R=3
+
+{Resistors in series}
+~ total combined add R=R1+R2+R3
+R1 : resistor 1, Ω, ?
+R2 : resistor 2, Ω, ?
+R3 : resistor 3, Ω, ?
+R4 : resistor 4, Ω, ?
+R5 : resistor 5, Ω, ?
+R : total, Ω
+! Total must be the biggest
+= R = sum(R1, R2, R3, R4, R5)
+> R1=100 R2=220 R3=47 => R=367
+> R1=4.7kΩ R=8kΩ => R2=3300
+> R1=1 R2=2 R3=3 R4=4 R5=5 => R=15
+> R1=50 R=20 => none
+
+{Resistors in parallel}
+~ total combined 1/R=1/R1+1/R2+1/R3
+R1 : resistor 1, Ω, ?
+R2 : resistor 2, Ω, ?
+R3 : resistor 3, Ω, ?
+R4 : resistor 4, Ω, ?
+R5 : resistor 5, Ω, ?
+R : total, Ω
+! Total must be the smallest
+= R = par(R1, R2, R3, R4, R5)
+> R1=6 R2=3 => R=2
+> R1=10 R2=15 R3=30 R4=60 R5=60 => R=4.2857
+> R1=100 R=60 => R2=150
+> R1=50 R=80 => none
+
+{EMF & internal resistance}
+~ emf terminal p.d. lost volts cell battery ε=I(R+r) wasted power efficiency load
+ε : emf, V
+r : internal r, Ω ; internal resistance
+R : external R, Ω ; resistance of the circuit
+I : current, A
+V : terminal, V ; terminal p.d. (across R)
+v : lost volts, V
+P : total power, W ; from the cell, εI
+PR : power in R, W ; useful power
+Pr : power in r, W ; wasted inside the cell
+η : efficiency, %
+! Terminal p.d. must be < emf
+= ε = I*(R + r)
+= ε = V + I*r
+= V = I*R
+= v = I*r
+= ε = V + v
+= P = ε*I
+= PR = V*I
+= PR = I^2*R
+= Pr = I^2*r
+= Pr = v*I
+= P = PR + Pr
+= η = V/ε
+= η = R/(R + r)
+> ε=1.5 r=0.6 R=2.4 => I=0.5 V=1.2 v=0.3 P=0.75 PR=0.6 Pr=0.15 η=80
+> ε=12 V=11.2 I=4 => r=0.2 R=2.8 PR=44.8
+> ε=6 r=1 PR=8 => R=2 I=2
+> ε=1.5 V=1.6 I=0.2 => none
+
+{Potential divider}
+~ output voltage Vout two resistors ratio input
+Vin : input, V ; p.d. across both resistors
+R1 : resistor 1, Ω
+R2 : resistor 2, Ω ; the output is across this
+Vout : output, V ; p.d. across R2
+V1 : p.d. of R1, V
+I : current, A
+! Output must be below input
+= Vout = Vin*R2/(R1 + R2)
+= V1/Vout = R1/R2
+= Vin = V1 + Vout
+= V1 = Vin*R1/(R1 + R2)
+= I = Vin/(R1 + R2)
+= V1 = I*R1
+= Vout = I*R2
+> Vin=12 R1=2.2kΩ R2=1kΩ => Vout=3.75 V1=8.25 I=3.75mA
+> Vin=9 Vout=5 R1=1.2kΩ => R2=1500 I=0.0033333
+> Vin=5 Vout=6 R1=100 => none
+
+{Energy, charge and p.d.}
+~ V=W/Q work done emf joules per coulomb lightning electron energy volt
+V : p.d., V ; p.d. or emf
+Q : charge, C
+W : energy, J ; work done on the charge
+I : current, A
+t : time, s
+P : power, W
+N : electrons, number: ; number of electrons
+E1 : 1 electron, eV ; energy of each electron
+= V = W/Q
+= Q = I*t
+= W = V*I*t
+= P = V*I
+= P = W/t
+= Q = N*e
+= E1 = V*e
+> V=6 I=0.3 t=120 => Q=36 W=216 P=1.8 E1=6 N=2.25e20
+> W=5.0e8 Q=5 t=2ms => V=1.0e8 I=2500 P=2.5e11
+
+{Drift velocity (I = nAve)}
+~ drift speed mean charge carriers number density free electrons nAqv
+I : current, A
+n : per m³, /m³ ; free electrons in each m³
+d : diameter, mm ; of the wire
+A : area, mm² ; cross-sectional area
+v : drift speed, mm/s ; mean drift velocity
+q : each charge, e, 1 ; charge of each carrier
+L : length, m ; distance drifted
+t : time, s ; to drift that far
+= I = n*A*v*q
+= A = π*d^2/4
+= t = L/v
+> I=3 n=8.5e28 d=1.2 L=0.5 => A=1.131 v=0.19504 t=2563.5
+> I=20mA A=4 v=250 => n=1.25e23
+
+{Series circuit}
+~ each p.d. voltage power shared current same Kirchhoff second law
+V : supply, V ; p.d. across them all
+R1 : resistor 1, Ω
+R2 : resistor 2, Ω
+R3 : resistor 3, Ω, ? ; blank if there are only two
+I : current, A ; the same everywhere
+R : total R, Ω ; total resistance
+V1 : p.d. of R1, V
+V2 : p.d. of R2, V
+V3 : p.d. of R3, V, ?
+P1 : power R1, W
+P2 : power R2, W
+P3 : power R3, W, ?
+P : total power, W
+= V = I*R
+= V1 = I*R1
+= V2 = I*R2
+= V3 = I*R3
+= P1 = V1*I
+= P2 = V2*I
+= P3 = V3*I
+= P = V*I
+= P1 = I^2*R1
+= P2 = I^2*R2
+= P3 = I^2*R3
+= P = I^2*R
+= R = sum(R1, R2, R3)
+= V = sum(V1, V2, V3)
+= P = sum(P1, P2, P3)
+> V=12 R1=10 R2=20 R3=30 => I=0.2 R=60 V1=2 V2=4 V3=6 P1=0.4 P2=0.8 P3=1.2 P=2.4
+> V=9 V1=3 R1=150 => I=20mA R2=300 V2=6 P=0.18
+> V=12 I=0.5 R1=4 R2=8 => R=24 R3=12 V3=6
+
+{Parallel circuit}
+~ each current branch power Kirchhoff first law same voltage
+V : p.d., V ; the same across each
+R1 : resistor 1, Ω
+R2 : resistor 2, Ω
+R3 : resistor 3, Ω, ? ; blank if there are only two
+I : total I, A ; current from the supply
+R : total R, Ω ; combined resistance
+I1 : I in R1, A
+I2 : I in R2, A
+I3 : I in R3, A, ?
+P1 : power R1, W
+P2 : power R2, W
+P3 : power R3, W, ?
+P : total power, W
+= V = I*R
+= V = I1*R1
+= V = I2*R2
+= V = I3*R3
+= P1 = V*I1
+= P2 = V*I2
+= P3 = V*I3
+= P = V*I
+= P1 = V^2/R1
+= P2 = V^2/R2
+= P3 = V^2/R3
+= P = V^2/R
+= I = sum(I1, I2, I3)
+= R = par(R1, R2, R3)
+= P = sum(P1, P2, P3)
+> V=12 R1=6 R2=4 R3=12 => R=2 I=6 I1=2 I2=3 I3=1 P1=24 P=72
+> I=0.9 I1=0.3 R1=20 => V=6 I2=0.6 R2=10 R=6.6667
+> V=6 I=2 R1=6 R2=12 => R3=12 I3=0.5
+
+{One + two in parallel}
+~ series parallel combination circuit R1 in series with R2 and R3 in parallel network branch
+ε : supply, V ; across the whole circuit
+R1 : in series, Ω ; on its own, carries all of I
+R2 : parallel, Ω ; R2 and R3 side by side
+R3 : parallel, Ω ; R2 and R3 side by side
+Rp : R2 and R3, Ω ; R2 and R3 combined
+R : total R, Ω
+I : I from cell, A ; also the current in R1
+V1 : p.d. of R1, V
+V2 : pair p.d., V ; across R2 and across R3
+I2 : I in R2, A
+I3 : I in R3, A
+P1 : power R1, W
+P2 : power R2, W
+P3 : power R3, W
+= R = R1 + par(R2, R3)
+= Rp = par(R2, R3)
+= R = R1 + Rp
+= ε = I*R
+= V1 = I*R1
+= V2 = I*Rp
+= ε = V1 + V2
+= V2 = I2*R2
+= V2 = I3*R3
+= I = I2 + I3
+= I2*R2 = I3*R3
+= P1 = I^2*R1
+= P2 = I2^2*R2
+= P3 = I3^2*R3
+= P1 = V1*I
+= P2 = V2*I2
+= P3 = V2*I3
+= ε = I*R1 + V2
+> ε=12 R1=4 R2=3 R3=6 => Rp=2 R=6 I=2 V1=8 V2=4 I2=1.3333 I3=0.66667 P1=16 P2=5.3333 P3=2.6667
+> ε=9 R1=100 R2=200 V2=5 => I=40mA I2=25mA I3=15mA R3=333.33
+
+{Two pairs in series}
+~ two parallel pairs combination circuit network R1 R2 then R3 R4
+V : supply, V ; across the whole circuit
+R1 : pair 1, Ω ; R1 and R2 are in parallel
+R2 : pair 1, Ω ; R1 and R2 are in parallel
+R3 : pair 2, Ω ; R3 and R4 are in parallel
+R4 : pair 2, Ω ; R3 and R4 are in parallel
+R : total R, Ω
+I : total I, A
+Va : p.d. of 1, V ; across R1 and across R2
+Vb : p.d. of 2, V ; across R3 and across R4
+I1 : I in R1, A
+I2 : I in R2, A
+I3 : I in R3, A
+I4 : I in R4, A
+P : total power, W
+= R = par(R1, R2) + par(R3, R4)
+= V = I*R
+= V = Va + Vb
+= Va = I*par(R1, R2)
+= Vb = I*par(R3, R4)
+= Va = I1*R1
+= Va = I2*R2
+= Vb = I3*R3
+= Vb = I4*R4
+= I = I1 + I2
+= I = I3 + I4
+= P = V*I
+> V=12 R1=6 R2=3 R3=12 R4=6 => R=6 I=2 Va=4 Vb=8 I1=0.66667 I2=1.3333 I3=0.66667 I4=1.3333 P=24
+> V=10 Va=4 R1=20 I=0.5 R3=30 => I1=0.2 I2=0.3 R2=13.333 Vb=6 I3=0.2 R4=20
+
+{Two in series beside one}
+~ parallel branch combination circuit R1 and R2 in series, both in parallel with R3
+V : supply, V ; p.d. across R3 and the pair
+R1 : branch A, Ω ; R1 and R2 are in series
+R2 : branch A, Ω ; R1 and R2 are in series
+R3 : branch B, Ω ; on its own
+R : total R, Ω
+IA : in R1 & R2, A
+I3 : I in R3, A
+I : total I, A
+V1 : p.d. of R1, V
+V2 : p.d. of R2, V
+P1 : power R1, W
+P2 : power R2, W
+P3 : power R3, W
+P : total power, W
+= R = par(R1 + R2, R3)
+= V = IA*(R1 + R2)
+= V = I3*R3
+= I = IA + I3
+= V = I*R
+= V1 = IA*R1
+= V2 = IA*R2
+= V = V1 + V2
+= P1 = V1*IA
+= P2 = V2*IA
+= P3 = V*I3
+= P = V*I
+= P1 = IA^2*R1
+= P2 = IA^2*R2
+= P3 = V^2/R3
+= P = V^2/R
+> V=6 R1=4 R2=8 R3=6 => IA=0.5 I3=1 I=1.5 R=4 V1=2 V2=4 P1=1 P2=2 P3=6 P=9
+> V=12 V1=5 R1=100 I=0.12 => IA=50mA R2=140 I3=70mA R3=171.43
+
+{Battery, R + two parallel}
+~ internal resistance lamps in parallel terminal p.d. combination circuit switch closed
+ε : emf, V
+Rs : in series, Ω, 0 ; carries all the current
+r : internal r, Ω, 0 ; internal resistance
+R1 : parallel, Ω ; R1 and R2 side by side
+R2 : parallel, Ω ; R1 and R2 side by side
+Rp : R1 and R2, Ω ; R1 and R2 combined
+I : from cell, A
+V : terminal, V ; terminal p.d. of the battery
+Vs : p.d. of Rs, V
+Vp : pair p.d., V ; across R1 and across R2
+I1 : I in R1, A
+I2 : I in R2, A
+v : lost volts, V ; Ir
+P : total power, W ; εI, including the waste
+! p.d.s must be below the emf
+= ε = I*(r + Rs + Rp)
+= V = ε - I*r
+= v = I*r
+= Vs = I*Rs
+= Vp = I*Rp
+= V = Vs + Vp
+= V = I*(Rs + Rp)
+= Vp = I1*R1
+= Vp = I2*R2
+= P = ε*I
+= Rp = par(R1, R2)
+= I = I1 + I2
+> ε=12 r=1 Rs=3 R1=12 R2=6 => Rp=4 I=1.5 V=10.5 Vs=4.5 Vp=6 I1=0.5 I2=1 v=1.5 P=18
+> ε=6 r=0.8 R1=8 R2=8 => Rp=4 I=1.25 V=5 I1=0.625
+> ε=6 V=5 R1=8 R2=8 => r=0.8 I=1.25 Vp=5
+> ε=12 I=2 R1=20 R2=5 => r=2 V=8
+> ε=12 I=1.5 R1=12 R2=6 r=1 => Rs=3 V=10.5
+> ε=9 V=8.4 I=0.6 R1=20 R2=20 => r=1 Rp=10 Rs=4 Vp=6
+
+{Emf from two V, I readings}
+~ internal resistance simultaneous equations two sets of readings terminal pd emf
+V1 : p.d. 1, V ; terminal p.d.
+I1 : current 1, A
+V2 : p.d. 2, V ; terminal p.d.
+I2 : current 2, A
+r : internal r, Ω ; internal resistance
+ε : emf, V
+! p.d. must fall as I rises
+= ε = V1 + I1*r
+= ε = V2 + I2*r
+= r = (V1 - V2)/(I2 - I1)
+> V1=1.40 I1=0.20 V2=1.25 I2=0.50 => r=0.5 ε=1.5
+> ε=9 r=1.5 I1=0.4 V2=7.5 => V1=8.4 I2=1
+> V1=1.5 I1=0 V2=1.2 I2=0.6 => r=0.5 ε=1.5
+
+{Emf from two resistors}
+~ internal resistance simultaneous equations two load resistors in turn emf
+R1 : load 1, Ω ; first resistor connected
+I1 : current 1, A
+V1 : p.d. 1, V ; terminal p.d. with R1
+R2 : load 2, Ω ; second resistor connected
+I2 : current 2, A
+V2 : p.d. 2, V ; terminal p.d. with R2
+r : internal r, Ω ; internal resistance
+ε : emf, V
+= ε = I1*(R1 + r)
+= ε = I2*(R2 + r)
+= V1 = I1*R1
+= V2 = I2*R2
+= r = (I2*R2 - I1*R1)/(I1 - I2)
+= ε = V1 + I1*r
+= ε = V2 + I2*r
+> R1=2 I1=0.6 R2=5 I2=0.3 => r=1 ε=1.8 V1=1.2 V2=1.5
+> R1=10 V1=5 R2=4 V2=4 => I1=0.5 I2=1 r=2 ε=6
+> ε=12 r=0.5 R1=5.5 V2=10 => I1=2 V1=11 I2=4 R2=2.5
+
+{Cell: V against I graph}
+~ emf internal resistance graph gradient intercept required practical y-intercept
+ε : y-intercept, V ; the emf
+m : gradient, Ω, ± ; negative: the line falls
+r : internal r, Ω ; minus the gradient
+Im : x-axis at, A ; short-circuit current
+I : at current, A ; any point on the line
+V : terminal, V ; p.d. at that current
+R : external R, Ω ; V/I at that point
+! Line must fall: gradient < 0
+= V = ε - I*r
+= r = -m
+= Im = ε/r
+= V = I*R
+= ε = I*(R + r)
+> ε=1.55 m=-0.62 I=0.5 => r=0.62 V=1.24 R=2.48 Im=2.5
+> Im=4 ε=6 V=4.5 => r=1.5 m=-1.5 I=1 R=4.5
+
+{Resistivity: R-L graph}
+~ required practical gradient of graph resistance against length wire V-L graph
+m : gradient, Ω/m ; of R against L
+d : diameter, mm
+A : area, mm² ; cross-sectional area
+ρ : resistiv., Ω m ; gradient × area
+s : V-L slope, V/m ; gradient of V against L
+I : current, A ; constant, for a V-L graph
+= ρ = m*A
+= A = π*d^2/4
+= m = s/I
+> s=1.6 I=0.4 A=0.12 => m=4 ρ=4.8e-7
+> m=4.35 d=0.376 => A=0.11104 ρ=4.8301e-7
+
+{Thermistor or LDR divider}
+~ sensor circuit potential divider temperature light changes output voltage two states hot cold dark
+V : supply, V
+R : fixed R, Ω ; fixed resistor
+S1 : sensor 1, Ω ; sensor before the change
+V1 : sensor V 1, V ; p.d. across sensor, before
+U1 : fixed V 1, V ; p.d. across fixed R, before
+S2 : sensor 2, Ω ; sensor after the change
+V2 : sensor V 2, V ; p.d. across sensor, after
+U2 : fixed V 2, V ; p.d. across fixed R, after
+ΔV : change, V, ± ; of the sensor's p.d.
+= V1 = V*S1/(S1 + R)
+= V2 = V*S2/(S2 + R)
+= U1 = V*R/(S1 + R)
+= U2 = V*R/(S2 + R)
+= V = V1 + U1
+= V = V2 + U2
+= V1/U1 = S1/R
+= V2/U2 = S2/R
+= ΔV = V2 - V1
+> V=6 R=2kΩ S1=4kΩ S2=1kΩ => V1=4 U1=2 V2=2 U2=4 ΔV=-2
+> V=9 R=10kΩ U1=1.5 U2=6 => S1=50kΩ S2=5kΩ V1=7.5 V2=3
+
+{Loaded potential divider}
+~ voltmeter resistance effect on reading load connected across R2 output falls
+Vin : input, V ; p.d. across both resistors
+R1 : resistor 1, Ω
+R2 : resistor 2, Ω ; the load is across this
+RL : load, Ω ; or a voltmeter's resistance
+V0 : no load, V ; output without the load
+Rp : R2 and RL, Ω ; R2 and the load in parallel
+Vout : output, V ; p.d. across the load
+I : I in R1, A
+I2 : I in R2, A
+IL : I in load, A
+PL : load power, W
+= Vout = Vin*Rp/(R1 + Rp)
+= Rp = par(R2, RL)
+= V0 = Vin*R2/(R1 + R2)
+= Vin = I*(R1 + Rp)
+= Vout = I*Rp
+= Vin - Vout = I*R1
+= Vout = I2*R2
+= Vout = IL*RL
+= I = I2 + IL
+= PL = Vout*IL
+= PL = Vout^2/RL
+> Vin=12 R1=1000 R2=2000 RL=2000 => V0=8 Rp=1000 Vout=6 I=6mA I2=3mA IL=3mA PL=18mW
+> Vin=6 R1=100kΩ R2=100kΩ Vout=2.8 => V0=3 I=32μA I2=28μA IL=4μA RL=700kΩ
+> Vin=9 Vout=6 RL=120 R1=30 => I=0.1 IL=0.05 R2=120
+
+{Two cells, three resistors}
+~ Kirchhoff's laws two loops simultaneous equations shared resistor branch currents
+ε1 : emf 1, V
+R1 : by cell 1, Ω ; in series with cell 1
+ε2 : emf 2, V, ± ; negative if turned round
+R2 : by cell 2, Ω ; in series with cell 2
+R3 : shared R, Ω ; both currents go through it
+I1 : of cell 1, A, ± ; negative: into the cell
+I2 : of cell 2, A, ± ; negative: into the cell
+I3 : in R3, A, ± ; I1 + I2
+V : p.d. of R3, V, ±
+P3 : power R3, W
+= I3 = I1 + I2
+= ε1 = I1*R1 + I3*R3
+= ε2 = I2*R2 + I3*R3
+= V = I3*R3
+= V = ε1 - I1*R1
+= V = ε2 - I2*R2
+= V = (ε1/R1 + ε2/R2)/(1/R1 + 1/R2 + 1/R3)
+= P3 = I3^2*R3
+= P3 = V*I3
+> ε1=10 R1=2 ε2=4 R2=4 R3=8 => V=6.8571 I1=1.5714 I2=-0.71429 I3=0.85714 P3=5.8776
+> I1=0.5 I2=0.2 R3=10 R1=4 R2=5 => I3=0.7 V=7 ε1=9 ε2=8
+> ε1=6 ε2=9 I3=0.5 R3=8 R1=5 => V=4 I1=0.4 I2=0.1 R2=50
+
+{Two cells in one loop}
+~ cells opposing back to back wrong way round reversed Kirchhoff single loop net emf
+ε1 : emf 1, V
+r1 : int. r 1, Ω, 0 ; of cell 1
+ε2 : emf 2, V, ± ; negative: opposes cell 1
+r2 : int. r 2, Ω, 0 ; of cell 2
+R : other R, Ω ; the rest of the loop
+I : current, A, ± ; negative: driven by cell 2
+V : p.d. of R, V, ±
+V1 : across 1, V, ± ; terminal p.d. of cell 1
+V2 : across 2, V, ± ; same sign as its emf
+= ε1 + ε2 = I*(R + r1 + r2)
+= V = I*R
+= V1 = ε1 - I*r1
+= V2 = ε2 - I*r2
+= V = V1 + V2
+= ε1 + ε2 = V + I*(r1 + r2)
+> ε1=12 r1=0.5 ε2=-6 r2=1.5 R=4 => I=1 V=4 V1=11.5 V2=-7.5
+> ε1=1.5 ε2=1.5 r1=0.3 r2=0.3 I=0.5 => R=5.4 V=2.7 V1=1.35
+
+{Lamp or LED with resistor}
+~ bulb at its rating normal brightness LED diode series resistor protective forward voltage drop
+Vs : supply, V
+V : lamp's p.d., V ; rated p.d. of lamp or LED
+P : lamp's P, W ; rated power of one
+I1 : lamp's I, A ; current in one lamp or LED
+n : how many, number:, 1 ; lamps side by side
+I : in resistor, A ; total current
+VR : resistor V, V ; p.d. across the resistor
+R : resistor, Ω ; series resistor needed
+PR : wasted, W ; power in the resistor
+! Supply must be > lamp p.d.
+= R = (Vs - V)/I
+= P = V*I1
+= I = n*I1
+= VR = Vs - V
+= VR = I*R
+= PR = VR*I
+= PR = I^2*R
+> Vs=12 V=6 P=3 => I1=0.5 I=0.5 VR=6 R=12 PR=3
+> Vs=5 V=2.1 I1=15mA => VR=2.9 R=193.33 PR=0.0435
+> Vs=12 V=2.5 P=0.5 n=3 => I1=0.2 I=0.6 R=15.833
+> Vs=9 R=350 V=2 => I=20mA P=0.04
+> Vs=5 V=6 P=3 => none
+
+{Kettle or heater}
+~ heating water with electricity specific heat capacity mcΔθ efficiency time to boil immersion
+V : supply, V, 230
+I : current, A
+R : element's R, Ω ; resistance of the element
+P : power, W ; electrical power in
+t : time, s
+W : energy in, J ; electrical energy supplied
+m : mass, kg ; mass heated
+c : heat cap., J/kg K, 4200 ; specific heat capacity
+θ1 : start, °C ; temperature at the start
+θ2 : end, °C ; temperature at the end
+H : useful heat, J ; given to the water
+η : efficiency, %, 100
+! End temp. must be the higher
+= H = m*c*(θ2 - θ1)
+= W = P*t
+= H = η*W
+= P = V*I
+= P = V^2/R
+= V = I*R
+> P=2200 m=1.5 θ1=18 θ2=100 η=90 => H=516600 W=574000 t=260.91 I=9.5652
+> V=12 I=4 t=10min m=1 c=900 θ1=20 θ2=48 => W=28800 H=25200 η=87.5 R=3
+> P=3kW t=3min θ1=15 θ2=100 => m=1.5126 H=540kJ
+
+{Electric motor}
+~ lifting a load efficiency armature coil resistance back emf mechanical power crane winch
+V : supply, V
+I : current, A
+Pin : power in, W ; electrical power VI
+R : coil's R, Ω ; resistance of the windings
+Ph : coil heat, W ; I²R
+Po : useful P, W ; rate of lifting the load
+η : efficiency, %
+m : load, kg
+g : gravity, N/kg, 9.81
+h : height, m ; height lifted
+t : time, s
+v : lift speed, m/s
+E : work done, J ; potential energy gained
+! Output can't exceed input
+= η = Po/Pin
+= Pin = V*I
+= Ph = I^2*R
+= Po = m*g*v
+= E = m*g*h
+= E = Po*t
+= v = h/t
+= Pin*η*t = E
+> V=12 I=2.5 m=2 h=5 t=6 R=1.2 => Pin=30 E=98.1 Po=16.35 η=54.5 Ph=7.5 v=0.83333
+> V=230 η=80 m=50 v=1.5 => Po=735.75 Pin=919.69 I=3.9986
+
+{Cost of electricity}
+~ kilowatt hour kWh units bill price money energy used
+P : power, kW
+t : time on, hours ; each time
+n : times used, number:, 1 ; or days, or number of items
+E : energy, kWh
+c : price, p/kWh ; cost of one unit
+C : cost, p
+V : supply, V, 230
+I : current, A
+= C = E*c
+= E = n*P*t
+= P = V*I
+> P=2.5 t=1.5 n=30 c=28 => E=112.5 C=3150
+> C=84 c=28 P=0.06 => E=3 t=50
+
+{Mains current and fuse}
+~ fuse rating appliances ring main total current extension lead overload
+V : mains, V ; 230 V in the UK
+P1 : power 1, W ; first appliance
+P2 : power 2, W, ? ; blank if not used
+P3 : power 3, W, ?
+P4 : power 4, W, ?
+P : total power, W
+I : current, A ; fuse must be just above this
+R : combined R, Ω ; of them all together
+= I = P/V
+= R = V/I
+= P = V^2/R
+= P = sum(P1, P2, P3, P4)
+> V=230 P1=2200 P2=800 P3=60 => P=3060 I=13.304 R=17.288
+> V=230 I=13 P1=2000 => P=2990 P2=990
+
+{Power loss in cables}
+~ transmission lines voltage drop wasted leads high voltage percentage efficiency
+P : power sent, kW
+V : sent at, kV ; p.d. at the supply end
+I : current, A
+R : cables' R, Ω ; both wires together
+PL : power lost, kW ; I²R
+Vd : volts lost, V ; p.d. along the cables
+P2 : delivered, kW ; power that arrives
+V2 : arrives at, kV ; p.d. at the far end
+x : lost, % ; percentage of power lost
+! More is lost than sent
+= PL = I^2*R
+= P = V*I
+= Vd = I*R
+= PL = Vd*I
+= P2 = P - PL
+= V2 = V - Vd
+= P2 = V2*I
+= x = PL/P
+= PL = P^2*R/V^2
+> P=500 V=11 R=2.5 => I=45.455 PL=5.1653 Vd=113.64 x=1.0331
+> P=1.0MW R=8 x=5 => PL=50 I=79.057 V=12.649 P2=950
+
+{Two wires compared}
+~ ratio of resistances twice the length half the diameter same material
+p : ρ2/ρ1, number:, 1 ; 1 for the same material
+l : L2/L1, number:, 1 ; how many times longer
+d : d2/d1, number:, 1 ; how many times thicker
+a : A2/A1, number: ; ratio of the areas
+r : R2/R1, number: ; ratio of the resistances
+i : I2/I1, number: ; at the same p.d.; also P2/P1
+R1 : wire 1, Ω
+R2 : wire 2, Ω
+= r = p*l/a
+= a = d^2
+= r = R2/R1
+= i = 1/r
+= r = p*l/d^2
+> l=2 d=0.5 R1=3 => a=0.25 r=8 i=0.125 R2=24
+> r=3 l=1.5 p=0.5 => d=0.5 a=0.25
+
+{Total R: series + group}
+~ mixed network combination resistors parallel group in series total resistance
+Ra : in series, Ω, ? ; on its own in the main line
+Rb : in series, Ω, ? ; on its own in the main line
+R1 : in group, Ω, ? ; R1 to R4 are in parallel
+R2 : in group, Ω, ? ; R1 to R4 are in parallel
+R3 : in group, Ω, ? ; R1 to R4 are in parallel
+R4 : in group, Ω, ? ; R1 to R4 are in parallel
+R : total R, Ω
+= R = sum(Ra, Rb, par(R1, R2, R3, R4))
+> Ra=5 R1=12 R2=6 R3=4 => R=7
+> Ra=10 Rb=20 R1=30 R2=60 => R=50
+
+{Total R: branches}
+~ mixed network combination resistors parallel branches series pairs total resistance
+R1 : branch 1, Ω, ? ; R1 and R2 are in series
+R2 : branch 1, Ω, ? ; R1 and R2 are in series
+R3 : branch 2, Ω, ? ; R3 and R4 are in series
+R4 : branch 2, Ω, ? ; R3 and R4 are in series
+R5 : branch 3, Ω, ? ; R5 and R6 are in series
+R6 : branch 3, Ω, ? ; R5 and R6 are in series
+Rs : main line, Ω, ? ; in series with all of them
+R : total R, Ω
+= R = sum(par(sum(R1, R2), sum(R3, R4), sum(R5, R6)), Rs)
+> R1=10 R2=20 R3=60 => R=20
+> R1=4 R2=8 R3=6 R4=6 R5=6 Rs=2 => R=5
+
+{Two series pairs (bridge)}
+~ Wheatstone bridge voltmeter between two potential dividers in parallel p.d. between A and B
+V : supply, V ; p.d. across both branches
+R1 : top left, Ω ; branch A: R1 then R2
+R2 : low left, Ω ; branch A, next to 0 V
+R3 : top right, Ω ; branch B: R3 then R4
+R4 : low right, Ω ; branch B, next to 0 V
+VA : at A, V ; p.d. across R2
+VB : at B, V ; p.d. across R4
+VAB : A to B, V, ± ; voltmeter from A to B
+IA : in R1 & R2, A
+IB : in R3 & R4, A
+I : total I, A
+R : total R, Ω
+= VA = V*R2/(R1 + R2)
+= VB = V*R4/(R3 + R4)
+= VAB = VA - VB
+= V = IA*(R1 + R2)
+= V = IB*(R3 + R4)
+= VA = IA*R2
+= VB = IB*R4
+= V - VA = IA*R1
+= V - VB = IB*R3
+= I = IA + IB
+= V = I*R
+= R = par(R1 + R2, R3 + R4)
+> V=12 R1=10 R2=20 R3=30 R4=10 => VA=8 VB=3 VAB=5 IA=0.4 IB=0.3 I=0.7 R=17.143
+> V=6 R1=100 R2=200 R3=300 VAB=0 => R4=600 VA=4 VB=4
+
+{Maximum power from a cell}
+~ maximum power transfer theorem load matched short circuit current R=r
+ε : emf, V
+r : internal r, Ω ; internal resistance
+Pm : max. power, W ; in the load, when R = r
+Is : shorted I, A ; short-circuit current
+R : some load, Ω ; any external resistance
+I : current, A ; with that load
+P : power in it, W ; in that load
+= Pm = ε^2/(4*r)
+= Is = ε/r
+= I = ε/(R + r)
+= P = I^2*R
+= P = ε^2*R/(R + r)^2
+= Pm = ε*Is/4
+> ε=12 r=0.5 R=2.5 => Pm=72 Is=24 I=4 P=40
+> Pm=4.5 ε=6 => r=2 Is=3
+
+{Identical cells combined}
+~ cells in series and parallel battery of cells total emf internal resistance
+ε : one emf, V ; emf of each cell
+r : one r, Ω ; internal resistance of each
+s : in series, number:, 1 ; cells in each row
+p : in parallel, number:, 1 ; number of rows side by side
+E : total emf, V
+rT : total r, Ω ; internal resistance of all
+R : external R, Ω
+I : total I, A ; current in R
+Ic : in each, A ; current in each cell
+V : terminal, V ; p.d. across R
+P : power in R, W
+= E = s*ε
+= rT = s*r/p
+= E = I*(R + rT)
+= V = I*R
+= V = E - I*rT
+= I = p*Ic
+= P = V*I
+= P = I^2*R
+> ε=1.5 r=0.4 s=4 R=10.4 => E=6 rT=1.6 I=0.5 Ic=0.5 V=5.2 P=2.6
+> ε=1.5 r=0.6 p=3 R=2.8 => E=1.5 rT=0.2 I=0.5 Ic=0.16667 V=1.4
+> ε=2 r=0.1 s=6 V=11.4 => E=12 rT=0.6 I=1 R=11.4
+
+{Identical resistors}
+~ n equal resistors in series and in parallel number needed
+R1 : each one, Ω ; resistance of one resistor
+n : how many, number:
+Rs : in series, Ω ; all n in series
+Rp : parallel, Ω ; all n in parallel
+= Rs = n*R1
+= Rp = R1/n
+= Rs*Rp = R1^2
+= Rs/Rp = n^2
+> R1=12 n=4 => Rs=48 Rp=3
+> Rp=5 Rs=45 => n=3 R1=15
+
+{Rated lamp, other p.d.}
+~ lower voltage power rating constant resistance dimmer 60 W 230 V heater abroad
+V1 : rated p.d., V
+P1 : rated P, W ; rated power
+I1 : normal I, A ; current at its rating
+R : resistance, Ω ; taken as constant
+V2 : actual V, V ; actual p.d.
+I2 : actual I, A
+P2 : actual P, W ; power at the actual p.d.
+= P1 = V1^2/R
+= P2 = V2^2/R
+= P2/P1 = (V2/V1)^2
+= P1 = V1*I1
+= P2 = V2*I2
+= V1 = I1*R
+= V2 = I2*R
+> V1=230 P1=60 V2=115 => R=881.67 P2=15 I1=0.26087 I2=0.13043
+> V1=12 P1=36 P2=16 => R=4 V2=8 I2=2
+
+{Two rated lamps in series}
+~ which is brighter bulbs different power rating constant resistance
+V1 : rated V 1, V ; lamp 1's rated p.d.
+P1 : rated P 1, W
+R1 : R lamp 1, Ω ; taken as constant
+V2 : rated V 2, V ; lamp 2's rated p.d.
+P2 : rated P 2, W
+R2 : R lamp 2, Ω ; taken as constant
+Vs : supply, V ; across the two in series
+I : current, A ; the same in both
+U1 : V lamp 1, V ; actual p.d.
+U2 : V lamp 2, V ; actual p.d.
+p1 : P in 1, W ; actual power
+p2 : P in 2, W ; actual power
+= P1 = V1^2/R1
+= P2 = V2^2/R2
+= Vs = I*(R1 + R2)
+= U1 = I*R1
+= U2 = I*R2
+= Vs = U1 + U2
+= p1 = U1*I
+= p2 = U2*I
+= p1 = I^2*R1
+= p2 = I^2*R2
+> V1=12 P1=24 V2=12 P2=6 Vs=12 => R1=6 R2=24 I=0.4 U1=2.4 U2=9.6 p1=0.96 p2=3.84
+> V1=6 P1=6 Vs=9 I=0.5 V2=12 => R1=6 U1=3 U2=6 R2=12 P2=12 p2=3
+
+{Lamps in series (a string)}
+~ fairy lights Christmas tree lights number of lamps
+Vs : supply, V
+n : lamps, number: ; number of lamps in series
+V : each p.d., V ; p.d. across one lamp
+P : each power, W ; power of one lamp
+I : current, A
+R : each R, Ω ; resistance of one lamp
+PT : total P, W
+= Vs = n*V
+= P = V*I
+= V = I*R
+= PT = n*P
+= PT = Vs*I
+= P = I^2*R
+> Vs=230 n=46 P=2 => V=5 I=0.4 R=12.5 PT=92
+> Vs=240 V=12 PT=100 => n=20 P=5 I=0.41667
+
+{Battery capacity}
+~ amp hours Ah mAh how long will it last phone car battery energy stored
+C : capacity, Ah ; charge it can supply
+I : current, A
+t : lasts for, hours
+V : emf, V
+E : energy, kJ ; energy stored
+P : power, W ; power supplied
+m : mass, kg
+u : energy/kg, kJ/kg ; energy per kilogram
+= C = I*t
+= E = V*C
+= P = V*I
+= E = P*t
+= u = E/m
+> C=60 V=12 I=5 m=15 => t=12 E=2592 P=60 u=172.8
+> E=43.2 V=3.7 I=0.4 => C=3.2432 t=8.1081
+
+{Charging a battery}
+~ charger recharge opposing emf car battery energy stored wasted
+Vs : charger, V ; emf of the charger
+ε : battery emf, V
+r : battery r, Ω, 0 ; its internal resistance
+R : other R, Ω, 0 ; charger and leads
+I : current, A
+V : across it, V ; p.d. across the battery
+t : time, hours
+Q : charge, C
+W : supplied, J ; energy from the charger
+E : stored, J ; energy stored in the battery
+Ph : heating, W ; power wasted
+! Charger must be above emf
+= Vs - ε = I*(R + r)
+= V = ε + I*r
+= Vs = V + I*R
+= Q = I*t
+= W = Vs*Q
+= E = ε*Q
+= Ph = I^2*(R + r)
+> Vs=14 ε=12 r=0.05 R=0.35 t=6 => I=5 V=12.25 Q=108000 W=1.512e6 E=1.296e6 Ph=10
+> ε=12 Vs=15 I=4 r=0.1 => R=0.65 V=12.4
+
+{Solar cell}
+~ photovoltaic panel intensity of sunlight efficiency area light power
+S : intensity, W/m² ; power of light per m²
+A : area, m²
+Pin : light in, W ; power reaching the cell
+V : output p.d., V
+I : current, A
+P : output P, W ; electrical power out
+η : efficiency, %
+R : load, Ω
+! Output can't exceed input
+= η = P/Pin
+= Pin = S*A
+= P = V*I
+= V = I*R
+> S=800 A=150cm² V=0.5 I=4.2 => Pin=12 P=2.1 η=17.5 R=0.11905
+> S=1000 η=20 P=3kW => A=15 Pin=15000
+
+{Variable resistor: range}
+~ rheostat maximum minimum current range of p.d. control
+V : supply, V
+R : fixed R, Ω ; lamp or fixed resistor
+Rm : largest, Ω ; variable resistor's maximum
+I1 : largest I, A ; variable resistor at 0
+I2 : smallest I, A ; variable resistor at maximum
+V2 : lowest V, V ; smallest p.d. across fixed R
+P1 : most P, W ; in the fixed resistor
+P2 : least P, W ; in the fixed resistor
+= I2 = V/(R + Rm)
+= I1 = V/R
+= V2 = I2*R
+= P1 = V^2/R
+= P2 = I2^2*R
+= P1 = V*I1
+= P2 = V2*I2
+> V=12 R=20 Rm=100 => I1=0.6 I2=0.1 V2=2 P1=7.2 P2=0.2
+> V=6 I1=0.5 V2=1.5 => R=12 I2=0.125 Rm=36
+
+{Potentiometer wire}
+~ slide wire sliding contact uniform wire length output voltage driver cell p.d. per metre
+ε : driver, V ; emf of the driver cell
+Rs : in series, Ω, 0 ; includes internal resistance
+Rw : wire's R, Ω ; resistance of the whole wire
+V : wire's p.d., V ; across the whole wire
+L : wire length, m
+k : p.d. per m, V/m ; along the wire
+l : to contact, m ; from the 0 V end
+Vl : output, V ; p.d. across the length l
+= Vl = V*l/L
+= k = V/L
+= Vl = k*l
+= V = ε*Rw/(Rw + Rs)
+> ε=2 Rs=3 Rw=5 L=1 l=0.36 => V=1.25 Vl=0.45 k=1.25
+> V=6 L=0.8 Vl=1.5 => l=0.2 k=7.5
+
+{Comparing emfs (balance)}
+~ potentiometer balance length unknown emf standard cell galvanometer null internal resistance
+ε1 : known emf, V ; standard cell
+l1 : balance 1, m ; balance length for ε1
+ε2 : new emf, V ; the unknown emf
+l2 : balance 2, m ; balance length for ε2
+k : p.d. per m, V/m ; along the wire
+R : load, Ω ; put across the unknown cell
+l3 : with load, m ; its balance length then
+r : internal r, Ω ; of the unknown cell
+V : terminal, V ; its terminal p.d. with R
+! Length with load is shorter
+= ε2/ε1 = l2/l1
+= ε1 = k*l1
+= ε2 = k*l2
+= V = k*l3
+= r = R*(l2/l3 - 1)
+= V = ε2*R/(R + r)
+> ε1=1.02 l1=0.51 l2=0.76 R=5 l3=0.60 => ε2=1.52 k=2 r=1.3333 V=1.2
+> ε2=1.5 l2=0.75 ε1=1.1 => l1=0.55 k=2
+
+{Cell: 1/I against R graph}
+~ emf internal resistance graph gradient intercept linear 1/I = R/ε + r/ε
+m : gradient, /V ; 1/ε
+c : y-intercept, /A ; r/ε
+ε : emf, V
+r : internal r, Ω ; internal resistance
+R : external R, Ω ; any point on the line
+I : current, A ; when R is connected
+= 1/I = m*R + c
+= ε = 1/m
+= r = c/m
+= ε = I*(R + r)
+= c = r/ε
+> m=0.625 c=0.5 R=10 => ε=1.6 r=0.8 I=0.14815
+> ε=9 r=1.8 => m=0.11111 c=0.2
+
+{Cell: R against 1/I graph}
+~ emf internal resistance graph gradient intercept linear R = ε/I - r
+m : gradient, V ; the emf
+c : y-intercept, Ω, ± ; negative: -r
+ε : emf, V
+r : internal r, Ω ; internal resistance
+I : current, A ; any point on the line
+R : external R, Ω
+! Intercept must be negative
+= R = m/I + c
+= ε = m
+= r = -c
+= ε = I*(R + r)
+> m=1.52 c=-0.7 I=0.4 => ε=1.52 r=0.7 R=3.1
+> ε=6 r=2 R=10 => I=0.5 m=6 c=-2
+
+{Cell: 1/V against 1/R}
+~ emf internal resistance graph gradient intercept linear 1/V = 1/ε + r/(εR)
+m : gradient, Ω/V ; r/ε
+c : y-intercept, /V ; 1/ε
+ε : emf, V
+r : internal r, Ω ; internal resistance
+R : external R, Ω ; any point on the line
+V : terminal, V ; p.d. when R is connected
+= 1/V = m/R + c
+= ε = 1/c
+= r = m/c
+= V = ε*R/(R + r)
+= m = r/ε
+> m=0.32 c=0.64 R=2 => ε=1.5625 r=0.5 V=1.25
+> ε=4.5 r=0.9 => m=0.2 c=0.22222
+
+{Stretched wire}
+~ same volume constant drawn longer thinner strain gauge resistance increases
+R1 : R before, Ω
+R2 : R after, Ω
+x : L2/L1, number: ; how many times longer
+L1 : L before, m ; length before
+L2 : L after, m ; length after
+d1 : d before, mm ; diameter before
+d2 : d after, mm ; diameter after
+y : R2/R1, number: ; ratio of the resistances
+= R2 = R1*x^2
+= x = L2/L1
+= y = x^2
+= y = R2/R1
+= x = (d1/d2)^2
+= L1*d1^2 = L2*d2^2
+> R1=5 x=3 d1=0.6 L1=0.5 => R2=45 y=9 L2=1.5 d2=0.34641
+> R1=120 R2=121.2 L1=0.05 => x=1.005 L2=0.050249
+
+{Resistance of a block}
+~ cuboid opposite faces rectangular carbon film track thin film resistivity
+L : length, mm
+w : width, mm
+h : thickness, mm
+ρ : resistiv., Ω m
+R : along L, Ω ; current along the length
+Rw : along w, Ω ; current across the width
+Rh : along h, Ω ; through the thickness
+V : p.d., V ; between the ends (along L)
+I : current, A ; along the length
+= R = ρ*L/(w*h)
+= Rw = ρ*w/(L*h)
+= Rh = ρ*h/(L*w)
+= V = I*R
+= R*Rw = (ρ/h)^2
+> L=40 w=10 h=5 ρ=3.5e-5 V=0.1 => R=0.028 Rw=0.00175 Rh=0.0004375 I=3.5714
+> R=500 ρ=3.0e-5 L=12 w=2 => h=0.00036
+
+{Uncertainty in resistivity}
+~ percentage uncertainty required practical wire micrometer error
+R : resistance, Ω
+ΔR : ± R, Ω ; uncertainty in R
+L : length, m
+ΔL : ± L, mm ; uncertainty in L
+d : diameter, mm
+Δd : ± d, mm ; uncertainty in d
+p : uncertainty, % ; %R + %L + 2×%d
+ρ : resistiv., Ω m
+Δρ : ± ρ, Ω m ; uncertainty in ρ
+= p = ΔR/R + ΔL/L + 2*Δd/d
+= ρ = π*d^2*R/(4*L)
+= Δρ = p*ρ
+> R=4.2 ΔR=0.1 L=0.8 ΔL=2 d=0.36 Δd=0.01 => p=8.1865 ρ=5.3438e-7 Δρ=4.3747e-8
+> R=5 ΔR=0.05 L=1 ΔL=5 d=0.5 p=5.5 => Δd=0.01
+
+{Wire from a lump of metal}
+~ mass density volume of metal drawn into wire length needed resistivity
+m : mass, g
+D : density, kg/m³
+V : volume, cm³
+L : length, m
+d : diameter, mm
+A : area, mm² ; cross-sectional area
+ρ : resistiv., Ω m
+R : resistance, Ω
+= V = m/D
+= V = A*L
+= R = ρ*L/A
+= A = π*d^2/4
+= R = ρ*L^2/V
+= R = ρ*V/A^2
+> m=50 D=8900 d=0.5 ρ=1.7e-8 => V=5.618 A=0.19635 L=28.612 R=2.4772
+> R=10 ρ=5.0e-7 L=5 D=8000 => V=1.25 m=10 A=0.25
+
+{Drift velocity: two wires}
+~ drift speed thin thick wire in series same current ratio diameter
+I : current, A ; the same in both
+n1 : per m³, /m³ ; electrons per m³, part 1
+k : n2/n1, number:, 1 ; 1 for the same metal
+d1 : diameter 1, mm
+d2 : diameter 2, mm
+A1 : area 1, mm²
+A2 : area 2, mm²
+v1 : drift 1, mm/s ; drift speed in part 1
+v2 : drift 2, mm/s ; drift speed in part 2
+y : v2/v1, number: ; how many times faster
+= y = A1/(k*A2)
+= y = v2/v1
+= I = n1*A1*v1*e
+= I = k*n1*A2*v2*e
+= A1 = π*d1^2/4
+= A2 = π*d2^2/4
+= y = (d1/d2)^2/k
+> I=2 n1=8.5e28 A1=1.5 A2=0.5 => v1=0.098039 v2=0.29412 y=3
+> d1=1.0 d2=0.5 v1=0.2 => y=4 v2=0.8
+> v1=0.1 v2=0.9 d1=3 => d2=1
+
+{Semiconductor slab}
+~ drift velocity silicon rectangular n A v e resistance resistivity width thickness
+w : width, mm
+h : thickness, mm
+L : length, mm ; along the current
+A : area, mm² ; cross-section w × h
+n : per m³, /m³ ; charge carriers in each m³
+I : current, mA
+v : drift speed, m/s
+V : p.d., V ; between the ends
+R : resistance, Ω
+ρ : resistiv., Ω m
+= I = n*A*v*e
+= A = w*h
+= V = I*R
+= ρ = R*A/L
+> w=5 h=0.5 L=10 n=6.0e21 I=12 V=1.5 => A=2.5 v=5 R=125 ρ=0.03125
+> ρ=0.02 L=8 w=4 h=1 v=40 n=2.0e20 => R=40 I=5.12
+
+{Free electrons in a metal}
+~ number density from density molar mass Avogadro atoms per m³ drift
+D : density, kg/m³
+M : molar mass, g/mol
+z : per atom, number:, 1 ; free electrons per atom
+n : per m³, /m³ ; free electrons in each m³
+I : current, A
+A : area, mm² ; cross-sectional area
+v : drift speed, mm/s
+= n = z*D*NA/M
+= I = n*A*v*e
+> D=8960 M=63.5 I=5 A=1 => n=8.4944e28 v=0.36789
+> n=1.81e29 D=2700 M=27 => z=3.0066
+
+{Beam of particles}
+~ electron ion proton beam current accelerated power number per second per metre target
+I : current, A
+q : each charge, e, 1 ; charge of each particle
+n : each second, /s ; particles per second
+V : accel. p.d., kV ; accelerating p.d.
+E1 : energy, keV ; energy of one particle
+P : beam power, W
+v : speed, m/s ; speed of the particles
+x : per metre, /m ; particles in 1 m of beam
+t : time, s
+N : in time t, number: ; particles arriving
+= I = n*q
+= E1 = q*V
+= P = V*I
+= I = x*q*v
+= N = n*t
+= P = n*E1
+= n = x*v
+> I=2mA V=5 v=4.2e7 t=60 => n=1.25e16 E1=5 P=10 x=2.9762e8 N=7.5e17
+> q=2 n=5.0e12 E1=40 => I=1.6e-6 V=20 P=0.032
+
+{Steadily changing current}
+~ area under current time graph charge average current falling rising
+I1 : at start, A ; current at the start
+I2 : at end, A ; current at the end
+t : time, s
+Im : mean I, A ; average current
+Q : charge, C ; area under the graph
+N : electrons, number: ; number of electrons
+= Q = (I1 + I2)*t/2
+= Im = (I1 + I2)/2
+= Q = Im*t
+= Q = N*e
+> I1=0.6 I2=0.2 t=30 => Im=0.4 Q=12 N=7.5e19
+> Q=9 I1=0 t=20 => I2=0.9 Im=0.45
+
+{Two heating elements}
+~ heater settings low medium high series parallel power cooker hob switch
+V : supply, V, 230
+R1 : element 1, Ω
+R2 : element 2, Ω
+P1 : 1 alone, W ; power with only element 1 on
+P2 : 2 alone, W ; power with only element 2 on
+Ps : in series, W ; both in series
+Pp : parallel, W ; both in parallel
+= Pp = P1 + P2
+= P1 = V^2/R1
+= P2 = V^2/R2
+= Ps = V^2/(R1 + R2)
+= 1/Ps = 1/P1 + 1/P2
+= Pp = V^2/par(R1, R2)
+> V=230 R1=52.9 R2=105.8 => P1=1000 P2=500 Pp=1500 Ps=333.33
+> Pp=3000 P1=1000 V=230 => P2=2000 Ps=666.67 R1=52.9 R2=26.45
+
+{Cable of many strands}
+~ overhead power line steel core aluminium conductors parallel strands grid
+L : length, km
+n1 : strands 1, number: ; how many of the first metal
+d1 : diameter 1, mm ; of each of these strands
+ρ1 : resist. 1, Ω m ; resistivity
+R1 : metal 1, Ω ; all its strands together
+n2 : strands 2, number:, ? ; blank if only one metal
+d2 : diameter 2, mm, ? ; of each of these strands
+ρ2 : resist. 2, Ω m, ? ; resistivity
+R2 : metal 2, Ω, ? ; all its strands together
+R : cable, Ω ; resistance of whole cable
+I : current, A
+P : heating, kW ; power wasted in the cable
+= R1 = 4*ρ1*L/(n1*π*d1^2)
+= R2 = 4*ρ2*L/(n2*π*d2^2)
+= P = I^2*R
+= R = par(R1, R2)
+> L=1 n1=54 d1=3.3 ρ1=2.6e-8 n2=7 d2=3.3 ρ2=1.7e-7 I=500 => R1=0.056294 R2=2.8394 R=0.0552 P=13.8
+> R1=0.5 L=2 d1=2 ρ1=1.7e-8 => R=0.5 n1=21.645
+
+{Resistivity: R-1/A graph}
+~ gradient of graph resistance against 1/area or 1/d² different thickness wires
+L : length, m ; the same for every wire
+ρ : resistiv., Ω m
+m : R-1/A slope, Ω m² ; gradient of R against 1/A
+s : R-1/d² sl., Ω m² ; gradient of R against 1/d²
+= m = ρ*L
+= s = 4*m/π
+= s = 4*ρ*L/π
+> L=2 ρ=4.9e-7 => m=9.8e-7 s=1.2478e-6
+> s=6.4e-7 L=1.0 => ρ=5.0265e-7
+
+{Measuring R with meters}
+~ ammeter voltmeter resistance not ideal error reading V/I systematic
+R : true R, Ω ; the resistor itself
+RA : ammeter, Ω ; ammeter's resistance
+RV : voltmeter, Ω ; voltmeter's resistance
+Ma : V/I way 1, Ω ; voltmeter across R and A
+Mb : V/I way 2, Ω ; voltmeter across only R
+pa : error 1, % ; how much too big, way 1
+pb : error 2, % ; how much too small, way 2
+= Mb = par(R, RV)
+= Ma = R + RA
+= pa = (Ma - R)/R
+= pb = (R - Mb)/R
+= pb = R/(R + RV)
+= pa = RA/R
+> R=1000 RA=5 RV=10kΩ => Ma=1005 Mb=909.09 pa=0.5 pb=9.0909
+> Mb=90 R=100 Ma=102 => RV=900 RA=2 pb=10
+
+{Temperature and resistance}
+~ temperature coefficient of resistance metal platinum thermometer α filament
+R0 : at 0 °C, Ω ; resistance at 0 °C
+α : coeff., /K ; temperature coefficient
+θ1 : temp. 1, temperature change:°C, ±
+R1 : R at θ1, Ω
+θ2 : temp. 2, temperature change:°C, ±
+R2 : R at θ2, Ω
+= R1 = R0*(1 + α*θ1)
+= R2 = R0*(1 + α*θ2)
+= R2/R1 = (1 + α*θ2)/(1 + α*θ1)
+= R2 - R1 = R0*α*(θ2 - θ1)
+> R0=100 α=3.9e-3 θ1=20 θ2=150 => R1=107.8 R2=158.5
+> R1=10 θ1=20 θ2=100 α=4.0e-3 => R0=9.2593 R2=12.963
+> R0=50 θ1=100 R1=70 R2=62 => α=0.004 θ2=60
+
+{Thermistor: R and T}
+~ NTC exponential R=R0e^(B/T) ln R against 1/T graph calibration
+R1 : R at T1, Ω
+T1 : temp. 1, °C
+R2 : R at T2, Ω
+T2 : temp. 2, °C
+B : constant, kelvin:K ; slope of ln R against 1/T
+! NTC: R falls as T rises
+= R1 = R2*exp(B*(1/T1 - 1/T2))
+> R1=10kΩ T1=25 T2=80 B=3950 => R2=1267.9
+> R1=5kΩ T1=20 R2=1kΩ T2=60 => B=3925.8
+
+{LDR: R and light level}
+~ light dependent resistor power law log-log graph lux intensity R=kL^-n
+R1 : R at L1, Ω
+L1 : light 1, lux ; light level
+R2 : R at L2, Ω
+L2 : light 2, lux ; light level
+n : power, number: ; minus the log-log gradient
+! LDR: R falls as light rises
+= R1/R2 = (L2/L1)^n
+> R1=100kΩ L1=1 L2=1000 n=0.8 => R2=398.11
+> R1=20kΩ L1=10 R2=1kΩ L2=300 => n=0.88079
+
+{Metal tube}
+~ hollow pipe cylinder resistivity annulus coaxial cable
+D : outer diam., mm ; outside diameter
+d : inner diam., mm ; inside diameter
+x : wall, mm ; thickness of the wall
+A : area, mm² ; area of the metal ring
+L : length, m
+ρ : resistiv., Ω m
+R : resistance, Ω
+! Inner must be below outer
+= R = ρ*L/A
+= A = π*(D^2 - d^2)/4
+= x = (D - d)/2
+> D=12 d=10 L=3 ρ=1.7e-8 => x=1 A=34.558 R=0.0014758
+> R=0.5mΩ L=1 ρ=2.8e-8 D=15 => A=56 d=12.398

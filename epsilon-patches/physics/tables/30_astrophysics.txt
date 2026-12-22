@@ -1,0 +1,604 @@
+# Astrophysics and cosmology (AQA option; OCR A, Edexcel, Eduqas).
+unit parsecs: pc=1, kpc=1e3, Mpc=1e6, ly=0.3071428571428571, AU=4.870129870129870e-6
+unit parallax: arcsec=1, mas=1e-3
+unit Hubble constant: km/sMpc=3.2467532467532466e-20, /s=1
+unit age: Gyr=3.156e16, Myr=3.156e13, years=3.156e7, s=1
+unit star mass: Msun=1.99e30, kg=1, Mearth=5.97e24
+unit star radius: Rsun=6.96e8, m=1, km=1e3, Rearth=6.37e6
+unit luminosity: W=1, Lsun=3.83e26
+
+[Astrophysics (option)]
+
+# --- Telescopes ---
+
+{Refracting telescope}
+~ astronomical telescope normal adjustment magnification objective eyepiece focal length angle subtended M = fo/fe
+fo : objective, cm ; its focal length
+fe : eyepiece, cm ; its focal length
+M : magnif., number: ; angular magnification
+L : length, cm ; in normal adjustment: fo + fe
+α : eye angle, ° ; seen without the telescope
+β : tel. angle, ° ; seen through the telescope
+= M = fo/fe
+= M = β/α
+= L = fo + fe
+> fo=90 fe=2.5 α=0.5 => M=36 L=92.5 β=18
+> M=20 L=84 => fo=80 fe=4
+> α=2arcmin β=1.5 fe=2 => M=45 fo=90
+
+{Angle subtended by object}
+~ angular size diameter distance telescope moon planet crater seen magnification
+s : its size, km ; diameter of the object
+d : distance, astro:km
+α : angle, ° ; subtended, seen by eye
+M : magnif., number: ; of the telescope
+β : tel. angle, ° ; seen through the telescope
+= α = s/d
+= β = M*α
+> s=3480 d=3.8e5 M=30 => α=0.5247 β=15.74
+> α=40arcsec d=7.8e8 M=100 => s=1.513e5 β=1.111
+
+{Image on a CCD or film}
+~ telescope image size objective focal length pixels detector charge coupled device
+s : its size, km ; diameter of the object
+d : distance, astro:km
+α : angle, arcsec ; subtended by the object
+f : focal len., m ; of the objective or mirror
+x : image size, mm
+p : pixel, μm ; width of one pixel
+N : pixels, number: ; across the image
+θp : per pixel, arcsec ; angle that one pixel covers
+= α = s/d
+= x = f*α
+= N = x/p
+= θp = p/f
+> s=1.43e5 d=6.3e8 f=2 p=9 => α=46.82 x=0.454 N=50.44 θp=0.9282
+> N=500 p=15 f=10 d=3.8e5 => x=7.5 s=285
+
+{Rayleigh criterion}
+~ resolving power telescope minimum angular resolution diffraction smallest detail separation radio telescope dish θ = λ/D 1.22
+λ : wavelength, nm
+D : diameter, m ; of the telescope (aperture)
+k : factor, number:, 1 ; 1.22 if the paper uses it
+θ : smallest, rad ; smallest angle it resolves
+d : distance, astro:km ; to what is looked at
+s : detail, km ; smallest separation it can see
+f : frequency, GHz ; of the radio waves or light
+= θ = k*λ/D
+= s = θ*d
+= c = f*λ
+> λ=550 D=2.4 d=3.8e5 => θ=2.292e-7 s=0.08708
+> f=1.42 D=76 => λ=2.113e8 θ=0.00278
+> s=100m d=3.8e5 λ=500 => θ=2.632e-7 D=1.9
+
+{Comparing two telescopes}
+~ collecting power ratio diameter squared resolving power radio optical
+D1 : diameter 1, m
+D2 : diameter 2, m
+kP : collects, number: ; collecting power, 1 ÷ 2
+λ1 : wavelen. 1, nm
+λ2 : wavelen. 2, nm
+θ1 : smallest 1, rad ; smallest angle 1 resolves
+θ2 : smallest 2, rad ; smallest angle 2 resolves
+kθ : angles, number: ; θ1 ÷ θ2
+= kP = (D1/D2)^2
+= θ1 = λ1/D1
+= θ2 = λ2/D2
+= kθ = θ1/θ2
+> D1=8.2 D2=2.4 λ1=600 λ2=600 => kP=11.67 θ1=7.317e-8 kθ=0.2927
+> kP=16 D2=0.5 λ1=2e8 λ2=500 => D1=2 θ1=0.1 θ2=1e-6 kθ=1e5
+
+{Light collected, CCD}
+~ telescope photons per second quantum efficiency electrons collecting area secondary mirror
+I : intensity, W/m² ; of the light at the telescope
+D : diameter, m ; of the objective or mirror
+Ds : blocked, m, 0 ; diameter of 2nd mirror; or 0
+A : area, m² ; that collects light
+P : power, W ; collected
+λ : wavelength, nm
+E : photon, eV ; energy of one photon
+n : photons/s, number: ; arriving each second
+Q : efficiency, %, 100 ; quantum efficiency of the CCD
+t : exposure, s
+Ne : electrons, number: ; freed in that time
+= P = I*A
+= A = π*(D^2 - Ds^2)/4
+= E = h*c/λ
+= n = P/E
+= Ne = Q*n*t
+> I=2e-15 D=0.2 λ=550 Q=80 t=60 => A=0.03142 P=6.283e-17 E=2.26 n=173.7 Ne=8340
+> n=500 λ=600 D=2 Ds=0.5 => P=1.658e-16 A=2.945 I=5.628e-17
+
+# --- Distances and magnitudes ---
+
+{Parallax and parsecs}
+~ parallax angle distance arc second light years nearby star d = 1/p
+p : parallax, parallax:arcsec ; angle for 1 AU
+φ : 6-month, parallax:arcsec ; whole shift in 6 months: 2p
+d : distance, pc
+dl : light-yrs, parsecs:ly ; the same distance
+= d = 1/p
+= φ = 2*p
+= dl = d
+> p=0.772 => d=1.295 dl=4.217
+> φ=0.05 => p=0.025 d=40
+> dl=50 => d=15.36 p=0.06512
+
+{Parallax in metres}
+~ parallax angle radians baseline astronomical unit orbit radius trigonometry
+R : baseline, astro:AU, 1 ; radius of the planet's orbit
+p : parallax, arcsec ; half the total shift
+d : distance, astro:ly
+= tan(p) = R/d
+= p = atan(R/d)
+> p=0.5 => d=6.541
+> R=1.52 d=10ly => p=0.4971
+
+{AU, light-years, parsecs}
+~ convert astronomical distances metres light travel time units
+x : in metres, astro:m
+a : in AU, astro:AU
+l : light-years, astro:ly
+P : in parsecs, astro:pc
+t : light takes, years
+= a = x
+= l = x
+= P = x
+= t = x/c
+> l=4.2 => x=3.973e16 P=1.29 a=2.649e5 t=4.196
+> a=5.2 => x=7.8e11 t=2600s
+
+{Magnitudes and distance}
+~ apparent magnitude absolute magnitude distance modulus m - M = 5 log d/10 parsecs
+m : apparent, number:, ± ; how bright it looks
+M : absolute, number:, ± ; how bright from 10 pc
+d : distance, pc
+p : parallax, parallax:arcsec
+= m - M = 5*log(d/10)
+= d = 1/p
+> m=0.45 M=-5.6 => d=162.2
+> m=-1.46 p=0.379 => d=2.639 M=1.433
+> M=4.8 d=100 => m=9.8 p=0.01
+
+{Brightness and magnitude}
+~ apparent magnitude ratio of brightness intensity 2.51 hipparcos scale two stars fainter
+m1 : magn. 1, number:, ± ; magnitude of the brighter
+m2 : magn. 2, number:, ± ; magnitude of the fainter
+Δm : difference, number:, ± ; m2 - m1
+kI : ratio, number: ; how many times brighter
+I1 : intens. 1, W/m² ; of the brighter
+I2 : intens. 2, W/m² ; of the fainter
+= kI = 2.51^Δm
+= Δm = m2 - m1
+= kI = I1/I2
+> m1=1 m2=6 I2=2e-10 => Δm=5 kI=99.63 I1=1.993e-8
+> kI=40 m2=3.2 => Δm=4.008 m1=-0.8084
+
+# --- Stars as black bodies ---
+
+{Star: Stefan and Wien}
+~ black body radiation luminosity power radius surface temperature area peak wavelength P = σAT⁴
+T : temp., K ; at the surface
+λm : peak, nm ; brightest wavelength
+r : radius, star radius:m
+A : area, m² ; of the surface
+P : power out, luminosity:W ; luminosity
+= P = σ*A*T^4
+= λm*T = W
+= A = 4*π*r^2
+= P = 4*π*r^2*σ*T^4
+> T=5800 r=6.96e8 => λm=500 A=6.087e18 P=3.906e26
+> λm=290 P=2e28 => T=10000 A=3.527e19 r=1.675e9
+> P=1Lsun r=1Rsun => T=5772
+
+{Star from its light}
+~ peak wavelength temperature intensity at the earth distance luminosity radius long question wien stefan inverse square
+λm : peak, nm ; brightest wavelength
+T : temp., K ; at the surface
+I : intensity, W/m² ; of its light at the Earth
+d : distance, astro:ly
+P : power out, luminosity:W ; luminosity
+r : radius, star radius:m
+= λm*T = W
+= P = I*4*π*d^2
+= P = 4*π*r^2*σ*T^4
+= I = σ*T^4*(r/d)^2
+> λm=400 I=1e-8 d=20 => T=7250 P=4.498e27 r=1.512e9
+> T=4000 r=2e10 I=5e-9 => λm=725 P=7.296e28 d=113.9
+
+{Two stars: size and temp.}
+~ comparing stars ratio luminosity power radius temperature stefan wien peak
+T1 : temp. 1, K
+T2 : temp. 2, K
+λ1 : peak 1, nm
+λ2 : peak 2, nm
+r1 : radius 1, star radius:m
+r2 : radius 2, star radius:m
+P1 : power 1, luminosity:W
+P2 : power 2, luminosity:W
+kT : T1 ÷ T2, number:
+kr : r1 ÷ r2, number:
+kP : P1 ÷ P2, number:
+= kP = kr^2*kT^4
+= kT = T1/T2
+= kr = r1/r2
+= kP = P1/P2
+= λ1*T1 = W
+= λ2*T2 = W
+= kT = λ2/λ1
+> kP=100 T1=3500 T2=5800 r2=6.96e8 P2=3.83e26 => kT=0.6034 kr=27.46 r1=1.911e10 P1=3.83e28 λ1=828.6
+> λ1=300 λ2=600 kr=0.5 => kT=2 kP=4
+
+{Two stars: from magnitudes}
+~ absolute magnitude ratio radius temperature luminosity stefan hertzsprung russell
+M1 : absolute 1, number:, ± ; absolute magnitude, star 1
+M2 : absolute 2, number:, ± ; absolute magnitude, star 2
+kP : P1 ÷ P2, number: ; power ratio
+T1 : temp. 1, K
+T2 : temp. 2, K
+kr : r1 ÷ r2, number: ; radius ratio
+= kP = 2.51^(M2 - M1)
+= kP = kr^2*(T1/T2)^4
+> M1=-5 M2=5 T1=3500 T2=3500 => kP=9925 kr=99.63
+> M2=4.8 M1=11.2 T1=12000 T2=5800 => kP=0.002768 kr=0.01229
+> kr=20 T1=10000 T2=5000 M2=2 => kP=6400 M1=-7.523
+
+{Luminosity and distance}
+~ inverse square law radiant flux intensity at the earth standard candle star brightness
+P : power out, luminosity:W ; luminosity of the star
+d : distance, astro:ly
+I : intensity, W/m² ; at that distance
+= I = P/(4*π*d^2)
+> P=3.83e26 d=1AU => I=1355
+> I=2e-9 P=5e28 => d=149.1
+
+{Two stars: power, distance}
+~ compare inverse square standard candle cepheid same type supernova quasar brightness ratio
+P1 : power 1, luminosity:W
+d1 : distance 1, astro:ly
+I1 : intens. 1, W/m² ; brightness seen
+P2 : power 2, luminosity:W
+d2 : distance 2, astro:ly
+I2 : intens. 2, W/m² ; brightness seen
+kI : I1 ÷ I2, number:
+= kI = P1/P2*(d2/d1)^2
+= kI = I1/I2
+= I1 = P1/(4*π*d1^2)
+= I2 = P2/(4*π*d2^2)
+> P1=4e26 P2=4e26 d1=10 d2=50 => kI=25 I1=3.557e-9
+> kI=1 P1=1e40 P2=1e28 d2=20 => d1=2e7
+
+# --- Doppler, binaries, galaxies ---
+
+{Red shift of a line}
+~ doppler effect wavelength change spectral line recession speed receding approaching blue shift z = v/c
+λ0 : from lab, nm ; wavelength in the laboratory
+λ : seen, nm ; wavelength observed
+Δλ : change, nm, ± ; positive: red shift
+z : red shift, number:, ±
+v : speed, km/s, ± ; positive: moving away
+= z = v/c
+= z = Δλ/λ0
+= Δλ = λ - λ0
+> λ0=656.3 λ=660.1 => Δλ=3.8 z=5.79e-3 v=1737
+> λ0=589 v=-150 => z=-5e-4 Δλ=-0.2945 λ=588.7
+
+{Doppler shift: frequency}
+~ red shift radio 21 cm hydrogen line frequency change speed galaxy
+f0 : sent, MHz ; frequency at the source
+f : seen, MHz ; frequency observed
+Δf : change, MHz, ± ; f - f0; negative: red shift
+z : red shift, number:, ±
+v : speed, km/s, ± ; positive: moving away
+= Δf/f0 = -v/c
+= Δf = f - f0
+= z = v/c
+= z = -Δf/f0
+> f0=1420 f=1415 => Δf=-5 v=1056 z=3.521e-3
+> f0=1420 v=-300 => Δf=1.42 f=1421.42
+
+{Eclipsing binary star}
+~ spectroscopic binary doppler orbit radius period light curve maximum shift equal masses
+λ0 : from lab, nm ; wavelength in the laboratory
+Δλ : max. shift, nm ; largest change for one star
+v : speed, km/s ; of the star in its orbit
+T : period, days
+r : orbit rad., km ; radius of the star's orbit
+M : each mass, star mass:kg ; only if the masses are equal
+= Δλ/λ0 = v/c
+= v = 2*π*r/T
+= v^2 = G*M/(4*r)
+> λ0=656.3 Δλ=0.22 T=4 => v=100.6 r=5.531e6 M=3.355e30
+> r=5e6 T=3 λ0=500 => v=121.2 Δλ=0.202
+
+{Binary star: both masses}
+~ two stars orbit common centre of mass period separation total mass
+r1 : orbit 1, km ; radius of star 1's orbit
+r2 : orbit 2, km ; radius of star 2's orbit
+a : apart, km ; between the two stars
+T : period, days
+Mt : both, star mass:kg ; total mass
+M1 : mass 1, star mass:kg
+M2 : mass 2, star mass:kg
+v1 : speed 1, km/s
+v2 : speed 2, km/s
+= T^2 = 4*π^2*a^3/(G*Mt)
+= a = r1 + r2
+= M1 = Mt*r2/a
+= M2 = Mt*r1/a
+= Mt = M1 + M2
+= M1*r1 = M2*r2
+= v1 = 2*π*r1/T
+= v2 = 2*π*r2/T
+= M1*v1 = M2*v2
+> r1=1e8 r2=3e8 T=100 => a=4e8 Mt=5.074e32 M1=3.806e32 v1=72.72
+> v1=50 v2=100 T=30 => r1=2.063e7 M2=6.958e30
+
+{Rotating star or galaxy}
+~ doppler edges sun rotation period spectral line broadening speed of rim
+λ0 : from lab, nm ; wavelength in the laboratory
+Δλ : edge-edge, nm ; difference between the edges
+v : edge speed, km/s ; of rotation
+R : radius, astro:km
+T : period, days ; for one rotation
+= Δλ/λ0 = 2*v/c
+= v = 2*π*R/T
+> λ0=589 Δλ=0.0079 R=6.96e5 => v=2.012 T=25.16
+> T=25 R=6.96e5 λ0=656 => Δλ=0.008854
+
+{Galaxy: mass, dark matter}
+~ orbital speed rotation curve mass inside radius dark matter fraction visible
+v : speed, km/s ; of stars in orbit at R
+R : radius, astro:kpc ; of that orbit
+M : mass, star mass:Msun ; all the mass inside R
+T : period, age:Myr ; for one orbit
+Mv : visible, star mass:Msun ; mass of the stars and gas
+Md : dark, star mass:Msun ; mass that can't be seen
+p : dark part, % ; of the whole mass
+= v^2 = G*M/R
+= v = 2*π*R/T
+= Md = M - Mv
+= p = Md/M
+> v=220 R=8 Mv=3e10 => M=8.985e10 T=223 Md=5.985e10 p=66.61
+> M=1e11 R=10 p=60 => v=207.6 Mv=4e10
+
+# --- The Universe ---
+
+{Hubble's law}
+~ recession speed distance hubble constant age of the universe v = Hd size observable
+v : speed, km/s ; moving away
+d : distance, astro:Mpc
+H : Hubble, km/sMpc, 65 ; in km/s for every Mpc
+t : age, age:Gyr ; of the Universe: 1/H
+R : visible, astro:Mpc ; farthest seen, about c/H
+= v = H*d
+= t = 1/H
+= R = c*t
+> v=13000 => d=200 t=15.01 R=4615
+> v=2100 d=30 => H=70 t=13.94
+> t=13.8 => H=70.72
+
+{Galaxy: shift to distance}
+~ red shift hubble law spectral line wavelength distance galaxy recession long question
+λ0 : from lab, nm ; wavelength in the laboratory
+λ : seen, nm ; wavelength observed
+z : red shift, number:
+v : speed, km/s ; moving away
+H : Hubble, km/sMpc, 65 ; in km/s for every Mpc
+d : distance, astro:Mpc
+= v = H*d
+= z = v/c
+= z = (λ - λ0)/λ0
+= z*c = H*d
+> λ0=656.3 λ=674 => z=0.02697 v=8091 d=124.5
+> d=1000Mly λ0=486 H=70 => v=2.15e4 z=0.07167 λ=520.8
+
+{Critical density}
+~ density of the universe flat open closed hubble hydrogen atoms per cubic metre ρ = 3H²/8πG
+H : Hubble, km/sMpc, 65 ; in km/s for every Mpc
+ρc : critical, kg/m³ ; critical density
+n : H atoms, /m³ ; hydrogen atoms in 1 m³
+ρ : actual, kg/m³ ; actual average density
+Ω : ρ ÷ ρc, number: ; above 1: closed; below: open
+= ρc = 3*H^2/(8*π*G)
+= n = ρc/mp
+= Ω = ρ/ρc
+> H=70 ρ=3e-27 => ρc=9.244e-27 n=5.525 Ω=0.3245
+> ρc=1e-26 Ω=0.3 => H=72.81 ρ=3e-27
+
+{Cosmic background radiation}
+~ cmbr microwave peak wavelength temperature big bang stretched expansion wien
+T : temp. now, K, 2.73
+λ : peak now, mm
+E : photon now, eV ; energy at that wavelength
+T' : temp. then, K ; when the light set out
+λ' : peak then, μm
+k : stretched, number: ; times the Universe has grown
+z : red shift, number: ; k - 1
+= λ*T = W
+= λ'*T' = W
+= k = T'/T
+= k = λ/λ'
+= z = k - 1
+= E = h*c/λ
+> T'=3000 => λ=1.062 λ'=0.9667 k=1099 z=1098 E=0.00117
+> z=6 λ=1.06 => k=7 λ'=151.4 T=2.736 T'=19.15
+
+{Type 1a supernova}
+~ standard candle absolute magnitude -19.3 distance hubble speed dark energy accelerating
+M : absolute, number:, ±, -19.3 ; magnitude at its brightest
+m : apparent, number:, ± ; magnitude seen at its peak
+d : distance, Mpc
+t : light took, years ; to reach us
+v : speed, km/s ; moving away
+H : Hubble, km/sMpc, 65 ; in km/s for every Mpc
+= m - M = 5*log(d/10)
+= v = H*d*3.08e16
+= t = d*3.08e16/c
+> m=15.7 => d=100 v=6500 t=3.253e8
+> d=20 m=12.2 v=1400 => M=-19.31 H=70
+
+{Quasar}
+~ red shift distance power output intensity compared with sun galaxy active supermassive black hole
+z : red shift, number:
+v : speed, km/s ; moving away
+H : Hubble, km/sMpc, 65 ; in km/s for every Mpc
+d : distance, astro:Mpc
+I : intensity, W/m² ; at the Earth
+P : power out, luminosity:W
+Ps : one star, luminosity:W, 3.83e26 ; or a galaxy, to compare with
+N : how many, number: ; P ÷ Ps
+= z = v/c
+= v = H*d
+= I = P/(4*π*d^2)
+= N = P/Ps
+> z=0.158 I=1e-12 => v=47400 d=729.2 P=6.339e39 N=1.655e13
+> P=1e40 I=2e-13 H=70 => d=2048 z=0.4779
+
+# --- Black holes and supernovae ---
+
+{Black hole}
+~ schwarzschild radius event horizon mass average density supermassive R = 2GM/c²
+M : mass, star mass:kg
+R : radius, km ; event horizon (Schwarzschild)
+V : volume, m³ ; inside the event horizon
+ρ : density, kg/m³ ; average, inside the horizon
+= R = 2*G*M/c^2
+= V = 4/3*π*R^3
+= ρ = M/V
+> M=1e31 => R=14.82 ρ=7.331e17
+> R=1.2e10 => M=8.096e39 V=7.238e39
+> M=4e6Msun => R=1.18e7
+
+{Supernova or burst: energy}
+~ energy released gamma ray burst compared with the sun lifetime power luminosity
+P : power, luminosity:W ; average, of the supernova
+t : lasts, days
+E : energy, J ; released in that time
+Ps : Sun's, luminosity:W, 3.83e26 ; power output of the Sun
+kP : P ÷ Ps, number: ; how many Suns
+ts : Sun takes, years ; to give out as much
+= E = P*t
+= kP = P/Ps
+= E = Ps*ts
+> P=1e36 t=30 => E=2.592e42 kP=2.611e9 ts=2.144e8
+> E=1e44 t=10s Ps=4e26 => P=1e43 ts=7.921e9
+
+{Star's density and gravity}
+~ neutron star white dwarf planet density escape velocity surface gravity volume mass radius
+M : mass, star mass:kg
+R : radius, star radius:km
+V : volume, m³
+ρ : density, kg/m³ ; average
+g : gravity, N/kg ; at the surface
+ve : escape, km/s ; escape speed from the surface
+= ρ = M/V
+= V = 4/3*π*R^3
+= g = G*M/R^2
+= ve = sqrt(2*G*M/R)
+> M=2.8e30 R=12 => V=7.238e12 ρ=3.868e17 g=1.297e12 ve=1.764e5
+> ρ=4e17 M=1.4Msun => R=11.85
+
+# --- Exoplanets and orbits ---
+
+{Exoplanet: transit dip}
+~ transit method light curve drop in brightness percentage planet radius star
+R : star, star radius:m ; radius of the star
+r : planet, star radius:m ; radius of the planet
+p : dip, % ; drop in brightness
+I0 : usual, W/m² ; intensity with no transit
+I : in transit, W/m²
+= p = (r/R)^2
+= I = I0*(1 - p)
+= p = (I0 - I)/I0
+> R=6.96e8 r=7e7 I0=2e-9 => p=1.012 I=1.98e-9
+> p=0.5 R=5e8 => r=3.536e7
+> I0=1 I=0.99 R=8e8 => p=1 r=8e7
+
+{Exoplanet: transit time}
+~ transit method duration orbit speed period orbital radius star mass
+M : star mass, star mass:kg
+T : period, days ; time between transits
+a : orbit rad., astro:km ; radius of the planet's orbit
+v : speed, km/s ; of the planet
+R : star rad., star radius:m ; radius of the star
+t : transit, hours ; across the middle of the star
+= T^2 = 4*π^2*a^3/(G*M)
+= v = 2*π*a/T
+= v^2 = G*M/a
+= t = 2*R/v
+> M=1.99e30 T=3.5 R=6.96e8 => a=6.749e6 v=140.2 t=2.757
+> a=1.5e8 T=365 R=7e8 => v=29.89 M=2.009e30 t=13.01
+
+{Exoplanet: star's wobble}
+~ radial velocity method doppler shift star centre of mass planet mass
+λ0 : from lab, nm ; wavelength in the laboratory
+Δλ : max. shift, nm ; largest change
+v : star speed, m/s
+T : period, days ; of the wobble and the orbit
+r : wobble rad., km ; radius of the star's orbit
+M : star mass, star mass:kg
+a : planet to, astro:km ; distance from star to planet
+m : planet mass, star mass:kg
+= Δλ/λ0 = v/c
+= v = 2*π*r/T
+= a^3 = G*M*T^2/(4*π^2)
+= m*a = M*r
+> λ0=500 Δλ=9.5e-5 T=4.2 M=2.1e30 => v=57 r=3292 a=7.76e6 m=8.909e26
+> v=12.5 T=4330 M=1.99e30 λ0=600 => Δλ=2.5e-5 m=1.904e27
+
+{Planets: Kepler's 3rd law}
+~ orbit period radius ratio T squared proportional to r cubed solar system asteroid comet
+T1 : period 1, years
+a1 : orbit 1, astro:AU ; radius of orbit 1
+T2 : period 2, years
+a2 : orbit 2, astro:AU ; radius of orbit 2
+M : middle, star mass:kg ; mass of the star they orbit
+= (T1/T2)^2 = (a1/a2)^3
+= T1^2 = 4*π^2*a1^3/(G*M)
+= T2^2 = 4*π^2*a2^3/(G*M)
+> T1=1 a1=1 a2=5.2 => T2=11.86 M=2.006e30
+> T1=1 a1=1 T2=1.88 => a2=1.523
+
+# --- How long stars last ---
+
+{Star: mass lost and life}
+~ lifetime of star hydrogen fused mass to energy E = mc² luminosity per second main sequence
+P : power out, luminosity:W
+w : mass lost, kg/s ; turned into energy each second
+M : star mass, star mass:kg
+p : will fuse, %, 10 ; part of the star that can fuse
+q : to energy, %, 0.7 ; part of that mass lost
+E : energy, J ; all it can give out by fusion
+t : life, age:Gyr
+= P = w*c^2
+= E = M*p*q*c^2
+= t = E/P
+> P=3.83e26 M=1.99e30 => w=4.256e9 E=1.254e44 t=10.37
+> w=2e10 M=5e30 p=12 => P=1.8e27 t=6.654
+
+{Star: hydrogen fusion rate}
+~ number of reactions per second proton proton chain helium 26.7 MeV hydrogen used up lifetime
+P : power out, luminosity:W
+E : each gives, MeV, 26.7 ; energy per helium nucleus
+N : fusions/s, number: ; helium nuclei made per second
+w : H used, kg/s ; 4 protons for each helium
+M : H to use, star mass:kg ; hydrogen that can fuse
+t : lasts, age:Gyr
+= P = N*E
+= w = 4*mp*N
+= t = M/w
+> P=3.83e26 M=2e29 => N=8.965e37 w=6e11 t=10.56
+> N=1e38 E=25 => P=4e26 w=6.692e11
+
+{Star's life from its mass}
+~ mass luminosity relation main sequence lifetime power law 3.5
+M : mass, number: ; in Suns
+k : power, number:, 3.5 ; L is proportional to M^k
+L : luminosity, number: ; in Suns
+t0 : Sun's life, age:Gyr, 10
+t : life, age:Gyr ; on the main sequence
+= L = M^k
+= t = t0*M/L
+> M=10 => L=3162 t=0.03162
+> L=0.02 => M=0.327 t=163.5

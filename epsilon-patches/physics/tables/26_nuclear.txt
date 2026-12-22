@@ -1,0 +1,773 @@
+# Nuclear and radioactivity: decay, dating, sources, nuclear size, binding
+# energy, fission and fusion. Mass defects in u are turned into energy with the
+# data sheets' 1 u = 931.5 MeV, not with c² = 9.00e16.
+unit particle mass: kg=1, u=1.661e-27, me=9.11e-31, mp=1.673e-27, MeV/c²=1.7777777777777777e-30, GeV/c²=1.7777777777777777e-27
+unit activity per mass: Bq/kg=1, Bq/g=1e3, kBq/kg=1e3, MBq/kg=1e6, GBq/kg=1e9, TBq/kg=1e12
+unit gamma k: m²/s=1, m²/min=1.6666666666666666e-2, cm²/min=1.6666666666666667e-6
+
+[Nuclear and radioactivity]
+
+{Radioactive decay}
+~ half-life decay constant activity count rate undecayed nuclei exponential time law
+A0 : activity 0, Bq ; at the start; or count rate
+A : activity, Bq ; at time t; or count rate
+N0 : nuclei at 0, number: ; undecayed, at the start
+N : nuclei, number: ; undecayed, at time t
+t : time, days ; time gone by
+T : half-life, days
+λ : decay const., /s
+n : half-lives, number: ; how many half-lives went by
+! It can't grow: A0 is the start
+= A = A0*exp(-λ*t)
+= λ = ln(2)/T
+= A = λ*N
+= A0 = λ*N0
+= N = N0*exp(-λ*t)
+= n = t/T
+= A = A0*0.5^n
+= N = N0*0.5^n
+> A0=640 T=8.0 t=20 => A=113.1 λ=1.003e-6 N0=6.382e8 N=1.128e8 n=2.5
+> A0=4.8e5 A=1.2e5 t=30hours => T=15hours n=2
+> N=3.0e14 A=5.0e8 => λ=1.667e-6 T=4.814
+> N0=2.0e20 T=5.27years t=12years => N=4.126e19 A=1.72e11
+> A0=900 A=70 T=6.0hours => t=22.11hours
+> A0=100 A=200 t=1 => none
+
+{Number of half-lives}
+~ fraction left remaining decayed percentage
+t : time, days ; time gone by
+T : half-life, days
+n : half-lives, number: ; how many went by
+F : left, % ; share of nuclei undecayed
+D : decayed, %
+= F = 0.5^n
+= n = t/T
+= D = 1 - F
+> t=24 T=8 => n=3 F=12.5 D=87.5
+> F=6.25 t=20hours => n=4 T=5hours
+> D=90 T=5.27years => n=3.322 t=17.51years
+
+{Count rate and background}
+~ corrected geiger counter gm tube half-life practical counts per minute
+B : background, /min ; background count rate
+C0 : start rate, /min ; measured, at the start
+R0 : corrected, /min ; start rate less background
+t : time, min ; time gone by
+C : new rate, /min ; measured at time t
+R : corrected, /min ; new rate less background
+T : half-life, min
+λ : decay const., /s
+n : half-lives, number: ; how many went by
+! Rates must be above background
+= R = R0*exp(-λ*t)
+= R0 = C0 - B
+= R = C - B
+= λ = ln(2)/T
+= n = t/T
+= R = R0*0.5^n
+> B=30 C0=510 C=90 t=12 => R0=480 R=60 n=3 T=4 λ=0.002888
+> B=25 C0=825 T=70 t=175s => C=802.2
+> B=20 C0=300 C=15 => none
+> B=0.40/s C0=12.4/s T=8.0hours C=2.0/s => t=23.26hours
+
+{Activity of a mass}
+~ number of nuclei atoms moles avogadro molar mass sample specific activity
+m : mass, g ; mass of the isotope
+M : molar mass, g/mol ; the nucleon number, in g/mol
+nm : moles, mol ; amount of the isotope
+N : nuclei, number: ; undecayed nuclei
+T : half-life, years
+λ : decay const., /s
+A : activity, Bq
+a : A per mass, activity per mass:Bq/kg ; specific activity
+= A = λ*N
+= N = nm*NA
+= nm = m/M
+= λ = ln(2)/T
+= a = A/m
+> m=1.0 M=226 T=1600 => N=2.664e21 nm=0.004425 λ=1.373e-11 A=3.656e10 a=3.656e13
+> A=3.7e10 M=60 T=5.27 => m=0.0008849
+> m=2.0mg M=238 A=24.8 => T=4.48e9
+
+{Mass left after a time}
+~ half-life sample isotope decayed remaining mass
+m0 : mass at 0, g ; mass of the isotope at first
+m : mass left, g ; of the isotope still there
+D : decayed, g ; mass that has decayed
+t : time, days
+T : half-life, days
+n : half-lives, number: ; how many went by
+λ : decay const., /s
+! It can't grow: m0 is the start
+= m = m0*exp(-λ*t)
+= D = m0 - m
+= λ = ln(2)/T
+= n = t/T
+= m = m0*0.5^n
+> m0=12 T=8.0 t=30 => n=3.75 m=0.8919 D=11.11 λ=1.003e-6
+> m0=5.0 D=4.0 T=28.8years => t=66.87years
+
+{Half-life from ln graph}
+~ gradient ln A ln N straight line two readings logarithm decay constant
+t1 : time 1, hours ; first point on the line
+y1 : ln A at 1, number:, ± ; ln A, ln N or ln(count rate)
+t2 : time 2, hours ; second point on the line
+y2 : ln A at 2, number:, ±
+G : gradient, decay constant:/hour, ± ; = -λ, so it is negative
+λ : decay const., /s
+T : half-life, hours
+y0 : intercept, number:, ± ; ln A at t = 0
+A0 : A at t=0, number: ; from the intercept
+= G = (y2 - y1)/(t2 - t1)
+= λ = -G
+= λ = ln(2)/T
+= y1 = G*t1 + y0
+= y2 = G*t2 + y0
+= y0 = ln(A0)
+> t1=0 y1=6.4 t2=10 y2=4.9 => G=-0.15 λ=4.167e-5 T=4.621 y0=6.4 A0=601.8
+> G=-0.231 => T=3.001
+> t1=2.0 y1=5.50 t2=8.0 y2=4.30 => T=3.466 A0=365
+
+{Carbon dating}
+~ radiocarbon carbon-14 age of wood bone archaeology living activity
+A : activity, Bq ; of the old sample
+m : mass, g ; mass of the sample
+a : A per mass, activity per mass:Bq/g ; old sample's, for each gram
+a0 : living, activity per mass:Bq/g ; the same for living material
+r : old/living, % ; also ratio of C-14 : C-12
+T : half-life, years, 5730
+λ : decay const., /year
+t : age, years
+! Can't be more than when alive
+= r = exp(-λ*t)
+= r = a/a0
+= a = A/m
+= λ = ln(2)/T
+= t = T*ln(1/r)/ln(2)
+> A=0.75 m=5.0 a0=0.25 => a=0.15 r=60 t=4223 λ=0.000121
+> r=35 T=5700 => t=8633
+> t=3000 a0=0.23 => a=0.16
+> a=0.30 a0=0.25 => none
+
+{Rock dating}
+~ age of rocks parent daughter ratio uranium lead potassium argon rubidium strontium geological
+P : parent now, number: ; parent nuclei left (or ratio)
+D : daughter now, number: ; daughter nuclei (or ratio)
+r : D/P ratio, number: ; daughters for each parent
+b : branch, %, 100 ; share decaying to this one
+P0 : parent at 0, number: ; when the rock formed
+T : half-life, years
+λ : decay const., /year
+t : age, years
+= P = P0*exp(-λ*t)
+= P0 = P + D/b
+= r = D/P
+= λ = ln(2)/T
+= t = ln(1 + r/b)/λ
+> P=3 D=2 T=4.47e9 => r=0.6667 P0=5 t=3.294e9 λ=1.551e-10
+> t=2.0e9 T=1.25e9 b=10.7 => r=0.2174
+> r=0.30 T=4.47e9 => t=1.692e9
+
+{Rock dating from masses}
+~ age uranium lead mass parent daughter
+mP : parent, g ; mass of the parent isotope now
+MP : molar mass, g/mol ; of the parent, such as 238
+mD : daughter, g ; mass of the daughter isotope
+MD : molar mass, g/mol ; of the daughter, such as 206
+P : parents, number: ; parent nuclei now
+D : daughters, number: ; daughter nuclei now
+r : D/P ratio, number:
+T : half-life, years
+t : age, years
+= P = mP/MP*NA
+= D = mD/MD*NA
+= r = D/P
+= t = T*ln(1 + r)/ln(2)
+> mP=2.0mg MP=238 mD=0.60mg MD=206 T=4.47e9 => P=5.059e18 D=1.753e18 r=0.3466 t=1.919e9
+> t=1.5e9 T=4.47e9 mP=1.0 MP=238 MD=206 => mD=0.2267
+
+{Inverse square: gamma}
+~ inverse square law distance count rate background source gamma safety practical
+B : background, /min, 0 ; background count rate
+C1 : first rate, /min ; measured count rate
+d1 : distance 1, cm ; from the source
+R1 : corrected, /min ; first rate less background
+C2 : second rate, /min ; measured count rate
+d2 : distance 2, cm
+R2 : corrected, /min ; second rate less background
+d0 : extra dist., cm, 0 ; source is this much further
+k : constant, cm²/min ; k = R d²
+! Rates must be above background
+= R1 = k/(d1 + d0)^2
+= R2 = k/(d2 + d0)^2
+= R1*(d1 + d0)^2 = R2*(d2 + d0)^2
+= R1 = C1 - B
+= R2 = C2 - B
+> B=20 C1=420 d1=10 d2=25 => R1=400 R2=64 C2=84 k=40000
+> B=0.5/s C1=18.5/s d1=0.20m C2=2.5/s => d2=60 R2=120
+> R1=900 d1=5 R2=100 d2=19 d0=2 => k=44100
+
+{Gamma reaching a detector}
+~ gm tube window area fraction intensity photons source distance efficiency
+A : activity, Bq ; one gamma photon a decay
+E : photon E, MeV ; energy of one gamma photon
+r : distance, cm ; from source to detector
+I : intensity, W/m² ; at that distance
+S : area, cm² ; of the detector
+F : fraction, % ; share of photons that hit it
+η : efficiency, %, 100 ; share of those it counts
+C : count rate, /s ; without the background
+= F = S/(4*π*r^2)
+= C = η*F*A
+= I = A*E/(4*π*r^2)
+> A=3.7e5 E=0.662 r=20 S=5.0 η=2 => F=0.09947 C=7.361 I=7.797e-8
+> C=12 S=2.0 r=10 η=1 => A=7.54e5
+
+{Gamma absorption}
+~ half thickness absorber lead linear absorption coefficient shielding attenuation exponential
+C0 : no absorber, /min ; count rate less background
+C : with it, /min ; count rate less background
+x : thickness, mm ; of the absorber
+X : half thick., mm ; thickness that halves the rate
+μ : abs. coeff., /m ; absorption coefficient
+n : half thick.s, number: ; how many half thicknesses
+F : fraction, % ; share that gets through
+! Absorber can't raise the rate
+= C = C0*exp(-μ*x)
+= μ = ln(2)/X
+= n = x/X
+= F = 0.5^n
+= F = C/C0
+> C0=800 C=100 x=36 => X=12 n=3 F=12.5 μ=57.76
+> F=1 X=12.5 => x=83.05
+> μ=52 x=20 C0=640 => C=226.2
+
+{Decay chain}
+~ alpha beta decay equation proton number nucleon number how many decays bookkeeping isotope
+A1 : nucleons, number: ; nucleon number at the start
+Z1 : protons, number: ; proton number at the start
+a : α decays, number:, 0 ; each: A down 4, Z down 2
+b : β- decays, number:, 0 ; each: Z up 1
+p : β+ decays, number:, 0 ; or electron captures: Z down 1
+A2 : new A, number: ; nucleon number at the end
+Z2 : new Z, number: ; proton number at the end
+N2 : neutrons, number: ; neutrons at the end
+= A2 = A1 - 4*a
+= Z2 = Z1 - 2*a + b - p
+= N2 = A2 - Z2
+> A1=238 Z1=92 a=8 b=6 => A2=206 Z2=82 N2=124
+> A1=232 Z1=90 A2=208 Z2=82 => a=6 b=4
+> A2=14 Z2=7 b=1 => A1=14 Z1=6
+> A1=226 Z1=88 a=1 => A2=222 Z2=86
+
+{Balance a nuclear eqn.}
+~ equation fission fusion reaction missing particle nucleon proton number neutrons
+A1 : A before 1, number: ; nucleon number
+Z1 : Z before 1, number:, ± ; proton number (electron: -1)
+A2 : A before 2, number:, 0 ; 1 for a neutron
+Z2 : Z before 2, number:, ±, 0
+A3 : A after 1, number:
+Z3 : Z after 1, number:, ±
+A4 : A after 2, number:
+Z4 : Z after 2, number:, ± ; electron (β-): -1
+k : neutrons, number:, 0 ; how many are released
+! These can't balance
+= A1 + A2 = A3 + A4 + k
+= Z1 + Z2 = Z3 + Z4
+> A1=235 Z1=92 A2=1 A3=141 Z3=56 k=3 => A4=92 Z4=36
+> A1=235 Z1=92 A2=1 Z2=0 A3=137 Z3=52 A4=97 Z4=40 => k=2
+> A1=14 Z1=7 A2=4 Z2=2 A3=17 Z3=8 => A4=1 Z4=1
+
+{Binding energy}
+~ mass defect per nucleon nuclear mass difference u MeV
+Z : protons, number: ; proton number
+N : neutrons, number:
+A : nucleons, number:
+M : nuclear m., particle mass:u ; mass of the nucleus alone
+mp : proton m., particle mass:u, 1.00728
+mn : neutron m., particle mass:u, 1.00867
+Δm : mass defect, particle mass:u
+E : binding E., MeV ; total binding energy
+b : per nucleon, MeV ; binding energy per nucleon
+! M is more than its nucleons
+= Δm = Z*mp + N*mn - M
+= E = 931.5e6*e*Δm/u
+= b = E/A
+= A = Z + N
+> Z=2 A=4 M=4.00151 => N=2 Δm=0.03039 E=28.31 b=7.077
+> Z=26 N=30 M=55.92067 => b=8.795
+> b=7.59 A=235 => E=1783.65 Δm=1.915
+> Z=3 N=4 E=39.24 => M=7.014
+
+{Binding E. (atomic mass)}
+~ mass defect per nucleon atom isotope hydrogen electrons
+Z : protons, number: ; proton number
+N : neutrons, number:
+A : nucleons, number:
+M : atomic mass, particle mass:u ; of the atom with its electrons
+mH : hydrogen, particle mass:u, 1.007825 ; atom of H-1: proton + electron
+mn : neutron m., particle mass:u, 1.008665
+Δm : mass defect, particle mass:u
+E : binding E., MeV ; total binding energy
+b : per nucleon, MeV ; binding energy per nucleon
+! M is more than its particles
+= Δm = Z*mH + N*mn - M
+= E = 931.5e6*e*Δm/u
+= b = E/A
+= A = Z + N
+> Z=26 N=30 M=55.934937 => A=56 Δm=0.5285 E=492.3 b=8.79
+> Z=6 A=12 b=7.68 => M=12
+
+{Energy from a reaction}
+~ q-value mass difference fission fusion released products reactants u MeV
+m1 : before 1, particle mass:u ; mass of 1st one before
+m2 : before 2, particle mass:u, 0 ; 0 if one nucleus decays
+m3 : after 1, particle mass:u ; mass of 1st product
+m4 : after 2, particle mass:u, 0
+m5 : after 3, particle mass:u, 0
+k : neutrons, number:, 0 ; free neutrons after
+mn : neutron m., particle mass:u, 1.00867
+Δm : mass lost, particle mass:u, ± ; before - after
+Q : energy out, MeV, ± ; negative: must be put in
+= Q = 931.5e6*e*Δm/u
+= Δm = m1 + m2 - (m3 + m4 + m5 + k*mn)
+> m1=2.01355 m2=3.01550 m3=4.00151 k=1 => Δm=0.000168 Q=0.1565
+> m1=234.99346 m2=1.00867 m3=140.88354 m4=91.90585 k=3 => Q=173.9 Δm=0.1867
+> m1=13.99923 m2=4.00151 m3=16.99474 m4=1.00728 => Δm=-0.00128 Q=-1.192
+> m1=3.01603 m2=3.01603 m3=4.00260 Q=12.86 => m4=2.016
+
+{Energy from binding E.}
+~ binding energy per nucleon graph fission fusion released
+A1 : A before 1, number: ; nucleon number
+b1 : BE/A 1, MeV ; its binding E. per nucleon
+A2 : A before 2, number:, 0 ; leave 0 for a free neutron
+b2 : BE/A 2, MeV, 0 ; its binding E. per nucleon
+A3 : A after 1, number:
+b3 : BE/A 3, MeV
+A4 : A after 2, number:, 0 ; leave free neutrons out
+b4 : BE/A 4, MeV, 0
+Q : energy out, MeV, ± ; energy released
+Δm : mass lost, particle mass:u, ±
+= Q = A3*b3 + A4*b4 - A1*b1 - A2*b2
+= Q = 931.5e6*e*Δm/u
+> A1=235 b1=7.6 A3=141 b3=8.3 A4=92 b4=8.5 => Q=166.3 Δm=0.1785
+> A1=2 b1=1.11 A2=3 b2=2.83 A3=4 b3=7.07 => Q=17.57
+> A1=2 b1=1.11 A2=2 b2=1.11 A3=4 Q=23.8 => b3=7.06
+
+{Mass and energy E=mc²}
+~ mass-energy equivalence sun power mass lost per second converted
+Δm : mass change, kg
+E : energy, J
+t : time, s
+P : power, W ; energy given out per second
+r : mass rate, kg/s ; mass lost each second
+= E = Δm*c^2
+= P = E/t
+= P = r*c^2
+= r = Δm/t
+> Δm=1.0g t=1.0days => E=9e13 P=1.042e9 r=1.157e-8
+> P=3.8e26 t=1.0years => r=4.222e9 Δm=1.333e17
+> E=4.5MeV => Δm=8e-30
+
+{Fission power station}
+~ nuclear reactor uranium-235 mass of fuel per day fissions per second efficiency enriched
+Po : power out, MW ; electrical power
+η : efficiency, %, 100
+P : reactor P, MW ; thermal power from fission
+E : each fission, MeV ; energy from one fission
+n : fissions/s, /s ; fissions each second
+t : time, days
+NT : fissions, number: ; fissions in this time
+M : molar mass, g/mol, 235 ; of the fissile isotope
+m : mass used, kg ; of the fissile isotope
+w : enriched, %, 100 ; share of fuel that is fissile
+mf : fuel, kg ; total mass of fuel
+= P = n*E
+= Po = η*P
+= NT = n*t
+= m = NT*M/NA
+= m = w*mf
+> Po=1200 η=35 E=200 t=1.0 w=3.0 => P=3429 n=9.012e37 NT=7.787e42 m=3.04e18 mf=1.013e20
+> P=3000 E=200 m=1000 => t=316.3
+> E=3.2e-11J P=500 => n=1.562e19
+
+{Energy from nuclear fuel}
+~ 1 kg fission fusion total energy complete kilogram compare
+m : fuel mass, kg, 1
+M : molar mass, g/mol ; 235 for U-235, 5 for D + T
+N : reactions, number: ; how many reactions
+E : each, MeV ; energy from one reaction
+W : energy, GJ ; total energy given out
+Wk : per kg, MJ/kg ; energy for each kg
+P : power, MW ; if used over this time
+t : time, days
+= W = N*E
+= N = m/M*NA
+= Wk = W/m
+= P = W/t
+> m=1 M=235 E=200 t=30 => N=2.562e24 W=8.197e4 Wk=8.197e7 P=31.63
+> M=5.0 E=17.6 W=1.0e5 => m=0.2949
+
+{Energy sharing (recoil)}
+~ alpha decay recoil kinetic energy conservation momentum daughter nucleus at rest share products
+Q : total Ek, MeV ; energy given to the two
+m1 : light mass, particle mass:u ; such as the alpha particle
+m2 : heavy mass, particle mass:u ; such as the daughter nucleus
+E1 : light Ek, MeV ; most goes to the lighter one
+E2 : heavy Ek, MeV
+v1 : light speed, m/s
+v2 : heavy speed, m/s
+p : momentum, kg m/s ; same size for both
+= Q = E1 + E2
+= E1 = Q*m2/(m1 + m2)
+= E2 = Q*m1/(m1 + m2)
+= m1*v1 = m2*v2
+= E1*m1 = E2*m2
+= E1 = m1*v1^2/2
+= E2 = m2*v2^2/2
+= p = m1*v1
+= p = m2*v2
+> Q=4.87 m1=4.0 m2=222 => E1=4.784 E2=0.08619 v1=1.518e7 v2=2.735e5 p=1.009e-19
+> m1=4.0 m2=234 v1=1.4e7 => v2=2.393e5 Q=4.139
+> Q=17.6 m1=1.0 m2=4.0 => E1=14.08 E2=3.52
+
+{Alpha decay energy}
+~ alpha particle kinetic energy mass difference parent daughter gamma recoil
+mP : parent, particle mass:u ; nuclear mass
+mD : daughter, particle mass:u ; nuclear mass
+mA : alpha m., particle mass:u, 4.00151 ; nuclear mass of helium-4
+Δm : mass lost, particle mass:u
+Q : energy out, MeV
+Eg : gamma, MeV, 0 ; photon, if one is given out
+Ea : alpha's Ek, MeV
+Ed : recoil Ek, MeV ; kinetic E. of the daughter
+v : alpha speed, m/s
+! No energy: it can't decay
+= Δm = mP - mD - mA
+= Q = 931.5e6*e*Δm/u
+= Q = Ea + Ed + Eg
+= Ea = (Q - Eg)*mD/(mD + mA)
+= Ea*mA = Ed*mD
+= Ea = mA*v^2/2
+> mP=225.97713 mD=221.97040 => Δm=0.000168 Q=0.1565 Ea=0.1537 Ed=0.002771 v=2.72e6
+> mD=206 Ea=5.30 => Ed=0.103 Q=5.403
+
+{Beta decay energy}
+~ electron antineutrino positron neutrino maximum kinetic energy mass difference
+mP : parent, particle mass:u ; nuclear mass
+mD : daughter, particle mass:u ; nuclear mass
+mβ : beta mass, particle mass:u, 0.00054858 ; 0 if using atomic masses
+Δm : mass lost, particle mass:u
+Q : energy out, MeV ; also the greatest β energy
+Eβ : beta's Ek, MeV
+Eν : neutrino E, MeV ; (anti)neutrino's energy
+! No energy: it can't decay
+= Q = 931.5e6*e*Δm/u
+= Δm = mP - mD - mβ
+= Q = Eβ + Eν
+> mP=14.003242 mD=14.003074 mβ=0 Eβ=0.050 => Δm=0.000168 Q=0.1565 Eν=0.1065
+> mP=1.008665 mD=1.007276 => Q=0.7829
+> Q=1.71 Eν=0.90 => Eβ=0.81
+
+{Nuclear radius and density}
+~ R=r0A^1/3 nucleon number volume density of nuclear matter
+A : nucleons, number: ; nucleon number
+r0 : constant r0, fm, 1.2 ; use the question's value
+R : radius, fm
+V : volume, m³
+m : mass, kg ; A × 1.661e-27 kg
+ρ : density, kg/m³ ; the same for all nuclei
+= R = r0*A^(1/3)
+= V = 4*π*R^3/3
+= m = A*u
+= ρ = m/V
+= ρ = 3*u/(4*π*r0^3)
+> A=56 r0=1.05 => R=4.017 V=2.715e-43 m=9.302e-26 ρ=3.425e17
+> R=6.66 r0=1.05 => A=255.2
+> A=197 R=7.0 => r0=1.203
+
+{Comparing two nuclei}
+~ ratio of radii nuclear radius nucleon number R proportional A^1/3
+A1 : nucleons 1, number: ; nucleon number of 1st
+R1 : radius 1, fm
+A2 : nucleons 2, number: ; nucleon number of 2nd
+R2 : radius 2, fm
+r : ratio R1/R2, number:
+r0 : constant r0, fm
+= R1/R2 = (A1/A2)^(1/3)
+= r = R1/R2
+= R1 = r0*A1^(1/3)
+= R2 = r0*A2^(1/3)
+= r = (A1/A2)^(1/3)
+> A1=12 R1=2.7 A2=208 => R2=6.988 r=0.3864 r0=1.179
+> r=2 A2=27 => A1=216
+
+{Closest approach of alpha}
+~ rutherford scattering coulomb electric potential energy gold nucleus distance size
+Ek : kinetic E., MeV ; when far from the nucleus
+z : its charge, number:, 2 ; protons in alpha: 2
+Z : target Z, number: ; protons in the nucleus
+d : closest, fm ; distance of closest approach
+F : force, N ; repulsion when closest
+m : mass, particle mass:kg, 6.646e-27 ; of the alpha particle
+v : speed, m/s ; when far from the nucleus
+a : accel., m/s² ; when closest
+= Ek = z*Z*e^2/(4*π*ε0*d)
+= Ek = m*v^2/2
+= F = z*Z*e^2/(4*π*ε0*d^2)
+= F = Ek/d
+= F = m*a
+> Ek=5.0 Z=79 => d=45.46 v=1.552e7 F=17.6 a=2.648e27
+> d=45 Z=79 => Ek=5.051
+> v=1.5e7 d=16.5 => Z=26.8
+
+{Nuclear size by electrons}
+~ electron diffraction nucleus first minimum high energy de broglie 1.22 0.61 radius
+E : electron E, MeV ; total energy, far above 0.5
+λ : wavelength, fm ; λ = hc/E at high energy
+θ : first min., ° ; angle of the first minimum
+R : radius, fm ; of the nucleus
+d : diameter, fm ; of the nucleus
+A : nucleons, number: ; nucleon number
+r0 : constant r0, fm ; from R and A
+= sin(θ) = 1.22*λ/d
+= λ = h*c/E
+= d = 2*R
+= R = r0*A^(1/3)
+> E=420 θ=52 A=12 => λ=2.96 R=2.291 d=4.582 r0=1.001
+> R=6.5 λ=3.0 => θ=16.35 E=414.4
+
+{Power of a source}
+~ activity energy per decay radioactive source heat efficiency
+A : activity, Bq
+E : each decay, MeV ; energy from one decay
+P : power, W ; energy given out per second
+η : efficiency, %, 100
+Po : useful P, W ; power that can be used
+t : time, s ; much less than the half-life
+W : energy, J ; useful energy in this time
+= P = A*E
+= Po = η*P
+= W = Po*t
+> A=4.0e14 E=5.5 η=6.0 t=1.0hours => P=352 Po=21.12 W=7.603e4
+> P=100 E=5.59 => A=1.118e14
+
+{Radioisotope generator}
+~ RTG plutonium-238 space probe thermoelectric power after years nuclear battery
+m : fuel mass, kg ; of the isotope at the start
+M : molar mass, g/mol, 238 ; plutonium-238
+T : half-life, years, 87.7 ; plutonium-238
+E : each decay, MeV, 5.59 ; plutonium-238
+N : nuclei, number: ; at the start
+A : activity, Bq ; at the start
+P : heat, W ; heat output at the start
+η : efficiency, %, 100
+Po : electrical, W ; useful power at the start
+t : time, years
+Pt : later power, W ; useful power at time t
+= P = A*E
+= A = ln(2)/T*N
+= N = m/M*NA
+= Po = η*P
+= Pt = Po*0.5^(t/T)
+> m=4.8 η=6.5 t=20 => N=1.214e25 A=3.041e15 P=2719 Po=176.8 Pt=150.9
+> Po=470 Pt=300 => t=56.8
+> Pt=200 t=30 η=7.0 => m=6.392
+
+{Energy given out in a time}
+~ total energy decays number decayed source half-life
+A0 : activity 0, Bq ; at the start
+N0 : nuclei at 0, number: ; undecayed, at the start
+T : half-life, days
+λ : decay const., /s
+t : time, days
+D : decays, number: ; how many decay in this time
+E : each decay, MeV ; energy from one decay
+W : energy, J ; total energy given out
+! Only N0 nuclei can decay
+= D = N0*(1 - exp(-λ*t))
+= W = D*E
+= A0 = λ*N0
+= λ = ln(2)/T
+> A0=5.0e6 T=8.02 t=3.0 E=0.606 => N0=4.998e12 λ=1e-6 D=1.142e12 W=0.1107
+> N0=1.0e15 D=9.0e14 T=2.0 => t=6.644
+
+{Radioactive tracer: volume}
+~ blood volume dilution injected sample litres water reservoir
+A0 : injected, Bq ; activity put in
+T : half-life, hours
+t : time, hours ; until the sample is taken
+A : total later, Bq ; whole activity at that time
+Vs : sample, cm³ ; volume of the sample taken
+As : sample A, Bq ; activity of the sample
+V : volume, litre ; total volume (of the blood)
+= A/V = As/Vs
+= A = A0*0.5^(t/T)
+> A0=1.2e5 T=15 t=6.0 Vs=8.0 As=140 => A=9.094e4 V=5.197
+> V=5.0 Vs=10 As=50 T=6.0 t=1.0 => A0=2.806e4
+
+{Counts and count rate}
+~ geiger counter background corrected uncertainty random root N
+N : counts, number: ; counted with the source
+t : for time, s
+C : count rate, /s ; with the source
+Nb : back. counts, number: ; counted without the source
+tb : for time, s
+B : background, /s ; background count rate
+R : corrected, /s ; count rate from the source only
+U : uncert. in N, % ; random: √N in N counts
+! Rate is less than background
+= R = C - B
+= C = N/t
+= B = Nb/tb
+= U = 1/sqrt(N)
+> N=1600 t=300 Nb=240 tb=600 => C=5.333 B=0.4 R=4.933 U=2.5
+> U=1 C=12 => N=10000 t=833.3
+
+{Ionisation by radiation}
+~ ion pairs alpha range track ionisation current smoke detector chamber
+E : particle E, MeV ; energy of the particle
+Ei : per ion pair, eV ; energy to make one ion pair
+N : ion pairs, number: ; made by one particle
+s : range, cm ; how far it goes
+D : ions per mm, per length:/mm ; ion pairs in each mm of path
+A : activity, Bq ; particles per second
+I : current, nA ; if all the ions are collected
+= N = E/Ei
+= D = N/s
+= I = A*N*e
+> E=5.5 Ei=30 s=4.0 A=3.5e4 => N=1.833e5 D=4583 I=1.027
+> I=0.80 A=3.0e4 E=5.0 => Ei=30
+
+{Nuclear energy levels}
+~ gamma photon excited metastable nucleus wavelength frequency transition
+E1 : high level, MeV ; energy above the ground state
+E2 : low level, MeV, 0 ; 0 for the ground state
+E : photon, MeV ; energy of the gamma photon
+f : frequency, Hz
+λ : wavelength, pm
+Δm : mass lost, kg ; by the nucleus
+! E1 must be the higher level
+= E = E1 - E2
+= E = h*f
+= c = f*λ
+= E = h*c/λ
+= E = Δm*c^2
+> E1=1.332 => E=1.332 f=3.214e20 λ=0.9333 Δm=2.368e-30
+> λ=8.9 E2=0.0 => E1=0.1397
+
+{Fusion: barrier & temp.}
+~ temperature coulomb repulsion plasma nuclei electrostatic potential energy fission fragments kinetic
+Z1 : protons 1, number:, 1 ; proton number of nucleus 1
+Z2 : protons 2, number:, 1 ; proton number of nucleus 2
+r : separation, fm ; between their centres
+F : force, N ; electrical repulsion then
+Ep : potential E, MeV ; electrical, at that distance
+Ek : Ek each, MeV ; needed if they share it
+T : temperature, K ; where the mean Ek is that much
+= Ep = Z1*Z2*e^2/(4*π*ε0*r)
+= Ek = Ep/2
+= Ek = 3*k*T/2
+= F = Z1*Z2*e^2/(4*π*ε0*r^2)
+= F = Ep/r
+> r=3.0 => Ep=0.4796 Ek=0.2398 T=1.853e9 F=25.58
+> T=1.0e8 => Ek=0.01294 r=55.6
+> Z1=56 Z2=36 Ep=170 => r=17.06
+
+{Fusion in the Sun}
+~ hydrogen helium star lifetime proton reactions per second luminosity mass loss
+P : power, W ; power given out (luminosity)
+E : each, MeV, 26.7 ; energy from one He nucleus made
+n : reactions/s, /s ; He nuclei made each second
+k : H used, number:, 4 ; protons used for each He
+r : H burnt, kg/s ; hydrogen used each second
+m : hydrogen, kg ; mass there is to burn
+t : lifetime, years ; until it is used up
+L : mass lost, kg/s ; turned to energy each second
+= P = n*E
+= r = n*k*1.67e-27
+= t = m/r
+= P = L*c^2
+> P=3.85e26 m=2.0e29 => n=9.012e37 r=6.02e11 t=1.053e10 L=4.278e9
+> r=6.0e11 => P=3.837e26
+
+{Moderator collisions}
+~ neutron elastic slow down thermal head-on kinetic energy fraction graphite water
+E0 : Ek at first, MeV ; of the neutron
+m : neutron m., particle mass:u, 1.009
+M : nucleus m., particle mass:u ; of the moderator nucleus
+F : E kept, % ; share left after a collision
+n : collisions, number:
+E : Ek after, eV ; after n collisions
+v0 : first speed, m/s ; neutron's speed at first
+v : speed after, m/s ; after n collisions
+= E = E0*F^n
+= F = ((M - m)/(M + m))^2
+= E0 = m*v0^2/2
+= E = m*v^2/2
+> E0=2.0 M=12 n=5 => F=71.38 E=3.706e5 v0=1.954e7 v=8.413e6
+> E0=2.0 F=37 E=0.025 => n=18.3
+
+{Decay step by step}
+~ dice model spreadsheet iterative probability constant decay simulation throws interval
+N0 : at first, number: ; nuclei or dice at the start
+λ : decay const., /s
+Δt : time step, s
+p : chance, number: ; of decay in a step: λ×Δt
+D : 1st decays, number: ; decays in the first step
+n : steps, number: ; how many steps (or throws)
+N : left, number: ; after n steps
+Nx : exact, number: ; from N0 e^(-λt)
+H : to halve, number: ; steps until half are left
+= N = N0*(1 - p)^n
+= p = λ*Δt
+= D = p*N0
+= Nx = N0*exp(-p*n)
+= H = ln(0.5)/ln(1 - p)
+> N0=1000 λ=0.040 Δt=2.0 n=5 => p=0.08 D=80 N=659.1 Nx=670.3 H=8.313
+> N0=600 p=0.16667 n=4 => N=289.4 H=3.802
+> N0=500 N=120 n=8 => p=0.1634
+
+{Two sources, same A}
+~ equal activity time two isotopes different half-lives
+A1 : source 1, Bq ; its activity at the start
+T1 : half-life 1, days
+A2 : source 2, Bq ; its activity at the start
+T2 : half-life 2, days
+t : time, days ; when both are equal
+A : activity, Bq ; of each one at that time
+! They are never equal
+= ln(A1/A2) = ln(2)*t*(1/T1 - 1/T2)
+= A = A1*0.5^(t/T1)
+= A = A2*0.5^(t/T2)
+> A1=800 T1=2.0 A2=100 T2=8.0 => t=8 A=50
+> A1=640 T1=3.0 t=12 T2=6.0 => A=40 A2=160
+
+{Steady decay chain}
+~ equilibrium parent daughter uranium radium equal activity ratio secular
+N1 : parents, number: ; nuclei of the long-lived one
+T1 : its half-life, years
+N2 : daughters, number: ; nuclei of the short-lived one
+T2 : its half-life, years
+A : activity, Bq ; the same for both
+= N1/T1 = N2/T2
+= A = ln(2)*N1/T1
+= A = ln(2)*N2/T2
+> N1=1.0e24 T1=4.47e9 T2=1600 => N2=3.579e17 A=4.913e6
+> N1=2.8e6 N2=1 T2=1600 => T1=4.48e9
+
+{Chain reaction growth}
+~ fission neutrons generations multiplication critical supercritical
+N0 : at first, number:, 1 ; fissions in the first round
+k : factor, number: ; new fissions from each one
+n : rounds, number: ; generations after the first
+N : fissions, number: ; in the last round
+τ : each takes, ns ; time between rounds
+t : time, ns
+E : each fission, MeV, 200
+W : energy, J ; from the last round
+= N = N0*k^n
+= t = n*τ
+= W = N*E
+> k=2 n=80 τ=10 => N=1.209e24 t=800 W=3.869e13
+> N=1.0e24 k=2.5 => n=60.31

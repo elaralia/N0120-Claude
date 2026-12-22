@@ -1,0 +1,917 @@
+# Thermal physics and gases. Temperatures are in kelvin inside the equations;
+# 273 there is 0 °C and 373 is 100 °C.
+unit temperature rate: K/s=1, K/min=1.6666666666666666e-2, °C/min=1.6666666666666666e-2, °C/s=1
+unit water flow: kg/s=1, g/s=1e-3, kg/min=1.6666666666666666e-2, g/min=1.6666666666666667e-5, l/min=1.6666666666666666e-2
+unit pressure per kelvin: Pa/K=1, kPa/K=1e3
+unit mean square speed: m²/s²=1, km²/s²=1e6
+unit energy per mole: J/mol=1, kJ/mol=1e3
+unit conductivity: W/m K=1
+unit U value: W/m²K=1
+
+[Thermal physics and gases]
+
+{Specific heat capacity}
+~ Q=mcΔT heating cooling energy temperature rise shc water metal block
+m : mass, kg
+c : s.h.c., J/kg K ; water is about 4200
+T1 : start, °C ; temperature at the start
+T2 : end, °C ; temperature at the end
+ΔT : change, temperature change:°C, ± ; rise; negative if it cools
+Q : energy, kJ, ± ; negative if it is given out
+C : heat cap., J/K ; for the whole object: m × c
+= Q = m*c*ΔT
+= ΔT = T2 - T1
+= C = m*c
+= Q = C*ΔT
+> m=1.5 c=4200 T1=18 T2=100 => Q=516.6 ΔT=82 C=6300
+> Q=13.5 m=0.5 ΔT=30 => c=900
+> m=0.2 c=385 T1=250 Q=-10 => T2=120.13
+> C=850 T1=20 Q=34 => T2=60
+
+{Heating with a heater}
+~ electric immersion heater kettle efficiency energy lost block shc required practical IVt
+V : p.d., V
+I : current, A
+P : power, W ; of the heater
+t : time, s
+E : supplied, kJ ; electrical energy supplied
+m : mass, kg
+c : s.h.c., J/kg K ; water is about 4200
+ΔT : temp. rise, temperature change:°C
+Q : gained, kJ ; energy that heats the object
+El : lost, kJ, 0 ; energy lost to surroundings
+η : efficiency, %
+= E = I*V*t
+= P = I*V
+= E = P*t
+= Q = m*c*ΔT
+= E = Q + El
+= η = Q/E
+! More energy out than in
+> V=12 I=4 t=600 m=1 ΔT=30 c=900 => E=28.8 Q=27 El=1.8 η=93.75
+> P=2200 m=1.2 c=4200 ΔT=80 => t=183.27 El=0
+> V=11.8 I=3.9 t=300 m=0.98 ΔT=14.5 El=0 => c=971.57
+> P=2000 η=85 m=1.5 c=4200 ΔT=82 => t=303.88
+
+{Heating: temp-time graph}
+~ gradient rate of temperature rise cooling curve initial power loss
+P : power, W ; of the heater; 0 if off
+H : heat loss, W, 0 ; power lost to surroundings
+m : mass, kg
+c : s.h.c., J/kg K ; water is about 4200
+G : gradient, temperature rate:K/s, ± ; ΔT/Δt; negative if cooling
+ΔT : change, temperature change:°C, ± ; in the time Δt
+Δt : time, s
+= P - H = m*c*G
+= G = ΔT/Δt
+> P=50 m=1 c=900 Δt=180 => G=0.055556 H=0 ΔT=10
+> P=48 m=1 G=0.05 H=0 => c=960
+> m=0.25 c=4200 G=-3K/min P=0 => H=52.5
+> P=100 H=20 m=0.5 c=2000 Δt=300 => ΔT=24
+> m=2 c=4200 ΔT=15 Δt=7min => P=300
+
+{Heating a full container}
+~ liquid in a calorimeter kettle pan beaker heat capacity two materials
+m1 : liquid, kg ; mass of the liquid
+c1 : s.h.c., J/kg K, 4200 ; of the liquid
+m2 : container, kg ; mass of the container
+c2 : s.h.c., J/kg K ; of the container
+C : heat cap., J/K ; of the container: m2 × c2
+ΔT : temp. rise, temperature change:°C
+Q : energy, kJ ; total gained by both
+P : power, W ; of the heater
+t : time, s
+= Q = (m1*c1 + C)*ΔT
+= C = m2*c2
+= Q = P*t
+> m1=0.8 c1=4200 m2=0.5 c2=390 ΔT=75 P=2000 => Q=266.62 t=133.31 C=195
+> P=1500 t=200 m1=0.7 C=350 => ΔT=91.185
+> Q=20 m1=0.1 c1=2400 m2=0.2 ΔT=60 => c2=466.67
+
+{Latent heat}
+~ Q=ml melting boiling freezing evaporating fusion vaporisation
+m : mass, kg ; mass that changes state
+l : latent heat, specific latent heat:kJ/kg ; ice 334, steam 2260
+Q : energy, kJ
+P : power, W ; power supplied or removed
+t : time, s
+= Q = m*l
+= Q = P*t
+> m=0.05 l=2260 P=100 => Q=113 t=1130
+> P=60 t=600 m=0.108 => l=333.33
+> P=3000 l=2260 t=1min => m=0.079646
+
+{Latent heat with a control}
+~ funnel ice melting heater on off fusion practical
+m1 : heater on, g ; mass melted with heater on
+m2 : heater off, g ; melted without the heater
+Δm : by heater, g ; mass melted by the heater
+V : p.d., V
+I : current, A
+P : power, W
+t : time, s
+l : latent heat, specific latent heat:kJ/kg ; ice is about 334
+= l = I*V*t/Δm
+= Δm = m1 - m2
+= P = I*V
+= l = P*t/Δm
+> V=12 I=5 t=300 m1=66 m2=12 => l=333.33 Δm=54
+> P=50 t=600 l=334 m2=8 => m1=97.82
+
+{Latent heat, two powers}
+~ boiling vaporisation remove heat losses joulemeter practical
+P1 : power 1, W
+m1 : mass 1, g ; boiled off with power 1
+P2 : power 2, W
+m2 : mass 2, g ; boiled off with power 2
+t : time, s ; the same for both
+l : latent heat, specific latent heat:kJ/kg
+H : loss, W ; power lost, same for both
+= l = (P1 - P2)*t/(m1 - m2)
+= P1*t = m1*l + H*t
+= P2*t = m2*l + H*t
+> P1=60 m1=14.6 P2=40 m2=6.6 t=900 => l=2250 H=23.5
+> P1=100 m1=12 H=10 t=300 => l=2250
+
+{Water to steam}
+~ kettle heat then boil two stages latent heat vaporisation
+m : water, kg ; mass heated to 100 °C
+T1 : start, °C
+c : s.h.c., J/kg K, 4200
+ms : boiled off, kg ; mass turned into steam
+l : latent heat, specific latent heat:kJ/kg, 2260
+Q1 : to heat, kJ ; energy to reach 100 °C
+Q2 : to boil, kJ ; energy to turn ms into steam
+Q : total, kJ
+P : power, W
+t : time, s
+= Q = Q1 + Q2
+= Q1 = m*c*(373 - T1)
+= Q2 = ms*l
+= Q = P*t
+> m=1.2 T1=20 ms=0.3 P=3000 => t=360.4 Q1=403.2 Q2=678 Q=1081.2
+> m=0.5 T1=25 c=4180 l=2260 P=2000 t=300 => ms=0.19613
+
+{Ice to warm water}
+~ melting stages latent heat fusion warm melt then heat
+m : mass, kg
+T1 : ice at, °C, 0 ; temperature of the ice
+ci : ice s.h.c., J/kg K, 2100
+l : latent heat, specific latent heat:kJ/kg, 334
+c : water shc, J/kg K, 4200
+T2 : water at, °C ; final temperature
+Q1 : warm ice, kJ ; to bring the ice to 0 °C
+Q2 : melt it, kJ
+Q3 : warm water, kJ ; from 0 °C to the final temp.
+Q : total, kJ
+P : power, W
+t : time, s
+= Q = Q1 + Q2 + Q3
+= Q1 = m*ci*(273 - T1)
+= Q2 = m*l
+= Q3 = m*c*(T2 - 273)
+= Q = P*t
+= Q = m*(ci*(273 - T1) + l + c*(T2 - 273))
+> m=0.2 T1=-15 T2=30 P=100 => t=983 Q1=6.3 Q2=66.8 Q3=25.2 Q=98.3
+> P=250 t=400 T1=-10 T2=20 => m=0.22779
+> m=0.5 Q=250 T1=0 => T2=39.524
+
+{Ice to steam}
+~ all stages melting boiling heating curve
+m : mass, kg
+T1 : ice at, °C, 0 ; temperature of the ice
+ci : ice s.h.c., J/kg K, 2100
+lf : l to melt, specific latent heat:kJ/kg, 334 ; latent heat of fusion
+c : water shc, J/kg K, 4200
+lv : l to boil, specific latent heat:kJ/kg, 2260 ; latent heat of vaporisation
+Q1 : warm ice, kJ ; to bring the ice to 0 °C
+Q2 : melt it, kJ
+Q3 : heat water, kJ ; from 0 °C to 100 °C
+Q4 : boil it, kJ
+Q : total, kJ
+P : power, W
+t : time, s
+= Q = Q1 + Q2 + Q3 + Q4
+= Q1 = m*ci*(273 - T1)
+= Q2 = m*lf
+= Q3 = m*c*100
+= Q4 = m*lv
+= Q = P*t
+= Q = m*(ci*(273 - T1) + lf + c*100 + lv)
+> m=0.5 T1=-20 P=2000 => t=764 Q1=21 Q2=167 Q3=210 Q4=1130 Q=1528
+> P=1000 t=1500 T1=-10 => m=0.49423
+
+{Freezing water into ice}
+~ freezer fridge cooling stages solidify rate of removal
+m : mass, kg
+T1 : water at, °C ; starting temperature
+c : water shc, J/kg K, 4200
+l : latent heat, specific latent heat:kJ/kg, 334
+ci : ice s.h.c., J/kg K, 2100
+T2 : ice at, °C, 0 ; final temperature
+Q1 : cool water, kJ ; removed to reach 0 °C
+Q2 : freeze it, kJ
+Q3 : cool ice, kJ ; removed below 0 °C
+Q : total, kJ ; energy removed
+P : power, W ; rate of removing energy
+t : time, min
+= Q = Q1 + Q2 + Q3
+= Q1 = m*c*(T1 - 273)
+= Q2 = m*l
+= Q3 = m*ci*(273 - T2)
+= Q = P*t
+= Q = m*(c*(T1 - 273) + l + ci*(273 - T2))
+> m=0.4 T1=18 T2=-5 P=50 => Q=168.04 t=56.013
+> P=80 t=90 T1=20 T2=-18 => m=0.94778
+
+{Mixing hot and cold}
+~ method of mixtures hot metal in water final temperature calorimeter two liquids
+m1 : hot mass, kg
+c1 : its s.h.c., J/kg K
+T1 : hot at, °C
+m2 : cold mass, kg
+c2 : its s.h.c., J/kg K
+T2 : cold at, °C
+C : container, J/K, 0 ; heat capacity, cold at first
+T : final temp., °C ; when both are the same
+Q : transferred, kJ ; energy from hot to cold
+! The hot one comes first
+= T = (m1*c1*T1 + (m2*c2 + C)*T2)/(m1*c1 + m2*c2 + C)
+= Q = m1*c1*(T1 - T)
+= Q = (m2*c2 + C)*(T - T2)
+> m1=0.25 c1=385 T1=200 m2=0.6 c2=4200 T2=18 => T=24.696
+> m1=0.1 T1=100 m2=0.2 c2=4200 T2=15 C=80 T=20.2 => c1=599.5
+> m1=0.05 c1=450 m2=0.3 c2=4200 T2=20 T=32 => T1=704
+> m1=1 c1=4200 T1=20 m2=1 c2=4200 T2=80 => none
+
+{Ice added to a drink}
+~ melting cooling final temperature latent heat fusion mixture
+m1 : drink, kg ; mass of the warm drink
+c1 : its s.h.c., J/kg K, 4200
+T1 : drink at, °C ; starting temperature
+m2 : ice, kg ; mass of ice added
+T2 : ice at, °C, 0
+ci : ice s.h.c., J/kg K, 2100
+l : latent heat, specific latent heat:kJ/kg, 334
+c : water shc, J/kg K, 4200 ; for the melted ice
+T : final temp., °C
+θ : above 0 °C, temperature change:°C ; final temperature above 0 °C
+Q : transferred, kJ ; energy from drink to ice
+! Not all of the ice melts
+= m1*c1*(T1 - T) = m2*(ci*(273 - T2) + l + c*(T - 273))
+= T = (m1*c1*T1 + m2*(c*273 - l - ci*(273 - T2)))/(m1*c1 + m2*c)
+= θ = T - 273
+= Q = m1*c1*(T1 - T)
+> m1=0.3 T1=25 m2=0.04 T2=-6 => T=12.35
+> m1=0.4 T1=30 m2=0.05 => T=17.831
+> m1=0.25 T1=80 T2=-18 T=5 => m2=0.20048
+> m1=0.1 T1=20 m2=0.1 => none
+
+{Ice partly melts}
+~ final temperature 0 °C mass left over not all melts
+m1 : warm water, kg ; mass of water or drink
+c1 : its s.h.c., J/kg K, 4200
+T1 : water at, °C
+m2 : ice, kg ; mass of ice added
+T2 : ice at, °C, 0
+ci : ice s.h.c., J/kg K, 2100
+l : latent heat, specific latent heat:kJ/kg, 334
+m : melts, kg ; mass of ice that melts
+mr : left, kg ; ice left over at 0 °C
+! All of the ice melts
+= m1*c1*(T1 - 273) = m2*ci*(273 - T2) + m*l
+= mr = m2 - m
+> m1=0.3 T1=10 m2=0.2 T2=-10 => m=0.02515 mr=0.17485
+> m2=0.1 m1=0.2 mr=0.07 => T1=11.929
+> m1=0.3 T1=60 m2=0.1 => none
+
+{Steam heats water}
+~ condensing coffee machine milk frother vaporisation burn
+m1 : steam, kg ; mass of steam that condenses
+l : latent heat, specific latent heat:kJ/kg, 2260 ; of vaporisation
+c1 : water shc, J/kg K, 4200 ; for the condensed steam
+m2 : liquid, kg ; mass of the cold liquid
+c2 : its s.h.c., J/kg K, 4200
+T2 : liquid at, °C ; before the steam is added
+C : container, J/K, 0 ; heat capacity of container
+T : final temp., °C
+Q : from steam, kJ ; energy given out by steam
+θ : below 100°C, temperature change:°C ; how far below 100 °C
+! It would reach 100 °C
+= m1*l + m1*c1*(373 - T) = (m2*c2 + C)*(T - T2)
+= Q = m1*(l + c1*(373 - T))
+= Q = (m2*c2 + C)*(T - T2)
+= T = (m1*l + m1*c1*373 + (m2*c2 + C)*T2)/(m1*c1 + m2*c2 + C)
+= θ = 373 - T
+> m1=0.015 m2=0.2 T2=8 c2=3900 C=90 => T=50.547
+> m2=0.25 T2=15 T=65 => m1=0.021811
+
+{Water flowing over heater}
+~ electric shower flow rate power boiler solar panel car radiator
+P : power, kW ; of the heater
+r : flow rate, water flow:kg/s ; mass of water each second
+c : s.h.c., J/kg K, 4200
+T1 : in at, °C
+T2 : out at, °C
+ΔT : temp. rise, temperature change:°C
+H : heat loss, kW, 0 ; power lost
+= P = r*c*ΔT + H
+= ΔT = T2 - T1
+> P=8.5 r=0.07 T1=12 => T2=40.912
+> P=10.5 T1=10 T2=40 => r=0.083333
+> r=6l/min T1=15 T2=42 => P=11.34
+
+{Continuous flow, 2 rates}
+~ calorimeter constant flow method eliminate heat loss specific heat capacity
+V1 : p.d. 1, V
+I1 : current 1, A
+P1 : power 1, W
+r1 : flow 1, water flow:g/s ; mass per second, first run
+V2 : p.d. 2, V
+I2 : current 2, A
+P2 : power 2, W
+r2 : flow 2, water flow:g/s ; mass per second, second run
+ΔT : temp. rise, temperature change:°C ; the same in both runs
+c : s.h.c., J/kg K
+H : heat loss, W ; the same in both runs
+= c = (P1 - P2)/((r1 - r2)*ΔT)
+= P1 = I1*V1
+= P2 = I2*V2
+= P1 = r1*c*ΔT + H
+= P2 = r2*c*ΔT + H
+> V1=12 I1=5 r1=3 V2=9 I2=3.8 r2=1.65 ΔT=4.5 => c=4246.9 H=2.6667
+> c=4200 r1=2 ΔT=5 H=3 V1=10 => I1=4.5
+
+{Object falls and heats up}
+~ lead shot tube inverted dropped waterfall gpe to thermal energy
+h : height, m ; height of each fall
+n : drops, number:, 1 ; how many times it falls
+g : gravity, N/kg, 9.81
+c : s.h.c., J/kg K ; lead 130, water 4200
+η : to heat, %, 100 ; share that heats it
+ΔT : temp. rise, temperature change:°C
+m : mass, kg ; cancels out, may stay blank
+E : gpe lost, J ; total for all the drops
+= c*ΔT = η*n*g*h
+= E = n*m*g*h
+> h=1 n=50 c=130 m=0.2 => ΔT=3.7731 E=98.1
+> h=0.8 n=60 ΔT=3.2 m=0.5 => c=147.15 E=235.44
+> h=120 c=4200 η=80 => ΔT=0.22423
+
+{Moving object heats up}
+~ brakes bullet kinetic energy to thermal disc car stops
+M : moving mass, kg ; mass of the car, bullet...
+v1 : speed, m/s ; speed before
+v2 : after, m/s, 0 ; speed afterwards
+E : ke lost, kJ
+η : to heat, %, 100 ; share that heats the brakes
+m : heated, kg ; mass that is heated
+c : its s.h.c., J/kg K
+ΔT : temp. rise, temperature change:°C
+= E = M*(v1^2 - v2^2)/2
+= η*E = m*c*ΔT
+> M=1200 v1=25 m=20 c=460 => E=375 ΔT=40.761
+> M=0.01 v1=300 v2=100 m=0.01 c=130 η=60 => ΔT=184.62
+> M=1500 m=32 c=500 ΔT=40 => v1=29.212
+
+{Cooling by evaporation}
+~ sweat coffee latent heat vaporisation evaporates
+m : evaporated, g ; mass that evaporates
+l : latent heat, specific latent heat:kJ/kg, 2260
+M : cooled, kg ; mass that is cooled
+c : its s.h.c., J/kg K, 4200
+ΔT : temp. fall, temperature change:°C
+Q : energy, kJ ; taken by the evaporation
+P : power, W ; rate of removing energy
+t : time, s
+= m*l = M*c*ΔT
+= Q = m*l
+= Q = P*t
+> m=5 M=0.3 t=600 => P=18.833 ΔT=8.9683
+> P=400 t=1hours l=2400 => m=600 Q=1440
+
+{Ideal gas: pV=nRT}
+~ moles molar mass density pressure volume equation of state airbag
+p : pressure, kPa
+V : volume, m³
+T : temp., K
+n : amount, mol ; number of moles
+N : molecules, number: ; number of molecules
+m : mass, kg ; mass of the gas
+M : molar mass, g/mol ; air 29, He 4, N2 28, O2 32
+ρ : density, kg/m³
+= p*V = n*R*T
+= N = n*NA
+= m = n*M
+= ρ = m/V
+= p*M = ρ*R*T
+> p=101 V=0.024 T=20°C M=32 => ρ=1.3274 m=0.031858 n=0.99555 N=5.9932e23
+> n=2.5 T=300 V=5litre M=32 => p=1246.5 m=0.08
+> ρ=1.25 T=273 M=28 => p=101.28
+> m=0.13 M=28 p=150 T=25°C => V=0.07665
+
+{Ideal gas: pV=NkT}
+~ number of molecules density particles spacing Boltzmann constant vacuum
+p : pressure, kPa
+V : volume, m³
+T : temp., K
+N : molecules, number: ; number of molecules
+nd : per m³, number density:/m³ ; molecules in each m³
+d : spacing, length:nm ; mean distance between them
+m : molecule, kg ; mass of one molecule
+ρ : density, kg/m³
+= p*V = N*k*T
+= nd = N/V
+= p = nd*k*T
+= nd*d^3 = 1
+= ρ = nd*m
+> p=100 V=1 T=300 m=4.8e-26 => ρ=1.1594 N=2.4155e25 d=3.4594
+> p=1e-7Pa T=20°C V=0.5litre => N=1.2366e10
+> nd=2.7e25 m=4.8e-26 p=101 => T=271.07 ρ=1.296
+
+{Gas: p, V and T change}
+~ p1V1/T1=p2V2/T2 combined gas law fixed mass
+p1 : pressure 1, kPa
+V1 : volume 1, m³
+T1 : temp. 1, K
+p2 : pressure 2, kPa
+V2 : volume 2, m³
+T2 : temp. 2, K
+n : amount, mol ; moles of gas, stays the same
+= p1*V1/T1 = p2*V2/T2
+= p1*V1 = n*R*T1
+= p2*V2 = n*R*T2
+> p1=101 V1=0.02 T1=290 p2=250 T2=350 => V2=0.0097517 n=0.83821
+> p1=100 V1=500cm³ T1=20°C p2=2000 V2=50cm³ => T2=586
+
+{Constant T: Boyle's law}
+~ p1V1=p2V2 isothermal syringe
+p1 : pressure 1, kPa
+V1 : volume 1, cm³
+p2 : pressure 2, kPa
+V2 : volume 2, cm³
+T : temp., K ; only needed for the amount
+n : amount, mol ; number of moles
+= p1*V1 = p2*V2
+= p1*V1 = n*R*T
+> p1=101 V1=60 V2=25 T=293 => p2=242.4 n=0.0024889
+> p1=200 p2=101 V2=900 => V1=454.5
+
+{Constant V: pressure law}
+~ p1/T1=p2/T2 Gay-Lussac tyre sealed heated aerosol can
+p1 : pressure 1, kPa
+T1 : temp. 1, °C
+p2 : pressure 2, kPa
+T2 : temp. 2, °C
+V : volume, m³ ; only needed for the amount
+n : amount, mol ; number of moles
+= p1/T1 = p2/T2
+= p1*V = n*R*T1
+= p2*V = n*R*T2
+> p1=220 T1=15 T2=45 V=0.012 => p2=242.92 n=1.1031
+> p1=101 T1=20 p2=300 => T2=597.3
+
+{Constant p: Charles' law}
+~ V1/T1=V2/T2 volume temperature balloon capillary piston
+V1 : volume 1, cm³
+T1 : temp. 1, °C
+V2 : volume 2, cm³
+T2 : temp. 2, °C
+ΔV : increase, cm³, ± ; change of volume
+p : pressure, kPa ; only needed for n and W
+n : amount, mol ; number of moles
+W : work, J, ± ; work done by the gas: p × ΔV
+= V1/T1 = V2/T2
+= ΔV = V2 - V1
+= p*V1 = n*R*T1
+= W = p*ΔV
+> V1=250 T1=18 T2=95 p=101 => V2=316.15 W=6.6813
+> V1=30 T1=20 V2=36 => T2=78.6
+
+{Gas leaks or is pumped in}
+~ escapes mass removed cylinder tyre moles added constant volume
+V : volume, m³ ; of the container
+M : molar mass, g/mol ; air 29, He 4, N2 28, O2 32
+p1 : pressure 1, kPa
+T1 : temp. 1, K
+n1 : amount 1, mol
+p2 : pressure 2, kPa
+T2 : temp. 2, K
+n2 : amount 2, mol
+Δn : lost, mol, ± ; negative if gas is added
+Δm : mass lost, kg, ± ; negative if gas is added
+= n1 = p1*V/(R*T1)
+= n2 = p2*V/(R*T2)
+= Δn = n1 - n2
+= Δm = Δn*M
+> V=0.05 p1=15e3 T1=290 p2=9e3 T2=285 M=32 => n1=311.22 n2=190.01 Δm=3.8787
+> V=0.012 M=29 p1=150 T1=293 T2=293 Δm=-0.012 => p2=233.96
+
+{Pumping up a tyre}
+~ bicycle pump strokes number vacuum syringe add
+V : tyre, cm³ ; volume of the tyre
+p1 : pressure, kPa ; in the tyre before
+v : pump, cm³ ; volume of air in each stroke
+p0 : outside, kPa, 101 ; pressure of outside air
+n : strokes, number: ; number of strokes
+p2 : after, kPa ; pressure in the tyre after
+= p2*V = p1*V + n*p0*v
+> V=1800 p1=101 v=120 p2=400 => n=44.406
+> V=2000 p1=150 v=200 n=20 => p2=352
+
+{Cylinder fills balloons}
+~ helium how many balloons gas bottle
+p1 : cylinder, kPa ; pressure when full
+V1 : volume, litre ; of the cylinder
+T1 : at temp., K ; cylinder's temperature
+p2 : balloon, kPa ; pressure in each balloon
+V2 : volume, litre ; of each balloon
+T2 : at temp., K ; temperature in the balloons
+rT : T2/T1, number:, 1 ; 1 if the same temperature
+n : balloons, number: ; filled until p1 falls to p2
+= n*p2*V2 = (p1 - p2)*V1*rT
+= rT = T2/T1
+> p1=15000 V1=50 T1=280 p2=105 V2=14 T2=300 => n=542.82
+> p1=20000 V1=10 p2=110 V2=12 => n=150.68
+> V1=9 p2=105 V2=10 n=150 => p1=17605
+
+{Joined containers, same T}
+~ connected flasks tap valve opened two gases mix total pressure
+p1 : pressure 1, kPa ; in container 1 at first
+V1 : volume 1, m³
+p2 : pressure 2, kPa ; in container 2; 0 if empty
+V2 : volume 2, m³
+p : final, kPa ; pressure when joined
+T : temp., K ; only needed for the amounts
+n1 : amount 1, mol ; in container 1 at first
+n2 : amount 2, mol ; in container 2 at first
+n : total, mol
+= p*(V1 + V2) = p1*V1 + p2*V2
+= p1*V1 = n1*R*T
+= p2*V2 = n2*R*T
+= n = n1 + n2
+= p*(V1 + V2) = n*R*T
+> p1=300 V1=0.02 p2=100 V2=0.05 T=290 => p=157.14 n=4.5645
+> p1=400 V1=0.01 p2=0 p=120 => V2=0.023333
+
+{Joined flasks, one heated}
+~ connected containers different temperatures
+V1 : flask 1, cm³
+V2 : flask 2, cm³
+p0 : at first, kPa ; pressure before heating
+T0 : at first, °C ; both flasks before heating
+T1 : flask 1 at, °C ; its new temperature
+T2 : flask 2 at, °C ; its new temperature
+p : new press., kPa ; the same in both flasks
+n1 : in flask 1, mol ; after heating
+n2 : in flask 2, mol ; after heating
+n : total, mol
+= p0*(V1 + V2)/T0 = p*(V1/T1 + V2/T2)
+= n1 = p*V1/(R*T1)
+= n2 = p*V2/(R*T2)
+= n = p0*(V1 + V2)/(R*T0)
+= n = n1 + n2
+> V1=500 V2=500 p0=101 T0=20 T1=100 T2=20 => p=113.13
+> V1=400 V2=200 p0=100 T0=0 T2=0 p=120 => T1=91
+
+{Rms speed and temperature}
+~ mean kinetic energy 3/2 kT molecule average speed
+T : temp., K
+M : molar mass, g/mol ; air 29, He 4, N2 28, O2 32
+m : molecule, kg ; mass of one molecule
+crms : speed, m/s ; root mean square speed
+c2 : ms speed, mean square speed:m²/s² ; mean square speed
+Ek : mean ke, J ; mean k.e. of one molecule
+= Ek = 3*k*T/2
+= Ek = m*crms^2/2
+= M = m*NA
+= c2 = crms^2
+> T=300 M=28 => Ek=6.21e-21 crms=516.75
+> crms=1350 M=4 => T=292.5
+> Ek=1eV => T=7729.5
+> m=5.3e-26 T=20°C => crms=478.41
+
+{Kinetic theory: p, V and c}
+~ pV=1/3Nmc² root mean square speed pressure density
+p : pressure, kPa
+V : volume, m³
+N : molecules, number: ; number of molecules
+m : molecule, kg ; mass of one molecule
+Mg : gas mass, kg ; total mass of the gas
+ρ : density, kg/m³
+c2 : ms speed, mean square speed:m²/s² ; mean square speed
+crms : speed, m/s ; root mean square speed
+n : amount, mol ; number of moles
+M : molar mass, g/mol
+= p*V = N*m*c2/3
+= p = ρ*c2/3
+= c2 = crms^2
+= Mg = N*m
+= ρ = Mg/V
+= N = n*NA
+= M = m*NA
+= Mg = n*M
+> n=2 M=4 p=200 V=0.025 => crms=1369.3 ρ=0.32 N=1.204e24
+> p=101 ρ=1.2 => crms=502.49 c2=2.525e5
+> N=3e24 m=4.65e-26 V=0.1 crms=500 => p=116.25 ρ=1.395
+
+{Gas speed at a new temp.}
+~ rms speed proportional root temperature double same gas mean kinetic energy
+T1 : temp. 1, K
+v1 : rms 1, m/s ; rms speed at T1
+E1 : mean ke 1, J ; of one molecule at T1
+T2 : temp. 2, K
+v2 : rms 2, m/s ; rms speed at T2
+E2 : mean ke 2, J ; of one molecule at T2
+= v2/v1 = sqrt(T2/T1)
+= E1 = 3*k*T1/2
+= E2 = 3*k*T2/2
+> T1=300 v1=480 T2=600 => v2=678.82 E2=1.242e-20
+> T1=20°C v1=500 v2=1000 => T2=1172
+
+{Comparing two gases}
+~ ratio of rms speeds same temperature different molar mass mixture
+M1 : gas 1, g/mol ; molar mass of gas 1
+M2 : gas 2, g/mol ; molar mass of gas 2
+v1 : rms 1, m/s ; rms speed in gas 1
+v2 : rms 2, m/s ; rms speed in gas 2
+rv : v1/v2, number: ; ratio of the rms speeds
+T1 : temp. 1, K
+T2 : temp. 2, K
+rT : T1/T2, number:, 1 ; 1 if at the same temperature
+rE : ke ratio, number: ; mean k.e. gas 1 / gas 2
+= rv = sqrt(rT*M2/M1)
+= rv = v1/v2
+= rT = T1/T2
+= rE = rT
+> M1=2 M2=32 T1=100 T2=400 v1=1100 => rv=2 v2=550 rE=0.25
+> M1=4 M2=20 v2=600 => rv=2.2361 v1=1341.6 rE=1
+> M1=28 v1=500 v2=470 => M2=31.689
+
+{Rms of a list of speeds}
+~ root mean square average of several molecules
+v1 : speed 1, m/s, ?
+v2 : speed 2, m/s, ?
+v3 : speed 3, m/s, ?
+v4 : speed 4, m/s, ?
+v5 : speed 5, m/s, ?
+v6 : speed 6, m/s, ?
+v7 : speed 7, m/s, ?
+v8 : speed 8, m/s, ?
+vm : mean, m/s ; ordinary average
+c2 : ms speed, mean square speed:m²/s² ; mean square speed
+crms : rms, m/s ; root mean square speed
+= c2 = mean(v1^2, v2^2, v3^2, v4^2, v5^2, v6^2, v7^2, v8^2)
+= crms = sqrt(c2)
+= vm = mean(v1, v2, v3, v4, v5, v6, v7, v8)
+> v1=300 v2=400 v3=500 v4=600 => crms=463.68 vm=450
+> v1=420 v2=510 v3=550 v4=610 v5=700 => c2=3.2022e5
+
+{Internal energy of a gas}
+~ U=3/2nRT total kinetic energy monatomic change in internal energy
+n : amount, mol ; number of moles
+N : molecules, number:
+T1 : temp., K
+U1 : energy, kJ ; total k.e. of the molecules
+T2 : new temp., K
+U2 : new energy, kJ
+ΔU : change, kJ, ± ; increase in internal energy
+p : pressure, kPa ; at the first temperature
+V : volume, m³ ; at the first temperature
+= U1 = 3*n*R*T1/2
+= U2 = 3*n*R*T2/2
+= ΔU = U2 - U1
+= ΔU = 3*n*R*(T2 - T1)/2
+= N = n*NA
+= U1 = 3*p*V/2
+> n=3 T1=290 T2=350 V=0.06 => p=120.5 U1=10.845 ΔU=2.2437
+> p=150 V=0.04 T1=300 => U1=9 n=2.4067
+
+{Gas expanding: work, heat}
+~ W=pΔV first law thermodynamics constant pressure internal energy
+p : pressure, kPa ; constant pressure
+V1 : volume 1, m³
+V2 : volume 2, m³
+ΔV : increase, m³, ± ; negative if compressed
+W : work, kJ, ± ; done by the gas
+Q : heat in, kJ, ± ; energy given to the gas
+ΔU : change, kJ, ± ; increase in internal energy
+= W = p*ΔV
+= ΔV = V2 - V1
+= Q = ΔU + W
+> p=101 V1=0.02 V2=0.05 Q=10 => W=3.03 ΔU=6.97
+> W=2 V1=0.01 V2=0.03 ΔU=3 => p=100 Q=5
+
+{Boiling: work and energy}
+~ first law evaporation steam expands internal energy latent heat
+m : mass, kg ; mass that boils
+l : latent heat, specific latent heat:kJ/kg, 2260
+ρ1 : liquid, kg/m³, 1000 ; density of the liquid
+ρ2 : vapour, kg/m³ ; density of the vapour
+p : pressure, kPa, 101 ; atmospheric pressure
+V1 : liquid, m³ ; volume of the liquid
+V2 : vapour, m³ ; volume of the vapour
+W : work, kJ ; done pushing back the air
+Q : heat in, kJ
+ΔU : change, kJ ; increase in internal energy
+= Q = m*l
+= V1 = m/ρ1
+= V2 = m/ρ2
+= W = p*(V2 - V1)
+= Q = ΔU + W
+> m=1 ρ2=0.6 => W=168.23 ΔU=2091.8
+> m=0.002 V2=0.0034 => W=0.3432 Q=4.52
+
+{Bubble rising in water}
+~ depth pressure hρg volume at the surface lake diver
+h : depth, m ; where the bubble starts
+ρ : water, kg/m³, 1000 ; density of the water
+p0 : at top, kPa, 101 ; atmospheric pressure
+p1 : at depth, kPa ; pressure at the start
+V1 : volume 1, cm³ ; at depth
+V2 : volume 2, cm³ ; at the surface
+d1 : diameter 1, mm ; at depth
+d2 : diameter 2, mm ; at the surface
+T1 : at depth, °C ; temperature at depth
+T2 : at top, °C ; temperature at the surface
+rT : T2/T1, number:, 1 ; 1 if the same temperature
+= p1*V1*rT = p0*V2
+= p1 = p0 + h*ρ*g
+= rT = T2/T1
+= V1 = π*d1^3/6
+= V2 = π*d2^3/6
+> h=12 T1=8 T2=20 d1=5 => d2=6.5596
+> h=30 V1=2 => p1=395.3 V2=7.8277
+> V1=1 V2=3 => h=20.591
+
+{Gas under a piston}
+~ cylinder weight load compressed height area
+p0 : outside, kPa, 101 ; atmospheric pressure
+A : area, cm² ; area of the piston
+m : load, kg ; mass on the piston
+p : gas, kPa ; pressure of the gas inside
+h1 : height 1, cm ; length of gas, no load
+h2 : height 2, cm ; length of gas with the load
+Δh : moves, cm ; how far the piston goes down
+= p = p0 + m*g/A
+= p0*h1 = p*h2
+= Δh = h1 - h2
+> A=20 m=10 h1=30 => p=150.05 h2=20.193
+> h1=25 h2=20 A=50 => p=126.25 m=12.87
+
+{Gas density at new p and T}
+~ altitude density changes temperature pressure atmosphere
+ρ1 : density 1, kg/m³
+p1 : pressure 1, kPa
+T1 : temp. 1, K
+ρ2 : density 2, kg/m³
+p2 : pressure 2, kPa
+T2 : temp. 2, K
+M : molar mass, g/mol
+= p1/(ρ1*T1) = p2/(ρ2*T2)
+= p1*M = ρ1*R*T1
+= p2*M = ρ2*R*T2
+> ρ1=1.29 p1=101 T1=273 p2=26 T2=223 => ρ2=0.40654 M=28.976
+> p1=101 T1=288 p2=101 ρ1=1.22 ρ2=0.95 => T2=369.85
+
+{Hot air balloon}
+~ lift upthrust density heated air
+V : volume, m³ ; of the balloon
+T1 : outside, °C ; temperature of the air
+T2 : inside, °C ; temperature of the hot air
+ρ1 : outside, kg/m³, 1.2 ; density of the air outside
+ρ2 : inside, kg/m³ ; density of the hot air
+m : lifts, kg ; mass it can hold up
+ΔT : hotter by, temperature change:°C
+= ρ1*T1 = ρ2*T2
+= m = V*(ρ1 - ρ2)
+= ΔT = T2 - T1
+> V=2500 T1=15 T2=90 => ρ2=0.95207 m=619.83
+> V=2000 m=500 T1=10 ρ1=1.25 => T2=80.75
+
+{Absolute zero from a graph}
+~ pressure temperature extrapolate intercept experiment
+T1 : temp. 1, °C ; first point on the line
+p1 : pressure 1, kPa ; or its volume in any unit
+T2 : temp. 2, °C ; second point on the line
+p2 : pressure 2, kPa ; or its volume in any unit
+G : gradient, pressure per kelvin:kPa/K ; of the p against θ line
+p0 : at 0 °C, kPa ; intercept: pressure at 0 °C
+T0 : abs. zero, °C, ± ; where the line meets p = 0
+= G = (p2 - p1)/(T2 - T1)
+= T0 = T1 - p1/G
+= T0 = T2 - p2/G
+= p0 = p1 + G*(273 - T1)
+= T0 = 273 - p0/G
+> T1=20 p1=107.2 T2=100 p2=136.2 => G=0.3625 T0=-275.72 p0=99.95
+> p0=98 G=0.355 => T0=-276.06
+
+{Molecule hitting a wall}
+~ momentum change force kinetic theory box collision derivation
+m : molecule, kg ; mass of one molecule
+v : speed, m/s ; at right angles to the wall
+L : box, length:m ; length of the box
+A : wall, m² ; area of the wall
+Δp : impulse, kg m/s ; momentum change: 2 × m × v
+Δt : between, s ; time between its hits
+F : force, N ; mean force of one molecule
+N : molecules, number:, 1 ; how many hit like this
+p : pressure, kPa ; mean pressure on the wall
+= Δp = 2*m*v
+= Δt = 2*L/v
+= F = Δp/Δt
+= F = m*v^2/L
+= p = N*F/A
+> Δp=4.5e-23 v=500 L=0.1 A=0.01 N=1e23 => m=4.5e-26 p=1125
+> m=5.3e-26 v=480 L=0.2 => Δp=5.088e-23 F=6.1056e-20 Δt=0.00083333
+
+{Boltzmann factor}
+~ exp(-E/kT) activation energy fraction OCR B rates thermal
+E : energy, eV ; energy needed by a particle
+Em : per mole, energy per mole:kJ/mol ; energy for one mole
+T : temp., K
+x : E/kT, number: ; E as a number of kT
+f : fraction, number: ; e^(-E/kT)
+N : particles, number: ; number of particles
+Nf : have E, number: ; number with the energy E
+= f = exp(-E/(k*T))
+= x = E/(k*T)
+= f = exp(-x)
+= Em = E*NA
+= Nf = N*f
+> E=0.65 f=1e-10 N=6e23 => T=327.29 Nf=6e13
+> E=0.5 T=300 => x=19.324 f=4.0536e-9
+> f=1e-9 T=350 => E=0.62558 x=20.723
+
+{Boltzmann: two temps}
+~ exp(-E/kT) ratio rate of reaction increases activation energy
+E : energy, eV ; activation energy
+T1 : temp. 1, K
+T2 : temp. 2, K
+f1 : fraction 1, number: ; e^(-E/kT) at T1
+f2 : fraction 2, number: ; e^(-E/kT) at T2
+r : f2/f1, number: ; how many times faster
+= f1 = exp(-E/(k*T1))
+= f2 = exp(-E/(k*T2))
+= r = f2/f1
+= ln(r) = E/k*(1/T1 - 1/T2)
+> E=0.7 T1=300 T2=310 => r=2.3933
+> r=2 T1=20°C T2=30°C => E=0.53076
+
+{Heat conduction}
+~ thermal conductivity wall window bar temperature gradient Eduqas energy
+k : conduct., conductivity:W/m K ; thermal conductivity, λ or K
+A : area, m²
+x : thickness, cm
+T1 : hot side, °C
+T2 : cold side, °C
+ΔT : difference, temperature change:°C
+P : heat flow, W ; energy conducted each second
+t : time, hours
+Q : energy, MJ ; conducted in the time t
+= P = k*A*ΔT/x
+= ΔT = T1 - T2
+= Q = P*t
+> k=0.8 A=1.5 x=0.5 T1=18 T2=12 t=2 => P=1440 Q=10.37
+> A=20 x=10 ΔT=15 P=900 t=24 => k=0.3 Q=77.76
+
+{Conduction: two layers}
+~ interface temperature double glazing insulation series composite wall
+k1 : conduct. 1, conductivity:W/m K ; conductivity, hot layer
+x1 : thick. 1, cm
+k2 : conduct. 2, conductivity:W/m K ; conductivity, cold layer
+x2 : thick. 2, cm
+A : area, m²
+T1 : hot side, °C
+T : join, °C ; where the layers meet
+T2 : cold side, °C
+P : heat flow, W ; the same through both layers
+= P = A*(T1 - T2)/(x1/k1 + x2/k2)
+= P = k1*A*(T1 - T)/x1
+= P = k2*A*(T - T2)/x2
+> k1=0.6 x1=10 k2=0.04 x2=5 A=12 T1=20 T2=2 => P=152.47 T=17.882
+> k1=0.6 x1=10 k2=0.035 A=10 T1=20 T=17 T2=0 => x2=3.3056
+
+{U-values}
+~ house insulation heat loss wall window roof Eduqas
+U : U-value, U value:W/m²K
+A : area, m²
+T1 : inside, °C
+T2 : outside, °C
+ΔT : difference, temperature change:°C
+P : heat loss, W ; energy lost each second
+t : time, hours
+Q : energy, kWh ; lost in the time t
+= P = U*A*ΔT
+= ΔT = T1 - T2
+= Q = P*t
+> U=1.6 A=80 T1=20 T2=5 t=24 => P=1920 Q=46.08
+> P=300 A=40 ΔT=12 => U=0.625
+
+{Celsius and kelvin}
+~ temperature conversion absolute scale K = °C + 273
+θ : Celsius, temperature:°C
+T : kelvin, temperature:K
+= T = θ
+> θ=20 => T=293
+> T=77 => θ=-196
