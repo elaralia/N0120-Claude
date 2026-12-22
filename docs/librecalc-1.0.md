@@ -5,7 +5,8 @@ bootloader. Its bootloader shows a menu at every start (**Boot slot A**,
 **Boot slot B**, **DFU**, **Power off**, **Info**), so the calculator can
 keep LibreCalc in slot A and our Epsilon in slot B and start either one.
 
-*Not tried on hardware yet.* Back up first (see the end).
+*Both slots and the bootloader run on a real N0120, except for the updates
+without keys (below), which are new.* Back up first (see the end).
 
 ## Files
 
@@ -69,8 +70,31 @@ Epsilon.
 - The Stamp only works in Epsilon (slot B). The bootloader opens the UART
   and MPU windows only when it starts an Epsilon slot.
 - Slot A's Epsilon and the apps installed there are replaced by LibreCalc.
-  Epsilon's apps in slot B are kept if `epsilon-userland-B.dfu` isn't
-  reflashed; reflashing it means reinstalling them.
+  Epsilon's apps in slot B are kept, also when Epsilon is updated.
+
+## Updating
+
+Plug the calculator in and run this in the repository's folder:
+
+```bash
+./update
+```
+
+It gets the newest version, installs Epsilon and the apps if they changed,
+and puts graphs, lists and scripts back afterwards. `./update --check` only
+says what is needed.
+
+With this bootloader nothing has to be pressed. Epsilon, or the script
+through Epsilon's USB, leaves a request in memory that the reset doesn't
+clear (`bootloader/src/request.rs` in the patch), and the bootloader goes
+straight to DFU. When the computer is done (`dfu-util -s :leave`), it starts
+the slot that was written. **Settings → Power options → Update mode** does the
+first part by hand. A bootloader from before 22 December 2026 shows its menu
+instead; the script then says what to press.
+
+`./update --bootloader` replaces the bootloader. The first time, hold **6**
+during the restart; after that it needs no keys either. In recovery DFU,
+**Back** now restarts the calculator, unless something was erased already.
 
 ## Going back
 

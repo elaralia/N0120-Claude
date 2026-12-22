@@ -102,10 +102,49 @@ index 5accd96..531bc28 100644
  pub unsafe fn jump(stack: u32, reset: u32, vectors: Option<u32>) -> ! {
      unsafe {
 diff --git a/bootloader/src/dfu.rs b/bootloader/src/dfu.rs
-index 30bbd4e..c47b63c 100644
+index 30bbd4e..d7c9a7b 100644
 --- a/bootloader/src/dfu.rs
 +++ b/bootloader/src/dfu.rs
-@@ -112,7 +112,7 @@ impl DFUMemIO for Flash {
+@@ -8,7 +8,7 @@ use embedded_graphics::{
+     primitives::Rectangle,
+ };
+ use n0120_hardware::{
+-    Console, Display, EXTERNAL_FLASH_END, EXTERNAL_FLASH_START, Key, STOCK_CPU_MHZ, UsbBus,
++    Console, Display, EXTERNAL_FLASH_END, EXTERNAL_FLASH_START, FIRMWARE_SLOT_SIZE, Key, STOCK_CPU_MHZ, UsbBus,
+     erase_external_flash, initialize_spi, initialize_usb, program_external_flash, read_keyboard,
+     reset, serial_number,
+ };
+@@ -23,8 +23,13 @@ const TRANSFER_SIZE: u16 = 1024;
+ struct Flash {
+     buffer: [u8; TRANSFER_SIZE as usize],
+     stored: usize,
++    /// N0120-Claude: where the last block went, for the restart after `dfu-util -s :leave`.
++    last: Option<u32>,
+ }
+ 
++/// N0120-Claude: the computer is done and asked to leave; the slot it wrote to, if any.
++static LEAVE: Mutex<Cell<Option<Option<usize>>>> = Mutex::new(Cell::new(None));
++
+ static FAILURE: Mutex<Cell<Option<(&'static str, u32)>>> = Mutex::new(Cell::new(None));
+ 
+ fn report(error: &'static str, address: u32) {
+@@ -83,6 +88,7 @@ impl DFUMemIO for Flash {
+             return Err(DFUMemError::Verify);
+         }
+         self.stored = 0;
++        self.last = Some(address);
+         Ok(())
+     }
+ 
+@@ -108,11 +114,15 @@ impl DFUMemIO for Flash {
+     }
+ 
+     fn manifestation(&mut self) -> Result<(), DFUManifestationError> {
++        let slot = self
++            .last
++            .map(|address| ((address - EXTERNAL_FLASH_START) / FIRMWARE_SLOT_SIZE) as usize);
++        interrupt::free(|cs| LEAVE.borrow(cs).set(Some(slot)));
+         Ok(())
      }
  }
  
@@ -114,19 +153,45 @@ index 30bbd4e..c47b63c 100644
      allocator: &'a UsbBusAllocator<UsbBus>,
      serial: &'a [u8; 16],
  ) -> UsbDevice<'a, UsbBus> {
+@@ -148,6 +158,7 @@ pub fn run(display: &mut Display) -> ! {
+         Flash {
+             buffer: [0; TRANSFER_SIZE as usize],
+             stored: 0,
++            last: None,
+         },
+     );
+     writeln!(log, "DFU mode\nUSB 0483:a291\nPress BACK to reboot").unwrap();
+@@ -161,6 +172,16 @@ pub fn run(display: &mut Display) -> ! {
+         if let Some((error, address)) = interrupt::free(|cs| FAILURE.borrow(cs).take()) {
+             writeln!(log, "{:08X}: {}", address, error).unwrap();
+         }
++        if let Some(slot) = interrupt::free(|cs| LEAVE.borrow(cs).take()) {
++            // Let the computer fetch the last answer first.
++            for _ in 0..400_000 {
++                device.poll(&mut [&mut class]);
++            }
++            match slot {
++                Some(slot) => crate::request::restart_into(slot),
++                None => reset(),
++            }
++        }
+         if Key::Back.is_pressed(read_keyboard()) {
+             reset();
+         }
 diff --git a/bootloader/src/main.rs b/bootloader/src/main.rs
-index e129f6b..a0354f9 100644
+index e129f6b..62819c6 100644
 --- a/bootloader/src/main.rs
 +++ b/bootloader/src/main.rs
-@@ -6,6 +6,7 @@
+@@ -6,6 +6,8 @@
  mod boot;
  mod dfu;
  mod epsilon_compat;
 +mod recovery;
++mod request;
  
  use core::{fmt::Write, ptr::read_volatile};
  use cortex_m_rt::entry;
-@@ -20,7 +21,8 @@ use embedded_sprites_macro::include_png_as_rgb565;
+@@ -20,7 +22,8 @@ use embedded_sprites_macro::include_png_as_rgb565;
  use n0120_hardware::{
      Backlight, Console, Display, EXTERNAL_FLASH_END, EXTERNAL_FLASH_START, Key, Led, STOCK_CPU_MHZ,
      battery_is_charging, battery_percentage, battery_voltage, initialize_battery,
@@ -136,9 +201,14 @@ index e129f6b..a0354f9 100644
  };
  use stm32h7::stm32h725::{DBGMCU, FLASH};
  
-@@ -72,12 +74,14 @@ fn main() -> ! {
+@@ -69,15 +72,18 @@ fn main() -> ! {
+         .modify(|_, w| w.gpioaen().enabled().gpiocen().enabled());
+     let _ = rcc.ahb4enr().read().bits();
+ 
++    let request = request::take();
      initialize_keyboard();
-     if Key::Six.is_pressed(read_keyboard()) {
+-    if Key::Six.is_pressed(read_keyboard()) {
++    if Key::Six.is_pressed(read_keyboard()) || request == Some(request::Request::Recovery) {
          Led::new().set_color(Rgb565::BLUE);
 -        const ROM: u32 = 0x1FF0_9800;
 -        let stack = unsafe { read_volatile(ROM as *const u32) };
@@ -155,12 +225,28 @@ index e129f6b..a0354f9 100644
      initialize_system(STOCK_CPU_MHZ);
      let mut backlight = Backlight::new(0);
      let mut display = Display::new();
+@@ -91,6 +97,15 @@ fn main() -> ! {
+         let _ = boot::boot_slot(boot::SLOT_STARTS[slot]);
+     }
+ 
++    // N0120-Claude: an update without keys; see request.rs. A slot that won't boot ends in the menu.
++    match request {
++        Some(request::Request::Dfu) => dfu::run(&mut display),
++        Some(request::Request::Slot(slot)) => {
++            let _ = boot::boot_slot(boot::SLOT_STARTS[slot]);
++        }
++        _ => {}
++    }
++
+     let mut style = MonoTextStyle::new(&FONT_9X18, Rgb565::WHITE);
+     style.background_color = Some(Rgb565::BLACK);
+     let slots = [boot::get_slot(0), boot::get_slot(1)];
 diff --git a/bootloader/src/recovery.rs b/bootloader/src/recovery.rs
 new file mode 100644
-index 0000000..a3678d7
+index 0000000..4e950d4
 --- /dev/null
 +++ b/bootloader/src/recovery.rs
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,109 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +//! N0120-Claude: recovery DFU (hold 6 at reset), as LibreCalc 1.0.0-rc had it.
 +//!
@@ -169,13 +255,19 @@ index 0000000..a3678d7
 +//! and erases the factory metadata page. This writes internal flash only: `unlock()` lifts the
 +//! write protection first and `erase_internal_flash` keeps the metadata.
 +
++use core::sync::atomic::{AtomicBool, Ordering};
 +use n0120_hardware::{
-+    INTERNAL_FLASH_END, INTERNAL_FLASH_START, erase_internal_flash, initialize_usb,
-+    program_internal_flash, serial_number,
++    INTERNAL_FLASH_END, INTERNAL_FLASH_START, Key, erase_internal_flash, initialize_usb,
++    program_internal_flash, read_keyboard, reset, serial_number,
 +};
 +use usbd_dfu::{DFUClass, DFUManifestationError, DFUMemError, DFUMemIO};
 +
 +const TRANSFER_SIZE: usize = 1024;
++
++/// The bootloader is being replaced: only the computer may end it.
++static WRITING: AtomicBool = AtomicBool::new(false);
++/// The computer is done (`dfu-util -s :leave`).
++static LEAVE: AtomicBool = AtomicBool::new(false);
 +
 +struct Flash {
 +    buffer: [u8; TRANSFER_SIZE],
@@ -222,6 +314,7 @@ index 0000000..a3678d7
 +
 +    fn erase(&mut self, address: u32) -> Result<(), DFUMemError> {
 +        internal_range(address, 1)?;
++        WRITING.store(true, Ordering::Relaxed);
 +        erase_internal_flash(address).map_err(|_| DFUMemError::Erase)
 +    }
 +
@@ -230,6 +323,7 @@ index 0000000..a3678d7
 +    }
 +
 +    fn manifestation(&mut self) -> Result<(), DFUManifestationError> {
++        LEAVE.store(true, Ordering::Relaxed);
 +        Ok(())
 +    }
 +}
@@ -247,8 +341,83 @@ index 0000000..a3678d7
 +    let serial = serial_number();
 +    let mut device = crate::dfu::usb_device(&allocator, &serial);
 +    loop {
-+        device.poll(&mut [&mut class]);
++        for _ in 0..4096 {
++            device.poll(&mut [&mut class]);
++        }
++        if LEAVE.load(Ordering::Relaxed) {
++            for _ in 0..200_000 {
++                device.poll(&mut [&mut class]);
++            }
++            reset();
++        }
++        // Back leaves, so nobody is stuck here, unless something was erased already.
++        if !WRITING.load(Ordering::Relaxed) && Key::Back.is_pressed(read_keyboard()) {
++            reset();
++        }
 +    }
++}
+diff --git a/bootloader/src/request.rs b/bootloader/src/request.rs
+new file mode 100644
+index 0000000..3aa36ab
+--- /dev/null
++++ b/bootloader/src/request.rs
+@@ -0,0 +1,57 @@
++// SPDX-License-Identifier: GPL-3.0-only
++//! N0120-Claude: what the next start should do without the menu, so that an update needs no
++//! keys. Epsilon (Settings > Power options), a computer through Epsilon's USB, or this
++//! bootloader leaves a request in AXI SRAM and resets. The bootloader itself runs in DTCM, and
++//! Epsilon keeps nothing at this address (the end of its unused heap).
++
++use core::ptr::{read_volatile, write_volatile};
++use stm32h7::stm32h725::RCC;
++
++/// Four words: MAGIC, the request, its complement, and MAGIC's complement.
++const ADDRESS: *mut u32 = 0x2403_6FE0 as *mut u32;
++const MAGIC: u32 = 0x4E30_5551; // "N0UQ"
++
++#[derive(Clone, Copy, PartialEq)]
++pub enum Request {
++    /// The menu's DFU, for the external flash.
++    Dfu,
++    /// Recovery DFU, for the bootloader, as with 6 held.
++    Recovery,
++    /// Boot slot 0 (A) or 1 (B).
++    Slot(usize),
++}
++
++/// The request, which is then forgotten: a second reset always reaches the menu.
++pub fn take() -> Option<Request> {
++    // Only a reset by software keeps the memory; after power-on it holds noise.
++    let rcc = unsafe { &*RCC::ptr() };
++    if rcc.rsr().read().sftrstf().bit_is_clear() {
++        return None;
++    }
++    let words = [0, 1, 2, 3].map(|i| unsafe { read_volatile(ADDRESS.add(i)) });
++    if words[0] != MAGIC || words[3] != !MAGIC || words[2] != !words[1] {
++        return None;
++    }
++    write([0; 4]);
++    match words[1] {
++        1 => Some(Request::Dfu),
++        2 => Some(Request::Recovery),
++        0x10 => Some(Request::Slot(0)),
++        0x11 => Some(Request::Slot(1)),
++        _ => None,
++    }
++}
++
++/// Leaves a request to boot this slot and resets.
++pub fn restart_into(slot: usize) -> ! {
++    let request = 0x10 + (slot as u32 & 1);
++    write([MAGIC, request, !request, !MAGIC]);
++    n0120_hardware::reset()
++}
++
++fn write(words: [u32; 4]) {
++    for (i, word) in words.into_iter().enumerate() {
++        unsafe { write_volatile(ADDRESS.add(i), word) };
++    }
++    cortex_m::asm::dsb();
 +}
 diff --git a/hardware/src/flash.rs b/hardware/src/flash.rs
 index 805f3c5..47c8b4b 100644

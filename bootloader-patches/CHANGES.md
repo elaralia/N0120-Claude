@@ -118,7 +118,8 @@ has the install steps for LibreCalc in slot A with Epsilon in slot B.
 | 4. OCTOSPI reinit | Not needed: 1.0's `initialize_system` aborts and re-enables OCTOSPI itself. |
 | 5, 5a, 5b. UART and MPU bridge | Ported as `claude_bridge()` in `boot.rs`, called only for Epsilon, after the stock USB setup. It also turns on the GPIOB clock. |
 | 6. Write protection | Ported (`protect_bootloader_sectors`, at every start and before the jump). |
-| Recovery DFU (new file `recovery.rs`) | LibreCalc 1.0.1 starts the STM32's ROM DFU when **6** is held. The ROM can't write to protected sectors, so with item 6 the bootloader could never be updated again. It also refuses at RDP level 1 and erases the factory metadata page. The patch keeps LibreCalc's own recovery DFU from before (internal flash only; `unlock()` lifts the protection first, and the metadata is kept). The **DFU** menu item writes external flash only, as in 1.0.1. |
+| Recovery DFU (new file `recovery.rs`) | LibreCalc 1.0.1 starts the STM32's ROM DFU when **6** is held. The ROM can't write to protected sectors, so with item 6 the bootloader could never be updated again. It also refuses at RDP level 1 and erases the factory metadata page. The patch keeps LibreCalc's own recovery DFU from before (internal flash only; `unlock()` lifts the protection first, and the metadata is kept). The **DFU** menu item writes external flash only, as in 1.0.1. **Back** leaves it while nothing is erased. |
+| Requests (new file `request.rs`) | Epsilon or a computer can ask for DFU, recovery DFU or a slot at the next start, by four checked words at `0x24036FE0` in AXI SRAM, which a software reset keeps. They are read once and cleared, and ignored after a power-on. `dfu-util -s :leave` ends either DFU: the slot that was written is started. |
 
 Build:
 

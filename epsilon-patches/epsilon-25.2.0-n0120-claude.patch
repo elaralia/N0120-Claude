@@ -97,13 +97,14 @@ index 000000000..217015cec
 +}  // namespace Algebra
 diff --git a/epsilon/apps/algebra/app.h b/epsilon/apps/algebra/app.h
 new file mode 100644
-index 000000000..9aee647c5
+index 000000000..68d313223
 --- /dev/null
 +++ b/epsilon/apps/algebra/app.h
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,40 @@
 +#pragma once
 +
 +#include <apps/shared/math_app.h>
++#include <apps/shared/strips.h>
 +
 +#include "main_controller.h"
 +
@@ -130,11 +131,13 @@ index 000000000..9aee647c5
 +  };
 +
 +  static App* app() { return static_cast<App*>(Escher::App::app()); }
++  Shared::StripBuffer* strips() { return &m_strips; }
 +
 + private:
 +  App(Snapshot* snapshot);
 +
 +  MainController m_mainController;
++  Shared::StripBuffer m_strips;
 +};
 +
 +}  // namespace Algebra
@@ -3586,10 +3589,10 @@ index 000000000..bcc5faab9
 +}
 diff --git a/epsilon/apps/algebra/form.cpp b/epsilon/apps/algebra/form.cpp
 new file mode 100644
-index 000000000..755747292
+index 000000000..c5aa7bebf
 --- /dev/null
 +++ b/epsilon/apps/algebra/form.cpp
-@@ -0,0 +1,800 @@
+@@ -0,0 +1,807 @@
 +#include "form.h"
 +
 +#include <apps/global_preferences.h>
@@ -4369,10 +4372,17 @@ index 000000000..755747292
 +
 +void FormView::drawRect(KDContext* ctx, KDRect rect) const {
 +  if (!m_template) return;
++  Shared::DrawInStrips(ctx, App::app()->strips(), [this](KDContext* c) { drawAll(c); });
++}
++
++void FormView::drawAll(KDContext* ctx) const {
 +  ctx->fillRect(bounds(), Palette::WallScreen);
 +  for (int row = 0; row < numberOfRows() - 1; row++) {
 +    KDCoordinate y = rowTop(row) - m_scrollY;
-+    if (y + heightOfRow(row) > 0 && y < contentHeight()) drawRow(ctx, row);
++    if (y + heightOfRow(row) > 0 && y < contentHeight() &&
++        Shared::IsSeen(ctx, y, heightOfRow(row))) {
++      drawRow(ctx, row);
++    }
 +  }
 +  if (hasGridHeader()) drawGridHeader(ctx);
 +  const KDRect button(0, contentHeight(), bounds().width(), k_buttonHeight);
@@ -4392,10 +4402,10 @@ index 000000000..755747292
 +}  // namespace Algebra
 diff --git a/epsilon/apps/algebra/form.h b/epsilon/apps/algebra/form.h
 new file mode 100644
-index 000000000..679af0d36
+index 000000000..a2839c68f
 --- /dev/null
 +++ b/epsilon/apps/algebra/form.h
-@@ -0,0 +1,154 @@
+@@ -0,0 +1,155 @@
 +#pragma once
 +
 +#include <escher/layout_field.h>
@@ -4527,6 +4537,7 @@ index 000000000..679af0d36
 +  KDCoordinate columnWidth() const;
 +  KDRect cellRect(int row, int column) const;
 +  void gridLabel(int i, bool isRow, char* buffer) const;
++  void drawAll(KDContext* ctx) const;
 +  void drawRow(KDContext* ctx, int row) const;
 +  void drawGridHeader(KDContext* ctx) const;
 +  void scrollToSelection();
@@ -6838,10 +6849,10 @@ index 000000000..0b483d800
 +AlgebraModeDecision = "Decision"
 diff --git a/epsilon/apps/algebra/main_controller.cpp b/epsilon/apps/algebra/main_controller.cpp
 new file mode 100644
-index 000000000..88328d3c1
+index 000000000..6bad81e85
 --- /dev/null
 +++ b/epsilon/apps/algebra/main_controller.cpp
-@@ -0,0 +1,570 @@
+@@ -0,0 +1,575 @@
 +#include "main_controller.h"
 +
 +#include <apps/global_preferences.h>
@@ -6942,12 +6953,17 @@ index 000000000..88328d3c1
 +}
 +
 +void MenuView::drawRect(KDContext* ctx, KDRect rect) const {
++  Shared::DrawInStrips(ctx, App::app()->strips(), [this](KDContext* c) { drawAll(c); });
++}
++
++void MenuView::drawAll(KDContext* ctx) const {
 +  ctx->fillRect(bounds(), Palette::WallScreen);
 +  const int n = NumberOfTemplates(m_mode);
 +  if (n == 0 || bounds().height() == 0) return;
 +  const KDCoordinate glyph = KDFont::GlyphHeight(KDFont::Size::Small);
 +  const KDCoordinate h = std::min<KDCoordinate>(bounds().height() / n, 36);
 +  for (int i = 0; i < n; i++) {
++    if (!Shared::IsSeen(ctx, i * h, h)) continue;
 +    const KDColor bg = m_active && i == m_selected ? Palette::Select : KDColorWhite;
 +    ctx->fillRect(KDRect(0, i * h, bounds().width(), h - 1), bg);
 +    const KDGlyph::Style style = {.glyphColor = KDColorBlack, .backgroundColor = bg,
@@ -7414,10 +7430,10 @@ index 000000000..88328d3c1
 +}  // namespace Algebra
 diff --git a/epsilon/apps/algebra/main_controller.h b/epsilon/apps/algebra/main_controller.h
 new file mode 100644
-index 000000000..260fe00b3
+index 000000000..d474515d2
 --- /dev/null
 +++ b/epsilon/apps/algebra/main_controller.h
-@@ -0,0 +1,150 @@
+@@ -0,0 +1,151 @@
 +#pragma once
 +
 +#include <apps/shared/math_field_delegate.h>
@@ -7449,6 +7465,7 @@ index 000000000..260fe00b3
 +  int selected() const { return m_selected; }
 +  void setActive(bool active);
 +  void drawRect(KDContext* ctx, KDRect rect) const override;
++  void drawAll(KDContext* ctx) const;
 +
 + private:
 +  Mode m_mode = Mode::Simplify;
@@ -14191,13 +14208,14 @@ index 000000000..01296285d
 +}  // namespace Physics
 diff --git a/epsilon/apps/physics/app.h b/epsilon/apps/physics/app.h
 new file mode 100644
-index 000000000..70537b5e7
+index 000000000..d5de2be7d
 --- /dev/null
 +++ b/epsilon/apps/physics/app.h
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,40 @@
 +#pragma once
 +
 +#include <apps/shared/math_app.h>
++#include <apps/shared/strips.h>
 +
 +#include "main_controller.h"
 +
@@ -14224,11 +14242,13 @@ index 000000000..70537b5e7
 +  };
 +
 +  static App* app() { return static_cast<App*>(Escher::App::app()); }
++  Shared::StripBuffer* strips() { return &m_strips; }
 +
 + private:
 +  App(Snapshot* snapshot);
 +
 +  MainController m_mainController;
++  Shared::StripBuffer m_strips;
 +};
 +
 +}  // namespace Physics
@@ -26222,10 +26242,10 @@ HcmV?d00001
 
 diff --git a/epsilon/apps/physics/screen.cpp b/epsilon/apps/physics/screen.cpp
 new file mode 100644
-index 000000000..cfe678ca3
+index 000000000..cc311d2bc
 --- /dev/null
 +++ b/epsilon/apps/physics/screen.cpp
-@@ -0,0 +1,884 @@
+@@ -0,0 +1,917 @@
 +#include "screen.h"
 +
 +#include <escher/palette.h>
@@ -26235,6 +26255,8 @@ index 000000000..cfe678ca3
 +
 +#include <algorithm>
 +#include <cmath>
++
++#include "app.h"
 +
 +using namespace Escher;
 +using namespace Poincare;
@@ -26327,6 +26349,7 @@ index 000000000..cfe678ca3
 +              {.style = {.backgroundColor = KDColorWhite, .font = k_font},
 +               .horizontalAlignment = KDGlyph::k_alignCenter,
 +               .verticalAlignment = KDGlyph::k_alignCenter}),
++      m_heights{},
 +      m_entered{},
 +      m_units{},
 +      m_matches{},
@@ -26346,6 +26369,19 @@ index 000000000..cfe678ca3
 +  scrollToSelection();
 +  layoutSubviews();
 +  markWholeFrameAsDirty();
++}
++
++void Screen::refreshRows(int before) {
++  const KDCoordinate scroll = m_scroll;
++  scrollToSelection();
++  if (m_scroll != scroll || m_editing) return refresh();
++  const KDCoordinate h = rowHeight(), width = bounds().width();
++  for (int row : {before, static_cast<int>(m_row)}) {
++    markRectAsDirty(KDRect(0, k_barHeight + row * h - m_scroll, width, h + 1)
++                        .intersectedWith(KDRect(0, k_barHeight, width,
++                                                bounds().height() - k_barHeight)));
++  }
++  markRectAsDirty(KDRect(0, bounds().height() - k_barHeight, width, k_barHeight));
 +}
 +
 +void Screen::show(Page page) {
@@ -26389,10 +26425,10 @@ index 000000000..cfe678ca3
 +}
 +
 +bool Screen::move(int rows) {
-+  const int row = m_row + rows;
++  const int row = m_row + rows, before = m_row;
 +  if (row < 0 || row >= numberOfRows()) return false;
 +  m_row = row;
-+  refresh();
++  refreshRows(before);
 +  return true;
 +}
 +
@@ -26476,10 +26512,15 @@ index 000000000..cfe678ca3
 +}
 +
 +void Screen::solve() {
-+  for (auto& step : m_formulas) step[0] = step[1] = Layout();
++  forgetWorking();
 +  m_solver.solve();
 +  if (m_solver.numberOfSolutions() < 2) m_solution = 0;
 +  refresh();
++}
++
++void Screen::forgetWorking() {
++  for (auto& step : m_formulas) step[0] = step[1] = Layout();
++  for (KDCoordinate& h : m_heights) h = 0;
 +}
 +
 +bool Screen::isOnButton() const {
@@ -26566,7 +26607,7 @@ index 000000000..cfe678ca3
 +  // Down to the value it was opened from.
 +  if (step > 0) {
 +    KDCoordinate y = 0;
-+    for (int i = 0; i < step; i++) y -= drawWorking(nullptr, i);
++    for (int i = 0; i < step; i++) y -= workingHeight(i);
 +    m_scroll = -y;
 +    scroll(0);
 +  }
@@ -26582,7 +26623,7 @@ index 000000000..cfe678ca3
 +void Screen::otherAnswer() {
 +  if (m_solver.numberOfSolutions() < 2) return;
 +  m_solution = 1 - m_solution;
-+  for (auto& step : m_formulas) step[0] = step[1] = Layout();
++  forgetWorking();
 +  markWholeFrameAsDirty();
 +}
 +
@@ -26594,7 +26635,7 @@ index 000000000..cfe678ca3
 +
 +void Screen::scroll(int lines) {
 +  KDCoordinate total = 0;
-+  for (int i = 0; i < m_solver.numberOfSteps(); i++) total += drawWorking(nullptr, i);
++  for (int i = 0; i < m_solver.numberOfSteps(); i++) total += workingHeight(i);
 +  const KDCoordinate visible = bounds().height() - k_barHeight;
 +  m_scroll = std::clamp<int>(m_scroll + lines * k_glyphHeight, 0, std::max(0, total - visible));
 +  layoutSubviews();
@@ -26796,6 +26837,7 @@ index 000000000..cfe678ca3
 +  for (int i = std::max(0, m_scroll / h); i < n; i++) {
 +    const KDCoordinate y = k_barHeight + i * h - m_scroll;
 +    if (y >= bounds().height() - k_barHeight) break;
++    if (!Shared::IsSeen(ctx, y, h)) continue;
 +    const KDColor bg = i == m_row ? Palette::Select : KDColorWhite;
 +    ctx->fillRect(KDRect(0, y, width, h - 1), bg);
 +    ctx->fillRect(KDRect(0, y + h - 1, width, 1), Palette::GrayMiddle);
@@ -26822,6 +26864,7 @@ index 000000000..cfe678ca3
 +  for (int i = m_scroll / h; i < t->numberOfQuantities; i++) {
 +    const KDRect r = valueRect(i);
 +    if (r.y() >= bounds().height() - k_barHeight) break;
++    if (!Shared::IsSeen(ctx, r.y(), h + 1)) continue;
 +    const bool selected = i == m_row;
 +    const Quantity& q = t->quantities[i];
 +    const KDCoordinate ty = r.y() + (h - k_glyphHeight) / 2;
@@ -26857,9 +26900,14 @@ index 000000000..cfe678ca3
 +  }
 +}
 +
-+/* Step number `step` of the working at m_scroll; returns its height, and
++KDCoordinate Screen::workingHeight(int step) const {
++  if (m_heights[step] == 0) m_heights[step] = drawWorking(nullptr, step, 0);
++  return m_heights[step];
++}
++
++/* Step number `step` of the working, from y down; returns its height, and
 + * draws nothing when ctx is null. */
-+KDCoordinate Screen::drawWorking(KDContext* ctx, KDCoordinate step) const {
++KDCoordinate Screen::drawWorking(KDContext* ctx, int step, KDCoordinate y) const {
 +  const Table* t = m_solver.table();
 +  Solver* s = const_cast<Solver*>(&m_solver);
 +  const int q = m_solver.stepQuantity(step);
@@ -26879,11 +26927,6 @@ index 000000000..cfe678ca3
 +                                      .KB = formula(m_solver.equationNode(n, true), false)});
 +      }
 +    }
-+  }
-+  KDCoordinate y = 0;
-+  if (ctx) {
-+    for (int i = 0; i < step; i++) y += drawWorking(nullptr, i);
-+    y += k_barHeight - m_scroll;
 +  }
 +  const KDCoordinate top = y;
 +  const KDColor bg = KDColorWhite;
@@ -27078,11 +27121,19 @@ index 000000000..cfe678ca3
 +}
 +
 +void Screen::drawRect(KDContext* ctx, KDRect rect) const {
++  Shared::DrawInStrips(ctx, App::app()->strips(), [this](KDContext* c) { drawAll(c); });
++}
++
++void Screen::drawAll(KDContext* ctx) const {
 +  const KDCoordinate width = bounds().width(), height = bounds().height();
 +  ctx->fillRect(bounds(), m_page == Page::Working ? KDColorWhite : Palette::WallScreen);
 +  if (m_page == Page::Working) {
 +    int total = 0;
-+    for (int i = 0; i < m_solver.numberOfSteps(); i++) total += drawWorking(ctx, i);
++    for (int i = 0; i < m_solver.numberOfSteps(); i++) {
++      const KDCoordinate y = k_barHeight + total - m_scroll, h = workingHeight(i);
++      if (Shared::IsSeen(ctx, y, h)) drawWorking(ctx, i, y);
++      total += h;
++    }
 +    drawScrollBar(ctx, total, height - k_barHeight);
 +  } else if (m_page == Page::Values) {
 +    drawValues(ctx);
@@ -27094,11 +27145,13 @@ index 000000000..cfe678ca3
 +  }
 +  // Title
 +  const KDRect top(0, 0, width, k_barHeight);
-+  ctx->fillRect(top, Palette::GrayDark);
 +  char text[k_labelSize];
-+  title(text, sizeof(text));
-+  Centered(ctx, text, top, Style(KDColorWhite, Palette::GrayDark));
-+  if (m_page == Page::Working) return;
++  if (Shared::IsSeen(ctx, 0, k_barHeight)) {
++    ctx->fillRect(top, Palette::GrayDark);
++    title(text, sizeof(text));
++    Centered(ctx, text, top, Style(KDColorWhite, Palette::GrayDark));
++  }
++  if (m_page == Page::Working || !Shared::IsSeen(ctx, height - k_barHeight, k_barHeight)) return;
 +  // Bottom bar
 +  const KDRect bottom(0, height - k_barHeight, width, k_barHeight);
 +  bool problem;
@@ -27112,10 +27165,10 @@ index 000000000..cfe678ca3
 +}  // namespace Physics
 diff --git a/epsilon/apps/physics/screen.h b/epsilon/apps/physics/screen.h
 new file mode 100644
-index 000000000..417e73b71
+index 000000000..e929cd5a1
 --- /dev/null
 +++ b/epsilon/apps/physics/screen.h
-@@ -0,0 +1,109 @@
+@@ -0,0 +1,115 @@
 +#pragma once
 +
 +#include <escher/layout_field.h>
@@ -27195,11 +27248,16 @@ index 000000000..417e73b71
 +  KDCoordinate unitWidth() const;
 +  KDRect valueRect(int row) const;
 +  void scrollToSelection();
++  void drawAll(KDContext* ctx) const;
++  // After m_row changed: only what looks different.
++  void refreshRows(int before);
 +  void drawList(KDContext* ctx) const;
 +  void drawValues(KDContext* ctx) const;
 +  // Where the screen is in all of it, when it doesn't fit.
 +  void drawScrollBar(KDContext* ctx, int total, int visible) const;
-+  KDCoordinate drawWorking(KDContext* ctx, KDCoordinate y) const;
++  KDCoordinate drawWorking(KDContext* ctx, int step, KDCoordinate y) const;
++  KDCoordinate workingHeight(int step) const;
++  void forgetWorking();
 +  Poincare::Layout formula(int node, bool numbers) const;
 +  int stepOfRow(int q) const;
 +  bool hasTwoAnswers(int q) const;
@@ -27207,6 +27265,7 @@ index 000000000..417e73b71
 +  Solver m_solver;
 +  mutable Solver m_preview;            // for keyEquation
 +  Poincare::Layout m_formulas[k_maxQuantities][2];
++  mutable KDCoordinate m_heights[k_maxQuantities];   // of the steps; 0: not known
 +  Escher::LayoutField m_field;
 +  double m_entered[k_maxQuantities];   // as typed, in m_units
 +  uint8_t m_units[k_maxQuantities];
@@ -27262,31 +27321,34 @@ index 454505b2c..5c10c7dae 100644
  PressToTestInequalityGraphing = "Inequality graphing"
  PressToTestImplicitPlots = "Implicit plots"
 diff --git a/epsilon/apps/settings/i18n/base.universal.i18n b/epsilon/apps/settings/i18n/base.universal.i18n
-index 1ecb25e0c..d1e9a895b 100644
+index 1ecb25e0c..d3e9c0450 100644
 --- a/epsilon/apps/settings/i18n/base.universal.i18n
 +++ b/epsilon/apps/settings/i18n/base.universal.i18n
-@@ -1 +1,6 @@
+@@ -1 +1,8 @@
  PressToTest = "Press-to-test"
 +PowerMenu = "Power options"
 +RestartCalculator = "Restart"
 +RestartWarning = "Opens the bootloader menu.\nGraphs, lists and scripts\nare cleared. Apps stay."
 +ShutDown = "Shut down"
 +ShutDownWarning = "Press on/off to start again.\nGraphs, lists and scripts\nare cleared. Apps stay."
++UpdateMode = "Update mode"
++UpdateModeWarning = "Waits for a computer (DFU).\nGraphs, lists and scripts\nare cleared. Apps stay."
 diff --git a/epsilon/apps/settings/main_controller.cpp b/epsilon/apps/settings/main_controller.cpp
-index ac38cb3dd..0d0bbbcd0 100644
+index ac38cb3dd..b3ff15c02 100644
 --- a/epsilon/apps/settings/main_controller.cpp
 +++ b/epsilon/apps/settings/main_controller.cpp
-@@ -34,6 +34,9 @@ constexpr MessageTree
+@@ -34,6 +34,10 @@ constexpr MessageTree
  constexpr MessageTree s_modelFontChildren[2] = {
      MessageTree(I18n::Message::LargeFont),
      MessageTree(I18n::Message::SmallFont)};
 +constexpr MessageTree s_modelPowerChildren[PowerController::k_numberOfCells] = {
 +    MessageTree(I18n::Message::ShutDown),
-+    MessageTree(I18n::Message::RestartCalculator)};
++    MessageTree(I18n::Message::RestartCalculator),
++    MessageTree(I18n::Message::UpdateMode)};
  constexpr MessageTree s_modelTestModeMenu[2] = {
      MessageTree(I18n::Message::ExamMode),
      MessageTree(I18n::Message::PressToTest)};
-@@ -73,6 +76,7 @@ MainController::MainController(Responder* parentResponder)
+@@ -73,6 +77,7 @@ MainController::MainController(Responder* parentResponder)
        m_pressToTestController(this),
        m_testModeController(this, this),
        m_aboutController(this),
@@ -27294,7 +27356,7 @@ index ac38cb3dd..0d0bbbcd0 100644
        m_resetController(Invocation::Builder<MainController>(
                              [](MainController* controller, void* sender) {
                                Ion::Reset::coreDeleteApps();
-@@ -337,6 +341,8 @@ ViewController* MainController::subControllerForCell(
+@@ -337,6 +342,8 @@ ViewController* MainController::subControllerForCell(
        return &m_testModeController;
      case I18n::Message::About:
        return &m_aboutController;
@@ -27370,10 +27432,10 @@ index 7e34043bf..81b04cbf3 100644
  constexpr MessageTree s_model =
 diff --git a/epsilon/apps/settings/sub_menu/power_controller.cpp b/epsilon/apps/settings/sub_menu/power_controller.cpp
 new file mode 100644
-index 000000000..89ef9d2da
+index 000000000..410d5f1fc
 --- /dev/null
 +++ b/epsilon/apps/settings/sub_menu/power_controller.cpp
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,67 @@
 +#include "power_controller.h"
 +
 +#include <apps/i18n.h>
@@ -27401,9 +27463,10 @@ index 000000000..89ef9d2da
 +
 +bool PowerController::handleEvent(Ion::Events::Event event) {
 +  if (event == Ion::Events::OK || event == Ion::Events::EXE) {
-+    m_popUpController.setContentMessage(selectedRow() == k_shutDownRow
-+                                            ? I18n::Message::ShutDownWarning
-+                                            : I18n::Message::RestartWarning);
++    constexpr I18n::Message warnings[k_numberOfCells] = {
++        I18n::Message::ShutDownWarning, I18n::Message::RestartWarning,
++        I18n::Message::UpdateModeWarning};
++    m_popUpController.setContentMessage(warnings[selectedRow()]);
 +    m_popUpController.presentModally();
 +    return true;
 +  }
@@ -27416,7 +27479,7 @@ index 000000000..89ef9d2da
 +}
 +
 +void PowerController::confirmed() {
-+  const bool shutDown = selectedRow() == k_shutDownRow;
++  const int row = selectedRow();
 +  /* Nothing half drawn is left on the screen, and the key that confirmed is
 +   * released before the bootloader looks at the keyboard. */
 +  Ion::Backlight::setBrightness(0);
@@ -27429,10 +27492,12 @@ index 000000000..89ef9d2da
 +    }
 +    Ion::Timing::msleep(20);
 +  }
-+  if (shutDown) {
++  if (row == k_shutDownRow) {
 +    /* Standby: everything off but the on/off key, which starts it again
 +     * through the bootloader. If the chip should wake at once, restart. */
 +    Ion::Power::standby();
++  } else if (row != k_restartRow) {
++    Ion::Reset::coreWithRequest(Ion::Reset::Request::DFU);
 +  }
 +  Ion::Reset::core();
 +}
@@ -27440,10 +27505,10 @@ index 000000000..89ef9d2da
 +}  // namespace Settings
 diff --git a/epsilon/apps/settings/sub_menu/power_controller.h b/epsilon/apps/settings/sub_menu/power_controller.h
 new file mode 100644
-index 000000000..d1df93ec9
+index 000000000..480fb608f
 --- /dev/null
 +++ b/epsilon/apps/settings/sub_menu/power_controller.h
-@@ -0,0 +1,29 @@
+@@ -0,0 +1,30 @@
 +#pragma once
 +
 +#include <apps/shared/pop_up_controller.h>
@@ -27455,7 +27520,7 @@ index 000000000..d1df93ec9
 +namespace Settings {
 +
 +/* N0120-Claude: switch the calculator off completely, or restart it into the
-+ * bootloader's menu, through the kernel's own calls. */
++ * bootloader's menu or its DFU mode, through the kernel's own calls. */
 +class PowerController : public GenericSubController {
 + public:
 +  PowerController(Escher::Responder* parentResponder);
@@ -27463,10 +27528,11 @@ index 000000000..d1df93ec9
 +  Escher::HighlightCell* reusableCell(int index, int type) override;
 +  int reusableCellCount(int type) const override { return k_numberOfCells; }
 +
-+  constexpr static int k_numberOfCells = 2;
++  constexpr static int k_numberOfCells = 3;
 +
 + private:
 +  constexpr static int k_shutDownRow = 0;
++  constexpr static int k_restartRow = 1;
 +  void confirmed();
 +  Escher::MenuCell<Escher::MessageTextView> m_cells[k_numberOfCells];
 +  Shared::MessagePopUpController m_popUpController;
@@ -27986,6 +28052,86 @@ index d1bb6f006..ee7376717 100644
  
   protected:
    // Setters helper
+diff --git a/epsilon/apps/shared/strips.h b/epsilon/apps/shared/strips.h
+new file mode 100644
+index 000000000..9b6e4775b
+--- /dev/null
++++ b/epsilon/apps/shared/strips.h
+@@ -0,0 +1,74 @@
++#pragma once
++
++#include <kandinsky/context.h>
++
++#include <algorithm>
++
++/* N0120-Claude: drawing without flicker. The display shows every step of a
++ * drawing, so a background with text put on it afterwards blinks. Here the
++ * drawing goes into memory, a strip at a time, and only finished strips are
++ * sent to the display. */
++
++namespace Shared {
++
++class StripContext : public KDContext {
++ public:
++  StripContext(KDPoint origin, KDRect strip, KDColor* pixels)
++      : KDContext(origin, strip), m_strip(strip), m_pixels(pixels) {}
++
++ private:
++  KDColor* at(KDCoordinate x, KDCoordinate y) const {
++    return m_pixels + (y - m_strip.y()) * m_strip.width() + x - m_strip.x();
++  }
++  void pushRect(KDRect r, const KDColor* pixels) override {
++    for (KDCoordinate j = 0; j < r.height(); j++, pixels += r.width()) {
++      std::copy(pixels, pixels + r.width(), at(r.x(), r.y() + j));
++    }
++  }
++  void pushRectUniform(KDRect r, KDColor color) override {
++    for (KDCoordinate j = 0; j < r.height(); j++) {
++      KDColor* row = at(r.x(), r.y() + j);
++      std::fill(row, row + r.width(), color);
++    }
++  }
++  void pullRect(KDRect r, KDColor* pixels) override {
++    for (KDCoordinate j = 0; j < r.height(); j++, pixels += r.width()) {
++      const KDColor* row = at(r.x(), r.y() + j);
++      std::copy(row, row + r.width(), pixels);
++    }
++  }
++
++  KDRect m_strip;
++  KDColor* m_pixels;
++};
++
++/* Room for strips of the full width; an app keeps one. */
++struct StripBuffer {
++  constexpr static int k_size = 320 * 32;
++  KDColor pixels[k_size];
++};
++
++/* Calls draw(KDContext*) once for each strip of what is to be redrawn. It must
++ * cover all of it. */
++template <typename Draw>
++void DrawInStrips(KDContext* ctx, StripBuffer* buffer, Draw draw) {
++  const KDRect all = ctx->clippingRect();
++  if (all.isEmpty()) return;
++  const int height = StripBuffer::k_size / all.width();
++  for (int y = all.y(); y < all.y() + all.height(); y += height) {
++    const KDRect strip(all.x(), y, all.width(),
++                       std::min<int>(height, all.y() + all.height() - y));
++    StripContext context(ctx->origin(), strip, buffer->pixels);
++    draw(static_cast<KDContext*>(&context));
++    ctx->fillRectWithPixels(strip.relativeTo(ctx->origin()), buffer->pixels, nullptr);
++  }
++}
++
++/* Whether any of these lines, in the view's coordinates, is being drawn. */
++inline bool IsSeen(const KDContext* ctx, int y, int height) {
++  const KDRect clip = ctx->clippingRect();
++  const int top = clip.y() - ctx->origin().y();
++  return y < top + clip.height() && y + height > top;
++}
++
++}  // namespace Shared
 diff --git a/epsilon/apps/shift_alpha_lock_view.cpp b/epsilon/apps/shift_alpha_lock_view.cpp
 index 31c34fb75..163c75952 100644
 --- a/epsilon/apps/shift_alpha_lock_view.cpp
@@ -29032,6 +29178,51 @@ index e57a38800..73f6f2195 100644
      default:
        OMG_UNREACHABLE;
    }
+diff --git a/shared/ion/include/ion/reset.h b/shared/ion/include/ion/reset.h
+index 9ef6b71ef..96902f042 100644
+--- a/shared/ion/include/ion/reset.h
++++ b/shared/ion/include/ion/reset.h
+@@ -6,6 +6,13 @@ namespace Ion {
+ namespace Reset {
+ 
+ void core();
++
++/* N0120-Claude: reset, and have the patched LibreCalc bootloader go on without
++ * its menu (bootloader/src/request.rs). Another bootloader shows its menu. */
++enum class Request : uint32_t { DFU = 1, Recovery = 2 };
++constexpr uint32_t k_requestAddress = 0x24036FE0;
++void coreWithRequest(Request request);
++
+ /* Delete external apps before resetting.
+  * This is used specifically when resetting the device from the settings,
+  * because only hardware resets remove external apps at userland startup. */
+diff --git a/shared/ion/src/device/shared/usb/calculator_userland_leave.cpp b/shared/ion/src/device/shared/usb/calculator_userland_leave.cpp
+index e5d5d8bbb..12942f02f 100644
+--- a/shared/ion/src/device/shared/usb/calculator_userland_leave.cpp
++++ b/shared/ion/src/device/shared/usb/calculator_userland_leave.cpp
+@@ -1,4 +1,5 @@
+ #include <config/board.h>
++#include <ion/reset.h>
+ #include <shared/drivers/userland_header.h>
+ #include <userland/drivers/board.h>
+ #include <userland/drivers/reset.h>
+@@ -16,6 +17,16 @@ namespace Device {
+ namespace USB {
+ 
+ void Calculator::leave(uint32_t leaveAddress) {
++  if (leaveAddress == Ion::Reset::k_requestAddress) {
++    /* N0120-Claude: tools/update.py wrote a request there. */
++    const uint32_t request =
++        reinterpret_cast<const uint32_t*>(Ion::Reset::k_requestAddress)[1];
++    if (request == static_cast<uint32_t>(Ion::Reset::Request::DFU) ||
++        request == static_cast<uint32_t>(Ion::Reset::Request::Recovery)) {
++      Ion::Reset::coreWithRequest(static_cast<Ion::Reset::Request>(request));
++    }
++    return;
++  }
+   if (leaveAddress >= reinterpret_cast<uint32_t>(&_external_apps_flash_start) &&
+       leaveAddress < reinterpret_cast<uint32_t>(&_external_apps_flash_end)) {
+     return;
 diff --git a/shared/ion/src/device/userland/boot/rt0.cpp b/shared/ion/src/device/userland/boot/rt0.cpp
 index c6adfdcd0..afcea5a28 100644
 --- a/shared/ion/src/device/userland/boot/rt0.cpp
@@ -29047,6 +29238,89 @@ index c6adfdcd0..afcea5a28 100644
    ion_main(0, nullptr);
    abort();
  }
+diff --git a/shared/ion/src/device/userland/drivers/reset_svcall.cpp b/shared/ion/src/device/userland/drivers/reset_svcall.cpp
+index e94969b2d..543de793c 100644
+--- a/shared/ion/src/device/userland/drivers/reset_svcall.cpp
++++ b/shared/ion/src/device/userland/drivers/reset_svcall.cpp
+@@ -11,6 +11,30 @@ void SVC_ATTRIBUTES core_svcall() { SVC_RETURNING_VOID(SVC_RESET_CORE) }
+ 
+ void core() { core_svcall(); }
+ 
++/* The end of the heap, which nothing here uses; see userland_shared.ld. */
++void coreWithRequest(Request request) {
++  constexpr uint32_t magic = 0x4E305551;
++  const uint32_t r = static_cast<uint32_t>(request);
++  volatile uint32_t* note =
++      reinterpret_cast<volatile uint32_t*>(k_requestAddress);
++  note[0] = magic;
++  note[1] = r;
++  note[2] = ~r;
++  note[3] = ~magic;
++  /* It may still be in the data cache, which the reset empties and which only
++   * the kernel may clean. Reading far more than fits in there pushes it out. */
++  constexpr uint32_t line = 32, sramSize = 0x36000;
++  uint32_t sum = 0;
++  for (int pass = 0; pass < 8; pass++) {
++    for (uint32_t a = 0; a < sramSize; a += line) {
++      sum += *reinterpret_cast<const volatile uint32_t*>(0x24000000 + a);
++    }
++  }
++  (void)sum;
++  asm volatile("dsb");
++  core_svcall();
++}
++
+ void coreDeleteApps() {
+   Ion::ExternalApps::deleteApps(Ion::ExamMode::get().isActive(), false);
+   core_svcall();
+diff --git a/shared/ion/src/device/userland/flash/userland_shared.ld b/shared/ion/src/device/userland/flash/userland_shared.ld
+index d50a68fa1..d3b757af9 100644
+--- a/shared/ion/src/device/userland/flash/userland_shared.ld
++++ b/shared/ion/src/device/userland/flash/userland_shared.ld
+@@ -67,7 +67,9 @@ SECTIONS {
+   } >FLASH_USERLAND
+ 
+   .external_apps : {
+-    . = ALIGN(64K);
++    /* N0120-Claude: always here, whatever the size of Epsilon, so that
++     * installed apps keep working after an update. */
++    . = ORIGIN(FLASH_USERLAND) + 0x260000;
+     _external_apps_flash_start = .;
+     . = (ORIGIN(FLASH_USERLAND) + LENGTH(FLASH_USERLAND));
+     _external_apps_flash_end = .;
+@@ -104,7 +106,7 @@ SECTIONS {
+     /* The compiler may choose to allocate uninitialized global variables as
+      * COMMON blocks. This can be disabled with -fno-common if needed. */
+     *(COMMON)
+-    _external_apps_RAM_start = .;
++    _bss_section_reused_by_apps = .;
+     KEEP(*(.bss.$app_buffer))
+     _poincare_pool_start = .;
+     KEEP(*(.bss.$poincare_pool))
+@@ -142,3 +144,11 @@ SECTIONS {
+     *(.ARM.extab*)
+   }
+ }
++
++/* N0120-Claude: installed apps are linked to these addresses, so they stay the
++ * same from one build to the next and an update leaves the apps alone. If one
++ * of these fails, move it up, and the apps must be installed again once. */
++_external_apps_RAM_start = 0x24016000;
++ASSERT(_bss_section_reused_by_apps <= _external_apps_RAM_start, "Error: Epsilon's own memory reaches the installed apps'")
++ASSERT(_userland_flash_end + 256 <= _external_apps_flash_start, "Error: Epsilon reaches the installed apps")
++ASSERT(_heap_start <= 0x24036FE0, "Error: no room for Ion::Reset::k_requestAddress")
+diff --git a/shared/ion/src/shared/dummy/reset.cpp b/shared/ion/src/shared/dummy/reset.cpp
+index e2046c673..145caed3c 100644
+--- a/shared/ion/src/shared/dummy/reset.cpp
++++ b/shared/ion/src/shared/dummy/reset.cpp
+@@ -4,6 +4,7 @@ namespace Ion {
+ namespace Reset {
+ 
+ void core() {}
++void coreWithRequest(Request request) {}
+ void coreDeleteApps() {}
+ 
+ }  // namespace Reset
 diff --git a/shared/kandinsky/fonts/code_points.h b/shared/kandinsky/fonts/code_points.h
 index 21112f0a5..da0d7ef66 100644
 --- a/shared/kandinsky/fonts/code_points.h
@@ -29311,3 +29585,19 @@ index 2b31d51bd..42b8e186f 100644
  endif
  ifeq ($(KANDINSKY_font_variant),scandium)
  # Monochrome glyphs are so small that compression does not save a single byte
+diff --git a/shared/kandinsky/src/context_text.cpp b/shared/kandinsky/src/context_text.cpp
+index 2d6fd5082..c943e648e 100644
+--- a/shared/kandinsky/src/context_text.cpp
++++ b/shared/kandinsky/src/context_text.cpp
+@@ -104,7 +104,10 @@ KDPoint KDContext::drawString(const char* text, KDPoint p, KDGlyph::Style style,
+       assert(!codePoint.isCombining());
+       KDCoordinate width = KDFont::GlyphWidth(style.font, codePoint);
+       if (origin().x() + position.x() + width > clippingRect().left() &&
+-          origin().x() + position.x() <= clippingRect().right()) {
++          origin().x() + position.x() <= clippingRect().right() &&
++          origin().y() + position.y() + glyphHeight > clippingRect().y() &&
++          origin().y() + position.y() <
++              clippingRect().y() + clippingRect().height()) {
+         KDFont::Font(style.font)
+             ->setGlyphGrayscalesForCodePoint(codePoint, &glyphBuffer);
+         codePoint = decoder.nextCodePoint();

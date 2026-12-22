@@ -33,3 +33,8 @@ __pycache__/
 
 # The Stamp firmware to flash is part of the repository.
 !flash/stamp-s3/*.bin
+
+# What ./update installed last, and data it is about to put back
+.calculator.json
+.calculator.json.new
+.calculator-storage.bin

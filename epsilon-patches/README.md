@@ -339,6 +339,11 @@ code, so this directory has the patch and a build script, no binaries.
     calculator again at the bootloader. **Restart** goes straight there. Both
     clear Epsilon's memory (graphs, lists, scripts), as any reset does;
     installed apps stay. Pop-ups are also larger, to fit the bigger text.
+    **Update mode** restarts into the bootloader's DFU; `tools/update.py`
+    asks for the same over USB (`Ion::Reset::coreWithRequest`).
+16. **No flicker in Algebra and Physics.** They draw into memory, a strip at
+    a time, and only finished strips go to the display
+    (`apps/shared/strips.h`).
 
 ## Build
 
@@ -352,13 +357,11 @@ This clones Epsilon, applies the patch and builds `out/userland-A.dfu` and
 pkg-config, the freetype/png/jpeg development packages, arm-none-eabi-gcc
 and python3; the Python packages go in a venv in `.venv/`.
 
-The external-apps flash area starts right after the userland, which is
-now bigger than the official one: `0x90190000` in slot A, `0x90590000` in
-slot B (official 25.2.0: `0x90180000` and `0x90580000`). External apps get about
-11 KB less RAM than on the official userland (139 KB instead of 150 KB),
-because the userland holds the handed-over results, Claude's last answer
-and the notes screen;
-`nwlink` reads the range from the calculator when it installs an app.
+Installed apps are linked to fixed addresses: `0x90280000` (slot A) or
+`0x90680000` (slot B) in flash, and `0x24016000` in RAM. They stay the same
+from one build to the next, so installed apps survive an update; the linker
+script (`userland_shared.ld`) stops the build if Epsilon ever grows into
+them. Apps get 132 KB of RAM (150 KB on the official userland).
 
 ## Flash
 
@@ -375,9 +378,10 @@ dfu-util -a 0 -D out/userland-A.dfu
 dfu-util -a 0 -D out/userland-B.dfu
 ```
 
-Then restart and **reinstall the apps** (`make run` in `numworks-app/`).
-Apps installed by a build with a different external-apps address are not
-found. Some settings may go back to their defaults.
+Or run [`./update`](../update) in the repository's folder, which does all of
+this for slot B. Apps are kept, unless they were installed by a build from
+before 22 December 2026 (other addresses): then reinstall them once with
+`make run` in `numworks-app/`. Some settings may go back to their defaults.
 
 ## If it doesn't boot
 

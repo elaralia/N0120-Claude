@@ -196,6 +196,14 @@ build to yourself.
 
 ---
 
+
+### Later updates
+
+Plug the calculator in and run `./update` in this folder. It gets the newest
+version and installs what changed, and keeps your apps, graphs and scripts
+([details](docs/librecalc-1.0.md#updating)). The Stamp updates over Wi-Fi, from
+**Stamp firmware** in the Claude app.
+
 ## The camera
 
 - **Photos are 2048×1536 JPEG**, compressed by the sensor itself.
@@ -234,6 +242,7 @@ N0120-Claude/
 ├── flash/                  <- prebuilt images, see flash/README.md
 │   ├── librecalc-bootloader.dfu
 │   └── stamp-s3/           <- the Stamp's firmware, and ota.json for updates over Wi-Fi
+├── update                  <- brings the calculator up to date: plug it in and run ./update
 ├── tools/
 │   ├── bridge_usb.py       <- talk to the Stamp from a computer
 │   ├── qemu_test.py        <- tests of the firmware and the app (app_host/) in an emulator
