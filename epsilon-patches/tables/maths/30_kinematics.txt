@@ -3,7 +3,7 @@ decimals
 [Kinematics]
 
 {SUVAT}
-~ constant uniform acceleration equations of motion distance speed time brakes decelerates
+~ constant uniform acceleration equations of motion distance speed time brakes decelerates stopping distance free fall
 s : displac., m ; displacement, + one way only
 u : start, m/s ; velocity at the start
 v : final, m/s ; velocity at the end
@@ -63,7 +63,7 @@ g : gravity, m/s², 9.8, +
 > u=10 y=6 => none
 
 {Dropped or thrown down}
-~ vertical motion gravity falls from rest cliff well tower released
+~ vertical motion gravity falls from rest cliff well tower released free fall
 h : falls, m, + ; distance fallen
 t : time, s, +
 v : final, m/s, + ; speed after falling that far
@@ -78,7 +78,7 @@ u : start, m/s, 0, + ; downwards; 0 if dropped
 > v=21 => h=22.5 t=2.14286
 
 {Two stones thrown}
-~ vertical motion two particles collide meet same height dropped and thrown up later gravity
+~ vertical motion two particles collide meet same height dropped and thrown up later gravity balls
 h : A starts at, m ; height above B's start
 uA : A upwards, m/s ; 0 if dropped, - if down
 uB : B upwards, m/s
@@ -187,7 +187,7 @@ w : end, m/s, 0, + ; speed at the very end
 > S=720 V=30 T=30 a=3 => t1=10 t3=2 b=15 t2=18
 
 {Overtaking or meeting}
-~ two particles cars catches up police motorcycle same distance level passes meets delay later
+~ two particles cars catches up police motorcycle same distance level passes meets delay later overtakes passes
 u1 : P start, m/s ; P's velocity at its start
 a1 : P accel., m/s²
 u2 : Q start, m/s ; negative if towards P
@@ -394,7 +394,7 @@ D : apart, m, + ; the distance AB
 > a=5 b=1 p=2 q=2 c=-3 d=9 r=6 s=0 X=0 => t=2 Y=4
 
 {Closest approach}
-~ two ships particles vectors i j shortest least minimum distance apart nearest relative velocity
+~ two ships particles vectors i j shortest least minimum distance apart nearest relative velocity between
 a : A start i, m ; or km, with km/h and hours
 b : A start j, m
 p : A speed i, m/s ; A's velocity
@@ -433,7 +433,7 @@ a : accel., m/s² ; dv/dt; 0: greatest/least v
 > p=2 q=-9 r=4 a=0 => t=1.5 v=-9.5
 
 {v = pt³ + qt² + rt + c}
-~ velocity variable acceleration integrate displacement calculus polynomial at rest greatest speed
+~ velocity variable acceleration integrate displacement calculus polynomial at rest greatest speed maximum velocity
 p : of t³, number:, 0 ; coefficients of v
 q : of t², number:, 0
 r : of t, number:
@@ -467,6 +467,24 @@ s : displac., m ; from where it was at t = 0
 > p=0 q=6 r=-4 u=3 t=2 => a=8 v=7 s=6
 > q=-2 r=8 u=0 v=0 => t=8 a=-8 s=85.3333
 > q=2 r=1 t=3 v=20 => u=8 s=37.5
+
+{v = pt^m + qt^n + c}
+~ variable acceleration fractional power square root √t t^(3/2) t^(1/2) 1/t² differentiate integrate velocity displacement
+p : 1st: times, number: ; coefficient of t^m
+m : 1st: power, number: ; 1/2 for √t; not -1
+q : 2nd: times, number:, 0 ; coefficient of t^n
+n : 2nd: power, number:, 1 ; not -1
+c : constant, number:, 0
+t : time, s, +
+v : velocity, m/s ; give 0 for "at rest"
+a : accel., m/s² ; dv/dt; 0: greatest/least v
+s : displac., m ; from where it was at t = 0
+= v = p*t^m + q*t^n + c
+= a = p*m*t^(m - 1) + q*n*t^(n - 1)
+= s = p*t^(m + 1)/(m + 1) + q*t^(n + 1)/(n + 1) + c*t
+> p=6 m=1/2 q=-2 t=4 => v=4 a=-0.5 s=16
+> p=6 m=1/2 q=-2 v=0 t=9 => a=-1 s=27
+> p=3 m=2 q=-8 n=3/2 c=5 t=4 => v=-11 a=0 s=-18.4
 
 {Distance: v = pt² + qt + r}
 ~ total distance travelled turns round changes direction at rest variable acceleration integrate quadratic velocity

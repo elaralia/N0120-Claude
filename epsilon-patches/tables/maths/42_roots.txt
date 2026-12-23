@@ -186,6 +186,7 @@ D : new const., number: ; ay³ + By² + Cy + D
 > b=-3 c=4 d=-7 k=2 m=1 => B=-9 C=31 D=-79
 > a=2 b=4 c=-1 d=5 k=-1 m=-2 => B=8 C=7 D=-7
 > k=3 B=6 C=-18 D=54 => b=2 c=-2 d=2
+> b=-4 c=2 d=7 k=-1 m=4 => B=-8 C=18 D=-15
 
 {Quartic: roots kα + m}
 ~ new equation transformed substitution linear transformation 2α α + 1 3α - 2 whose roots are
@@ -396,6 +397,7 @@ d : constant, number:
 > α=6 r=3 => p=2 q=18 b=-26 c=156 d=-216
 > b=-7 d=-8 => α=2 r=2 p=1 q=4 c=14
 > b=-7 d=-8 => α=2 r=1/2 p=4 q=1 c=14
+> a=8 b=-14 d=-1 => α=0.5 c=7
 
 {Cubic: a repeated root}
 ~ equal roots double root α, α, β touches the x-axis find unknown coefficient

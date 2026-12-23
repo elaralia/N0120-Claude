@@ -79,6 +79,7 @@ y : y at x, number:
 > p=-1 q=2 y0=3 v0=5 x=0.5 => A=3 B=4 R=5 y=3.024642
 > p=0 q=3 y0=1 v0=6 K=2 x=1 => A=-1 B=2 R=√5 y=3.272233
 > p=-2 q=1 A=2 B=3 => y0=2 v0=-1
+> p=-2 q=3 y0=5 v0=0 K=2 x=0.4 => A=3 B=2 y=3.326037817
 
 {PI: px² + qx + r on right}
 ~ particular integral polynomial constant linear quadratic ay'' + by' + cy = f(x)
@@ -139,6 +140,7 @@ R : amplitude, number:, + ; of the PI, the steady state
 > b=2 c=5 p=10 ω=1 => F=4 P=2 Q=1 R=√5
 > b=3 c=2 q=20 ω=2 => F=-2 P=-3 Q=-1 R=√10
 > a=1 b=4 c=3 P=2 Q=-1 ω=3 => F=-6 p=-24 q=-18
+> a=1 b=3 c=5 q=37 ω=2 => P=-6 Q=1
 
 {Resonance: x'' + ω²x}
 ~ particular integral same frequency no damping amplitude grows t sin ωt k cos ωt
@@ -155,7 +157,7 @@ G : size at t, number:, + ; amplitude of the PI by then
 > ω=2 G=6 t=4 => c=3/2 k=6
 
 {SHM: x'' = -ω²x}
-~ shm x'' = -ω²x amplitude period maximum speed v² = ω²(a² - x²) differential equation time from centre
+~ shm x'' = -ω²x amplitude period maximum speed v² = ω²(a² - x²) differential equation time from centre simple harmonic motion
 ω : ω, number:, +, * ; x'' = -ω²x
 a : amplitude, number:, +
 T : period, number:, +, * ; 2π/ω
@@ -325,6 +327,7 @@ q : conc. at t, number:, + ; m/V
 > V0=100 r=5 s=3 c=2 m0=10 t=20 => V=140 m=165.3005 q=1.180718
 > V0=200 r=2 s=4 c=0 m0=60 V=100 => t=50 m=15
 > V0=50 r=4 s=2 c=1 m0=0 V=100 => t=25 m=75
+> V0=80 r=4 s=2 c=3 m0=20 t=15 => m=170
 
 {Coupled: type of solution}
 ~ simultaneous differential equations system dx/dt = ax + by dy/dt = cx + dy second order auxiliary predator prey

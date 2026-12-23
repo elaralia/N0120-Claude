@@ -10,7 +10,7 @@ r : magnitude, number:, +
 u : unit i, number: ; i part of the unit vector
 v : unit j, number: ; j part of the unit vector
 = r^2 = x^2 + y^2
-= θ = atan2(y, x)
+= tan(θ/2) = y/(r + x)
 = x = r*cos(θ)
 = y = r*sin(θ)
 = β = π/2 - θ + if(π/2 - θ, 0, 2*π)
@@ -22,6 +22,7 @@ v : unit j, number: ; j part of the unit vector
 > r=10 θ=150 => x=-5√3 y=5 β=300 u=-√3/2 v=1/2
 > x=-5 y=-12 => r=13 θ=-112.62 β=202.62
 > r=8 β=120 => x=4√3 y=-4 θ=-30
+> r=20 θ=300 => x=10 y=-10√3 β=150
 
 {Vector in 3D}
 ~ magnitude unit vector direction angles with axes i j k modulus length components direction cosines
@@ -76,6 +77,7 @@ m3 : midpoint z, number:
 > a1=1 a2=2 a3=3 b1=3 b2=-1 d=7 => z=-6 b3=-3
 > a1=1 a2=2 a3=3 b1=3 b2=-1 d=7 => z=6 b3=9
 > a1=-2 a2=5 m1=1 m2=1 => b1=4 b2=-3 d=10
+> a1=3 a2=-2 a3=5 b1=1 b2=4 b3=8 => d=7 m1=2 m2=1 m3=6.5
 
 {Point dividing AB: vectors}
 ~ position vector ratio m : n divides line segment internally section formula trisection 2D 3D
@@ -228,6 +230,7 @@ q : × b, number: ; c = pa + qb
 > a1=2 a2=1 b1=-1 b2=3 c1=9 c2=1 => p=4 q=-1
 > p=2 q=3 a1=1 a2=4 b1=2 b2=-1 => c1=8 c2=5
 > p=2 q=-1 a1=3 a2=1 c1=4 c2=5 => b1=2 b2=-3
+> a1=3 a2=-2 b1=1 b2=4 c1=11 c2=2 => p=3 q=2
 
 {a + kb parallel to c}
 ~ find scalar k λ vector parallel to i or j or another resultant direction

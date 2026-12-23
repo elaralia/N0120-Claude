@@ -141,6 +141,7 @@ N : needed, number:, +, # ; bisections to get that width
 > a=1 b=2 n=5 t=0.01 => m=1.5 w=0.03125 E=0.015625 N=7
 > a=2 b=2.5 t=0.001 => m=2.25 N=9
 > a=0 b=1 w=0.0625 => n=4 E=0.03125
+> a=1 b=1.4 t=0.005 => N=7
 
 {Root by interpolation}
 ~ linear interpolation false position secant method similar triangles interval change of sign approximation

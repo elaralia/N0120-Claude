@@ -3,7 +3,7 @@ decimals
 [Projectiles]
 
 {Projectile: level ground}
-~ range time of flight greatest height maximum launched from the ground lands same level horizontal plane angle of projection elevation
+~ range time of flight greatest height maximum launched from the ground lands same level horizontal plane angle of projection elevation golf ball kicked football
 u : speed, m/s, + ; speed of projection
 θ : angle, °, + ; above the horizontal
 T : flight, s, + ; time until it lands
@@ -13,7 +13,7 @@ Y : u sin θ, m/s, + ; vertical part of velocity
 X : u cos θ, m/s, + ; horizontal part, constant
 m : max. range, m, + ; at this speed, when θ = 45°
 g : gravity, m/s², 9.8, +
-! Out of range at that speed
+! Not possible at that speed
 = Y = u*sin(θ)
 = X = u*cos(θ)
 = T = 2*Y/g
@@ -31,6 +31,7 @@ g : gravity, m/s², 9.8, +
 > u=21 R=40 => θ=31.367
 > R=40 m=40 => θ=45 u=19.799
 > u=21 R=40 => θ=58.633
+> u=20 H=30 => none
 
 {Projectile: from a height}
 ~ cliff tower building window at an angle above or below the horizontal lands hits the sea ground speed direction greatest height
@@ -175,7 +176,7 @@ g : gravity, m/s², 9.8, +
 > u=10 θ=30 h=5 => none
 
 {Projectile: clears a wall}
-~ passes over fence net tree crossbar hits or misses by how much height above obstacle goal
+~ passes over fence net tree crossbar hits or misses by how much height above obstacle goal cleared kicked football
 u : speed, m/s, + ; speed of projection
 θ : angle, ° ; above horizontal; - if below
 d : wall at, m, + ; horizontal distance to it
@@ -250,7 +251,7 @@ H : furthest, m, + ; greatest distance from slope
 m : max. range, m, + ; along slope, at best angle
 β : best, °, + ; best θ, for the most range
 g : gravity, m/s², 9.8, +
-! Out of range at that speed
+! Can't land there: check θ, u
 = T = 2*u*sin(θ)/(g*cos(α))
 = R = 2*u^2*sin(θ)*cos(θ + α)/(g*cos(α)^2)
 = m = u^2/(g*(1 + sin(α)))

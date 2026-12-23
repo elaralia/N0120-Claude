@@ -1,7 +1,7 @@
 [Algebra and functions]
 
 {Quadratic: roots}
-~ discriminant quadratic formula solve ax^2 + bx + c = 0 parabola crosses x-axis sum product factorise
+~ discriminant quadratic formula solve ax^2 + bx + c = 0 parabola crosses x-axis sum product factorise graph
 a : of x², number:, 1
 b : of x, number:
 c : constant, number:
@@ -25,6 +25,26 @@ P : product, number: ; x1 × x2
 > x1=-1/2 x2=4 a=2 => b=-7 c=-4
 > a=1 b=-6 S=6 P=4 => c=4 x1=3-√5 x2=3+√5
 > a=2 b=3 c=5 => none
+
+{Quadratic: one root known}
+~ given one root find the other root unknown coefficient k p factorise equation from its roots
+p : one root, number:, * ; in either order
+q : other root, number:, *
+a : of x², number:, 1 ; ax² + bx + c = 0
+b : of x, number:
+c : constant, number:
+S : sum, number: ; p + q = -b/a
+P : product, number: ; p × q = c/a
+= a*p^2 + b*p + c = 0
+= S = p + q
+= P = p*q
+= S = -b/a
+= P = c/a
+> p=3 P=-6 a=2 => q=-2 b=-2 c=-12
+> p=5 b=-2 => q=-3 c=-15
+> a=2 p=-3/2 c=-12 => q=4 b=-5
+> a=1 b=-7 c=12 p=5 => none
+> p=2/3 b=7 c=-6 => a=3 q=-3
 
 {Discriminant}
 ~ number of real roots equal repeated distinct no real roots b^2 - 4ac nature intersect touch
@@ -65,9 +85,11 @@ A : k² in D, number: ; + : D > 0 outside both k
 # x² + 6x + 2k - 1
 > a0=1 b0=6 c0=-1 c1=2 => k=5 x=-3 A=0
 > a0=1 b1=1 c0=1 k=5 => D=21
+> a1=1 b0=2 b1=1 c0=-1 c1=3 => k=-0.3405424266
+> a1=1 b0=2 b1=1 c0=-1 c1=3 => k=1.067815154
 
 {Completing the square}
-~ vertex turning point minimum maximum least greatest value line of symmetry a(x + p)^2 + q inverse of a quadratic model height
+~ vertex turning point minimum maximum least greatest value line of symmetry a(x + p)^2 + q inverse of a quadratic model height quadratic graph sketch
 a : of x², number:, 1
 b : of x, number:
 c : constant, number: ; y where it cuts the y-axis
@@ -313,9 +335,10 @@ y2 : 2nd point, number:, *
 # x² - 2xy + 3y = 5, y = x - 2
 > p=1 q=-2 r=0 e=3 s=5 m=1 k=-2 => x1=4.618033989 x2=2.381966011
 > p=1 r=1 s=1 m=1 k=5 => none
+> r=2 s=22 m=1 k=-1 => x1=-2 x2=3.333333333
 
 {Cubic from x-intercepts}
-~ find the equation sketch crosses x-axis intercepts expand brackets passes through y-intercept repeated root
+~ find the equation sketch crosses x-axis intercepts expand brackets passes through y-intercept repeated root graph
 p : root, number:, *
 q : root, number:, *
 r : root, number:, * ; same as q if repeated
@@ -485,6 +508,7 @@ C : over ()², number: ; over (cx + d)²
 = r = A*d^2 + B*b*d + C*b
 > p=10 q=-1 r=7 a=2 b=1 c=1 d=-2 => A=1.6 B=4.2 C=9
 > p=0 q=9 r=0 b=-1 d=2 => A=1 B=-1 C=6
+> p=4 r=5 a=2 b=1 c=1 d=-1 => A=2.666666667 B=0.6666666667 C=3
 
 {Partial fracs: improper}
 ~ partial fractions top heavy improper constant plus K + A/(ax + b) + B/(cx + d) same degree divide first
@@ -524,13 +548,14 @@ C : top: number, number: ; (Bx + C)/(x² + k)
 = r = k*A + b*C
 > p=5 q=-1 r=7 a=1 b=1 k=4 => A=2.6 B=2.4 C=-3.4
 > A=2 B=1 C=-3 a=1 b=-2 k=9 => p=3 q=-5 r=24
+> p=1 q=7 r=0 b=-1 k=3 => A=2 B=-1 C=6
 
 {Equation in x^(m/n)}
 ~ indices fractional negative power rational index solve x^(3/2) = 8 root evaluate
 k : multiplier, number:, 1 ; k x^(m/n) = c
 m : power, number: ; negative for 1/x
 n : root, number:, 1, + ; 2 square root, 3 cube root
-x : base, number:, +
+x : base, number:, + ; and -x if just m is even
 r : n-th root, number:, + ; x^(1/n)
 c : equals, number: ; k x^(m/n)
 = c = k*x^(m/n)
@@ -577,6 +602,7 @@ V : value, number:
 > a=7 b=1 c=3 d=-1 n=5 => p=13/2 q=5/2 V=12.09016994
 > a=5 b=3 c=2 d=1 n=3 => p=1 q=1 V=2.732050808
 > p=4 q=-3 c=1 d=2 n=2 => a=-8 b=5
+> a=6 b=0 c=0 d=1 n=3 => p=0 q=2
 
 {Surds: multiply}
 ~ expand brackets (a + b√n)(c + d√n) = p + q√n square surd simplify area
@@ -663,7 +689,7 @@ y2 : 2nd y, number:
 > m=1 n=-2 k=50 x1=4 y1=8 => z1=5
 
 {Composite: linear f and g}
-~ function of a function fg(x) gf(x) ff(x) solve f(x) = ax + b g(x) = cx + d inverse
+~ function of a function fg(x) gf(x) ff(x) solve f(x) = ax + b g(x) = cx + d inverse functions fg gf
 a : f: × x, number: ; f(x) = ax + b
 b : f: number, number: ; f(x) = ax + b
 c : g: × x, number: ; g(x) = cx + d
@@ -684,7 +710,7 @@ z : gf(x), number: ; do f first, then g
 > a=2 b=5 c=4 x=1 y=15 => d=1
 
 {Function (ax + b)/(cx + d)}
-~ rational inverse function f^-1 domain range asymptotes intercepts algebraic fraction graph
+~ rational inverse function f^-1 domain range asymptotes intercepts algebraic fraction graph functions
 a : top: x, number: ; y = (ax + b)/(cx + d)
 b : top: number, number: ; y = (ax + b)/(cx + d)
 c : bottom: x, number:, 1
@@ -704,6 +730,7 @@ Y : y-intercept, number: ; x = 0 here
 > a=3 b=1 c=1 d=-2 x=4 => y=13/2 V=2 H=3 X=-1/3 Y=-1/2
 > a=2 b=-5 c=1 d=3 y=1 => x=8 V=-3 H=2 X=5/2 Y=-5/3
 > V=4 H=2 X=-3 => a=2 b=6 d=-4 Y=-3/2
+> a=4 b=-3 c=2 d=5 y=1 => x=4 V=-2.5 H=2
 
 {Composite: two fractions}
 ~ function of a function fg(x) ff(x) rational algebraic fractions simplify self inverse f(x) = (ax + b)/(cx + d)
@@ -765,21 +792,29 @@ C : new: const., number:
 > a=1 b=-6 c=11 A=1 B=0 C=0 => p=-3 q=-2
 
 {Modulus: |ax+b| = cx+d}
-~ absolute value solve equation inequality graph line intersect
+~ absolute value solve equation inequality graph line intersect critical values
 a : inside: × x, number:, * ; |ax + b| = cx + d
 b : inside: no., number:, * ; |ax + b| = cx + d
-c : × x, number:, 0 ; |ax + b| = cx + d
-d : number, number: ; |ax + b| = cx + d
-x : solution, number: ; empty: no solution
-y : both sides, number:, +
-= abs(a*x + b) = c*x + d
+c : × x, number:, 0, * ; |ax + b| = cx + d
+d : number, number:, * ; |ax + b| = cx + d
+s : + or -, number: ; ax + b = ±(cx + d)
+x : solution, number:
+y : both sides, number:, + ; can't be below 0
+! No solutions
 = y = c*x + d
+= s^2 = 1
+= x = (s*d - b)/(a - s*c)
 = y = abs(a*x + b)
 > a=2 b=-3 c=1 d=3 => x=6 y=9
 > a=2 b=-3 c=1 d=3 => x=0 y=3
 > a=3 b=1 d=8 => x=7/3 y=8
 > a=3 b=1 d=8 => x=-3 y=8
 > a=2 b=-5 c=-1 d=3 => x=8/3 y=1/3
+> a=2 b=-5 c=1 d=-4 => none
+> a=2 b=-5 d=-3 => none
+> a=2 b=6 c=2 d=10 => x=-4 y=2
+> a=2 b=-3 c=-1 d=9 => x=4 y=5
+> a=1 b=-4 c=3 d=0 => x=1 y=3
 
 {Modulus: |ax+b| = |cx+d|}
 ~ absolute value solve equation inequality both sides
@@ -820,22 +855,33 @@ x2 : x there, number: ; y = 0: the x-intercepts
 
 {Modulus graph meets a line}
 ~ absolute value a|x + b| + c = mx + k solve intersection two solutions range of values of k
-a : outside: ×, number:, 1 ; y = a|x + b| + c
-b : inside: +, number:, 0 ; y = a|x + b| + c
-c : outside: +, number:, 0 ; y = a|x + b| + c
-m : gradient, number: ; line y = mx + k
-k : line's c, number: ; line y = mx + k
-x : they meet, number: ; empty: they don't meet
-y : they meet, number:
-K : through V, number: ; the k through the vertex
-= a*abs(x + b) + c = m*x + k
-= y = m*x + k
+a : outside: ×, number:, 1, * ; y = a|x + b| + c
+b : inside: +, number:, 0, * ; y = a|x + b| + c
+c : outside: +, number:, 0, * ; y = a|x + b| + c
+m : gradient, number:, * ; line y = mx + k
+k : line's c, number:, * ; line y = mx + k
+s : + or -, number: ; +: right of vertex, -: left
+w : |x + b|, number:, +, * ; can't be below 0
+x : they meet, number:
+y : they meet, number:, *
+K : through V, number:, * ; the k through the vertex
+! They don't meet
+= a*w + c = m*x + k
 = K = c + m*b
-= y = a*abs(x + b) + c
+= s^2 = 1
+= x = (k - c - s*a*b)/(s*a - m)
+= w = s*(x + b)
+= w = abs(x + b)
+= y = m*x + k
+= y = a*w + c
 > a=3 b=-2 c=1 m=1 k=5 => x=5 y=10 K=-1
 > a=3 b=-2 c=1 m=1 k=5 => x=1/2 y=11/2
 > a=2 b=-4 c=-3 m=-1/2 k=2 => K=-1 x=5.2 y=-0.6
 > a=2 b=1 c=0 m=0 k=6 => x=-4 y=6
+> a=2.1 b=-1.4 c=2 m=-1 k=-5 => none
+> a=2 b=-3 c=1 m=1 k=-5 => none
+> a=2 b=-3 c=1 m=1/2 k=0 => x=2.8
+> a=1 b=0 m=1 k=4 => x=-2 y=2
 
 {Reciprocal graph k/(x-a)}
 ~ asymptotes hyperbola translation intercepts 1/x sketch curve
@@ -861,15 +907,19 @@ c : constant, number:
 n : power, number:, 2 ; u = x^n: 2, 3, 1/2, 1/3...
 w : ± √D, number: ; ± √(b² - 4ac)
 u : x^n, number:
-x : solution, number:, + ; and -x if n is even
-! No solutions with x > 0
+x : solution, number: ; and -x if n is even
+! No solutions
 = w^2 = b^2 - 4*a*c
 = u = (-b + w)/(2*a)
-= x = u^(1/n)
+= x = if(u, abs(u)^(1/n), if(0.00001 - (1 + cos(π*n))*(1 + cos(π/n)), -abs(u)^(1/n), 1/0))
 = a*u^2 + b*u + c = 0
 > a=1 b=-13 c=36 n=2 => u=9 x=3 w=5
 > a=1 b=-13 c=36 => u=4 x=2 w=-5
 > a=1 b=-5 c=-36 => u=9 x=3
 > a=2 b=-7 c=3 n=1/2 => u=3 x=9
 > a=1 b=-2 c=-3 n=1/3 => u=3 x=27
+> a=1 b=-2 c=-3 n=1/3 => u=-1 x=-1
+> a=1 b=7 c=-8 n=3 => u=-8 x=-2
+> a=1 b=7 c=-8 n=3 => u=1 x=1
+> a=6 b=1 c=-1 n=-1 => x=-2
 > a=1 b=5 c=6 => none

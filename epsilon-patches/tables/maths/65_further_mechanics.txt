@@ -74,7 +74,7 @@ I : impulse, N s, + ; its magnitude
 > m=0.4 u=10 I=6 α=90 => v=18.0278 θ=56.3099
 
 {Collide and stick}
-~ coalesce conservation of momentum string jerks taut becomes tight connected particles common speed kinetic energy lost explosion separate
+~ coalesce conservation of momentum string jerks taut becomes tight connected particles common speed kinetic energy lost explosion separate recoil gun bullet block
 m1 : mass of A, kg, +
 u1 : A before, m/s ; + one way, - the other
 m2 : mass of B, kg, +
@@ -91,7 +91,7 @@ E : energy lost, J, + ; kinetic energy lost
 > m1=4 u1=6 V=4 => m2=2 I=8 E=24
 
 {Direct collision (e)}
-~ newton's law of restitution coefficient e impact two spheres particles collide head on speeds after elastic kinetic energy lost
+~ newton's law of restitution coefficient e impact two spheres particles collide head on speeds after elastic kinetic energy lost perfectly elastic inelastic conservation of
 m1 : mass of A, kg, +
 u1 : A before, m/s ; + one way, - the other
 m2 : mass of B, kg, +
@@ -167,7 +167,7 @@ x : from wall, m, + ; where they collide again
 > m1=1 m2=2 u=6 v2=3 f=0.8 => v1=0 e=0.5 w=2.4 D=2.4
 
 {Rebound from a wall}
-~ hits a wall directly head on at right angles smooth vertical coefficient of restitution impulse kinetic energy lost
+~ hits a wall directly head on at right angles smooth vertical coefficient of restitution impulse kinetic energy lost impact
 m : mass, kg, +
 u : before, m/s, +
 e : restitution, number:, + ; between 0 and 1
@@ -350,6 +350,27 @@ D : driving, N, 0, + ; driving force along the path
 > m=60 u=3 v=8 h=-5 s=50 => R=25.8 K=1650 P=-2940
 > m=1000 u=10 v=16 h=6 s=200 R=300 => D=984
 
+{Work done by a force}
+~ work = force × distance F d cos θ at an angle scalar product F.d i-j vectors constant force power F.v rope pulled
+F : force, N, +
+d : distance, m, + ; moved
+θ : angle, ° ; between force and movement
+W : work done, J ; F d cos θ
+t : time, s, + ; to move that far
+P : av. power, W ; work done ÷ time
+X : F along i, N ; or use vectors: force
+Y : F along j, N
+x : moves i, m ; displacement
+y : moves j, m
+= W = F*d*cos(θ)
+= W = X*x + Y*y
+= W = P*t
+= F^2 = X^2 + Y^2
+= d^2 = x^2 + y^2
+> F=50 d=12 θ=30 t=20 => W=519.615 P=25.9808
+> X=3 Y=-2 x=5 y=4 => W=7 F=3.60555 d=6.40312 θ=72.3499
+> W=600 F=80 θ=20 => d=7.98133
+
 {Power on a level or hill}
 ~ engine working at constant rate maximum speed acceleration resistance p = fv up a hill incline sin 1/20 kw car lorry cyclist
 P : power, kW, + ; rate of working
@@ -427,7 +448,7 @@ v : leaves at, m/s, 0, + ; speed given to it
 > P=2 M=10 h=15 => v=10.2956
 
 {Hooke's law and EPE}
-~ elastic string spring tension modulus of elasticity extension natural length elastic potential energy stored compression thrust
+~ elastic string spring tension modulus of elasticity extension natural length elastic potential energy stored compression thrust hookes compressed
 λ : modulus, N, + ; modulus of elasticity
 l : natural, m, + ; natural length
 x : extension, m, + ; or compression, of a spring
@@ -480,7 +501,7 @@ d : let go at, m, 0, + ; depth below the top, up to l
 > λ=20 l=0.8 m=0.5 d=0.8 => e=0.196 X=0.392 D=0.392
 
 {Elastic: rough table}
-~ spring horizontal released from rest friction coefficient comes to rest speed slack stretched extension modulus smooth
+~ spring horizontal released from rest friction coefficient comes to rest speed slack stretched extension modulus smooth string
 λ : modulus, N, + ; modulus of elasticity
 l : natural, m, + ; natural length
 m : mass, kg, +
@@ -489,7 +510,7 @@ E : EPE, J, + ; energy stored at the start
 s : moves, m, + ; distance it has moved
 v : speed, m/s, + ; then
 y : ext. then, m, 0 ; extension then; 0 if slack
-S : in all, m, + ; if it stops with it slack
+S : in all, m, + ; true if S ≥ x (string slack)
 g : gravity, m/s², 9.8, +
 μ : coeff., number:, 0, + ; 0 if the table is smooth
 ! It stops before that
@@ -500,7 +521,7 @@ g : gravity, m/s², 9.8, +
 > l=1 m=2 x=0.5 S=1.25 μ=0.4 => E=9.8 λ=78.4
 
 {Two elastic strings}
-~ springs stretched between two fixed points a and b particle in equilibrium horizontal vertical line extensions moduli tensions
+~ springs stretched between two fixed points a and b particle in equilibrium horizontal vertical line extensions moduli tensions elastic springs equilibrium
 d : AB, m, + ; distance between the ends
 λ1 : modulus 1, N, + ; the upper one, if vertical
 l1 : natural 1, m, +
@@ -591,7 +612,7 @@ v : speed, m/s, +
 ω : angular sp., rad/s, + ; angular speed
 P : period, s, + ; time for one revolution
 g : gravity, m/s², 9.8, +
-! Too slow: θ would be 0
+! Too slow (θ = 0), or r > l
 = T*cos(θ) = m*g
 = T = m*l*ω^2
 = r = l*sin(θ)
@@ -606,6 +627,26 @@ g : gravity, m/s², 9.8, +
 > l=0.5 θ=60 m=2 => r=0.433013 h=0.25 T=39.2 ω=6.26099 v=2.71109 P=1.00354
 > l=2 ω=3.5 m=0.4 => h=0.8 T=9.8 θ=66.4218
 > r=0.3 h=0.4 => l=0.5 ω=4.94975 θ=36.8699
+
+{Inside a smooth cone}
+~ particle horizontal circle inner surface hollow conical shell vertex down semi-vertical angle bowl
+α : half angle, °, + ; from the cone's axis to side
+h : height, m, + ; the circle is above vertex
+r : radius, m, + ; radius of the circle
+v : speed, m/s, +
+ω : angular sp., rad/s, + ; angular speed
+P : period, s, + ; time for one revolution
+m : mass, kg, +
+R : reaction, N, + ; normal reaction of the cone
+g : gravity, m/s², 9.8, +
+= v^2 = g*h
+= r = h*tan(α)
+= v = r*ω
+= R*sin(α) = m*g
+= R*cos(α) = m*v^2/r
+= P = 2*π/ω
+> α=30 h=0.9 m=0.2 => v=2.96985 r=0.519615 R=3.92 ω=5.71548 P=1.09933
+> r=0.3 h=0.4 => α=36.8699 v=1.9799
 
 {Conical pendulum: elastic}
 ~ elastic string horizontal circle particle extension modulus hooke's law angle to vertical
@@ -735,20 +776,22 @@ u : at bottom, m/s, + ; speed at the lowest point
 v : speed, m/s, + ; at that angle
 T : tension, N ; there; negative: a thrust
 A : at bottom, N, + ; tension at the lowest point
-w : at top, m/s, + ; speed at the highest point
-B : at top, N ; tension there; - if a thrust
+w : at top, m/s ; speed; -: never gets there
+B : at top, N ; tension, if it gets there
 g : gravity, m/s², 9.8, +
 ! It doesn't get that far
 = v^2 = u^2 - 2*g*l*(1 - cos(θ))
 = T = m*v^2/l + m*g*cos(θ)
 = A = m*u^2/l + m*g
-= w^2 = u^2 - 4*g*l
-= B = m*w^2/l - m*g
+= w*abs(w) = u^2 - 4*g*l
+= B = m*w*abs(w)/l - m*g
 = A = B + 6*m*g
 = T = A - 3*m*g*(1 - cos(θ))
 > l=0.5 m=2 u=7 θ=60 => v=6.64078 T=186.2 A=215.6 w=5.42218 B=98
 > l=0.8 m=0.5 B=0 => w=2.8 u=6.26099 A=29.4
 > l=1 u=4 θ=180 => none
+> l=0.8 m=0.5 θ=60 T=10 => v=3.47563 u=4.46318
+> l=2 m=3 u=5 θ=60 => v=2.32379 T=22.8
 
 {Complete vertical circles}
 ~ least speed at the bottom to go right round loop string rod bead minimum full circle just reaches the top
@@ -928,6 +971,27 @@ k : density, number:, 1, + ; of hemisphere ÷ of cone
 > r=3 h=9 => V=27*π W=18*π x=0.9
 > x=0 r=2 k=1 => h=2*sqrt(3)
 > r=2 h=8 k=2 => x=0.625
+
+{Centre of mass: y = p+qx^n}
+~ uniform lamina under a curve integration solid of revolution rotated about the x-axis volume area centroid region
+p : constant, number:, 0 ; the curve is y = p + q x^n
+q : of x^n, number:
+n : power, number:, 1 ; 1/2 for √x, -1 for 1/x
+a : from x =, number:, 0
+b : to x =, number:
+A : area, number:, +
+X : lamina x, number: ; ∫ xy dx ÷ area
+Y : lamina y, number: ; ∫ y²/2 dx ÷ area
+V : volume, number:, + ; turned about the x-axis
+S : solid x, number: ; ∫ xy² dx ÷ ∫ y² dx
+= A = p*(b - a) + q*if(-abs(n + 1), ln(b/a), (b^(n + 1) - a^(n + 1))/(n + 1))
+= X*A = p*(b^2 - a^2)/2 + q*if(-abs(n + 2), ln(b/a), (b^(n + 2) - a^(n + 2))/(n + 2))
+= V = π*(p^2*(b - a) + 2*p*q*if(-abs(n + 1), ln(b/a), (b^(n + 1) - a^(n + 1))/(n + 1)) + q^2*if(-abs(2*n + 1), ln(b/a), (b^(2*n + 1) - a^(2*n + 1))/(2*n + 1)))
+= Y = V/(2*π*A)
+= S*V = π*(p^2*(b^2 - a^2)/2 + 2*p*q*if(-abs(n + 2), ln(b/a), (b^(n + 2) - a^(n + 2))/(n + 2)) + q^2*if(-abs(2*n + 2), ln(b/a), (b^(2*n + 2) - a^(2*n + 2))/(2*n + 2)))
+> q=1 n=2 b=3 => A=9 X=2.25 Y=2.7 V=152.6814 S=2.5
+> p=4 q=-1 n=2 b=2 => A=16/3 X=0.75 Y=1.6 V=53.61651 S=0.625
+> q=1 n=-1 a=1 b=2 => A=ln(2) X=1.442695 Y=0.3606738 V=1.570796 S=1.386294
 
 {Cylinder with a cone}
 ~ composite solid cylinder with a cone on top or hollowed out drilled centre of mass uniform removed from base
@@ -1143,8 +1207,29 @@ c : from, m, 0 ; where it starts
 > p=3 q=2 r=1 m=2 u=1 x=2 => F=17 a=8.5 W=14 v=sqrt(15)
 > q=-4 m=1 u=6 v=0 => x=3 W=-18 a=-12
 
+{Force F = kx^n: k/x², kx}
+~ variable force depends on displacement inverse square k/x² k/x³ v dv/dx work done integral speed at x away from o towards o
+k : k, number: ; F = k x^n; - if towards O
+n : power, number: ; -2 for k/x², -1 for k/x
+m : mass, kg, 1, + ; 1 if it's the acceleration
+c : from, m, + ; x at the start
+u : start, m/s, 0, + ; speed there
+x : at, m, +
+F : force, N ; at x
+a : accel., m/s² ; at x
+W : work done, J ; by the force, from c to x
+v : speed, m/s, + ; at x
+! It doesn't get that far
+= F = k*x^n
+= F = m*a
+= W = if(-abs(n + 1), k*ln(x/c), k*(x^(n + 1) - c^(n + 1))/(n + 1))
+= W = m*(v^2 - u^2)/2
+> k=12 n=-2 m=0.5 c=1 x=3 => F=4/3 W=8 v=5.65685 a=8/3
+> k=-8 n=-1 m=2 c=1 u=4 v=0 => W=-16 x=e^2
+> k=-18 n=-2 c=2 u=3 v=2 => x=2.76923 W=-2.5
+
 {Force ∝ 1/x²: gravitation}
-~ inverse square law k/x^2 projected from the surface of the earth planet greatest height escape speed variable acceleration
+~ inverse square law k/x^2 projected from the surface of the earth planet greatest height escape speed variable acceleration velocity
 R : radius, km, + ; of the planet; start point
 g : at surface, m/s², 9.8, + ; acceleration at the surface
 u : start, m/s, + ; speed upwards at the surface

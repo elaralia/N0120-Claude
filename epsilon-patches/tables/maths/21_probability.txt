@@ -179,7 +179,7 @@ H : P(B|A), number:, + ; B, given A
 > a=12 c=9 d=5 f=4 g=6 t=3 N=11 T=60 => b=10 A=24 B=24 C=22
 
 {Tree diagram, two stages}
-~ conditional probability bayes theorem total probability reverse branches second given first
+~ conditional probability bayes theorem total probability reverse branches second given first find
 A : P(A), number:, + ; first branch
 G : P(B|A), number:, + ; B after A
 H : P(B|A'), number:, + ; B after not A
@@ -202,6 +202,7 @@ S : P(A|B'), number:, + ; A, given B didn't happen
 > A=0.6 G=0.3 H=0.55 => P1=0.18 P2=0.42 P3=0.22 P4=0.18 B=0.4 R=0.45 S=0.7
 > A=0.7 G=0.9 B=0.81 => H=0.6 P3=0.18 R=7/9
 > G=0.2 H=0.5 B=0.35 => A=0.5 R=2/7
+> A=0.3 R=0.6 G=0.4 => B=0.2 H=0.114286
 
 {Bayes: three branches}
 ~ tree diagram bayes theorem machines A B C defective faulty total probability given that factory suppliers
@@ -314,8 +315,28 @@ D : different, number:, + ; two different colours
 > a=5 b=4 c=3 => n=12 S=19/66 D=47/66
 > a=6 b=3 c=1 d=2 => n=12 S=0.287879 D=0.712121
 
+{Three draws, 3 colours}
+~ one of each colour all different all the same colour three counters balls beads bag without replacement not replaced
+a : 1st colour, number:, +, # ; how many
+b : 2nd colour, number:, +, #
+c : 3rd colour, number:, +, #
+n : total, number:, +, #
+E : one of each, number:, + ; in any order
+S : all same, number:, + ; all three the same colour
+T : two same, number:, + ; exactly two the same colour
+R : one of each, number:, + ; if each one is put back
+Q : all same, number:, + ; if each one is put back
+= E = 6*a*b*c/(n*(n - 1)*(n - 2))
+= S = (a*(a - 1)*(a - 2) + b*(b - 1)*(b - 2) + c*(c - 1)*(c - 2))/(n*(n - 1)*(n - 2))
+= n = a + b + c
+= T = 1 - E - S
+= R = 6*a*b*c/n^3
+= Q = (a^3 + b^3 + c^3)/n^3
+> a=5 b=4 c=3 => n=12 E=3/11 S=3/44 T=29/44 R=5/24 Q=1/8
+> a=6 b=2 n=10 => c=2 E=0.2 S=1/6
+
 {At least one}
-~ 1 - (1 - p)^n probability none all success independent trials
+~ 1 - (1 - p)^n probability none all success independent trials coin tossed heads
 p : P(success), number:, + ; each time, independent
 n : trials, number:, +, #
 N : P(none), number:, +
@@ -333,7 +354,7 @@ A : P(all), number:, + ; every one a success
 p : P(success), number:, +, * ; each time, independent
 C : target, number:, +, * ; P(at least one) wanted
 x : exact n, number:, +, * ; before rounding up
-n : least n, number:, +, # ; for P(at least one) > C
+n : least n, number:, +, # ; so P(at least one) ≥ C
 P : P(some), number:, +, * ; at least one, with that n
 Q : with n-1, number:, +, * ; P(at least one): too small
 = x = ln(1 - C)/ln(1 - p)
@@ -342,6 +363,7 @@ Q : with n-1, number:, +, * ; P(at least one): too small
 = Q = 1 - (1 - p)^(n - 1)
 > p=1/6 C=0.95 => x=16.431 n=17 P=0.954927 Q=0.945912
 > p=0.2 C=0.99 => n=21
+> p=0.5 C=0.875 => n=3 P=0.875
 
 {First success on nth try}
 ~ geometric until tries attempts first six rolled dice more than
@@ -360,7 +382,7 @@ E : mean tries, number:, + ; expected number needed
 > p=0.2 P=0.1024 => n=4 F=0.5904
 
 {Taking turns to win}
-~ game first to go alternate geometric series infinite players duel throws six wins
+~ game first to go alternate geometric series infinite players duel throws six wins take
 a : 1st player, number:, + ; P(wins) on each go
 b : 2nd player, number:, + ; P(wins) on each go
 W : 1st wins, number:, + ; the player who starts
@@ -436,20 +458,23 @@ M : ring, number:, + ; if it can be turned over too
 > n=6 => N=120 T=48 P=0.4 M=60
 > k=2 P=0.25 => n=9 N=40320
 
-{Choosing from two groups}
-~ committee selection team combinations men women exactly boys girls probability cards hypergeometric
+{Choosing from groups}
+~ committee selection team combinations men women exactly boys girls probability cards hypergeometric three groups one of each hands of cards choose
 m : 1st group, number:, +, # ; such as men
 w : 2nd group, number:, +, # ; such as women
 a : from 1st, number:, +, # ; how many are chosen
 b : from 2nd, number:, +, #
+k : 3rd group, number:, 0, +, # ; leave at 0 if none
+c : from 3rd, number:, 0, +, #
 W : ways, number:, + ; of choosing exactly those
-N : all ways, number:, + ; choosing a + b of anyone
+N : all ways, number:, + ; the same number of anyone
 P : probability, number:, +
-= W = nCr(m, a)*nCr(w, b)
-= N = nCr(m + w, a + b)
+= W = nCr(m, a)*nCr(w, b)*nCr(k, c)
+= N = nCr(m + w + k, a + b + c)
 = P = W/N
 > m=7 w=5 a=3 b=2 => W=350 N=792 P=175/396
 > m=6 w=4 a=2 W=60 => b=1 N=120 P=0.5
+> m=5 w=4 a=2 b=1 k=6 c=2 => W=600 N=3003 P=0.1998
 
 {Codes, PINs, birthdays}
 ~ password digits repeats allowed different probability all different at least two the same birthday problem arrangements
@@ -520,7 +545,7 @@ E : expected, number:, + ; A and B, if independent
 > n=100 R=45 C=30 a=12 => b=33 c=18 d=37 G=0.4
 
 {Total of two dice}
-~ sum of two dice spinners score sample space fair dice
+~ sum of two dice spinners score sample space fair dice two ordinary
 s : sides, number:, 6, +, # ; numbered from 1
 t : total, number:, +, #
 P : P(total=t), number:, +

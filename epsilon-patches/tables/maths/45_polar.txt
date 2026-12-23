@@ -7,13 +7,14 @@ x : x, number:
 y : y, number:
 r : r, number:, + ; distance from the pole
 θ : θ, rad ; -π to π; add 2π for 0 to 2π
-= r = sqrt(x^2 + y^2)
-= θ = atan2(y, x)
+= r^2 = x^2 + y^2
+= tan(θ/2) = y/(r + x)
 = x = r*cos(θ)
 = y = r*sin(θ)
 > x=3 y=3√3 => r=6 θ=π/3
 > r=4 θ=5π/6 => x=-2√3 y=2
 > x=-1 y=-1 => r=√2 θ=-3π/4
+> r=4 θ=5π/3 => x=2 y=-2√3
 
 {Distance: 2 polar points}
 ~ distance between points triangle with the pole area cosine rule
@@ -235,6 +236,7 @@ R : circle only, number:, + ; in the circle, not the curve
 > a=2 b=2 c=3 => θ=π/3 P=4.652636 Q=14.19692 R=14.07741
 > a=3 b=2 c=2 => θ=2π/3 P=24.18705 R=2.195897
 > a=1 b=1 θ=π/2 => c=1 P=2.785398
+> a=4 b=2 c=3 => θ=2.094395102 P=31.83993698
 
 {Cardioid r = a(1 + cos θ)}
 ~ area perimeter arc length tangents parallel perpendicular to the initial line r = a(1 - cos θ) a(1 + sin θ)
@@ -277,6 +279,7 @@ y : y, number:
 > θ=π/6 r=2 d=1 => Y=2.232051 X=-0.1339746 m=-16.66025 x=√3 y=1
 > θ=π/4 r=3 Y=0 => d=-3 X=-3√2 m=0
 > θ=π/3 r=3 d=-√3 => X=-2√3
+> θ=π/6 r=5/2 d=0.8660254037844386 => m=-5.196152423
 
 {Tangents parallel to θ = 0}
 ~ polar tangent parallel to the initial line highest point dy/dθ = 0 r = a + b cos θ cardioid limacon maximum y

@@ -16,6 +16,7 @@ S4 : Σr⁴, number:
 > n=20 => S1=210 S2=2870 S3=44100 S4=722666
 > m=11 n=30 => S1=410 S2=9070 S3=213200 S4=5248666
 > S2=650 => n=12 S1=78 S3=6084
+> n=25 m=8 => S1=297 S2=5385 S3=104841
 
 {Sum of ar³ + br² + cr + d}
 ~ sigma standard results summation Σ(3r² + 2r - 1) r(r+1) (2r-1)² polynomial in r from m to n find n
@@ -91,6 +92,7 @@ L : to infinity, number:
 > n=10 => S=0.6628788 L=3/4
 > k=2 b=-1 m=2 n=30 => S=1.434409 L=3/2
 > k=2 S=1.288889 => n=8 L=3/2
+> k=4 a=1 b=1 n=9 => S=1.318181818 L=1.666666667
 
 {Differences: 1/(r(r+3))}
 ~ method of differences telescoping partial fractions sum to infinity 1/((r+1)(r+4)) gap of 3

@@ -82,7 +82,7 @@ I : integral, number: ; if never infinite between
 > a=0 b=1 c=1 α=0 β=π/2 => I=1.24645
 
 {Parabola y² = 4ax}
-~ conic focus directrix parametric at² 2at focal distance eccentricity 1
+~ conic focus directrix parametric at² 2at focal distance eccentricity 1 conics
 a : , number:, + ; focus (a, 0), y² = 4ax
 k : 4a, number:, + ; y² = kx
 t : parameter, number: ; point (at², 2at)
@@ -264,7 +264,7 @@ A : area OPQ, number:, +
 > c=2 xr=16/5 yr=4/5 => p=4 q=1 m=-1/4
 
 {Ellipse}
-~ conic eccentricity focus foci directrix directrices semi major minor axis area x²/a² + y²/b² = 1
+~ conic eccentricity focus foci directrix directrices semi major minor axis area x²/a² + y²/b² = 1 conics
 a : semi-major, number:, + ; along the x-axis, a > b
 b : semi-minor, number:, +
 e : eccent., number:, + ; less than 1
@@ -357,7 +357,7 @@ y : contact y, number:
 > a=3 b=2 c=1 => none
 
 {Hyperbola}
-~ conic eccentricity focus foci directrix directrices asymptotes x²/a² - y²/b² = 1
+~ conic eccentricity focus foci directrix directrices asymptotes x²/a² - y²/b² = 1 conics
 a : along x, number:, + ; crosses the x-axis at ±a
 b : in y²/b², number:, +
 e : eccent., number:, + ; more than 1
@@ -448,7 +448,7 @@ y : contact y, number:
 > a=4 b=3 m=1/2 => none
 
 {Euler and improved Euler}
-~ differential equation numerical step by step dy/dx = f(x,y) first order modified predictor corrector heun
+~ differential equation numerical step by step dy/dx = f(x,y) first order modified predictor corrector heun euler's method
 x0 : x now, number:
 y0 : y now, number:
 h : step, number:
@@ -601,7 +601,7 @@ D : value there, number: ; the nth derivative at x
 > a=1 b=1 c=0 k=1 R=100 => n=10 Q=21
 
 {Limits (1 + a/x)^(bx)}
-~ l'hopital's rule l'hôpital indeterminate 0/0 e exponential infinity standard limits
+~ l'hopital's rule l'hôpital indeterminate 0/0 e exponential infinity standard limits lhopital
 a : a, number:
 b : b, number:, 1
 E : as x→∞, number:, + ; limit of (1 + a/x)^(bx)
@@ -1012,7 +1012,7 @@ i : inverse, number:, +, * ; g^i, or i
 > k=6 d=4 => n=24
 
 {Lagrange's theorem}
-~ group theory subgroup order divides cosets index possible orders
+~ group theory subgroup order divides cosets index possible orders cayley table isomorphism
 G : group order, number:, +, #
 H : subgroup, number:, +, # ; its order, or an element's
 i : index, number:, +, # ; cosets of H; must be whole
@@ -1056,7 +1056,7 @@ A : A(n), number:, + ; the even permutations
 > D=10 => n=5 α=72 S=120
 
 {x*y = pxy + q(x + y) + r}
-~ group theory binary operation identity inverse element closed associative
+~ group theory binary operation identity inverse element closed associative cayley table
 p : of xy, number:
 q : of x and y, number:, 1
 r : constant, number:, 0
@@ -1110,7 +1110,7 @@ c2 : Im c, number:, 0
 d1 : Re d, number:, 0
 d2 : Im d, number:, 0
 r : |z|, number:, +, 1
-K : |d|²-r²|c|², number:
+K : |d|²-r²|c|², number: ; 0: the image is a line
 u : centre, number: ; its real part
 v : centre, number: ; its imaginary part
 R : radius, number:, +
@@ -1276,7 +1276,7 @@ S5 : Σr⁵, number:, +
 > S2=2870 => n=20 S3=44100
 
 {Stationary point: Hessian}
-~ partial derivatives f(x, y) surface nature maximum minimum saddle point second derivative test
+~ partial derivatives f(x, y) surface nature maximum minimum saddle point second derivative test partial differentiation
 A : fxx, number: ; second derivative in x
 B : fxy, number: ; the mixed one
 C : fyy, number: ; second derivative in y
@@ -1291,7 +1291,7 @@ N : other one, number: ; both < 0: max; else saddle
 > A=-4 B=2 H=8 => C=-3
 
 {Tangent plane: z = f(x, y)}
-~ partial derivatives surface normal vector approximate small change linear
+~ partial derivatives surface normal vector approximate small change linear partial differentiation
 a : x at point, number:
 b : y at point, number:
 c : z at point, number: ; f(a, b)

@@ -32,7 +32,7 @@ s : product 22, number:
 > a=3 b=-1 d=2 e=1 f=0 g=4 h=5 r=6 => c=-2 p=-1 q=-5 s=10
 
 {Inverse of 2 × 2, det}
-~ det inverse matrix M^-1 singular non-singular find k
+~ det inverse matrix M^-1 singular non-singular find k 2x2
 a : top left, number: ; the matrix (a b; c d)
 b : top right, number:
 c : bottom left, number:
@@ -70,7 +70,7 @@ D : determinant, number:, 0 ; 0 when singular
 > a=2 a'=1 b=4 c=1 d'=1 D=20 => k=4
 
 {Determinant of 3 × 3}
-~ det singular minors cofactors expand find k volume scale factor scalar triple product
+~ det singular minors cofactors expand find k volume scale factor scalar triple product 3x3
 a : row 1 1st, number: ; rows: a b c, d e f, g h i
 b : row 1 2nd, number:
 c : row 1 3rd, number:
@@ -143,12 +143,13 @@ h : 3rd of y, number:
 i : 3rd of z, number:
 r : 3rd right, number:
 D : determinant, number:, 0 ; not 0: they meet in 1 point
-N : consistent, number:, 0 ; 0 too: sheaf, else prism
+N : consistent, number:, 0 ; 0: sheaf; no: prism/parallel
 = D = a*(e*i - f*h) - b*(d*i - f*g) + c*(d*h - e*g)
-= N = p*(e*i - f*h) - b*(q*i - f*r) + c*(q*h - e*r)
-> a=1 b=2 c=3 p=4 d=2 e=1 f=1 q=3 g=1 h=5 i=2 r=6 => D=18 N=15
+= N = p*(e*i - f*h) - b*(q*i - f*r) + c*(q*h - e*r) + π*(p*(d*h - e*g) - a*(q*h - e*r) + b*(q*g - d*r))
+> a=1 b=2 c=3 p=4 d=2 e=1 f=1 q=3 g=1 h=5 i=2 r=6 => D=18
 > a=1 b=1 c=1 p=2 d=2 e=-1 f=3 q=5 g=4 h=1 => i=5 r=9
-> a=1 b=1 c=1 p=2 d=2 e=-1 f=3 q=5 g=4 h=1 r=7 => i=5 N=-8
+> a=1 b=1 c=1 p=2 d=2 e=-1 f=3 q=5 g=4 h=1 r=7 => i=5
+> a=1 b=1 c=1 p=3 d=2 e=1 f=1 q=4 g=3 h=2 i=2 => D=0 r=7
 
 {Transform a point}
 ~ image of a point under matrix position vector inverse find original
@@ -203,16 +204,18 @@ b : top right, number: ; -k sin θ
 c : bottom left, number: ; k sin θ
 d : bot. right, number: ; k cos θ
 D : determinant, number:, + ; k²
+= k^2 = a^2 + c^2
+= tan(θ/2) = c/(k + a)
+= a = k*cos(θ)
 = c = k*sin(θ)
 = b = -k*sin(θ)
-= a = k*cos(θ)
 = d = k*cos(θ)
-= k = sqrt(a^2 + c^2)
-= θ = atan2(c, a)
 = D = k^2
 > θ=30 => a=√3/2 b=-1/2 c=1/2 d=√3/2 D=1
 > a=-1/√2 b=-1/√2 c=1/√2 d=-1/√2 => θ=135 k=1
 > a=3 b=4 c=-4 d=3 => k=5 θ=-53.1301 D=25
+> a=-0.6 b=0.8 c=-0.8 d=-0.6 => θ=-126.8698976 k=1
+> θ=270 => a=0 b=1 c=-1 d=0
 
 {Reflection in y = x tan θ}
 ~ transformation mirror line y = mx matrix cos 2θ sin 2θ describe fully
@@ -223,17 +226,17 @@ a : top left, number: ; cos 2θ
 b : top right, number: ; sin 2θ
 c : bottom left, number: ; sin 2θ
 d : bot. right, number: ; -cos 2θ
+= m = tan(θ)
+= α = 2*θ
 = b = sin(α)
 = a = cos(α)
-= α = 2*θ
 = c = b
 = d = -a
-= m = tan(θ)
 = m = b/(1 + a)
-= α = atan2(b, a)
 > θ=30 => α=60 m=1/√3 a=1/2 b=√3/2 c=√3/2 d=-1/2
 > m=2 => a=-3/5 b=4/5 c=4/5 d=3/5 θ=63.43495
 > a=0 b=-1 c=-1 d=0 => θ=-45 m=-1
+> θ=120 => m=-√3 a=-1/2 b=-√3/2
 
 {Stretch, enlargement}
 ~ transformation scale factor parallel to x-axis y-axis matrix (p 0; 0 q) image area
@@ -318,7 +321,7 @@ W : image vol., number:, +
 ~ invariant line through the origin gradient y = mx + c eigenvector transformation maps to itself
 a : top left, number:, * ; the matrix (a b; c d)
 b : top right, number:, * ; 0: x = 0 is invariant too
-c : bottom left, number:
+c : bottom left, number:, *
 d : bot. right, number:, *
 m1 : gradient, number:, * ; y = m1 x + k too if s2 = 1
 m2 : gradient, number:, * ; y = m2 x + k too if s1 = 1
@@ -329,11 +332,14 @@ s2 : along m2, number:, * ; stretch; 1: points fixed
 = s2 = (a + d - sqrt((a - d)^2 + 4*b*c))/2
 = m1 = (s1 - a)/b
 = m2 = (s2 - a)/b
+= m1 = c/(s1 - d)
+= m2 = c/(s2 - d)
 > a=2 b=3 c=2 d=1 => m1=2/3 m2=-1 s1=4 s2=-1
 > a=4 b=1 c=-2 d=1 => m1=-1 m2=-2 s1=3 s2=2
 > a=0 b=1 c=1 d=0 => m1=1 m2=-1 s1=1 s2=-1
 > m1=2 m2=-1 s1=5 s2=2 => b=1 a=3 d=4 c=2
 > a=0 b=-1 c=1 d=0 => none
+> a=2 b=0 c=3 d=5 => m2=-1 s2=2
 
 {Line of invariant points}
 ~ invariant points fixed points y = mx transformation eigenvalue 1
@@ -362,6 +368,7 @@ K : intercept', number:
 = K = (a*d - b*c)*k/(a + b*m)
 > a=3 b=1 c=2 d=4 m=2 k=1 => M=2 K=2
 > a=1 b=2 c=0 d=1 M=1/3 K=2 => m=1 k=6
+> a=2 b=-1 c=1 d=3 m=-1 k=4 => M=-0.6666666667 K=9.333333333
 
 {Eigenvalues of 2 × 2}
 ~ eigenvector characteristic equation trace determinant diagonalise λ
@@ -373,8 +380,8 @@ T : trace, number: ; a + d, sum of eigenvalues
 D : determinant, number: ; product of eigenvalues
 λ1 : eigenvalue, number: ; the smaller
 λ2 : eigenvalue, number: ; the larger
-m1 : λ1's y/x, number: ; eigenvector (1, m1)
-m2 : λ2's y/x, number: ; eigenvector (1, m2)
+m1 : λ1's y/x, number: ; (1, m1); blank: (0, 1)
+m2 : λ2's y/x, number: ; (1, m2); blank: (0, 1)
 ! The eigenvalues are complex
 = T = a + d
 = D = a*d - b*c
@@ -384,10 +391,14 @@ m2 : λ2's y/x, number: ; eigenvector (1, m2)
 = D = λ1*λ2
 = m1 = (λ1 - a)/b
 = m2 = (λ2 - a)/b
+= m1 = c/(λ1 - d)
+= m2 = c/(λ2 - d)
 > a=4 b=1 c=2 d=3 => T=7 D=10 λ1=2 λ2=5 m1=-2 m2=1
 > a=2 b=3 c=2 d=1 => λ1=-1 λ2=4 m1=-1 m2=2/3
 > λ1=-2 λ2=3 a=1 b=2 => d=0 c=3 T=1 D=-6
 > a=1 b=-2 c=3 d=1 => none
+> a=2 b=0 c=3 d=5 => λ1=2 λ2=5 m1=-1
+> a=6 b=-2 c=3 d=1 => λ1=3 λ2=4 m1=1.5 m2=1
 
 {Cayley-Hamilton, 2 × 2}
 ~ characteristic equation M² = pM + qI inverse cube M^3 powers trace determinant
@@ -409,7 +420,7 @@ v : M⁻¹: of I, number:
 > p=3 q=4 => D=-4 T=3 r=13 s=12 u=1/4 v=-3/4
 
 {Eigenvalues of 3 × 3}
-~ characteristic equation third eigenvalue trace determinant sum product
+~ characteristic equation third eigenvalue trace determinant sum product 3x3
 T : trace, number: ; sum of the leading diagonal
 M : minors sum, number: ; ei-fh + ai-cg + ae-bd
 D : determinant, number: ; product of eigenvalues

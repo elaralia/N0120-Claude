@@ -112,7 +112,8 @@ these things:
    Notes don't open in exam mode.
 10. **Maths: A level Maths and Further Maths in one app** (`apps/maths/`),
     made like Physics (14): topics, type-to-search, and tables where you
-    fill in what the question gives. @@COUNT@@
+    fill in what the question gives. 945 tables in
+    30 topics, for AQA, OCR and Edexcel, with Further Maths marked FM.
     - **Exact answers.** Values without a unit are shown as fractions,
       surds and multiples of π, with the decimal at the bottom and in the
       working.

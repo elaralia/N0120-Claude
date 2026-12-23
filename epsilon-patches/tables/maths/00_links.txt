@@ -7,7 +7,7 @@
 ~ expand rearrange make the subject partial fractions derivative differentiate integral integrate complete the square surds indices cas roots polynomial
 @ algebra ; type any expression
 {Solve in an interval}
-~ trig equation solutions range between
+~ trig equation solutions range between quadratic in sin cos tan sec cosec cot radians degrees
 @ form Solve in an interval ; type an equation
 
 [Coordinate geometry]
@@ -60,13 +60,13 @@
 [FM: Complex numbers]
 [FM: Matrices]
 {2 × 2 matrix}
-~ inverse determinant eigenvalues eigenvectors diagonalise powers invariant lines
+~ inverse determinant eigenvalues eigenvectors diagonalise powers invariant lines 2x2
 @ form 2 × 2 matrix ; everything about one matrix
 {3 × 3 matrix}
-~ inverse determinant eigenvalues eigenvectors diagonalise powers
+~ inverse determinant eigenvalues eigenvectors diagonalise powers 3x3
 @ form 3 × 3 matrix ; everything about one matrix
 {4 × 4 matrix}
-~ inverse determinant eigenvalues eigenvectors
+~ inverse determinant eigenvalues eigenvectors 4x4
 @ form 4 × 4 matrix ; everything about one matrix
 
 [FM: Roots of polynomials]

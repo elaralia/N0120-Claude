@@ -5,7 +5,7 @@ decimals
 
 {Mean, s.d. from Σx, Σx²}
 ~ variance standard deviation summary statistics sums sigma x squared Sxx sample average
-n : values, number:, +, #
+n : values, number:, +, # ; or Σf, with Σfx and Σfx²
 Σx : sum of x, number:
 Σx² : sum of x², number:, + ; each squared, then added
 m : mean, number:
@@ -67,7 +67,7 @@ m : mean, number:
 > x1=2.5 x2=3.1 x3=1.9 x4=2.8 => n=4 Σx=10.3 m=2.575
 
 {Mean, s.d.: frequencies}
-~ frequency table discrete average standard deviation variance Σfx missing frequency
+~ frequency table discrete average standard deviation variance Σfx missing frequency weighted
 x1 : 1st value, number:
 f1 : 1st freq., number:, +
 x2 : 2nd value, number:
@@ -91,7 +91,7 @@ m : mean, number:
 > x1=1 f1=5 x2=2 f2=7 x3=3 x4=4 f4=2 m=2.25 => f3=6 n=20
 
 {Mean, s.d.: grouped data}
-~ grouped frequency table midpoints class boundaries estimate average standard deviation variance
+~ grouped frequency table midpoints class boundaries estimate average standard deviation variance estimated
 b0 : lowest, number: ; start of the 1st class
 b1 : boundary, number: ; between classes 1 and 2
 f1 : 1st freq., number:, +
@@ -210,6 +210,7 @@ vy : variance y, number:, +
 = vy = sy^2
 > a=100 b=5 my=3.2 sy=1.4 => mx=116 sx=7 vx=49 vy=1.96
 > mx=52 sx=8 a=40 b=4 => my=3 sy=2
+> a=32 b=1.8 mx=68 sx=9 => my=20 sy=5
 
 {Coding with Σ(x - a)}
 ~ coded sums Σ(x-a)² Σy Σy² mean standard deviation variance summary statistics
@@ -312,6 +313,7 @@ h2 : bar height, cm, +
 = h2*w2/f2 = h1*w1/f1
 > w1=5 f1=20 b1=2.5 h1=8 w2=15 f2=18 => b2=7.5 h2=2.4
 > w1=10 f1=30 b1=2 h1=6 b2=3 h2=5 => w2=15 f2=37.5
+> w1=5 f1=10 b1=1.5 h1=4 w2=15 f2=36 => b2=4.5 h2=4.8
 
 {Part of a histogram bar}
 ~ estimate number between values in a class proportion linear interpolation area
@@ -355,7 +357,7 @@ S : skewness, number: ; above 0: positive skew
 > Q1=30 Q3=50 S=-0.2 => Q2=42
 
 {Regression, PMCC from sums}
-~ line of best fit least squares y on x correlation coefficient Sxx Syy Sxy gradient intercept Σxy
+~ line of best fit least squares y on x correlation coefficient Sxx Syy Sxy gradient intercept Σxy product moment scatter diagram graph
 n : pairs, number:, +, #
 Σx : sum of x, number:
 Σy : sum of y, number:
@@ -383,7 +385,7 @@ r : PMCC, number: ; correlation coefficient
 > n=10 Sxx=250 Sxy=120 Syy=90 mx=4 my=11 => b=0.48 a=9.08 r=0.8
 
 {Regression: Sxx, Syy, Sxy}
-~ line of best fit least squares y on x correlation coefficient PMCC gradient intercept estimate prediction
+~ line of best fit least squares y on x correlation coefficient PMCC gradient intercept estimate prediction product moment scatter diagram graph
 Sxx : , number:, +
 Syy : , number:, +
 Sxy : , number:

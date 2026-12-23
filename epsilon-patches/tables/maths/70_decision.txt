@@ -157,12 +157,12 @@ d : degree, number:, + ; of each; Eulerian if even
 E : edges, number:, +
 H : Ham. cycles, number:, + ; different Hamiltonian cycles
 S : span. trees, number:, + ; labelled spanning trees
-P : pairings, number:, + ; of n odd vertices, n even
+P : pairings, number:, + ; of n odd vertices (even n)
 = E = n*(n - 1)/2
 = d = n - 1
 = H = fact(n - 1)/2
 = S = n^(n - 2)
-= P = fact(n)/(2^(n/2)*fact(n/2))
+= P = if(-mod(n, 2), fact(n)/(2^(n/2)*fact(n/2)), 0)
 > n=6 => d=5 E=15 H=60 S=1296 P=15
 > E=45 => n=10 d=9 H=181440
 > H=12 => n=5 E=10

@@ -19,7 +19,7 @@ E : E(X), number: ; mean
 S : E(X²), number:, +
 V : Var(X), number:, +
 σ : s.d., number:, +
-! Probabilities must add to 1
+! Must add to 1, none negative
 = E = x1*p1 + x2*p2 + x3*p3 + x4*p4 + x5*p5
 = p1 + p2 + p3 + p4 + p5 = 1
 = S = x1^2*p1 + x2^2*p2 + x3^2*p3 + x4^2*p4 + x5^2*p5
@@ -65,7 +65,7 @@ p6 : P(x6), number:, 0, +
 S : same, number:, + ; both times the same value
 D : different, number:, +
 G : 1st bigger, number:, + ; the 1st is more than the 2nd
-! Probabilities must add to 1
+! Must add to 1, none negative
 = S = p1^2 + p2^2 + p3^2 + p4^2 + p5^2 + p6^2
 = p1 + p2 + p3 + p4 + p5 + p6 = 1
 = D = 1 - S
@@ -97,7 +97,7 @@ G : P(X≥k), number:, +
 > a=5 b=20 k=8 => n=16 E=12.5 F=0.25
 
 {Binomial B(n, p)}
-~ binomial distribution probability exactly at most at least fewer more than mean variance trials success find n p
+~ binomial distribution probability exactly at most at least fewer more than mean variance trials success find n p cumulative
 n : trials, number:, +, #
 p : P(success), number:, +
 k : successes, number:, +, #
@@ -159,11 +159,30 @@ B : P(X=b), number:, +
 > n=8 a=2 b=3 => p=1/3
 > n=10 a=3 b=4 p=0.2 => c=2.28571
 
+{Binomial: conditional}
+~ given that binomial distribution at least conditional probability P(X ≥ b | X ≥ a) P(X = b | X ≥ a)
+n : trials, number:, +, #
+p : P(success), number:, +
+a : at least, number:, 1, +, # ; given that X ≥ a
+b : value, number:, +, # ; b ≥ a
+A : P(X≥a), number:, +
+B : P(X≥b), number:, +
+P : ≥b given ≥a, number:, + ; P(X ≥ b, given X ≥ a)
+E : =b given ≥a, number:, + ; P(X = b, given X ≥ a)
+L : ≤b given ≥a, number:, + ; P(X ≤ b, given X ≥ a)
+= P = B/A
+= A = 1 - bincdf(a - 1, n, p)
+= B = 1 - bincdf(b - 1, n, p)
+= E = binpdf(b, n, p)/A
+= L = 1 - P + E
+> n=10 p=0.3 a=2 b=4 => A=0.850692 B=0.350389 P=0.411888 E=0.235244 L=0.823356
+> n=8 p=0.15 b=3 => A=0.727509 P=0.144564 E=0.115308
+
 {Binomial: most likely}
 ~ mode most probable value highest probability
 n : trials, number:, +, #, *
 p : P(success), number:, +, *
-M : mode, number:, +, # ; the most likely value
+M : mode, number:, +, # ; also M-1 if (n+1)p is whole
 P : P(X=mode), number:, +
 E : mean, number:, +, *
 = M = floor((n + 1)*p)
@@ -173,7 +192,7 @@ E : mean, number:, +, *
 > n=9 E=6.3 => p=0.7 M=7
 
 {Normal: P(X < x)}
-~ normal distribution probability less greater than above below inverse find x mean standard deviation unknown mu sigma percentile top
+~ normal distribution probability less greater than above below inverse find x mean standard deviation unknown mu sigma percentile top z score standardise
 μ : mean, number:
 σ : s.d., number:, +
 x : value, number:
@@ -218,7 +237,7 @@ E : expected, number:, + ; number between a and b
 > μ=40 a=35 b=45 P=0.9 => σ=3.03978
 
 {Normal: within d of mean}
-~ normal distribution symmetrical interval middle central percent P(|X - μ| < d) more than from the mean
+~ normal distribution symmetrical interval middle central percent P(|X - μ| < d) more than from the mean 68 95 99.7 rule
 μ : mean, number:, 0
 σ : s.d., number:, +
 d : distance, number:, + ; either side of the mean
@@ -238,7 +257,7 @@ z : in s.d.s, number:, + ; d ÷ σ
 > a=12 b=20 P=0.8 => μ=16 σ=3.12122
 
 {Normal: find μ and σ}
-~ normal distribution two unknown mean and standard deviation simultaneous equations two probabilities percentages
+~ normal distribution two unknown mean and standard deviation simultaneous equations two probabilities percentages sigma
 x1 : 1st value, number:
 P1 : P(X<x1), number:, +
 Q1 : P(X>x1), number:, + ; or this one
@@ -281,7 +300,7 @@ O : P(outlier), number:, + ; outside those limits
 > Q1=62 Q3=74 => μ=68 σ=8.89561
 
 {Standard normal Z}
-~ z value tables percentage points critical N(0,1) phi inverse normal two tails
+~ z value tables percentage points critical N(0,1) phi inverse normal two tails score standardise
 z : z, number:
 P : P(Z<z), number:, +
 Q : P(Z>z), number:, +

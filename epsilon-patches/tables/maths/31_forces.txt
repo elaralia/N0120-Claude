@@ -166,7 +166,7 @@ g : gravity, m/s², 9.8, +
 > T=12 α=40 β=75 => W=19.3046 P=6.0867 m=1.96985
 
 {F = ma on the level}
-~ newton's second law car driving force resistance braking acceleration horizontal constant suvat distance time
+~ newton's second law car driving force resistance braking acceleration horizontal constant suvat distance time newtons
 D : forward, N ; driving force; - if braking
 R : resistance, N, +
 m : mass, kg, +
@@ -318,7 +318,7 @@ m1 : block 1, kg, + ; the one that is pulled
 m2 : block 2, kg, + ; the one behind, or in front
 F1 : friction 1, N, + ; on block 1
 F2 : friction 2, N, + ; on block 2
-a : accel., m/s² ; 0 when limiting
+a : accel., m/s² ; 0 limiting; - stays or slows
 T : between, N ; tension, or contact force
 g : gravity, m/s², 9.8, +
 μ : coeff., number:, 0, + ; the same for both blocks
@@ -384,7 +384,7 @@ y : starts at, m, 0, + ; its height at the start
 > m1=4 m2=3 H=0.2 => v=1.4*sqrt(2) a=1.4 h=1.4
 
 {Pulley: one on a table}
-~ rough smooth horizontal table edge hanging particle connected string tension friction force on pulley
+~ rough smooth horizontal table edge hanging particle connected string tension friction force on pulley block
 m1 : on table, kg, + ; its mass
 m2 : hanging, kg, + ; its mass
 F : friction, N, +
@@ -393,7 +393,7 @@ T : tension, N, +
 P : on pulley, N, + ; force on the pulley, at 45°
 g : gravity, m/s², 9.8, +
 μ : coeff., number:, 0, + ; 0 if the table is smooth
-! It stays at rest
+! Not possible, or stays put
 = m2*g - T = m2*a
 = T - F = m1*a
 = m2*g - F = (m1 + m2)*a
@@ -404,6 +404,7 @@ g : gravity, m/s², 9.8, +
 > m1=5 m2=2 => a=2.8 T=14
 > m1=4 m2=3 a=2.1 => T=23.1 F=14.7 μ=0.375
 > m1=6 m2=2 μ=0.5 => none
+> m1=4 m2=3 a=12 => none
 
 {Table: slides on, slack}
 ~ pulley hanging particle hits the floor string slack block on the rough table decelerates to rest further distance
@@ -511,7 +512,7 @@ R : reaction, N, + ; normal reaction
 μ : coeff., number:, + ; coefficient of friction
 F : friction, N, + ; μR when limiting or moving
 g : gravity, m/s², 9.8, +
-a : accel., m/s², 0 ; 0 if limiting, or steady
+a : accel., m/s², 0 ; 0 limiting; - stays or slows
 ! Not possible: does it lift?
 = P*cos(θ) - F = m*a
 = F = μ*R
@@ -556,7 +557,7 @@ v : final, m/s, 0, + ; 0 if it comes to rest
 > u=10 v=4 s=14 => b=3 μ=0.306122 t=2
 
 {Rough slope: slides down}
-~ inclined plane friction coefficient acceleration from rest released particle time to slide speed at the bottom
+~ inclined plane friction coefficient acceleration from rest released particle time to slide speed at the bottom ramp
 m : mass, kg, + ; leave blank if not given
 θ : slope, °, + ; angle to the horizontal
 R : reaction, N, + ; normal reaction
@@ -611,7 +612,7 @@ g : gravity, m/s², 9.8, +
 > u=10 d=8 θ=30 => b=6.25 a=3.55 μ=0.159066 v=7.53658
 
 {Slope: force up the plane}
-~ rough inclined plane pulled up steadily parallel to the slope tension driving force acceleration friction limiting
+~ rough inclined plane pulled up steadily parallel to the slope tension driving force acceleration friction limiting ramp
 P : force, N, + ; up the slope, parallel to it
 m : mass, kg, +
 θ : slope, °, + ; angle to the horizontal
@@ -619,7 +620,7 @@ R : reaction, N, + ; normal reaction
 F : friction, N, + ; down the slope
 μ : coeff., number:, + ; coefficient of friction
 g : gravity, m/s², 9.8, +
-a : accel., m/s², 0 ; up the slope
+a : accel., m/s², 0 ; up slope; - if P is too weak
 = P - m*g*sin(θ) - F = m*a
 = R = m*g*cos(θ)
 = F = μ*R
@@ -628,7 +629,7 @@ a : accel., m/s², 0 ; up the slope
 > m=8 θ=20 a=0 P=45 => F=18.1856 μ=0.246846
 
 {Slope: least, most force}
-~ rough inclined plane range of values held in equilibrium just prevent from sliding point of moving up parallel limiting
+~ rough inclined plane range of values held in equilibrium just prevent from sliding point of moving up parallel limiting rope up
 m : mass, kg, +
 θ : slope, °, + ; angle to the horizontal
 μ : coeff., number:, + ; coefficient of friction
@@ -679,7 +680,7 @@ R : reaction, N, + ; normal reaction
 F : friction, N ; down slope; - if it acts up
 μ : coeff., number: ; - if about to slide down
 g : gravity, m/s², 9.8, +
-a : accel., m/s², 0 ; up the slope
+a : accel., m/s², 0 ; up slope; - if P is too weak
 = P*cos(φ) - m*g*sin(θ) - F = m*a
 = R + P*sin(φ) = m*g*cos(θ)
 = F = μ*R
@@ -705,7 +706,7 @@ g : gravity, m/s², 9.8, +
 > μ=0.75 F=11.76 => θ=36.8699 m=2 R=15.68
 
 {F = ma in i-j}
-~ vectors force acceleration newton's second law velocity at time t speed magnitude direction components
+~ vectors force acceleration newton's second law velocity at time t speed magnitude direction components newtons
 X : force i, N ; add the forces up first
 Y : force j, N
 F : its size, N, + ; magnitude of the force

@@ -25,7 +25,7 @@ V2 : its Var, number:, + ; Var(aX + b)
 > E=5 V=4 E2=0 a=2 => b=-10 V2=16
 
 {E, Var of aX + bY + c}
-~ expectation variance linear combination independent random variables sum difference X - Y
+~ expectation variance linear combination independent random variables sum difference X - Y combinations of
 a : times X, number:, 1
 b : times Y, number:, 1 ; -1 for X - Y
 c : added, number:, 0
@@ -43,7 +43,7 @@ V : variance, number:, + ; X and Y independent
 > a=1 b=-1 EX=12 VX=9 E=4 V=25 => EY=8 VY=16 σ=5
 
 {Normal: aX + bY}
-~ linear combination of independent normal variables sum difference probability distribution
+~ linear combination of independent normal variables sum difference probability distribution combinations of
 a : times X, number:, 1
 b : times Y, number:, 1 ; -1 for X - Y
 μ1 : mean of X, number:
@@ -105,7 +105,7 @@ R : P(nX<x), number:, + ; if X is normal
 > M=360 μ=60 s=6 => n=6 σ=2.44949
 
 {Normal: total of Xs and Ys}
-~ sum of several of each kind independent normal variables lift load packs people total probability
+~ sum of several of each kind independent normal variables lift load packs people total probability weight
 n : number of X, number:, +, #
 μ1 : mean of X, number:
 σ1 : s.d. of X, number:, +
@@ -316,11 +316,12 @@ A : P(X≤x+1), number:, + ; critical if this > level
 B : P(X≥x-1), number:, + ; critical if this > level
 = L = poicdf(x, λ)
 = U = 1 - poicdf(x - 1, λ)
-= T = 2*min(L, U)
+= T = min(1, 2*min(L, U))
 = A = poicdf(x + 1, λ)
 = B = 1 - poicdf(x - 2, λ)
 > λ=7.5 x=13 => L=0.978435 U=0.0426659 T=0.0853317 A=0.98974 B=0.0792413
 > λ=9 L=0.0212265 => x=3 T=0.042453 A=0.0549636
+> λ=4 x=4 => L=0.628837 U=0.56653 T=1
 
 {Type I, II: Poisson X ≤ c}
 ~ power of a test size significance level beta error critical region lower tail rate decreased
@@ -510,8 +511,8 @@ R : >b given >a, number:, + ; P(X > b, given X > a)
 > a=2 b=6 R=0.3 => λ=0.300993
 
 {pdf f(x) = kx^n}
-~ continuous random variable probability density function find k mean variance median quartile cumulative F(x)
-n : power, number:
+~ continuous random variable probability density function find k mean variance median quartile cumulative F(x) cdf distribution function k/x k/x²
+n : power, number: ; -1 for k/x, -2 for k/x²
 a : from, number:, 0
 b : to, number:
 k : k, number:, +
@@ -523,20 +524,22 @@ M : median, number:
 x : value, number: ; for quartiles, give P = 0.25
 P : P(X<x), number:, + ; F(x)
 Q : P(X>x), number:, +
-= k*(b^(n + 1) - a^(n + 1))/(n + 1) = 1
-= E = k*(b^(n + 2) - a^(n + 2))/(n + 2)
-= S = k*(b^(n + 3) - a^(n + 3))/(n + 3)
+= k*if(-abs(n + 1), ln(b/a), (b^(n + 1) - a^(n + 1))/(n + 1)) = 1
+= E = k*if(-abs(n + 2), ln(b/a), (b^(n + 2) - a^(n + 2))/(n + 2))
+= S = k*if(-abs(n + 3), ln(b/a), (b^(n + 3) - a^(n + 3))/(n + 3))
 = V = S - E^2
 = σ = sqrt(V)
-= M = ((a^(n + 1) + b^(n + 1))/2)^(1/(n + 1))
-= P = k*(x^(n + 1) - a^(n + 1))/(n + 1)
+= M = if(-abs(n + 1), sqrt(a*b), ((a^(n + 1) + b^(n + 1))/2)^(1/(n + 1)))
+= P = k*if(-abs(n + 1), ln(x/a), (x^(n + 1) - a^(n + 1))/(n + 1))
 = Q = 1 - P
 > n=2 a=1 b=3 x=2 => k=3/26 E=2.30769 S=5.58462 V=0.259172 σ=0.509089 M=2.41014 P=7/26 Q=19/26
 > n=1 b=4 P=0.25 => k=1/8 E=8/3 V=8/9 M=2.82843 x=2
 > n=2 k=3/8 => b=2 E=1.5
+> n=-2 a=1 b=3 x=2 => k=1.5 E=1.647918 S=3 V=0.2843648 M=1.5 P=0.75
+> n=-1 a=1 b=3 => k=0.9102392 E=1.820478 M=sqrt(3)
 
 {pdf K(p + qx + rx²)}
-~ continuous random variable probability density function quadratic linear find constant k a b mean variance cumulative F(x)
+~ continuous random variable probability density function quadratic linear find constant k a b mean variance cumulative F(x) cdf distribution function
 p : constant, number:
 q : of x, number:
 r : of x², number:, 0
@@ -593,11 +596,12 @@ E : E(X^m), number:
 c : times, number:, 1
 d : added, number:, 0
 G : E(cX^m + d), number:
-= k*(b^(n + 1) - a^(n + 1))/(n + 1) = 1
-= E = k*(b^(n + m + 1) - a^(n + m + 1))/(n + m + 1)
+= k*if(-abs(n + 1), ln(b/a), (b^(n + 1) - a^(n + 1))/(n + 1)) = 1
+= E = k*if(-abs(n + m + 1), ln(b/a), (b^(n + m + 1) - a^(n + m + 1))/(n + m + 1))
 = G = c*E + d
 > n=2 b=3 m=-1 c=6 d=1 => k=1/9 E=0.5 G=4
 > n=1 a=1 b=3 m=2 => k=0.25 E=5
+> n=0 a=1 b=3 m=-1 => k=0.5 E=0.5493061
 
 {Triangular distribution}
 ~ continuous pdf triangle peak mode mean variance probability density
@@ -762,6 +766,28 @@ p : p-value, number:, + ; with 2 degrees of freedom
 = p = 1 - chicdf(X, 2)
 > O1=20 O2=30 O3=10 O4=15 O5=25 O6=20 => E1=17.5 E2=27.5 E3=15 E4=17.5 E5=27.5 E6=15 X=4.50216 p=0.105285
 > O1=12 O2=18 O3=30 O4=28 O5=22 O6=10 => E1=20 X=16.8 p=0.000224867
+
+{Chi²: 3 × 3 table}
+~ chi squared contingency table three rows three columns association independence expected frequencies test
+O1 : row 1, number:, + ; row 1, column 1
+O2 : row 1, number:, + ; row 1, column 2
+O3 : row 1, number:, + ; row 1, column 3
+O4 : row 2, number:, + ; row 2, column 1
+O5 : row 2, number:, + ; row 2, column 2
+O6 : row 2, number:, + ; row 2, column 3
+O7 : row 3, number:, + ; row 3, column 1
+O8 : row 3, number:, + ; row 3, column 2
+O9 : row 3, number:, + ; row 3, column 3
+N : total, number:, +
+m : least E, number:, + ; if under 5, combine rows
+X : X², number:, +
+p : p-value, number:, + ; with 4 degrees of freedom
+= X = N*(O1^2/((O1 + O2 + O3)*(O1 + O4 + O7)) + O2^2/((O1 + O2 + O3)*(O2 + O5 + O8)) + O3^2/((O1 + O2 + O3)*(O3 + O6 + O9)) + O4^2/((O4 + O5 + O6)*(O1 + O4 + O7)) + O5^2/((O4 + O5 + O6)*(O2 + O5 + O8)) + O6^2/((O4 + O5 + O6)*(O3 + O6 + O9)) + O7^2/((O7 + O8 + O9)*(O1 + O4 + O7)) + O8^2/((O7 + O8 + O9)*(O2 + O5 + O8)) + O9^2/((O7 + O8 + O9)*(O3 + O6 + O9)) - 1)
+= N = O1 + O2 + O3 + O4 + O5 + O6 + O7 + O8 + O9
+= m = min(O1 + O2 + O3, O4 + O5 + O6, O7 + O8 + O9)*min(O1 + O4 + O7, O2 + O5 + O8, O3 + O6 + O9)/N
+= p = 1 - chicdf(X, 4)
+> O1=20 O2=15 O3=10 O4=12 O5=18 O6=20 O7=8 O8=17 O9=30 => N=150 m=12 X=15.1653 p=0.00437046
+> O1=31 O2=24 O3=15 O4=22 O5=28 O6=20 O7=17 O8=18 O9=25 => N=200 m=18 X=8.1644 p=0.0857383
 
 {Chi²: one expected value}
 ~ chi squared contingency table cell contribution (O - E)²/E row total column total grand total
@@ -1310,7 +1336,7 @@ p : one-tail p, number:, + ; P(X ≤ x), X ~ B(n, 0.5)
 T : two-tail p, number:, +
 = p = bincdf(x, n, 0.5)
 = E = n/2
-= T = 2*p
+= T = min(1, 2*p)
 > n=12 x=2 => E=6 p=79/4096 T=79/2048
 > n=15 p=0.0175781 => x=3
 

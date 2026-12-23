@@ -4,7 +4,7 @@ decimals
 [Hypothesis tests]
 
 {Normal test: z and p-value}
-~ hypothesis test statistic sample mean known variance significance critical value one two tailed
+~ hypothesis test statistic sample mean known variance significance critical value one two tailed z test
 μ : mean if H0, number: ; the value in H0
 σ : s.d., number:, + ; of single values
 n : sample, number:, +, #
@@ -25,7 +25,7 @@ T : two-tail p, number:, + ; for H1: μ ≠ ...
 > μ=20 σ=4 m=21 z=1.5 => n=36
 
 {Normal test: critical mean}
-~ hypothesis test critical region acceptance region sample mean significance level critical values one two tailed
+~ hypothesis test critical region acceptance region sample mean significance level critical values one two tailed z test
 μ : mean if H0, number:
 σ : s.d., number:, + ; of single values
 n : sample, number:, +, #
@@ -76,10 +76,11 @@ T : two tails, number:, + ; double the smaller one
 = L = bincdf(x, n, p)
 = U = 1 - bincdf(x - 1, n, p)
 = E = n*p
-= T = 2*min(L, U)
+= T = min(1, 2*min(L, U))
 > n=20 p=0.3 x=2 => E=6 L=0.0354831 U=0.992363 T=0.0709663
 > n=30 p=0.45 x=19 => U=0.033444 T=0.066888
 > n=25 p=0.2 L=0.0273897 => x=1
+> n=10 p=0.5 x=5 => L=0.623047 U=0.623047 T=1
 
 {Binomial: critical values}
 ~ hypothesis test critical region check actual significance level one tailed lower upper next value
@@ -170,7 +171,7 @@ W : power, percentage:%, + ; 1 - P(Type II)
 > μ0=65 μ1=62 σ=8 n=40 c=63 => α=5.69231 W=78.5402
 
 {Type II: 2-tailed mean}
-~ power of a test normal distribution sample mean beta two tailed acceptance region not equal
+~ power of a test normal distribution sample mean beta two tailed acceptance region not equal type i ii error tail
 μ0 : mean if H0, number:
 μ1 : true mean, number:, * ; the actual mean
 σ : s.d., number:, + ; of single values

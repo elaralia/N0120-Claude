@@ -7,13 +7,19 @@ d : difference, number: ; common difference
 n : terms, number:, +, # ; which term, or how many
 u : nth term, number: ; also the last term, l
 S : sum, number: ; of the first n terms
+w : ± √, number: ; ± √((2a - d)² + 8dS)
 = S = n/2*(2*a + (n - 1)*d)
 = u = a + (n - 1)*d
 = S = n/2*(a + u)
+= w = 2*d*n + 2*a - d
+= w^2 = (2*a - d)^2 + 8*d*S
 > a=7 d=3 n=25 => u=79 S=1075
 > a=7 d=3 S=585 => n=18 u=58
 > a=5 u=61 S=495 => n=15 d=4
 > n=10 u=-13 S=5 => a=14 d=-3
+> a=100 d=-5 S=0 => n=41 u=-100
+> a=20 d=-2 S=108 => n=9
+> a=20 d=-2 S=108 => n=12
 
 {Arithmetic: 2 terms given}
 ~ AP arithmetic sequence 4th term and 10th term find first term and common difference
@@ -63,6 +69,7 @@ d : difference, number:
 > m=10 M=185 n=20 N=670 => a=5 d=3
 > m=6 M=97.5 n=16 N=140 => a=20 d=-3/2
 > a=4 d=2 M=54 m=6 n=10 => N=130
+> m=8 M=100 n=20 N=610 => a=2 d=3
 
 {Arithmetic: terms with k}
 ~ three consecutive terms in arithmetic sequence find k p x expressions common difference
@@ -204,6 +211,7 @@ S : sum, number: ; of the first n terms
 > a=6 r=3 S=2184 => n=6 u=1458
 > a=4 n=3 S=28 => r=2
 > a=4 n=3 S=28 => r=-3
+> r=2/3 n=5 S=422 => a=162
 
 {Geometric: 2 terms given}
 ~ GP geometric sequence 3rd term and 6th term find first term and common ratio
@@ -247,6 +255,7 @@ w : 1 - |r|, number:, + ; must be above 0
 > b=6 S=25 => r=3/5 a=10
 > S=30 a=40 => r=-1/3 b=-40/3 c=40/9
 > a=5 r=3/2 => none
+> a=8 b=-2 => r=-1/4 S=32/5
 
 {Geometric: S(n) and S(∞)}
 ~ GP sum to infinity difference between n terms within error percentage of least n
@@ -395,6 +404,7 @@ T : paid so far, number:, + ; n × P
 > L=10000 p=5 n=8 B=0 => P=1547.218136 T=12377.74509 R=1.05
 > L=5000 p=1 P=200 n=12 => B=3097.624548
 > L=5000 p=1 P=200 => n=28.91180974
+> L=12000 p=6 P=1500 n=10 => B=1718.979945
 
 {Bouncing ball}
 ~ geometric series total distance travelled bounces to a fraction of its height sum to infinity
@@ -514,6 +524,7 @@ S : sum, number:
 > a=-1 b=4 m=5 n=20 => S=784 Q=0
 > c=20 k=1/2 m=4 n=10 => S=2.48046875 P=0
 > a=7 b=-2 S=-72 c=0 => n=12
+> a=5 b=-3 c=4 k=3 m=2 n=9 => S=117988
 
 {Binomial: one term}
 ~ binomial expansion coefficient of x^r in (a + bx)^n nCr combinations pascal find unknown k p
@@ -553,7 +564,7 @@ f : of x³, number:
 > a=3 n=5 f=-90/8 => b=-1/2
 
 {Binomial series, any n}
-~ binomial expansion (a + bx)^n negative fractional rational power square root cube root reciprocal valid range ascending powers
+~ binomial expansion (a + bx)^n negative fractional rational power square root cube root reciprocal valid range ascending powers validity
 a : number, number:, 1, + ; (a + bx)^n
 b : of x, number: ; (a + bx)^n
 n : power, number: ; 1/2 for √, -1 for 1/( )
@@ -615,7 +626,7 @@ e : of x², number: ; of the whole product
 > a=1 b=2 n=5 c=3 d=26 => p=3 q=-4 e=80
 
 {(a + bx)^m × (c + dx)^n}
-~ binomial expansion product quotient square root of (1 + x)/(1 - x) two brackets valid range ascending
+~ binomial expansion product quotient square root of (1 + x)/(1 - x) two brackets valid range ascending validity
 a : 1st: number, number:, 1, +, * ; (a + bx)^m
 b : 1st: of x, number:, * ; (a + bx)^m
 m : 1st: power, number:, * ; (a + bx)^m
@@ -632,9 +643,10 @@ V : valid, number:, + ; for -V < x < V
 = V = min(a/abs(b), c/abs(d))
 > a=2 b=1 m=-1 c=3 d=-2 n=-2 => p=1/18 q=0.0462962963 r=0.05092592593 V=3/2
 > a=1 b=4 m=1/2 c=1 d=-1 n=-1/2 => p=1 q=2.5 r=-0.625 V=1/4
+> b=2 m=1/2 d=-1 n=-1/2 => q=1.5 r=0.375 V=0.5
 
 {Expand partial fractions}
-~ binomial expansion of A/(a + bx) + B/(c + dx) + C/(c + dx)^2 series ascending powers valid
+~ binomial expansion of A/(a + bx) + B/(c + dx) + C/(c + dx)^2 series ascending powers valid validity
 A : 1st: top, number: ; A/(a + bx)
 a : 1st: number, number:, 1 ; A/(a + bx)
 b : 1st: of x, number:, * ; A/(a + bx)
@@ -688,3 +700,4 @@ T : coefficient, number: ; of x^k
 > a=2 p=1 b=-3 q=-2 n=9 k=0 => r=3 T=-145152
 > a=1 p=2 b=1/2 q=-1 n=10 k=8 => r=4 T=13.125
 > a=3 p=1 b=1 q=-1 n=7 k=0 => none
+> a=3 p=2 b=-1 q=-1 n=12 k=0 => T=40095

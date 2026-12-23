@@ -387,13 +387,14 @@ u : dir. x, number:
 v : dir. y, number:
 w : dir. z, number:
 T : triple prod, number: ; 0: the lines meet
-D : distance, number:, + ; shortest; 0: they meet
+D : distance, number:, + ; blank: parallel lines
 ! Parallel: use point to line
 = D = abs(T)/sqrt((q*w - r*v)^2 + (r*u - p*w)^2 + (p*v - q*u)^2)
 = T = (d - a)*(q*w - r*v) + (e - b)*(r*u - p*w) + (f - c)*(p*v - q*u)
 > a=1 b=0 c=2 p=1 q=2 r=1 d=4 e=3 f=1 u=2 v=-1 w=1 => T=17 D=2.873524
 > a=0 b=1 c=3 p=1 q=1 r=0 d=2 e=5 f=-1 u=0 v=1 w=2 => T=-8 D=2.666667
 > a=1 b=2 c=3 p=2 q=1 r=1 d=6 e=7 u=-1 v=2 w=-1 D=0 => f=5
+> a=2 b=1 c=-1 p=1 q=-1 r=2 d=5 e=3 f=0 u=3 v=1 w=1 => D=0.7071067812
 
 {Line where 2 planes meet}
 ~ intersection of two planes common line vector equation direction cross product point angle
@@ -420,6 +421,7 @@ z : a point z, number:, 0 ; choose any
 = y = (a*(e - r*z) - p*(d - c*z))/w
 > a=1 b=2 c=1 d=4 p=2 q=-1 r=3 e=3 => u=7 v=-1 w=-5 x=2 y=1
 > a=1 b=1 c=1 d=6 p=1 q=-1 r=2 e=2 z=1 => u=3 v=-1 w=-2 x=2.5 y=2.5
+> a=2 b=1 c=-1 d=5 p=1 q=-3 r=2 e=-1 => u=-1 v=-5 w=-7 x=2 y=1
 
 {Volume: 3 edge vectors}
 ~ scalar triple product a.(b × c) parallelepiped tetrahedron pyramid triangular prism coplanar determinant

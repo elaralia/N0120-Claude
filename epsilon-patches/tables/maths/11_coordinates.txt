@@ -249,6 +249,7 @@ y : P, number:
 > x1=-2 y1=1 x2=8 y2=11 m=2 n=3 => x=2 y=5
 > x1=4 y1=0 x=6 y=3 m=1 n=2 => x2=10 y2=9
 > x1=1 y1=1 x2=9 y2=5 x=7 n=1 => m=3 y=4
+> x1=1 y1=2 x=4 y=8 m=3 n=1 => x2=5 y2=10
 
 {Parallelogram: 4th corner}
 ~ fourth vertex rectangle rhombus ABCD diagonals bisect area
@@ -274,7 +275,7 @@ S : area, number:, +
 > x1=-2 y1=0 X=1 Y=3 x2=3 y2=1 => x3=4 y3=6 x4=-1 y4=5
 
 {Circle: centre and radius}
-~ equation of a circle x^2 + y^2 + px + qy + s = 0 expanded form complete the square (x - a)^2 + (y - b)^2 = r^2
+~ equation of a circle x^2 + y^2 + px + qy + s = 0 expanded form complete the square (x - a)^2 + (y - b)^2 = r^2 completing the square
 a : centre x, number: ; (x - a)² + (y - b)² = r²
 b : centre y, number: ; (x - a)² + (y - b)² = r²
 r : radius, number:, +
@@ -313,6 +314,7 @@ s : constant, number: ; x² + y² - 2ax - 2by + s = 0
 > a=1 b=4 r=√20 x1=3 => y1=8
 > a=1 b=4 r=√20 x1=3 => y1=0
 > a=0 b=2 r=3 x1=5 => none
+> a=-3 b=2 x1=1 y1=-1 => r=5 s=-12
 
 {Circle: ends of a diameter}
 ~ equation of a circle AB is a diameter centre midpoint radius
@@ -437,6 +439,7 @@ m2 : gradient, number: ; of the other tangent
 > a=7 b=1 r=5 x1=0 y1=0 => L=5 m1=-0.75 m2=1.333333333
 > a=5 b=5 r=2 x1=1 y1=-1 => L=6.92820323 m1=0.8452994616 m2=3.154700538
 > a=1 b=2 r=5 x1=2 y1=3 => none
+> a=6 b=2 r=√8 => L=5.656854249 m1=-0.1428571429 m2=1
 
 {Point and circle}
 ~ length of a tangent from a point nearest furthest distance inside outside kite area angle between tangents
@@ -541,6 +544,7 @@ x2 : meets at, number:
 > a=1 b=2 r=3 k=4 => x1=1-√5 x2=1+√5
 > k=0 x1=-2 x2=6 r=5 => a=2 w=4 b=3
 > k=0 x1=-2 x2=6 r=5 => a=2 w=4 b=-3
+> a=4 b=3 r=5 => x1=0 x2=8
 
 {Two circles: do they meet}
 ~ intersect touch externally internally inside distance between centres how many points
@@ -581,6 +585,7 @@ Y : they touch, number:
 = Y = y1 + r1/d*(y2 - y1)
 > x1=1 y1=-2 r1=4 x2=7 y2=6 => d=10 r2=6 X=3.4 Y=1.2
 > x1=0 y1=0 r1=10 x2=9 y2=12 => r2=5 X=6 Y=8
+> x1=-2 y1=3 r1=3 x2=10 y2=8 => r2=10 X=0.7692307692 Y=4.153846154
 
 {Parametric circle, ellipse}
 ~ x = a + p cos t y = b + q sin t cartesian equation parameter point
@@ -596,14 +601,15 @@ y : point y, number:
 ! The curve doesn't go there
 = x = a + p*C
 = y = b + q*S
+= tan(t/2) = S/(1 + C)
 = C^2 + S^2 = 1
-= t = atan2(S, C)
 = C = cos(t)
 = S = sin(t)
 > a=2 b=-1 p=4 q=4 t=π/3 => x=4 y=2.464101615 C=1/2 S=√3/2
 > p=5 q=3 x=-3 y=12/5 => t=2.214297436 C=-3/5 S=4/5
 > p=5 q=3 x=4 => y=9/5
 > p=5 q=3 x=4 => y=-9/5
+> p=5 q=3 t=5π/3 => x=5/2 y=-3√3/2
 
 {Parametric quadratic}
 ~ x = at + b y = ct^2 + dt + e cartesian equation eliminate the parameter

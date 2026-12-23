@@ -53,7 +53,7 @@ R : pivot, N ; reaction, if all are weights
 > F1=40 d1=1.5 F3=48 => d3=1.25 G=60 R=88
 
 {Rod on 2 supports: uniform}
-~ reactions plank beam trestles supports C and D particle placed horizontal equilibrium strings ropes tensions equal twice
+~ reactions plank beam trestles supports C and D particle placed horizontal equilibrium strings ropes tensions equal twice weight
 L : length AB, m, +
 M : rod, kg, + ; mass of the rod
 c : AC, m ; A to the first support, C
@@ -63,7 +63,7 @@ y : load from A, m
 P : at C, N, + ; reaction or tension at C
 Q : at D, N, + ; reaction or tension at D
 k : P ÷ Q, number:, + ; 1 if equal, 2 if C has twice
-g : gravity, m/s², 9.8, +
+g : gravity, m/s², 9.8, + ; 1 if given weights, not kg
 ! It would tilt
 = P + Q = (M + m)*g
 = Q*(d - c) = M*g*(L/2 - c) + m*g*(y - c)
@@ -74,9 +74,10 @@ g : gravity, m/s², 9.8, +
 > L=6 M=20 c=1 d=5 m=30 y=2 => Q=171.5 P=318.5 k=1.85714
 > L=4 M=12 c=0 d=3 m=8 k=1 => y=0.75 P=98 Q=98
 > L=5 c=0.5 d=4 M=10 m=20 y=1 => Q=84
+> L=6 M=200 c=1 d=5 m=350 y=2 g=1 => Q=187.5 P=362.5
 
 {Rod: non-uniform}
-~ centre of mass distance from A reactions plank beam supports C and D strings tensions equal twice load
+~ centre of mass distance from A reactions plank beam supports C and D strings tensions equal twice load weight
 M : rod, kg, + ; mass of the rod
 x : centre, m ; A to rod's centre of mass
 c : AC, m ; A to the first support, C
@@ -84,7 +85,7 @@ d : AD, m ; A to the second support, D
 P : at C, N, + ; reaction or tension at C
 Q : at D, N, + ; reaction or tension at D
 k : P ÷ Q, number:, + ; 1 if equal, 2 if C has twice
-g : gravity, m/s², 9.8, +
+g : gravity, m/s², 9.8, + ; 1 if given weights, not kg
 y : load from A, m, 0 ; 0 if there is no load
 m : load, kg, 0, + ; mass of particle or person
 ! It would tilt
@@ -106,7 +107,7 @@ c : pivot, m ; A to support it tilts about
 m : load, kg, + ; particle or person
 y : load from A, m
 R : reaction, N, + ; there; at the other it is 0
-g : gravity, m/s², 9.8, +
+g : gravity, m/s², 9.8, + ; 1 if given weights, not kg
 ! Load is on the wrong side
 = M*(c - x) = m*(y - c)
 = R = (M + m)*g
@@ -159,7 +160,7 @@ G : moment, N m, + ; the same about every point
 > G=20 d=4 => F=5
 
 {Ladder: smooth wall}
-~ rough ground uniform ladder person climbs friction limiting equilibrium how far up least coefficient moments
+~ rough ground uniform ladder person climbs friction limiting equilibrium how far up least coefficient moments man weight
 L : length, m, +
 θ : to ground, °, + ; angle of ladder to ground
 M : ladder, kg, + ; its mass
@@ -167,7 +168,7 @@ S : at wall, N, + ; normal reaction at the wall
 R : at ground, N, + ; normal reaction from ground
 F : friction, N, + ; at the ground
 μ : coeff., number:, + ; least μ; or μ, if limiting
-g : gravity, m/s², 9.8, +
+g : gravity, m/s², 9.8, + ; 1 if given weights, not kg
 m : person, kg, 0, + ; mass on the ladder
 y : person up, m, 0, + ; up the ladder from its foot
 = S*L*sin(θ) = M*g*L/2*cos(θ) + m*g*y*cos(θ)
@@ -178,9 +179,10 @@ y : person up, m, 0, + ; up the ladder from its foot
 > L=6 θ=60 M=20 m=70 y=4 => S=320.622 R=882 F=320.622 μ=0.363517
 > L=5 M=30 μ=0.25 => θ=63.4349 S=73.5 R=294
 > L=8 M=25 m=75 θ=65 μ=0.3 => y=5.52909
+> L=5 M=20 m=80 y=5 μ=0.4 => θ=66.0375
 
 {Ladder: rough wall}
-~ rough ground and rough wall uniform ladder limiting equilibrium at both ends about to slip friction moments
+~ rough ground and rough wall uniform ladder limiting equilibrium at both ends about to slip friction moments weight
 θ : to ground, °, + ; angle of ladder to ground
 M : ladder, kg, + ; its mass; no one is on it
 μ : at ground, number:, + ; coefficient of friction
@@ -190,7 +192,7 @@ F2 : wall, N, + ; friction there, upwards
 R : ground, N, + ; normal reaction from ground
 F1 : ground, N, + ; friction at the ground
 W : weight, N, +
-g : gravity, m/s², 9.8, +
+g : gravity, m/s², 9.8, + ; 1 if given weights, not kg
 = tan(θ) = (1 - μ*λ)/(2*μ)
 = S = F1
 = R + F2 = W
@@ -212,7 +214,7 @@ R : at ground, N, + ; normal reaction from ground
 F : greatest, N, + ; the most friction can be: μR
 P1 : least, N ; to stop it sliding away
 P2 : most, N, + ; before it slides to the wall
-g : gravity, m/s², 9.8, +
+g : gravity, m/s², 9.8, + ; 1 if given weights, not kg
 m : person, kg, 0, + ; mass on the ladder
 y : person up, m, 0, + ; up the ladder from its foot
 = S*L*sin(θ) = M*g*L/2*cos(θ) + m*g*y*cos(θ)
@@ -234,7 +236,7 @@ X : hinge along, N, + ; horizontal, away from wall
 Y : hinge up, N ; vertical force at the hinge
 R : hinge, N, + ; size of force at the hinge
 φ : above rod, ° ; direction of that force
-g : gravity, m/s², 9.8, +
+g : gravity, m/s², 9.8, + ; 1 if given weights, not kg
 y : load at, m, 0, + ; along the rod from the hinge
 m : load, kg, 0, + ; hanging from the rod
 = T*s*sin(θ) = M*g*L/2 + m*g*y
@@ -255,7 +257,7 @@ T : tension, N, + ; or a force, at the free end
 X : hinge along, N ; horizontal force at hinge
 Y : hinge up, N ; vertical force at the hinge
 R : hinge, N, + ; size of force at the hinge
-g : gravity, m/s², 9.8, +
+g : gravity, m/s², 9.8, + ; 1 if given weights, not kg
 m : at the end, kg, 0, + ; load at the free end
 = T*sin(φ) = (M/2 + m)*g*cos(θ)
 = X = T*cos(φ - θ)
@@ -275,7 +277,7 @@ S : at peg, N, + ; reaction, at 90° to the rod
 R : at ground, N, + ; normal reaction from ground
 F : friction, N, + ; at the ground
 μ : coeff., number:, + ; least μ; or μ, if limiting
-g : gravity, m/s², 9.8, +
+g : gravity, m/s², 9.8, + ; 1 if given weights, not kg
 ! It would lift or tip
 = S*d = M*g*L/2*cos(θ)
 = F = S*sin(θ)
