@@ -124,6 +124,10 @@ Files in `maths/` follow the same rules, with these differences.
   (sectors, calculus, complex numbers, polars); in `rad` tables the answers
   come out as multiples of π. The student can switch.
 - **Answers are written exactly where possible**: 5√3/2, 2π/3, -7/12, (1+√5)/2.
+- `decimals`, on a line of its own near the top of a file, keeps the answers in
+  that file as decimals (data, distributions). Those with a unit always are.
+- Two answers are shown as "2 or 8", for a square, an abs or two equations that
+  meet twice; also when two such choices come together.
 - More functions:
   - `sinh cosh tanh asinh acosh atanh`, `fact(n)`, `ceil(x)`;
   - `atan2(y, x)` for arguments and directions in all four quadrants;

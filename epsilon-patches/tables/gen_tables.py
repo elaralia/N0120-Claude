@@ -234,6 +234,24 @@ def tests_of(units, topics):
     return out
 
 
+class Texts:
+    """Texts one after the other in a single array; 0 is no text."""
+
+    def __init__(self):
+        self.where, self.size = {}, 1
+
+    def at(self, text):
+        if text is None:
+            return 0
+        if text not in self.where:
+            self.where[text] = self.size
+            self.size += len(text.encode()) + 1
+        return self.where[text]
+
+    def array(self, name):
+        return f'const char {name}[] =\n    "\\0"\n' + "\n".join(f'    {c_str(t)} "\\0"' for t in self.where) + ";\n"
+
+
 def main():
     args = sys.argv[1:]
     tests = None
@@ -258,6 +276,8 @@ def main():
                  ", ".join(f"{{{c_str(n)}, {f!r}, {x!r}}}" for n, f, x in us) + "};")
     o.append("const UnitGroup k_unitGroups[] = {" +
              ", ".join(f"{{k_unit{i}, {len(us)}}}" for i, (_, us) in enumerate(units.groups)) + "};\n")
+    # The texts of the quantities, each once.
+    words, hints, initials = Texts(), Texts(), [None]
     n = 0
     for ti, t in enumerate(topics):
         rows = []
@@ -270,8 +290,10 @@ def main():
             o.append(f"static constexpr Quantity k_q{n}[] = {{")
             for q in b["q"]:
                 flags = q["signed"] + 2 * q["optional"] + 4 * q["whole"] + 8 * q["decimal"]
-                o.append(f"    {{{c_str(q['symbol'])}, {c_str(q['name'])}, {c_str(q['hint'])}, "
-                         f"{c_str(q['initial'])}, {q['unit'][0]}, {q['unit'][1]}, {flags}}},")
+                if q["initial"] not in initials:
+                    initials.append(q["initial"])
+                o.append(f"    {{{words.at(q['symbol'])}, {words.at(q['name'])}, {hints.at(q['hint'])}, "
+                         f"{initials.index(q['initial'])}, {q['unit'][0]}, {q['unit'][1]}, {flags}}},")
             o.append("};")
             rows.append(f"    {{{c_str(b['name'])}, {c_str(' '.join(b['keys']) or None)}, k_q{n},\n     "
                         f"{c_str(chr(10).join(e for e, _ in b['eq']))},\n     {c_str(b['problem'])}, {len(b['q'])}}},")
@@ -293,6 +315,10 @@ def main():
               f'static constexpr Topic k_examTopics[] = {{{{"Hypothesis tests", k_examTables, {len(allowed)}}}}};']
     o.append(f'const Library k_mathsExam = {{"Maths (exam mode)", {"k_examTopics" if allowed else "nullptr"}, '
              f'{int(bool(allowed))}, false}};')
+    if words.size > 65535 or len(initials) > 255:
+        sys.exit("too many different texts for Quantity in engine.h")
+    o += [words.array("k_words"), hints.array("k_hints"),
+          "const char* const k_initials[] = {" + ", ".join(map(c_str, initials)) + "};"]
     o += ["", "}  // namespace Tables", ""]
     open(args[0], "w").write("\n".join(o))
     if tests:

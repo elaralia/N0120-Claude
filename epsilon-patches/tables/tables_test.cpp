@@ -69,7 +69,7 @@ static void Dump() {
       WriteValue(Solver::FromSI(t, i, unit, s.value(i, 1)), w, sizeof(w), 5);
     }
     if (s.state(i) == Solver::State::Unknown) strcpy(v, "");
-    printf("      %-4s %-12s %s%s%s %s (%s)\n", t->quantities[i].symbol, t->quantities[i].name, v,
+    printf("      %-4s %-12s %s%s%s %s (%s)\n", t->quantities[i].symbol(), t->quantities[i].name(), v,
            w[0] ? " or " : "", w, Solver::UnitOf(t, i, unit).name, states[(int)s.state(i)]);
   }
   if (s.message()) printf("      message: %s\n", s.message());
@@ -109,7 +109,7 @@ int main(int argc, char** argv) {
       Dump();
       if (bad) {
         for (int i = 0; i < e.expected; i++) {
-          printf("      expected %s = %g (SI) got %g\n", t->quantities[e.expecteds[i].quantity].symbol,
+          printf("      expected %s = %g (SI) got %g\n", t->quantities[e.expecteds[i].quantity].symbol(),
                  e.expecteds[i].value, s.value(e.expecteds[i].quantity));
         }
         failures++;
@@ -122,7 +122,7 @@ int main(int argc, char** argv) {
           char f[300] = "", v[400] = "";
           s.write(rearranged ? n : s.equationNode(n, false), false, 0, f, sizeof(f));
           s.write(rearranged ? n : s.equationNode(n, false), true, 0, v, sizeof(v));
-          printf("      %s = %s = %s\n", t->quantities[s.stepQuantity(i)].symbol, f, v);
+          printf("      %s = %s = %s\n", t->quantities[s.stepQuantity(i)].symbol(), f, v);
         }
       }
     }
@@ -139,7 +139,7 @@ int main(int argc, char** argv) {
       full[i] = s.value(i, which);
       count += have[i];
       if (!have[i] && !(t->quantities[i].flags & k_optional)) {
-        printf("note %s {%s}: %s is not found in the example\n", e.where, t->name, t->quantities[i].symbol);
+        printf("note %s {%s}: %s is not found in the example\n", e.where, t->name, t->quantities[i].symbol());
       }
     }
     srand(1);
@@ -183,14 +183,14 @@ int main(int argc, char** argv) {
       if (!match[0] && !match[1] && !s.hasMoreSolutions()) {
         printf("FAIL %s {%s}: with only", e.where, t->name);
         for (int i = 0; i < n; i++) {
-          if ((set >> i & 1) && have[i]) printf(" %s", t->quantities[i].symbol);
+          if ((set >> i & 1) && have[i]) printf(" %s", t->quantities[i].symbol());
         }
-        printf(", %s comes out as %g, not %g (SI)\n", t->quantities[bad].symbol, s.value(bad), full[bad]);
+        printf(", %s comes out as %g, not %g (SI)\n", t->quantities[bad].symbol(), s.value(bad), full[bad]);
         wrong++;
       } else if (s.message()) {
         printf("FAIL %s {%s}: '%s' with only", e.where, t->name, s.message());
         for (int i = 0; i < n; i++) {
-          if ((set >> i & 1) && have[i]) printf(" %s", t->quantities[i].symbol);
+          if ((set >> i & 1) && have[i]) printf(" %s", t->quantities[i].symbol());
         }
         printf("\n");
         if (s.conflict() >= 0) Dump();
@@ -202,7 +202,7 @@ int main(int argc, char** argv) {
     if (slowest > 5) printf("slow %s {%s}: up to %.0f ms\n", e.where, t->name, slowest);
     for (int i = 0; i < n; i++) {
       if (!reachable[i] && have[i] && !(t->quantities[i].flags & k_optional)) {
-        printf("note %s {%s}: %s can never be worked out\n", e.where, t->name, t->quantities[i].symbol);
+        printf("note %s {%s}: %s can never be worked out\n", e.where, t->name, t->quantities[i].symbol());
       }
     }
   }

@@ -236,7 +236,7 @@ N0120-Claude/
 ├── epsilon-patches/        <- Epsilon 25.2.0 userland: keep apps, bigger text, Distributions,
 │                              Claude results, home order, no language/country screens,
 │                              implicit curves + Argand loci, any-equation solver, Notes,
-│                              Algebra (CAS), Physics, 3D graphs, shut down/restart
+│                              Maths (with a CAS), Physics, 3D in Grapher, shut down/restart
 ├── photos-app/             <- "Photos" app: camera with live preview, gallery and viewer
 ├── xkcd-app/               <- "xkcd" app: xkcd comics, downloaded and scaled by the Stamp
 ├── flash/                  <- prebuilt images, see flash/README.md
@@ -284,7 +284,7 @@ N0120-Claude/
   also adds implicit curves and Argand diagram loci (with tracing and
   intersections) in Grapher, a numerical solver for any system in
   Equations, the negative binomial in Distributions, a formula sheet on
-  **Shift** then **Ans**, and an Algebra (CAS) app; Notes and Algebra are hidden in exam mode. Untested on
+  **Shift** then **Ans**, and a Maths app with a CAS; Notes and all of Maths but its hypothesis tests are hidden in exam mode. Untested on
   hardware.
 - **Lost the calculator's TX pad?** There's a single-wire mode that uses the
   RX pad only. It's untested on hardware so far. See
