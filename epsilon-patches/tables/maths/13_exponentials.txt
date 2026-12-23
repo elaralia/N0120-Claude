@@ -486,7 +486,7 @@ n : whole years, number:, +, # ; first whole number past X
 A : value then, number:, + ; after n years
 ! It never gets there
 = X = P*(1 + p)^N
-= n = floor(N) + 1.0000005
+= n = floor(N) + 1
 = A = P*(1 + p)^n
 > P=5000 p=4.5 X=8000 => N=10.67780296 n=11 A=8114.265229
 > P=18000 p=-15 X=4000 => n=10 A=3543.739278

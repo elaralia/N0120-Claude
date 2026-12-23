@@ -99,7 +99,7 @@ n : terms, number:, +, # ; first with a sum over X
 S : their sum, number: ; of the first n terms
 ! The sum never gets there
 = X = N/2*(2*a + (N - 1)*d)
-= n = floor(N) + 1.0000005
+= n = floor(N) + 1
 = S = n/2*(2*a + (n - 1)*d)
 > a=12 d=5 X=1000 => n=19 S=1083 N=18.19004729
 > a=10 d=2 X=580 => N=20 n=21
@@ -133,8 +133,8 @@ l : last one, number:, #, *
 n : how many, number:, #, +, *
 S : sum, number:, *
 = S = n/2*(a + l)
-= a/k = floor((L - 1)/k) + 1.0000005
-= l/k + 1 = floor(U/k) + 1.0000005
+= a/k = floor((L - 1)/k) + 1
+= l/k + 1 = floor(U/k) + 1
 = n = (l - a)/k + 1
 > k=7 L=100 U=500 => a=105 l=497 n=57 S=17157
 > k=3 L=1 U=200 => a=3 l=198 n=66 S=6633
@@ -166,7 +166,7 @@ n : terms, number:, +, # ; the last term not below 0
 u : last term, number: ; the nth
 S : top sum, number: ; the first n added up
 = N = 1 - a/d
-= n = floor(N - 1) + 1.0000005
+= n = floor(N - 1) + 1
 = u = a + (n - 1)*d
 = S = n/2*(2*a + (n - 1)*d)
 > a=85 d=-6 => N=15.16666667 n=15 u=1 S=645
@@ -302,7 +302,7 @@ N : exact n, number: ; where the nth term is just X
 n : term, number:, +, # ; the first one past X
 u : its value, number:
 = X = a*r^(N - 1)
-= n = floor(N) + 1.0000005
+= n = floor(N) + 1
 = u = a*r^(n - 1)
 > a=5 r=1.2 X=1000 => n=31 u=1186.881569 N=30.06029029
 > a=50 r=0.8 X=1 => n=19 u=0.9007199255
@@ -318,7 +318,7 @@ n : terms, number:, +, # ; first with a sum over X
 S : their sum, number: ; of the first n terms
 ! The sum never gets there
 = X = a*(1 - r^N)/(1 - r)
-= n = floor(N) + 1.0000005
+= n = floor(N) + 1
 = S = a*(1 - r^n)/(1 - r)
 > a=20 r=1.05 X=1000 => n=26 S=1022.269075 N=25.67654751
 > a=10 r=0.9 X=95 => n=29 S=95.2898713

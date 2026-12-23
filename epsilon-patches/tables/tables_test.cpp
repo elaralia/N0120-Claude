@@ -179,7 +179,8 @@ int main(int argc, char** argv) {
           }
         }
       }
-      if (!match[0] && !match[1]) {
+      // With more than two answers, the one of the example may be another.
+      if (!match[0] && !match[1] && !s.hasMoreSolutions()) {
         printf("FAIL %s {%s}: with only", e.where, t->name);
         for (int i = 0; i < n; i++) {
           if ((set >> i & 1) && have[i]) printf(" %s", t->quantities[i].symbol);
