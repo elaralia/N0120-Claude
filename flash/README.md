@@ -12,7 +12,7 @@ installs newer versions of Epsilon and the apps by itself; see
 | `stamp-s3/claude_esp32_1wire.bin`, `stamp-s3/claude_esp32_2wire.bin` | Stamp-S3Bat, `0x10000` | The firmware, for single-wire (G7 only, see [docs/single-wire.md](../docs/single-wire.md)) and two-wire links. |
 | `stamp-s3/bootloader.bin`, `partition-table.bin`, `ota_data_initial.bin` | `0x0`, `0x8000`, `0x1F0000` | Needed once, over a cable. |
 | `stamp-s3/SHA256SUMS` | | Checksums for the Stamp images. |
-| `epsilon/epsilon-userland-A.dfu`, `epsilon/epsilon-userland-B.dfu` | calculator external flash, both slots | The patched Epsilon 25.2.0 userland from [epsilon-patches/](../epsilon-patches/) (keeps apps, bigger text, Algebra, Notes, implicit and Argand graphs...). In LibreCalc DFU mode, `dfu-util -a 0 -D` each file in turn. Checksums in `epsilon/SHA256SUMS`. |
+| `epsilon/epsilon-userland-A.dfu`, `epsilon/epsilon-userland-B.dfu` | calculator external flash, both slots | The patched Epsilon 25.2.0 userland from [epsilon-patches/](../epsilon-patches/) (keeps apps, bigger text, Maths, Physics, Notes, 3D, implicit and Argand graphs...). In LibreCalc DFU mode, `dfu-util -a 0 -D` each file in turn. Checksums in `epsilon/SHA256SUMS`. |
 
 The calculator app isn't prebuilt, because a build can contain your own
 baked-in key. Build it with `make` in `numworks-app/`. Build
