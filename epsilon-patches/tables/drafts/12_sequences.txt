@@ -1,0 +1,350 @@
+[Sequences and series]
+
+{Arithmetic series}
+~ AP arithmetic progression sequence nth term sum of first n terms common difference last term
+a : first term, number:
+d : difference, number: ; common difference
+n : terms, number:, +, # ; which term, or how many
+u : nth term, number: ; also the last term, l
+S : sum, number: ; of the first n terms
+= S = n/2*(2*a + (n - 1)*d)
+= u = a + (n - 1)*d
+= S = n/2*(a + u)
+> a=7 d=3 n=25 => u=79 S=1075
+> a=7 d=3 S=585 => n=18 u=58
+> a=5 u=61 S=495 => n=15 d=4
+> n=10 u=-13 S=5 => a=14 d=-3
+
+{Arithmetic: 2 terms given}
+~ AP arithmetic sequence 4th term and 10th term find first term and common difference
+p : term number, number:, +, # ; such as 4 for the 4th term
+P : its value, number:
+q : term number, number:, +, # ; such as 10 for the 10th
+Q : its value, number:
+a : first term, number:
+d : difference, number: ; common difference
+n : any number, number:, +, # ; which term, or how many
+u : nth term, number:
+S : sum, number: ; of the first n terms
+= Q - P = (q - p)*d
+= P = a + (p - 1)*d
+= Q = a + (q - 1)*d
+= u = a + (n - 1)*d
+= S = n/2*(2*a + (n - 1)*d)
+> p=4 P=15 q=10 Q=39 n=20 => d=4 a=3 u=79 S=820
+> p=5 P=16 q=12 Q=2 => d=-2 a=24
+> p=3 P=7 d=5/2 Q=37 => q=15 a=2
+
+{Arithmetic: term and sum}
+~ AP arithmetic series given a term and a sum find a and d simultaneous equations
+p : term number, number:, +, #
+P : its value, number:
+n : terms, number:, +, # ; how many are added up
+S : sum, number: ; of the first n terms
+a : first term, number:
+d : difference, number:
+= P = a + (p - 1)*d
+= S = n/2*(2*a + (n - 1)*d)
+> p=6 P=23 n=10 S=210 => a=3 d=4
+> p=9 P=-6 n=15 S=-45 => a=18 d=-3
+> a=2 d=5 P=47 S=483 => p=10 n=14
+
+{Arithmetic: two sums given}
+~ AP arithmetic series sum of first 10 terms and first 20 terms find a and d
+m : terms, number:, +, #
+M : their sum, number: ; of the first m terms
+n : terms, number:, +, #
+N : their sum, number: ; of the first n terms
+a : first term, number:
+d : difference, number:
+= M = m/2*(2*a + (m - 1)*d)
+= N = n/2*(2*a + (n - 1)*d)
+= 2*(M/m - N/n) = (m - n)*d
+> m=10 M=185 n=20 N=670 => a=5 d=3
+> m=6 M=97.5 n=16 N=140 => a=20 d=-3/2
+> a=4 d=2 M=54 m=6 n=10 => N=130
+
+{Arithmetic: terms with k}
+~ three consecutive terms in arithmetic sequence find k p x expressions common difference
+a1 : 1st number, number:, 0 ; 1st term: a1 + b1 k
+b1 : 1st: × k, number:, 0 ; 1st term: a1 + b1 k
+a2 : 2nd number, number:, 0 ; 2nd term: a2 + b2 k
+b2 : 2nd: × k, number:, 0 ; 2nd term: a2 + b2 k
+a3 : 3rd number, number:, 0 ; 3rd term: a3 + b3 k
+b3 : 3rd: × k, number:, 0 ; 3rd term: a3 + b3 k
+k : value, number:
+u : 1st term, number:
+v : 2nd term, number:
+w : 3rd term, number:
+d : difference, number:
+! No value of k works
+= k*(2*b2 - b1 - b3) = a1 + a3 - 2*a2
+= u = a1 + b1*k
+= v = a2 + b2*k
+= w = a3 + b3*k
+= d = v - u
+= d = w - v
+# 2k - 1, 4k + 1, 5k + 6
+> a1=-1 b1=2 a2=1 b2=4 a3=6 b3=5 => k=3 u=5 v=13 w=21 d=8
+# 5, k, 3k - 11
+> a1=5 b2=1 a3=-11 b3=3 => k=6 u=5 v=6 w=7 d=1
+
+{Arithmetic: sum passes X}
+~ AP least value of n sum exceeds greater than how many terms days weeks savings model reach total
+a : first term, number:
+d : difference, number:
+X : total, number:
+N : exact n, number:, + ; where the sum is just X
+n : terms, number:, +, # ; first with a sum over X
+S : their sum, number: ; of the first n terms
+! The sum never gets there
+= X = N/2*(2*a + (N - 1)*d)
+= n = floor(N) + 1.0000005
+= S = n/2*(2*a + (n - 1)*d)
+> a=12 d=5 X=1000 => n=19 S=1083 N=18.19004729
+> a=10 d=2 X=580 => N=20 n=21
+> a=50 N=16 X=1400 => d=5
+
+{Arithmetic: terms m to n}
+~ AP sum between two terms from the 10th to the 25th term inclusive sigma
+a : first term, number:
+d : difference, number:
+m : from term, number:, +, #
+n : to term, number:, +, #
+P : term m, number:
+Q : term n, number:
+k : how many, number:, +, # ; n - m + 1
+S : sum, number: ; of terms m to n inclusive
+= S = k/2*(P + Q)
+= k = n - m + 1
+= P = a + (m - 1)*d
+= Q = a + (n - 1)*d
+> a=3 d=4 m=10 n=25 => P=39 Q=99 k=16 S=1104
+> a=100 d=-3 m=5 n=12 => P=88 Q=67 k=8 S=620
+> P=20 Q=50 S=385 m=6 => k=11 n=16 d=3 a=5
+
+{Sum of multiples}
+~ AP sum of all the multiples of 7 between 100 and 500 divisible by integers how many
+k : multiple of, number:, +, #
+L : from, number:, 1, +, # ; included if it is a multiple
+U : to, number:, +, # ; included if it is a multiple
+i : first is k×, number:, +, #
+j : last is k×, number:, +, #
+a : first one, number:
+l : last one, number:
+n : how many, number:, #, +
+S : sum, number:
+= S = n/2*(a + l)
+= i = floor((L - 1)/k) + 1.0000005
+= j + 1 = floor(U/k) + 1.0000005
+= a = k*i
+= l = k*j
+= n = j - i + 1
+> k=7 L=100 U=500 => a=105 l=497 n=57 S=17157
+> k=3 U=200 => a=3 l=198 n=66 S=6633
+> k=4 a=8 l=40 => n=9 S=216
+
+{Arithmetic: sum pn² + qn}
+~ AP given formula for the sum Sn find nth term first term and common difference
+p : of n², number: ; sum of n terms = pn² + qn
+q : of n, number: ; sum of n terms = pn² + qn
+a : first term, number:
+d : difference, number:
+n : terms, number:, +, #
+S : sum, number: ; of the first n terms
+u : nth term, number:
+= S = p*n^2 + q*n
+= d = 2*p
+= a = p + q
+= u = a + (n - 1)*d
+= u = p*(2*n - 1) + q
+> p=3 q=-2 n=10 => a=1 d=6 S=280 u=55
+> a=7 d=4 S=348 => p=2 q=5 n=12 u=51
+
+{Arithmetic: greatest sum}
+~ AP maximum sum last positive term first negative term decreasing sequence value of n
+a : first term, number: ; above 0
+d : difference, number: ; below 0
+N : 1 - a/d, number:, + ; the term here would be 0
+n : terms, number:, +, # ; the last term not below 0
+u : last term, number: ; the nth
+S : top sum, number: ; the first n added up
+= N = 1 - a/d
+= n = floor(N - 1) + 1.0000005
+= u = a + (n - 1)*d
+= S = n/2*(2*a + (n - 1)*d)
+> a=85 d=-6 => N=15.16666667 n=15 u=1 S=645
+> a=60 d=-4 => n=16 u=0 S=480
+> d=-3 N=21 => a=60 S=630
+
+{Rises, then stays the same}
+~ AP salary scheme model increases each year until maximum constant total earned two part
+a : first year, number: ; or month, week, day...
+d : rise, number: ; added each year
+k : yrs rising, number:, +, # ; the maximum starts in year k
+C : maximum, number: ; paid in year k and after
+n : years, number:, +, # ; altogether, at least k
+S : total, number: ; over all n years
+= C = a + (k - 1)*d
+= S = k/2*(a + C) + (n - k)*C
+> a=24000 d=1500 C=36000 n=20 => k=9 S=666000
+> a=50 d=10 k=6 S=1350 => C=100 n=15
+
+{Geometric series}
+~ GP geometric progression sequence nth term sum of first n terms common ratio
+a : first term, number:
+r : ratio, number: ; common ratio
+n : terms, number:, +, # ; which term, or how many
+u : nth term, number:
+S : sum, number: ; of the first n terms
+= S = a*(1 - r^n)/(1 - r)
+= u = a*r^n/r
+= S = (a - u*r)/(1 - r)
+> a=5 r=2 n=8 => u=640 S=1275
+> a=80 r=3/4 n=10 => u=6.006774902 S=301.9796753
+> a=3 n=4 u=-24 => r=-2 S=-15
+> a=3 n=5 u=48 => r=2 S=93
+> a=3 n=5 u=48 => r=-2 S=33
+> a=6 r=3 S=2184 => n=6 u=1458
+> a=4 n=3 S=28 => r=2
+> a=4 n=3 S=28 => r=-3
+
+{Geometric: 2 terms given}
+~ GP geometric sequence 3rd term and 6th term find first term and common ratio
+p : term number, number:, +, # ; such as 3 for the 3rd term
+P : its value, number:
+q : term number, number:, +, # ; such as 6 for the 6th term
+Q : its value, number:
+r : ratio, number: ; common ratio
+a : first term, number:
+n : any number, number:, +, # ; which term, or how many
+u : nth term, number:
+S : sum, number: ; of the first n terms
+= Q = P*r^q/r^p
+= P = a*r^p/r
+= Q = a*r^q/r
+= u = a*r^n/r
+= S = a*(1 - r^n)/(1 - r)
+> p=3 P=20 q=6 Q=160 n=10 => r=2 a=5 u=2560 S=5115
+> p=2 P=12 q=4 Q=3 => r=1/2 a=24
+> p=2 P=12 q=4 Q=3 => r=-1/2 a=-24
+> p=2 P=-18 q=5 Q=5.333333333 => r=-2/3 a=27
+
+{Geometric: S to infinity}
+~ GP sum to infinity converges convergent ratio second term quadratic in r two values
+a : first term, number:
+r : ratio, number: ; between -1 and 1
+b : 2nd term, number: ; ar
+c : 3rd term, number: ; ar²
+S : to infinity, number: ; sum of all the terms
+w : 1 - |r|, number:, + ; must be above 0
+! No sum: r isn't -1 to 1
+= S = a/(1 - r)
+= w = 1 - abs(r)
+= b = a*r
+= b = S*r*(1 - r)
+= c = a*r^2
+= c = b*r
+> a=24 r=3/4 => S=96 b=18 c=27/2
+# 2nd term 6, S = 25: 25r² - 25r + 6 = 0
+> b=6 S=25 => r=2/5 a=15
+> b=6 S=25 => r=3/5 a=10
+> S=30 a=40 => r=-1/3 b=-40/3 c=40/9
+> a=5 r=3/2 => none
+
+{Geometric: S(n) and S(∞)}
+~ GP sum to infinity difference between n terms within error percentage of least n
+a : first term, number:
+r : ratio, number:, + ; between 0 and 1
+n : terms, number:, +
+T : sum of n, number: ; of the first n terms
+S : to infinity, number: ; sum of all the terms
+E : left over, number: ; S - T, all the later terms
+P : T out of S, % ; 100(1 - r^n) %
+= T = a*(1 - r^n)/(1 - r)
+= S = a/(1 - r)
+= E = S - T
+= E = S*r^n
+= P = T/S
+= P = 1 - r^n
+> a=12 r=2/3 n=5 => T=31.25925926 S=36 E=4.740740741 P=86.83127572
+> r=0.8 P=99 => n=20.63770232
+> S=64 T=60 n=4 => r=1/2 a=32 E=4
+
+{Geometric: terms with k}
+~ GP three consecutive terms in geometric sequence find k p x expressions quadratic common ratio
+a1 : 1st number, number:, 0 ; 1st term: a1 + b1 k
+b1 : 1st: × k, number:, 0 ; 1st term: a1 + b1 k
+a2 : 2nd number, number:, 0 ; 2nd term: a2 + b2 k
+b2 : 2nd: × k, number:, 0 ; 2nd term: a2 + b2 k
+a3 : 3rd number, number:, 0 ; 3rd term: a3 + b3 k
+b3 : 3rd: × k, number:, 0 ; 3rd term: a3 + b3 k
+k : value, number:
+u : 1st term, number:
+v : 2nd term, number:
+w : 3rd term, number:
+r : ratio, number:
+= (a2 + b2*k)^2 = (a1 + b1*k)*(a3 + b3*k)
+= u = a1 + b1*k
+= v = a2 + b2*k
+= w = a3 + b3*k
+= r = v/u
+= r = w/v
+# k + 4, k, 2k - 15: k² - 7k - 60 = 0
+> a1=4 b1=1 b2=1 a3=-15 b3=2 => k=12 u=16 v=12 w=9 r=3/4
+> a1=4 b1=1 b2=1 a3=-15 b3=2 => k=-5 u=-1 v=-5 w=-25 r=5
+# 2k, 5k - 6, 9k - 2: 7k² - 56k + 36 = 0
+> b1=2 a2=-6 b2=5 a3=-2 b3=9 => k=0.7049821158
+> b1=2 a2=-6 b2=5 a3=-2 b3=9 => k=7.295017884
+
+{Geometric: term passes X}
+~ GP first term to exceed greater than less than least value of n logarithms
+a : first term, number:, +
+r : ratio, number:, + ; common ratio
+X : value, number:, +
+N : exact n, number: ; where the nth term is just X
+n : term, number:, +, # ; the first one past X
+u : its value, number:
+= X = a*r^(N - 1)
+= n = floor(N) + 1.0000005
+= u = a*r^(n - 1)
+> a=5 r=1.2 X=1000 => n=31 u=1186.881569 N=30.06029029
+> a=50 r=0.8 X=1 => n=19 u=0.9007199255
+> a=3 X=96 N=6 => r=2
+
+{Geometric: sum passes X}
+~ GP sum exceeds greater than least value of n logarithms total how many years
+a : first term, number:, +
+r : ratio, number:, + ; common ratio
+X : total, number:, +
+N : exact n, number:, + ; where the sum is just X
+n : terms, number:, +, # ; first with a sum over X
+S : their sum, number: ; of the first n terms
+! The sum never gets there
+= X = a*(1 - r^N)/(1 - r)
+= n = floor(N) + 1.0000005
+= S = a*(1 - r^n)/(1 - r)
+> a=20 r=1.05 X=1000 => n=26 S=1022.269075 N=25.67654751
+> a=10 r=0.9 X=95 => n=29 S=95.2898713
+> a=10 r=0.9 X=110 => none
+
+{A.P. terms form a G.P.}
+~ arithmetic sequence 1st 3rd and 7th terms are consecutive terms of geometric series ratio
+i : 1st: place, number:, 1, +, # ; term number in the A.P.
+j : 2nd: place, number:, +, # ; term number in the A.P.
+k : 3rd: place, number:, +, # ; term number in the A.P.
+a : first term, number: ; first term of the A.P.
+d : difference, number: ; of the A.P., not 0
+r : ratio, number: ; of the G.P.
+u : 1st value, number:
+v : 2nd value, number:
+w : 3rd value, number:
+= d*((j - 1)^2 - (i - 1)*(k - 1)) = a*(i + k - 2*j)
+= u = a + (i - 1)*d
+= v = a + (j - 1)*d
+= w = a + (k - 1)*d
+= r = v/u
+= r = w/v
+> i=1 j=3 k=7 a=6 => d=3 r=2 u=6 v=12 w=24
+> i=2 j=3 k=6 a=1 => d=-2 r=3 u=-1 v=-3 w=-9
+> i=1 j=2 k=6 d=6 => a=2 r=4

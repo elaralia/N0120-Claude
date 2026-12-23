@@ -22,7 +22,7 @@ T : tan θ, number: ; 2t/(1 - t²)
 > θ=60 => t=√3/3 S=√3/2 C=1/2 T=√3
 > T=4/3 => t=1/2 S=4/5 C=3/5
 
-{a cos θ + b sin θ = c}
+{a cos θ+b sin θ = c by t}
 ~ t formulae substitution solve trig equation tan half angle quadratic in t auxiliary
 a : of cos θ, number:
 b : of sin θ, number:
@@ -1148,56 +1148,6 @@ R : radius, number:, +
 > a1=0 b1=1 l=1 m=0 n=1/2 => u=1 v=0 R=1
 > a1=0 a2=1 b1=2 d1=-1 d2=2 l=-1 m=1 n=3 => u=-0.25 v=0.5833333 R=0.4859127
 
-{Eigenvalues: 2×2 unknowns}
-~ matrix characteristic equation trace determinant λ² - Tλ + D = 0 eigenvector find a, b, c, d
-a : top left, number:
-b : top right, number:
-c : lower left, number:
-d : lower right, number:
-T : trace, number: ; λ² - Tλ + D = 0
-D : det, number:
-λ1 : eigenvalue, number:
-λ2 : eigenvalue, number:
-m1 : y/x for λ1, number: ; the eigenvector's direction
-m2 : y/x for λ2, number: ; the eigenvector's direction
-! No real λ, or b = 0
-= T = a + d
-= D = a*d - b*c
-= T = λ1 + λ2
-= D = λ1*λ2
-= λ1 = (T + sqrt(T^2 - 4*D))/2
-= λ2 = (T - sqrt(T^2 - 4*D))/2
-= m1 = (λ1 - a)/b
-= m2 = (λ2 - a)/b
-> a=4 b=1 c=2 d=3 => T=7 D=10 λ1=5 λ2=2 m1=1 m2=-2
-> a=2 b=3 λ1=5 λ2=-1 => d=2 c=3 m1=1 m2=-1
-> a=1 b=-1 c=2 d=1 => none
-
-{Cayley-Hamilton: 2×2}
-~ matrix satisfies characteristic equation A² = TA - DI powers inverse A^-1 A^n = pA + qI
-T : trace, number: ; λ² - Tλ + D = 0
-D : det, number:
-p2 : A²: of A, number: ; A² = p2 A + q2 I
-q2 : A²: of I, number:
-p3 : A³: of A, number: ; A³ = p3 A + q3 I
-q3 : A³: of I, number:
-p4 : A⁴: of A, number:
-q4 : A⁴: of I, number:
-pi : inv.: of A, number: ; A^-1 = pi A + qi I
-qi : inv.: of I, number:
-! No inverse: det = 0
-= p2 = T
-= q2 = -D
-= p3 = T^2 - D
-= q3 = -T*D
-= p4 = T^3 - 2*T*D
-= q4 = D^2 - T^2*D
-= pi = -1/D
-= qi = T/D
-# checked on the matrix 4 1; 2 3
-> T=7 D=10 => p3=39 q3=-70 p4=203 q4=-390 pi=-1/10 qi=7/10
-> q2=5 p2=4 => T=4 D=-5 p3=21 q3=20
-
 {A^n = pA + qI from λ}
 ~ cayley-hamilton power of a 2×2 matrix eigenvalues diagonalise characteristic equation
 λ1 : eigenvalue, number:
@@ -1214,22 +1164,6 @@ q : of I, number:
 = q = E1 - p*λ1
 > λ1=5 λ2=2 n=4 => E1=625 E2=16 p=203 q=-390
 > λ1=3 λ2=-1 p=61 => n=5 E1=243 E2=-1 q=60
-
-{3×3 characteristic eq.}
-~ matrix eigenvalues trace determinant cayley-hamilton λ³ - Tλ² + Sλ - D = 0 cubic
-T : trace, number: ; λ³ - Tλ² + Sλ - D = 0
-S : minors, number: ; sum of the diagonal's minors
-D : det, number:
-λ1 : eigenvalue, number:
-λ2 : eigenvalue, number:
-λ3 : eigenvalue, number:
-! No more real eigenvalues
-= T = λ1 + λ2 + λ3
-= S = λ1*λ2 + λ2*λ3 + λ3*λ1
-= D = λ1*λ2*λ3
-> T=6 D=6 λ1=1 => λ2=2 λ3=3 S=11
-> λ1=2 λ2=2 λ3=-3 => T=1 S=-8 D=-12
-> T=3 S=-10 λ1=-3 => λ2=4 λ3=2 D=-24
 
 {Recurrence: u' = au + b}
 ~ first order recurrence relation difference equation closed form linear u(n+1) = a u(n) + b long term limit

@@ -1,0 +1,283 @@
+# Mechanics: projectiles, with g = 9.8.
+decimals
+[Projectiles]
+
+{Projectile: level ground}
+~ range time of flight greatest height maximum launched from the ground lands same level horizontal plane angle of projection elevation
+u : speed, m/s, + ; speed of projection
+θ : angle, °, + ; above the horizontal
+T : flight, s, + ; time until it lands
+H : greatest, m, + ; greatest height
+R : range, m, + ; where it lands
+Y : u sin θ, m/s, + ; vertical part of velocity
+X : u cos θ, m/s, + ; horizontal part, constant
+m : max. range, m, + ; at this speed, when θ = 45°
+g : gravity, m/s², 9.8, +
+! Out of range at that speed
+= Y = u*sin(θ)
+= X = u*cos(θ)
+= T = 2*Y/g
+= H = Y^2/(2*g)
+= R = X*T
+= tan(θ) = Y/X
+= u^2 = X^2 + Y^2
+= H = g*T^2/8
+= 4*H = R*tan(θ)
+= m = u^2/g
+= R = 2*m*sin(θ)*cos(θ)
+= θ = if(1.0001*R - m, π/4, θ)
+> u=28 θ=30 => Y=14 X=24.2487 T=2.85714 H=10 R=69.282 m=80
+> R=60 H=15 => θ=45 u=24.2487 T=3.49927
+> u=21 R=40 => θ=31.367
+> R=40 m=40 => θ=45 u=19.799
+> u=21 R=40 => θ=58.633
+
+{Projectile: from a height}
+~ cliff tower building window at an angle above or below the horizontal lands hits the sea ground speed direction greatest height
+h : height, m ; launch height above ground
+u : speed, m/s, + ; speed of projection
+θ : angle, ° ; above horizontal; - if below
+T : flight, s, + ; time until it lands
+R : distance, m, + ; horizontal, to the landing
+V : lands at, m/s, + ; speed as it lands
+φ : landing, °, + ; angle below the horizontal
+H : greatest, m, + ; greatest height above ground
+k : tan θ, number:
+Y : u sin θ, m/s ; vertical part; - if down
+X : u cos θ, m/s, + ; horizontal part, constant
+W : down, m/s, + ; vertical speed as it lands
+g : gravity, m/s², 9.8, +
+! It can't land there
+= Y = u*sin(θ)
+= X = u*cos(θ)
+= k = tan(θ)
+= k = Y/X
+= h = g*R^2*(1 + k^2)/(2*u^2) - R*k
+= u^2 = X^2 + Y^2
+= W^2 = Y^2 + 2*g*h
+= W = g*T - Y
+= R = X*T
+= h = g*T^2/2 - Y*T
+= V^2 = X^2 + W^2
+= V^2 = u^2 + 2*g*h
+= tan(φ) = W/X
+= H = h + if(Y, Y^2/(2*g), 0)
+> h=30 u=20 θ=30 => T=3.69691 R=64.0324 V=31.4325 φ=56.5617 H=35.102 Y=10 X=17.3205
+> h=40 θ=-20 u=15 => T=2.38121 R=33.564 H=40
+> h=25 u=20 R=30 => θ=72.2634
+> h=25 u=20 R=30 => θ=-22.069
+> T=3 R=36 h=14.7 => X=12 Y=9.8 u=15.4932
+
+{Projectile: horizontal}
+~ thrown horizontally from a cliff table top falls lands speed and direction as it hits the ground
+u : speed, m/s, + ; horizontal, constant
+h : height, m, + ; distance it falls
+T : time, s, + ; to fall that far
+R : distance, m, + ; horizontal distance
+W : down, m/s, + ; vertical speed at the end
+V : lands at, m/s, + ; speed at the end
+φ : landing, °, + ; angle below the horizontal
+g : gravity, m/s², 9.8, +
+= h = g*T^2/2
+= R = u*T
+= W = g*T
+= W^2 = 2*g*h
+= V^2 = u^2 + W^2
+= V^2 = u^2 + 2*g*h
+= tan(φ) = W/u
+= h = W*T/2
+= tan(φ) = 2*h/R
+> u=15 h=40 => T=2.85714 R=42.8571 W=28 V=31.7648 φ=61.8214
+> h=2.5 R=10 => T=0.714286 u=14 W=7
+> u=12 φ=45 => W=12 T=1.22449 h=7.34694
+
+{Projectile: at a point}
+~ passes through a point speed and direction after t seconds at time t position velocity angle hits target find u
+u : speed, m/s, + ; speed of projection
+θ : angle, ° ; above horizontal; - if below
+x : along, m ; horizontal distance to it
+y : up, m ; above the launch point, or -
+t : time, s, + ; to get there
+V : speed, m/s, + ; when it is there
+φ : moving at, ° ; above horizontal, - if below
+k : tan θ, number:
+Y : u sin θ, m/s ; vertical part at the launch
+X : u cos θ, m/s, + ; horizontal part, constant
+W : up, m/s ; vertical velocity there
+g : gravity, m/s², 9.8, +
+! It can't get there
+= y = k*x - g*x^2*(1 + k^2)/(2*u^2)
+= Y = u*sin(θ)
+= X = u*cos(θ)
+= k = tan(θ)
+= k = Y/X
+= u^2 = X^2 + Y^2
+= x = X*t
+= y = Y*t - g*t^2/2
+= W = Y - g*t
+= W = X*tan(φ)
+= V^2 = X^2 + W^2
+= V*cos(φ) = X
+= V*sin(φ) = W
+= V^2 = u^2 - 2*g*y
+> u=25 θ=40 t=2 => x=38.3022 y=12.5394 X=19.1511 Y=16.0697 W=-3.53031 V=19.4738 φ=-10.4446
+> x=30 y=10 θ=45 => u=21 t=2.02031
+> x=40 y=6 t=2 => X=20 Y=12.8 θ=32.6192 u=23.7453
+> u=20 θ=50 φ=0 => t=1.56336 W=0
+
+{Projectile: two angles}
+~ find the possible angles of projection hit a target pass through a point given range high low lob quadratic in tan θ
+u : speed, m/s, + ; speed of projection
+x : along, m, + ; horizontal distance to it
+α : lower, ° ; the smaller angle
+β : higher, ° ; the bigger angle
+t1 : time, s, + ; with the smaller angle
+t2 : time, s, + ; with the bigger angle
+m : furthest, m, + ; greatest range, level ground
+g : gravity, m/s², 9.8, +
+y : up, m, 0 ; above the launch point, or -
+! Out of reach at that speed
+= tan(α) = (u^2 - sqrt(u^4 - g*(g*x^2 + 2*y*u^2)))/(g*x)
+= tan(β) = (u^2 + sqrt(u^4 - g*(g*x^2 + 2*y*u^2)))/(g*x)
+= tan(α) + tan(β) = 2*u^2/(g*x)
+= x = u*cos(α)*t1
+= x = u*cos(β)*t2
+= m = u^2/g
+> u=20 x=20 y=3 => α=23.8983 β=74.6325 t1=1.09377 t2=3.77345 m=40.8163
+> u=21 x=22.5 => α=15 β=75
+> x=30 α=25 y=0 => u=19.5906 β=65
+
+{Projectile: above a height}
+~ how long is it above a given height time interval at least metres above the ground two times
+u : speed, m/s, + ; speed of projection
+θ : angle, °, +, * ; above the horizontal
+h : height, m ; above the launch point
+t1 : going up, s ; when it first gets there
+t2 : again, s, + ; when it comes back there
+D : above it, s, + ; time spent higher than that
+d : apart, m, + ; horizontally, in that time
+Y : u sin θ, m/s, + ; vertical part at the launch
+X : u cos θ, m/s, + ; horizontal part, constant
+g : gravity, m/s², 9.8, +
+! It never gets that high
+= D = 2*sqrt(Y^2 - 2*g*h)/g
+= Y = u*sin(θ)
+= X = u*cos(θ)
+= tan(θ) = Y/X
+= u^2 = X^2 + Y^2
+= t1 = Y/g - D/2
+= t2 = Y/g + D/2
+= D = t2 - t1
+= d = X*D
+= h = g*t1*t2/2
+> u=28 θ=30 h=7.5 => Y=14 X=24.2487 D=1.42857 t1=0.714286 t2=2.14286 d=34.641
+> u=30 h=10 D=3 => Y=20.3 θ=42.5837
+> u=10 θ=30 h=5 => none
+
+{Projectile: clears a wall}
+~ passes over fence net tree crossbar hits or misses by how much height above obstacle goal
+u : speed, m/s, + ; speed of projection
+θ : angle, ° ; above horizontal; - if below
+d : wall at, m, + ; horizontal distance to it
+t : time, s, + ; to get to the wall
+y : there, m ; its height above the ground
+w : wall, m, + ; height of the wall
+c : clear by, m ; negative: it hits the wall
+g : gravity, m/s², 9.8, +
+h : from, m, 0 ; launch height above ground
+= c = y - w
+= y = h + d*tan(θ) - g*d^2/(2*u^2*cos(θ)^2)
+= d = u*cos(θ)*t
+= y = h + u*sin(θ)*t - g*t^2/2
+> u=20 θ=35 d=24 w=3 h=1 => t=1.46493 y=7.28949 c=4.28949
+> θ=45 d=20 w=4 c=0 => y=4 u=15.6525
+
+{Projectile: its equation}
+~ trajectory path cartesian y = x tan θ - g x^2 / 2 u^2 cos^2 θ parabola y = ax - bx^2 find angle speed from equation
+a : of x, number:, + ; path is y = a x - b x²
+b : of x², per length:/m, + ; path is y = a x - b x²
+θ : angle, °, + ; above the horizontal
+u : speed, m/s, + ; speed of projection
+R : range, m, + ; on level ground
+H : greatest, m, + ; greatest height
+x : along, m ; a point on the path
+y : up, m
+g : gravity, m/s², 9.8, +
+= y = a*x - b*x^2
+= a = tan(θ)
+= b = g*(1 + a^2)/(2*u^2)
+= R = a/b
+= H = a^2/(4*b)
+= H = a*R/4
+> θ=45 u=14 x=5 => a=1 b=0.05 R=20 H=5 y=3.75
+> a=0.75 b=0.02 => θ=36.8699 u=19.5656 R=37.5 H=7.03125
+> R=30 H=10 => a=1.33333 b=0.0444444
+
+{Projectile: i-j launch}
+~ vectors initial velocity p i + q j column vector position velocity at time t speed lands from a height
+p : u along i, m/s ; horizontal, constant
+q : u along j, m/s ; upwards at the start
+t : time, s, +
+x : along, m ; at time t
+y : up, m ; height above ground then
+W : v along j, m/s ; upwards at time t
+V : speed, m/s, + ; at time t
+H : greatest, m, + ; greatest height above ground
+T : flight, s, + ; time until it lands
+R : lands at, m ; horizontal distance
+g : gravity, m/s², 9.8, +
+h : from, m, 0, + ; launch height above ground
+= x = p*t
+= y = h + q*t - g*t^2/2
+= W = q - g*t
+= W^2 = q^2 - 2*g*(y - h)
+= V^2 = p^2 + W^2
+= T = (q + sqrt(q^2 + 2*g*h))/g
+= R = p*T
+= H = h + if(q, q^2/(2*g), 0)
+> p=12 q=14 h=2.4 t=1 => x=12 y=11.5 W=4.2 V=12.7138 T=3.02040816 R=36.2323 H=12.4
+> x=30 y=10.4 t=2 => p=15 q=15 W=-4.6 V=15.6895
+> R=40 T=2.5 h=0 => p=16 q=12.25
+
+{Projectile on a slope}
+~ inclined plane up down the slope range along the plane further mechanics perpendicular distance greatest
+u : speed, m/s, + ; speed of projection
+α : slope, ° ; - if fired down the slope
+θ : to slope, °, + ; angle from slope to u
+T : flight, s, + ; time until it lands
+R : range, m, + ; distance along the slope
+H : furthest, m, + ; greatest distance from slope
+m : max. range, m, + ; along slope, at best angle
+β : best, °, + ; best θ, for the most range
+g : gravity, m/s², 9.8, +
+! Out of range at that speed
+= T = 2*u*sin(θ)/(g*cos(α))
+= R = 2*u^2*sin(θ)*cos(θ + α)/(g*cos(α)^2)
+= m = u^2/(g*(1 + sin(α)))
+= β = π/4 - α/2
+= R = u*cos(θ)*T - g*sin(α)*T^2/2
+= H = g*cos(α)*T^2/8
+> u=20 α=20 θ=25 => T=1.83568 R=27.6265 H=3.87895 m=30.4141 β=35
+> u=14 α=-30 θ=60 => T=2.85714 R=40 m=40
+> α=30 θ=30 R=20 => u=17.1464
+
+{Two projectiles meet}
+~ collide in mid air fired towards each other at the same time from A and B simultaneously
+d : AB, m, + ; horizontal distance apart
+u : A's speed, m/s, + ; speed of projection from A
+α : A's angle, °, + ; above the horizontal
+v : B's speed, m/s, + ; speed of projection from B
+β : B's angle, °, + ; above horizontal, towards A
+t : they meet, s, + ; after both are fired
+x : from A, m ; horizontal distance from A
+y : height, m ; above A when they meet
+g : gravity, m/s², 9.8, +
+h : B is up, m, 0 ; height of B above A
+= d = u*cos(α)*t + v*cos(β)*t
+= x = u*cos(α)*t
+= d = x + v*cos(β)*t
+= y = u*sin(α)*t - g*t^2/2
+= y = h + v*sin(β)*t - g*t^2/2
+= u*sin(α)*t = h + v*sin(β)*t
+> d=50 u=20 α=30 h=0 β=45 => v=14.1421 t=1.83013 x=31.6987 y=1.88938
+> u=25 α=36.8699 β=53.1301 t=1.92 => v=18.75 d=60 x=38.4 y=10.7366

@@ -108,7 +108,7 @@ c : constant, number:
 > h=-1 k=9 x=0 y=7 => a=-2 b=-4 c=7
 > a=1/2 b=-4 c=3 => h=4 k=-5
 
-{Quadratic from its roots}
+{Parabola from x-intercepts}
 ~ find the equation crosses x-axis intercepts passes through point y-intercept
 p : root, number:
 q : root, number:
@@ -314,7 +314,7 @@ y2 : 2nd point, number:, *
 > p=1 q=-2 r=0 e=3 s=5 m=1 k=-2 => x1=4.618033989 x2=2.381966011
 > p=1 r=1 s=1 m=1 k=5 => none
 
-{Cubic from its roots}
+{Cubic from x-intercepts}
 ~ find the equation sketch crosses x-axis intercepts expand brackets passes through y-intercept repeated root
 p : root, number:, *
 q : root, number:, *
@@ -361,24 +361,6 @@ r : root, number:
 > a=1 b=-1 c=-11 d=3 p=-3 => B=-4 C=1 q=2-√3 r=2+√3
 > a=1 b=-6 d=-6 p=1 => c=11 q=2 r=3
 > a=1 b=0 c=1 d=-10 p=2 => none
-
-{Quartic from its roots}
-~ find the equation sketch crosses x-axis intercepts expand brackets y-intercept
-p : root, number:
-q : root, number:
-r : root, number:
-s : root, number:
-a : of x⁴, number: ; ax⁴ + bx³ + cx² + dx + e
-b : of x³, number:
-c : of x², number:
-d : of x, number:
-e : constant, number: ; y where it cuts the y-axis
-= e = a*p*q*r*s
-= b = -a*(p + q + r + s)
-= c = a*(p*q + (p + q)*(r + s) + r*s)
-= d = -a*(p*q*(r + s) + r*s*(p + q))
-> p=-3 q=-1 r=2 s=5 a=-2 => b=6 c=30 d=-38 e=-60
-> p=-1 q=-1 r=2 s=2 e=12 => a=3 b=-6 c=-9 d=12
 
 {Factor, remainder theorem}
 ~ find unknown constants a and b polynomial f(x) is a factor divided by remainder when
@@ -748,7 +730,7 @@ D : bottom: no., number: ; fg(x) = (Ax + B)/(Cx + D)
 > a=3 b=1 c=1 d=-3 p=3 q=1 r=1 s=-3 x=7 => A=10 B=0 C=0 D=10 y=7
 > a=1 b=2 c=1 d=-1 p=2 q=3 r=0 s=1 y=4 => x=-1/2
 
-{Transform a point}
+{Graph transformations}
 ~ transformations of graphs y = a f(bx + c) + d image translation stretch reflection turning point
 x : old x, number: ; a point on y = f(x)
 y : old y, number:

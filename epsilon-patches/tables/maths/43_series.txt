@@ -1,0 +1,361 @@
+# Series: standard sums, differences, Maclaurin, induction.
+[FM: Series]
+
+{Σr, Σr² and Σr³}
+~ sum of the first n integers squares cubes sigma standard results from m to n formula booklet
+n : to r =, number:, #
+m : from r =, number:, #, 1
+S1 : Σr, number: ; n(n+1)/2, less up to m - 1
+S2 : Σr², number: ; n(n+1)(2n+1)/6
+S3 : Σr³, number: ; n²(n+1)²/4
+S4 : Σr⁴, number:
+= S1 = n*(n + 1)/2 - (m - 1)*m/2
+= S2 = n*(n + 1)*(2*n + 1)/6 - (m - 1)*m*(2*m - 1)/6
+= S3 = n^2*(n + 1)^2/4 - (m - 1)^2*m^2/4
+= S4 = n*(n + 1)*(2*n + 1)*(3*n^2 + 3*n - 1)/30 - (m - 1)*m*(2*m - 1)*(3*m^2 - 3*m - 1)/30
+> n=20 => S1=210 S2=2870 S3=44100 S4=722666
+> m=11 n=30 => S1=410 S2=9070 S3=213200 S4=5248666
+> S2=650 => n=12 S1=78 S3=6084
+
+{Sum of ar³ + br² + cr + d}
+~ sigma standard results summation Σ(3r² + 2r - 1) r(r+1) (2r-1)² polynomial in r from m to n find n
+n : to r =, number:, #
+S : sum, number:
+m : from r =, number:, #, 1
+a : of r³, number:, 0
+b : of r², number:, 0
+c : of r, number:, 0
+d : constant, number:, 0 ; added n - m + 1 times
+= S = a*(n^2*(n + 1)^2 - (m - 1)^2*m^2)/4 + b*(n*(n + 1)*(2*n + 1) - (m - 1)*m*(2*m - 1))/6 + c*(n*(n + 1) - (m - 1)*m)/2 + d*(n - m + 1)
+> b=3 c=2 d=-1 n=15 => S=3945
+> a=1 c=-4 m=6 n=20 => S=43095
+> b=4 c=-4 d=1 S=1330 => n=10
+> b=1 c=1 n=8 S=280 => d=5
+
+{Sum of r(r+1), r(r+1)(r+2)}
+~ sigma products of consecutive integers odd squares cubes standard results 1×2 + 2×3 + 3×4 method of differences
+n : terms, number:, +, #
+A : Σr(r+1), number:, + ; n(n+1)(n+2)/3
+B : 3 factors, number:, + ; Σr(r+1)(r+2)
+C : Σ(2r-1)², number:, + ; odd squares: n(4n²-1)/3
+D : Σ(2r-1)³, number:, + ; odd cubes: n²(2n²-1)
+= A = n*(n + 1)*(n + 2)/3
+= B = n*(n + 1)*(n + 2)*(n + 3)/4
+= C = n*(4*n^2 - 1)/3
+= D = n^2*(2*n^2 - 1)
+> n=10 => A=440 B=4290 C=1330 D=19900
+> A=2660 => n=19
+
+{Sum of r x^r}
+~ arithmetico-geometric x + 2x² + 3x³ sum to infinity differentiate geometric series r 2^r
+x : x, number: ; not 1
+n : terms, number:, +, #
+G : Σx^r, number: ; x + x² + ... + x^n
+S : Σr x^r, number: ; x + 2x² + ... + n x^n
+= S = x*(1 - (n + 1)*x^n + n*x^(n + 1))/(1 - x)^2
+= G = x*(1 - x^n)/(1 - x)
+> x=2 n=6 => S=642 G=126
+> x=0.5 n=8 => S=1.960938
+> x=3 S=1641 => n=5 G=363
+
+{Differences: 1/(r(r+1))}
+~ method of differences telescoping partial fractions sum to infinity 1/((2r-1)(2r+1)) 1/((r+1)(r+2)) converge
+n : to r =, number:, #
+m : from r =, number:, #, 1
+k : top, number:, 1 ; k/((ar + b)(ar + a + b))
+a : a, number:, 1 ; k/((ar + b)(ar + a + b))
+b : b, number:, 0 ; as -1 for (2r - 1)(2r + 1)
+S : sum to n, number:
+L : to infinity, number:
+R : from n + 1, number: ; L - S, the rest to infinity
+= S = k/a*(1/(a*m + b) - 1/(a*n + a + b))
+= L = k/(a*(a*m + b))
+= R = L - S
+= R = k/(a*(a*n + a + b))
+> n=20 => S=20/21 L=1 R=1/21
+> a=2 b=-1 n=12 => S=0.48 L=1/2
+> k=3 a=3 b=-1 m=5 n=16 => S=0.05142857
+> S=0.99 => n=99 R=1/100
+
+{Differences: 1/(r(r+2))}
+~ method of differences telescoping partial fractions sum to infinity 1/((r+1)(r+3)) 1/(r²-1) converge gap of 2
+n : to r =, number:, #
+m : from r =, number:, #, 1
+k : top, number:, 1 ; k/((ar + b)(ar + 2a + b))
+a : a, number:, 1 ; k/((ar + b)(ar + 2a + b))
+b : b, number:, 0 ; as -1 for 1/(r² - 1)
+S : sum to n, number:
+L : to infinity, number:
+= S = k/(2*a)*(1/(a*m + b) + 1/(a*m + a + b) - 1/(a*n + a + b) - 1/(a*n + 2*a + b))
+= L = k/(2*a)*(1/(a*m + b) + 1/(a*m + a + b))
+> n=10 => S=0.6628788 L=3/4
+> k=2 b=-1 m=2 n=30 => S=1.434409 L=3/2
+> k=2 S=1.288889 => n=8 L=3/2
+
+{Differences: 1/(r(r+3))}
+~ method of differences telescoping partial fractions sum to infinity 1/((r+1)(r+4)) gap of 3
+n : to r =, number:, #
+m : from r =, number:, #, 1
+k : top, number:, 1 ; k/((r + b)(r + b + 3))
+b : b, number:, 0 ; k/((r + b)(r + b + 3))
+S : sum to n, number:
+L : to infinity, number:
+= L = k/3*(1/(m + b) + 1/(m + b + 1) + 1/(m + b + 2))
+= S = L - k/3*(1/(n + b + 1) + 1/(n + b + 2) + 1/(n + b + 3))
+> n=10 => S=0.5273893 L=11/18
+> k=6 b=1 n=7 => S=1.562626 L=13/6
+> k=3 S=1.39881 => n=5
+
+{Differences: 3 factors}
+~ method of differences telescoping partial fractions sum to infinity 1/(r(r+1)(r+2)) 1/((2r-1)(2r+1)(2r+3))
+n : to r =, number:, #
+m : from r =, number:, #, 1
+k : top, number:, 1 ; k/(r(r+1)(r+2)) if a=1 b=0
+a : a, number:, 1 ; ar+b, ar+a+b, ar+2a+b
+b : b, number:, 0 ; as -1: (2r-1)(2r+1)(2r+3)
+S : sum to n, number:
+L : to infinity, number:
+= S = k/(2*a)*(1/((a*m + b)*(a*m + a + b)) - 1/((a*n + a + b)*(a*n + 2*a + b)))
+= L = k/(2*a*(a*m + b)*(a*m + a + b))
+> n=8 => S=0.2444444 L=1/4
+> a=2 b=-1 n=5 => S=0.08158508 L=1/12
+> k=4 S=0.989011 => n=12
+
+{Differences: log, surd, r!}
+~ method of differences telescoping ln((r+1)/r) factorial r r! r/(r+1)! square roots (2r+1)/(r²(r+1)²)
+n : terms, number:, +, # ; each sum: r = 1 to n
+A : ln sum, number:, + ; Σ ln((r + 1)/r)
+B : surd sum, number:, + ; Σ 1/(√r + √(r + 1))
+C : r×r! sum, number:, + ; Σ r × r!
+D : r/(r+1)!, number:, + ; Σ r/(r + 1)!
+E : squares, number:, + ; Σ (2r+1)/(r²(r+1)²)
+= A = ln(n + 1)
+= B = sqrt(n + 1) - 1
+= C = fact(n + 1) - 1
+= D = 1 - 1/fact(n + 1)
+= E = 1 - 1/(n + 1)^2
+> n=5 => A=ln(6) B=1.44949 C=719 D=0.9986111 E=0.9722222
+> B=9 => n=99 A=ln(100)
+
+{Maclaurin: f(0), f'(0)...}
+~ taylor series expansion f(0) f'(0) f''(0) f'''(0) coefficients approximate about x = a
+f0 : f(0), number: ; or f(a) for Taylor about a
+f1 : f'(0), number:
+f2 : f''(0), number:
+f3 : f'''(0), number:, 0
+f4 : 4th deriv., number:, 0
+x : x, number: ; or x - a for Taylor about a
+c2 : of x², number: ; f''(0)/2!
+c3 : of x³, number: ; f'''(0)/3!
+c4 : of x⁴, number:
+S : f(x) approx, number:
+= S = f0 + f1*x + c2*x^2 + c3*x^3 + c4*x^4
+= c2 = f2/2
+= c3 = f3/6
+= c4 = f4/24
+> f0=1 f1=2 f2=-3 f3=12 f4=48 x=0.1 => c2=-3/2 c3=2 c4=2 S=1.1872
+> f0=0 f1=1 f2=2 f4=0 x=0.2 S=0.244 => c2=1 c3=0.5 f3=3
+> f0=2 c2=5 c3=-1 f1=0 x=0.5 f4=0 => f2=10 f3=-6 S=3.125
+
+{Maclaurin: e^(kx)}
+~ exponential series expansion coefficients approximate error percentage ex
+k : k, number:, 1
+x : x, number:
+c1 : of x, number:
+c2 : of x², number: ; k²/2!
+c3 : of x³, number: ; k³/3!
+c4 : of x⁴, number: ; k⁴/4!
+S : to x⁴, number:, * ; the series up to x⁴
+E : exact, number:, +
+ε : error, number:, * ; exact - series
+= c1 = k
+= c2 = k^2/2
+= c3 = k^2*k/6
+= c4 = k^4/24
+= S = 1 + c1*x + c2*x^2 + c3*x^3 + c4*x^4
+= E = exp(k*x)
+= ε = E - S
+> k=2 x=0.3 => c1=2 c2=2 c3=4/3 c4=2/3 S=1.8214 E=1.822119 ε=0.0007188004
+> c3=-9/2 x=0.1 => k=-3 c2=9/2 S=0.7408375
+
+{Maclaurin: sin kx}
+~ sine series expansion coefficients approximate error small angle radians
+k : k, number:, 1
+x : x, rad
+c1 : of x, number:
+c3 : of x³, number: ; -k³/3!
+c5 : of x⁵, number: ; k⁵/5!
+S : to x⁵, number:, * ; the series up to x⁵
+E : exact, number:, *
+ε : error, number:, * ; exact - series
+= c1 = k
+= c3 = -k^2*k/6
+= c5 = k^5/120
+= S = c1*x + c3*x^3 + c5*x^5
+= E = sin(k*x)
+= ε = E - S
+> k=2 x=0.4 => c1=2 c3=-4/3 c5=4/15 S=0.7173973 E=0.7173561 ε=-4.124243e-05
+> c3=-9/2 x=0.1 => k=3 S=0.2955202
+
+{Maclaurin: cos kx}
+~ cosine series expansion coefficients approximate error small angle radians
+k : k, number:, 1, *
+x : x, rad
+c2 : of x², number: ; -k²/2!
+c4 : of x⁴, number: ; k⁴/4!
+c6 : of x⁶, number: ; -k⁶/6!
+S : to x⁶, number:, * ; the series up to x⁶
+E : exact, number:, *
+ε : error, number:, * ; exact - series
+= c2 = -k^2/2
+= c4 = k^4/24
+= c6 = -k^6/720
+= S = 1 + c2*x^2 + c4*x^4 + c6*x^6
+= E = cos(k*x)
+= ε = E - S
+> k=2 x=0.5 => c2=-2 c4=2/3 c6=-4/45 S=0.5402778 E=0.5403023 ε=2.452809e-05
+> c2=-9/2 x=0.2 => k=3 c4=27/8 S=0.8253352
+
+{Maclaurin: ln(1 + kx)}
+~ logarithm series expansion coefficients approximate error valid -1 < kx ≤ 1
+k : k, number:, 1 ; negative for ln(1 - x)
+x : x, number:
+c1 : of x, number:
+c2 : of x², number: ; -k²/2
+c3 : of x³, number: ; k³/3
+c4 : of x⁴, number: ; -k⁴/4
+S : to x⁴, number:, * ; the series up to x⁴
+E : exact, number:, * ; valid for -1 < kx ≤ 1
+ε : error, number:, * ; exact - series
+! ln needs 1 + kx > 0
+= c1 = k
+= c2 = -k^2/2
+= c3 = k^2*k/3
+= c4 = -k^4/4
+= S = c1*x + c2*x^2 + c3*x^3 + c4*x^4
+= E = ln(1 + k*x)
+= ε = E - S
+> k=2 x=0.1 => c1=2 c2=-2 c3=8/3 c4=-4 S=0.1822667 E=ln(1.2) ε=5.489013e-05
+> c3=-9 x=0.1 => k=-3 c2=-9/2 S=-0.356025 E=ln(0.7)
+
+{Maclaurin: (1 + kx)^n}
+~ binomial series expansion any power negative fractional coefficients approximate error
+n : power, number:
+k : k, number:, 1
+x : x, number:
+c1 : of x, number: ; nk
+c2 : of x², number: ; n(n-1)k²/2!
+c3 : of x³, number: ; n(n-1)(n-2)k³/3!
+c4 : of x⁴, number:
+S : to x⁴, number:, * ; the series up to x⁴
+E : exact, number:, +
+ε : error, number:, * ; exact - series
+= c1 = n*k
+= c2 = n*(n - 1)*k^2/2
+= c3 = n*(n - 1)*(n - 2)*k^3/6
+= c4 = n*(n - 1)*(n - 2)*(n - 3)*k^4/24
+= S = 1 + c1*x + c2*x^2 + c3*x^3 + c4*x^4
+= E = (1 + k*x)^n
+= ε = E - S
+> n=-2 k=3 x=0.05 => c1=-6 c2=27 c3=-108 c4=405 S=0.7565312 E=0.7561437 ε=-0.0003875827
+> n=1/2 k=2 x=0.1 => c1=1 c2=-1/2 c3=1/2 c4=-5/8 S=1.095438 E=1.095445
+> c1=6 c2=16 => n=9 k=2/3
+
+{Maclaurin: sinh, cosh kx}
+~ hyperbolic series expansion coefficients approximate even odd powers
+k : k, number:, 1
+x : x, number:
+c1 : sinh x, number: ; coefficient of x in sinh kx
+c3 : sinh x³, number: ; k³/3!
+c5 : sinh x⁵, number: ; k⁵/5!
+c2 : cosh x², number: ; k²/2!
+c4 : cosh x⁴, number: ; k⁴/4!
+S : sinh to x⁵, number:
+C : cosh to x⁴, number:, +
+= S = c1*x + c3*x^3 + c5*x^5
+= C = 1 + c2*x^2 + c4*x^4
+= c1 = k
+= c3 = k^2*k/6
+= c5 = k^5/120
+= c2 = k^2/2
+= c4 = k^4/24
+> k=2 x=0.25 => c1=2 c3=4/3 c5=4/15 c2=2 c4=2/3 S=0.5210953 C=1.127626
+> c3=9/2 x=0.1 => k=3 c2=9/2 S=0.3045203
+
+{Maclaurin: arctan, artanh}
+~ inverse tan tanh kx series expansion coefficients pi approximate gregory
+k : k, number:, 1
+x : x, number: ; arctan kx and artanh kx
+c1 : of x, number: ; k for both
+c3 : of x³, number: ; arctan: -k³/3; artanh: +
+c5 : of x⁵, number: ; k⁵/5 for both
+c7 : of x⁷, number: ; arctan: -k⁷/7; artanh: +
+S : arctan, number: ; the series up to x⁷
+T : artanh, number: ; the series up to x⁷
+= S = c1*x + c3*x^3 + c5*x^5 + c7*x^7
+= T = c1*x - c3*x^3 + c5*x^5 - c7*x^7
+= c1 = k
+= c3 = -k^2*k/3
+= c5 = k^5/5
+= c7 = -k^7/7
+> k=2 x=0.2 => c1=2 c3=-8/3 c5=32/5 c7=-128/7 S=0.3805064 T=0.4236489
+> c3=-1/24 x=1 => k=1/2 S=0.4636476 T=0.5490327
+
+{Induction: divisible by m}
+~ proof by induction divisibility remainder check 3^(2n) + 7 multiple f(k+1) - f(k)
+n : n, number:, +, #
+u : 1st times, number:, #, 1, * ; u a^(pn+q) + v b^(rn+s) + c
+a : 1st base, number:, #
+p : n times, number:, +, #, 1 ; u a^(pn+q) + v b^(rn+s) + c
+q : power plus, number:, #, 0
+v : 2nd times, number:, #, 0 ; 1 if there is a 2nd power
+b : 2nd base, number:, #, 1
+r : n times, number:, +, #, 1
+s : power plus, number:, #, 0
+c : constant, number:, #, 0, *
+m : divisor, number:, +, #, *
+f : f(n), number:, *
+g : f(n + 1), number:
+R : remainder, number: ; of f(n) ÷ m; 0: divisible
+= f = u*a^(p*n + q) + v*b^(r*n + s) + c
+= g = u*a^(p*(n + 1) + q) + v*b^(r*(n + 1) + s) + c
+= R = mod(f, m)
+> n=3 a=3 p=2 c=7 m=8 => f=736 g=6568 R=0
+> n=2 a=2 p=1 q=2 v=1 b=3 r=2 s=1 m=7 => f=259 g=2219 R=0
+> n=4 a=5 c=3 m=4 => f=628 R=0
+> n=2 a=6 m=5 f=40 => c=4 R=0
+
+{Induction: recurrence}
+~ proof by induction u(n+1) = a u(n) + b closed form sequence general term first order
+a : times, number: ; u(n+1) = a u(n) + b
+b : plus, number:
+u : u(1), number: ; the first term
+n : n, number:, +, #
+L : fixed value, number: ; b/(1 - a)
+C : C, number: ; u(n) = C a^(n-1) + L
+U : u(n), number:
+V : u(n + 1), number:
+= U = C*a^(n - 1) + L
+= C = u - L
+= L = b/(1 - a)
+= V = a*U + b
+> a=3 b=2 u=1 n=5 => L=-1 C=2 U=161 V=485
+> a=4 b=-3 u=2 n=6 => L=1 C=1 U=1025
+> a=2 b=5 u=1 U=91 => n=5 V=187
+
+{Induction: matrix power}
+~ proof by induction M^n = (a b; 0 d) (1 k; 0 1) upper triangular 2 × 2
+a : top left, number: ; M = (a b; 0 d), d not a
+b : top right, number:
+d : bot. right, number:, 1
+n : power, number:, +, #
+p : M^n 11, number: ; a^n
+q : M^n 12, number: ; b(a^n - d^n)/(a - d)
+s : M^n 22, number: ; d^n
+= p = a^n
+= s = d^n
+= q = b*(p - s)/(a - d)
+= q = b*(a^n - d^n)/(a - d)
+> a=3 b=2 n=4 => p=81 q=80 s=1
+> a=2 b=5 d=-1 n=5 => p=32 q=55 s=-1
+> a=2 b=3 q=93 => n=5 p=32

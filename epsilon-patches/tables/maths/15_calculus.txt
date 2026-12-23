@@ -297,7 +297,6 @@ n : power of x, number:, 1
 a : in e^(ax), number:
 x : x, number:
 y : y, number:
-m : dy/dx, number:
 X : max/min at, number: ; the stationary point, x ≠ 0
 Y : y there, number:
 S : d²y/dx², number: ; there: - for a max.
@@ -305,9 +304,8 @@ S : d²y/dx², number: ; there: - for a max.
 = Y = k*X^n*exp(a*X)
 = S = -n*Y/X^2
 = y = k*x^n*exp(a*x)
-= m = k*x^(n - 1)*exp(a*x)*(n + a*x)
-> k=2 n=2 a=0.5 x=3 => y=18*e^1.5 m=21*e^1.5 X=-4 Y=32*e^(-2) S=-4*e^(-2)
-> k=6 a=-0.5 x=1 => y=3.6392 m=1.8196 X=2 Y=4.4146 S=-1.1036
+> k=2 n=2 a=0.5 x=3 => y=18*e^1.5 X=-4 Y=32*e^(-2) S=-4*e^(-2)
+> k=6 a=-0.5 x=1 => y=3.6392 X=2 Y=4.4146 S=-1.1036
 > n=2 X=3 Y=10 => a=-2/3 k=10*e^2/9
 > a=2 => X=-1/2 Y=-e^(-1)/2 S=2*e^(-1)
 
@@ -346,8 +344,8 @@ d : normal, number: ; it is y = nx + d
 > u=4 v=6 x=5 y=2 => m=3/2 n=-2/3 c=-11/2 d=16/3
 > m=-2 u=3 x=1 c=7 => v=-6 y=5 n=1/2 d=9/2
 
-{Parametric circle, ellipse}
-~ x = p + a cos t y = q + b sin t cartesian equation dy/dx tangent area
+{Parametric ellipse: dy/dx}
+~ circle x = p + a cos t y = q + b sin t cartesian equation dy/dx tangent area
 p : centre x, number:, 0
 q : centre y, number:, 0
 a : × cos t, number:, + ; equal to b for a circle
@@ -411,3 +409,292 @@ c : tangent, number: ; it is y = mx + c
 > A=1 C=1 D=-4 E=-6 F=12 x=5 => y=7 m=-3/4
 > A=1 C=1 D=-4 E=-6 F=12 x=5 => y=-1 m=3/4
 > A=3 B=1 C=1 D=0 E=0 x=1 m=-8/5 => y=2 F=9
+
+{Rate: circle}
+~ connected related rates ripple oil spill area increasing radius circumference dA/dt dr/dt
+r : radius, number:, +
+A : area, number:, +
+C : around, number:, + ; circumference
+dr : dr/dt, number: ; how fast the radius grows
+dA : dA/dt, number: ; how fast the area grows
+dC : dC/dt, number: ; and the circumference
+= dA = 2*π*r*dr
+= A = π*r^2
+= C = 2*π*r
+= dC = 2*π*dr
+> r=5 dr=0.3 => A=25π C=10π dA=3π dC=1.885
+> A=36π dA=4 => r=6 dr=0.1061
+> dA=10 dr=1/2 => r=10/π
+
+{Rate: sphere}
+~ connected related rates balloon snowball melting inflating volume surface area dV/dt dr/dt dS/dt
+r : radius, number:, +
+V : volume, number:, +
+S : surface, number:, + ; surface area
+dr : dr/dt, number: ; - if it shrinks
+dV : dV/dt, number: ; - if it shrinks
+dS : dS/dt, number: ; - if it shrinks
+= dV = 4*π*r^2*dr
+= V = 4/3*π*r^3
+= S = 4*π*r^2
+= dS = 8*π*r*dr
+= dV = r/2*dS
+> r=3 dV=20 => dr=0.17684 V=36π S=36π dS=40/3
+> V=288π dr=-0.1 => r=6 dV=-45.239 dS=-15.08
+> dS=-12 dV=-30 => r=5 dr=-0.095493
+
+{Rate: cube}
+~ connected related rates metal expanding heated volume surface area edge side dV/dt dx/dt
+x : edge, number:, +
+V : volume, number:, +
+S : surface, number:, + ; surface area
+dx : dx/dt, number:
+dV : dV/dt, number:
+dS : dS/dt, number:
+= dV = 3*x^2*dx
+= V = x^3
+= S = 6*x^2
+= dS = 12*x*dx
+= dV = x/4*dS
+> x=4 dV=6 => dx=1/8 V=64 S=96 dS=6
+> S=54 dS=0.9 => x=3 dx=1/40 dV=27/40
+
+{Rate: cylinder}
+~ connected related rates tank filling depth rod expanding length proportional radius dV/dt dh/dt
+r : radius, number:, +
+h : height, number:, + ; or depth, or length
+dr : dr/dt, number:, 0 ; 0 for a tank being filled
+dh : dh/dt, number:
+V : volume, number:, +
+dV : dV/dt, number:
+dS : dS/dt, number: ; of total surface, both ends
+= dV = 2*π*r*h*dr + π*r^2*dh
+= V = π*r^2*h
+= dS = 4*π*r*dr + 2*π*(r*dh + h*dr)
+> r=5 h=12 dV=40 => dh=0.5093 V=300π dS=16
+> r=2 h=10 dr=0.01 dh=0.05 => dV=1.885 V=40π dS=1.508
+> h=3 dh=0.2 dV=5π => r=5
+
+{Rate: cone being filled}
+~ connected related rates water depth container leaking funnel semi-vertical angle dV/dt dh/dt
+R : top radius, number:, + ; radius of the container
+H : full height, number:, + ; height of the container
+α : half angle, °, + ; semi-vertical angle
+h : depth, number:, + ; of the water now
+r : at surface, number:, + ; radius of the water surface
+V : volume, number:, + ; of the water now
+dV : dV/dt, number: ; - if it leaks out
+dh : dh/dt, number: ; how fast the depth changes
+dr : dr/dt, number: ; of the water surface
+A : surface, number:, + ; area of the water surface
+= dV = π*r^2*dh
+= tan(α) = R/H
+= tan(α) = r/h
+= r = h*R/H
+= V = π*r^2*h/3
+= V = π*tan(α)^2*h^3/3
+= A = π*r^2
+= dr = dh*tan(α)
+> R=6 H=12 h=4 dV=3 => r=2 V=16π/3 dh=0.23873 dr=0.11937 A=4π α=26.565
+> α=30 h=9 dh=-0.2 => r=3√3 V=81π dV=-16.965
+> α=45 V=72π dV=9 => h=6 r=6 dh=0.079577
+
+{Small change in kx^n}
+~ small increments approximate change δy ≈ dy/dx δx percentage error increase
+k : × x^n, number:, 1
+n : power, number:
+x : x, number:, +
+δx : change x, number:
+y : y, number:
+m : dy/dx, number:
+δy : ≈ change, number: ; dy/dx × δx
+E : exact, number: ; the exact change in y
+px : x changes, % ; percentage change in x
+py : y changes, % ; about n times that of x
+= δy = m*δx
+= m = k*n*x^(n - 1)
+= y = k*x^n
+= E = k*(x + δx)^n - y
+= px = δx/x
+= py = δy/y
+> k=2 n=3 x=5 δx=0.1 => y=250 m=150 δy=15 E=15.302 px=2 py=6
+> k=1 n=1/2 x=16 δx=0.4 => m=1/8 δy=0.05 E=0.049691 py=1.25
+> n=3 py=1.5 x=4 k=1 => px=0.5 δx=0.02 δy=0.96
+
+{First principles: ax^n}
+~ gradient of a chord from first principles limit h tends to 0 secant derivative approximation
+a : × x^n, number:, 1
+n : power, number:
+x : x, number:
+h : step, number: ; the chord ends at x + h
+y : at x, number: ; the curve's y at x
+Y : at x + h, number: ; the curve's y at x + h
+g : chord, number: ; its gradient, (Y - y)/h
+m : tangent, number: ; what it tends to as h → 0
+= g = (Y - y)/h
+= y = a*x^n
+= Y = a*(x + h)^n
+= m = a*n*x^(n - 1)
+> a=1 n=2 x=3 h=0.1 => y=9 Y=9.61 g=6.1 m=6
+> a=2 n=3 x=1 h=0.01 => Y=2.0606 g=6.0602 m=6
+
+{Open box from a sheet}
+~ optimisation maximum volume cut squares from corners folded card metal net
+a : sheet, number:, +, * ; one side of the sheet
+b : other side, number:, +, * ; the same for a square sheet
+x : cut, number:, +, * ; side of each square cut out
+V : volume, number: ; for that x
+X : best cut, number:, + ; for the greatest volume
+M : greatest, number:, + ; the greatest volume
+S : d²V/dx², number: ; at the best x: - for a max.
+= V = x*(a - 2*x)*(b - 2*x)
+= X = (a + b - sqrt(a^2 - a*b + b^2))/6
+= M = X*(a - 2*X)*(b - 2*X)
+= S = 24*X - 4*(a + b)
+> a=30 b=20 x=5 => V=1000 X=3.9237 M=1056.3 S=-105.83
+> a=24 b=24 => X=4 M=1024 S=-96
+> a=15 X=3 => b=24 M=486
+
+{Best box}
+~ optimisation minimum surface area maximum volume cuboid open top closed square base rectangular base least material tank
+k : length, number:, 1, + ; base x by kx: 1 if square
+n : closed: 2, number:, 1, + ; 2 closed, 1 with no lid
+x : width, number:, + ; the best width
+l : length, number:, + ; kx
+h : height, number:, + ; the best height
+V : volume, number:, +
+S : surface, number:, + ; area of material
+D : d²S/dx², number: ; + so S is least
+= S = n*k*x^2 + 2*(k + 1)*x*h
+= V = k*x^2*h
+= x^3 = (k + 1)*V/(n*k^2)
+= S = 3*n*k*x^2
+= h = n*k*x/(k + 1)
+= l = k*x
+= D = 2*n*k + 4*(k + 1)*V/(k*x^3)
+> V=500 => x=10 h=5 l=10 S=300 D=6
+> V=72 k=2 n=2 => x=3 l=6 h=4 S=108
+> S=108 => x=6 h=3 V=108
+
+{Best cylinder}
+~ optimisation minimum surface area maximum volume can tin open closed least metal
+n : ends, number:, 2, + ; 2 closed, 1 open at the top
+r : radius, number:, + ; the best radius
+h : height, number:, + ; the best height
+V : volume, number:, +
+S : surface, number:, + ; area of material
+D : d²S/dr², number: ; + so S is least
+= S = n*π*r^2 + 2*π*r*h
+= V = π*r^2*h
+= r^3 = V/(n*π)
+= S = 3*n*π*r^2
+= h = n*r
+= D = 2*n*π + 4*V/r^3
+> V=330 => r=3.7449 h=7.4899 S=264.36 D=12π
+> V=1000 n=1 => r=6.8278 h=6.8278 S=439.38
+> S=54π => r=3 h=6 V=54π
+
+{Best fenced area}
+~ optimisation maximum area rectangle field wall river pens enclosure fencing length least
+L : fence, number:, + ; total length
+n : widths, number:, 2, + ; how many sides of length x
+m : lengths, number:, 1, + ; sides y: 1 if by a wall
+x : width, number:, + ; any width
+y : length, number: ; that goes with it
+A : area, number: ; for that x
+X : best width, number:, +
+Y : best length, number:, +
+M : greatest, number:, + ; the greatest area
+= A = x*y
+= L = n*x + m*y
+= X = L/(2*n)
+= Y = L/(2*m)
+= M = X*Y
+= M = L^2/(4*n*m)
+> L=80 x=15 => y=50 A=750 X=20 Y=40 M=800
+> L=120 n=3 m=2 => X=20 Y=30 M=600
+> M=1250 => L=100 X=25 Y=50
+
+{Wire: square and circle}
+~ optimisation minimum total area cut into two pieces bent
+L : wire, number:, + ; total length
+c : for circle, number:, + ; length bent into the circle
+q : for square, number:, + ; length bent into the square
+r : radius, number:, + ; of the circle
+s : side, number:, + ; of the square
+A : area, number:, + ; total: at its least here
+= L = c + q
+= c = 2*π*r
+= q = 4*s
+= s = 2*r
+= A = π*r^2 + s^2
+= L = 2*r*(π + 4)
+= A = L^2/(4*(π + 4))
+> L=100 => c=43.99 q=56.01 r=7.0012 s=14.002 A=350.06
+> s=6 => r=3 L=42.85 A=64.274
+
+{Window: semicircle on top}
+~ optimisation maximum area norman window rectangle perimeter fixed
+r : radius, number:, + ; half the width
+h : height, number: ; of the rectangle
+P : perimeter, number:, + ; all the way round
+A : area, number:, +
+X : best r, number:, + ; for the greatest area
+M : greatest, number:, + ; the greatest area
+= P = 2*h + 2*r + π*r
+= A = 2*r*h + π*r^2/2
+= X = P/(4 + π)
+= M = P^2/(2*(4 + π))
+> P=12 r=2 => h=0.85841 A=9.7168 X=1.6803 M=10.082
+> X=1.5 => P=10.712 M=8.0343
+
+{Best sector}
+~ optimisation maximum area sector fixed perimeter angle 2 radians minimum
+P : perimeter, number:, +
+r : radius, number:, + ; any radius
+θ : angle, rad, + ; that goes with it
+A : area, number:, + ; for that r
+X : best r, number:, + ; for the greatest area
+M : greatest, number:, + ; area, when θ = 2 rad
+= P = 2*r + r*θ
+= A = r^2*θ/2
+= A = P*r/2 - r^2
+= X = P/4
+= M = P^2/16
+> P=40 r=8 => θ=3 A=96 X=10 M=100
+> M=36 => P=24 X=6
+
+{Cylinder inside a cone}
+~ optimisation maximum volume largest inscribed similar triangles
+R : cone radius, number:, +
+H : cone height, number:, +
+r : radius, number:, + ; any cylinder that fits
+h : height, number:, + ; that goes with it
+V : volume, number:, + ; for that r
+X : best r, number:, + ; for the greatest volume
+Y : best h, number:, +
+M : greatest, number:, + ; the greatest volume
+= V = π*r^2*h
+= h = H*(1 - r/R)
+= X = 2*R/3
+= Y = H/3
+= M = π*X^2*Y
+> R=6 H=15 r=3 => h=7.5 V=212.06 X=4 Y=5 M=251.33
+> X=2 M=8π => R=3 Y=2 H=6
+
+{Cylinder inside a sphere}
+~ optimisation maximum volume largest inscribed pythagoras
+R : sphere, number:, + ; radius of the sphere
+h : height, number:, + ; any cylinder that fits
+r : radius, number:, + ; that goes with it
+V : volume, number:, + ; for that h
+H : best h, number:, + ; for the greatest volume
+X : best r, number:, +
+M : greatest, number:, + ; the greatest volume
+= V = π*r^2*h
+= R^2 = r^2 + h^2/4
+= H = 2*R/sqrt(3)
+= X = R*sqrt(2/3)
+= M = π*X^2*H
+> R=5 h=8 => r=3 V=72π H=5.7735 X=4.0825 M=302.3
+> H=6 => R=3√3 X=3√2 M=108π

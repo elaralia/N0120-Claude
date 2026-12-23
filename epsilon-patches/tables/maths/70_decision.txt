@@ -94,7 +94,7 @@ G : if log n, time:s, + ; new time, order log n
 = E = t1*2^(n2 - n1)
 = F = t1*fact(n2)/fact(n1)
 = G = t1*ln(n2)/ln(n1)
-> n1=10 t1=0.2 n2=12 => L=[[.2*12*log(12)/10/log(10)]] E=0.8 F=26.4 G=[[.2*log(12)/log(10)]]
+> n1=10 t1=0.2 n2=12 => L=0.2590035 E=0.8 F=26.4 G=0.2158362
 > n1=20 t1=3 E=96 => n2=25
 
 {Degrees of a graph}
@@ -313,16 +313,43 @@ B : minimax, number: ; equal to maximin: stable
 ! Stable: play safe, not mixed
 = A = max(min(a, b), min(c, d))
 = B = min(max(a, c), max(b, d))
-= V = a*p + c*(1 - p)
 = p = (d - c)/(a - b - c + d)
 = r = 1 - p
 = q = (d - b)/(a - b - c + d)
 = s = 1 - q
+= V = a*p + c*(1 - p)
 = V = b*p + d*(1 - p)
 = W = -V
 > a=4 b=-2 c=-1 d=3 => p=2/5 r=3/5 q=1/2 s=1/2 V=1 W=-1 A=-1 B=3
 > a=5 b=2 c=1 d=4 => p=1/2 q=1/3 V=3 A=2 B=4
 > a=5 b=3 c=1 d=2 => none
+
+{Game 2×3: best mix}
+~ game theory zero sum mixed strategy two rows three columns graph lines highest point value of the game 2×n
+a1 : r1 col 1, number: ; payoffs to the row player
+a2 : r1 col 2, number:
+a3 : r1 col 3, number:
+b1 : r2 col 1, number:
+b2 : r2 col 2, number:
+b3 : r2 col 3, number:
+p : play row 1, number:, + ; the best probability
+V : value, number: ; to the row player
+u : cols 1 2, number: ; worst payoff there
+v : cols 1 3, number: ; worst payoff there
+w : cols 2 3, number: ; worst payoff there
+P : p at 1 2, number: ; lines of cols 1 and 2 cross
+Q : p at 1 3, number: ; lines of cols 1 and 3 cross
+R : p at 2 3, number: ; lines of cols 2 and 3 cross
+= V = max(u, v, w, min(a1, a2, a3), min(b1, b2, b3))
+= P = max(0, min(1, (b2 - b1)/(a1 - b1 - a2 + b2)))
+= Q = max(0, min(1, (b3 - b1)/(a1 - b1 - a3 + b3)))
+= R = max(0, min(1, (b3 - b2)/(a2 - b2 - a3 + b3)))
+= u = min(a1*P + b1*(1 - P), a2*P + b2*(1 - P), a3*P + b3*(1 - P))
+= v = min(a1*Q + b1*(1 - Q), a2*Q + b2*(1 - Q), a3*Q + b3*(1 - Q))
+= w = min(a1*R + b1*(1 - R), a2*R + b2*(1 - R), a3*R + b3*(1 - R))
+= p = if(u - V, P, if(v - V, Q, if(w - V, R, if(min(a1, a2, a3) - V, 1, 0))))
+> a1=2 a2=5 a3=-1 b1=4 b2=-2 b3=6 => p=0.5714286 V=2 P=2/3 Q=2/5 R=4/7
+> a1=6 a2=1 a3=3 b1=2 b2=5 b3=4 => p=0.375 V=3.5
 
 {Game: payoff of a mix}
 ~ game theory mixed strategies expected payoff given probabilities best response 2×2
@@ -433,8 +460,8 @@ v3 : value 3, number:, ?
 a3 : entry 3, number:, ?
 v4 : value 4, number:, ?
 a4 : entry 4, number:, ?
-R : least ratio, number: ; its row is the pivot row
-= R = min(if(a1 - 1e-9, v1/a1, 1e99), if(a2 - 1e-9, v2/a2, 1e99), if(a3 - 1e-9, v3/a3, 1e99), if(a4 - 1e-9, v4/a4, 1e99))
+R : least ratio, number:, + ; its row is the pivot row
+= R = min(if(a1 - 1e-9, v1/a1, 0/0), if(a2 - 1e-9, v2/a2, 0/0), if(a3 - 1e-9, v3/a3, 0/0), if(a4 - 1e-9, v4/a4, 0/0))
 > v1=24 a1=2 v2=30 a2=3 v3=8 a3=-1 => R=10
 > v1=50 a1=4 v2=36 a2=6 => R=6
 
@@ -624,8 +651,8 @@ P : probability, number:, + ; that none is in its place
 = D = floor(fact(n)/exp(1) + 0.5)
 = A = fact(n)
 = P = D/A
-> n=5 => A=120 D=[[derange(5)]] P=[[derange(5)/120]]
-> A=5040 => n=7 D=[[derange(7)]]
+> n=5 => A=120 D=44 P=0.3666667
+> A=5040 => n=7 D=1854
 
 {Pigeonhole principle}
 ~ discrete mathematics counting guarantee at least same share
@@ -640,47 +667,35 @@ g : for k more, number:, + ; items to guarantee k + 1
 
 {Multiples of a or b}
 ~ inclusion exclusion principle discrete counting divisible by integers up to n how many neither
-N : from 1 to, number:, +
-a : of a, number:, +
-b : or of b, number:, +
-l : lcm, number:, + ; of a and b
-A : multiples a, number:, +
-B : multiples b, number:, +
-C : of both, number:, + ; multiples of the lcm
+N : from 1 to, number:, +, *
+a : of a, number:, +, *
+b : or of b, number:, +, *
+l : lcm, number:, +, * ; of a and b
+A : multiples a, number:, +, *
+B : multiples b, number:, +, *
+C : of both, number:, +, * ; multiples of the lcm
 T : either, number:, + ; A + B - both
-R : neither, number:, +
+R : neither, number:, +, *
 = T = A + B - C
+= l = a*b/gcd(a, b)
 = A = floor(N/a)
 = B = floor(N/b)
-= l = a*b/gcd(a, b)
 = C = floor(N/l)
 = R = N - T
-> N=1000 a=6 b=4 => l=12 A=166 B=250 C=83 T=[[sum(x%6==0 or x%4==0 for x in range(1,1001))]] R=[[sum(x%6!=0 and x%4!=0 for x in range(1,1001))]]
-> A=33 B=20 C=6 N=100 => T=47 R=53
+> N=1000 a=6 b=4 => l=12 A=166 B=250 C=83 T=333 R=667
+> T=47 A=33 B=20 => C=6
 
 {Multiples of a, b or c}
 ~ inclusion exclusion principle discrete counting divisible by integers up to n how many none three
-N : from 1 to, number:, +
+N : from 1 to, number:, +, *
 a : of a, number:, +
 b : or of b, number:, +
 c : or of c, number:, +
-A : multiples a, number:, +
-B : multiples b, number:, +
-C : multiples c, number:, +
-AB : of a and b, number:, +
-BC : of b and c, number:, +
-AC : of a and c, number:, +
-D : of all, number:, + ; multiples of a, b and c
-T : any, number:, + ; of at least one
-R : none, number:, +
-= T = A + B + C - AB - BC - AC + D
-= A = floor(N/a)
-= B = floor(N/b)
-= C = floor(N/c)
-= AB = floor(N*gcd(a, b)/(a*b))
-= BC = floor(N*gcd(b, c)/(b*c))
-= AC = floor(N*gcd(a, c)/(a*c))
+D : of all, number:, +, * ; multiples of a, b and c
+T : any, number:, +, * ; multiples of at least one
+R : none, number:, +, *
+= T = floor(N/a) + floor(N/b) + floor(N/c) - floor(N*gcd(a, b)/(a*b)) - floor(N*gcd(b, c)/(b*c)) - floor(N*gcd(a, c)/(a*c)) + D
 = D = floor(N*gcd(a*b, gcd(b*c, a*c))/(a*b*c))
 = R = N - T
-> N=500 a=4 b=6 c=10 => A=125 B=83 C=50 AB=41 BC=16 AC=25 D=8 T=[[sum(x%6==0 or x%4==0 or x%10==0 for x in range(1,501))]] R=[[sum(x%6!=0 and x%4!=0 and x%10!=0 for x in range(1,501))]]
-> A=50 B=33 C=20 AB=16 BC=6 AC=10 D=3 N=100 => T=74 R=26
+> N=500 a=4 b=6 c=10 => D=8 T=184 R=316
+> T=74 R=26 a=2 b=3 c=5 => N=100 D=3
