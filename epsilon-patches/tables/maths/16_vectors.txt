@@ -1,0 +1,339 @@
+[Vectors]
+
+{Vector in 2D}
+~ magnitude and direction i j column vector unit vector angle bearing components modulus length resolve
+x : i part, number:
+y : j part, number:
+r : magnitude, number:, +
+θ : direction, ° ; anticlockwise from i
+β : bearing, °, + ; clockwise from north, j
+u : unit i, number: ; i part of the unit vector
+v : unit j, number: ; j part of the unit vector
+= r^2 = x^2 + y^2
+= θ = atan2(y, x)
+= x = r*cos(θ)
+= y = r*sin(θ)
+= β = π/2 - θ + if(π/2 - θ, 0, 2*π)
+= x = r*sin(β)
+= y = r*cos(β)
+= u = x/r
+= v = y/r
+> x=3 y=4 => r=5 θ=53.13 β=36.87 u=3/5 v=4/5
+> r=10 θ=150 => x=-5√3 y=5 β=300 u=-√3/2 v=1/2
+> x=-5 y=-12 => r=13 θ=-112.62 β=202.62
+> r=8 β=120 => x=4√3 y=-4 θ=-30
+
+{Vector in 3D}
+~ magnitude unit vector direction angles with axes i j k modulus length components direction cosines
+x : i part, number:
+y : j part, number:
+z : k part, number:
+r : magnitude, number:, +
+u : unit i, number: ; i part of the unit vector
+v : unit j, number: ; j part of the unit vector
+w : unit k, number: ; k part of the unit vector
+α : with x-axis, °, + ; angle with the x-axis, i
+β : with y-axis, °, + ; angle with the y-axis, j
+γ : with z-axis, °, + ; angle with the z-axis, k
+! Magnitude is too small
+= r^2 = x^2 + y^2 + z^2
+= u = x/r
+= v = y/r
+= w = z/r
+= cos(α) = u
+= cos(β) = v
+= cos(γ) = w
+= u^2 + v^2 + w^2 = 1
+> x=2 y=3 z=6 => r=7 u=2/7 v=3/7 w=6/7 α=73.398 β=64.623 γ=31.003
+> x=2 y=-3 z=6 => r=7 u=2/7 v=-3/7 w=6/7 α=73.398 β=115.38 γ=31.003
+> x=1 y=2 r=3 => z=-2 γ=131.81
+> α=60 β=45 r=4 => x=2 y=2√2 z=2 γ=60
+
+{Vector AB, 2D or 3D}
+~ position vectors points displacement b - a distance between midpoint length AB unknown coordinate
+a1 : A: x, number: ; position vector of A
+a2 : A: y, number:
+a3 : A: z, number:, 0 ; 0 in two dimensions
+b1 : B: x, number: ; position vector of B
+b2 : B: y, number:
+b3 : B: z, number:, 0 ; 0 in two dimensions
+x : AB: x, number: ; vector AB = b - a
+y : AB: y, number:
+z : AB: z, number:
+d : length AB, number:, +
+m1 : midpoint x, number:
+m2 : midpoint y, number:
+m3 : midpoint z, number:
+! AB can't be that short
+= d^2 = x^2 + y^2 + z^2
+= x = b1 - a1
+= y = b2 - a2
+= z = b3 - a3
+= m1 = (a1 + b1)/2
+= m2 = (a2 + b2)/2
+= m3 = (a3 + b3)/2
+> a1=2 a2=-1 a3=4 b1=5 b2=3 b3=-8 => x=3 y=4 z=-12 d=13 m1=7/2 m2=1 m3=-2
+> a1=1 a2=2 a3=3 b1=3 b2=-1 d=7 => z=-6 b3=-3
+> a1=1 a2=2 a3=3 b1=3 b2=-1 d=7 => z=6 b3=9
+> a1=-2 a2=5 m1=1 m2=1 => b1=4 b2=-3 d=10
+
+{Point dividing AB: vectors}
+~ position vector ratio m : n divides line segment internally section formula trisection 2D 3D
+a1 : A: x, number: ; position vector of A
+a2 : A: y, number:
+a3 : A: z, number:, 0 ; 0 in two dimensions
+b1 : B: x, number: ; position vector of B
+b2 : B: y, number:
+b3 : B: z, number:, 0 ; 0 in two dimensions
+m : AP part, number: ; AP : PB = m : n
+n : PB part, number:, 1 ; - if P is outside AB
+p1 : P: x, number:
+p2 : P: y, number:
+p3 : P: z, number:
+= p1 = (n*a1 + m*b1)/(m + n)
+= p2 = (n*a2 + m*b2)/(m + n)
+= p3 = (n*a3 + m*b3)/(m + n)
+> a1=1 a2=4 a3=-2 b1=6 b2=-1 b3=8 m=2 n=3 => p1=3 p2=2 p3=2
+> a1=2 a2=1 p1=5 p2=7 m=3 n=1 => b1=6 b2=9
+> a1=0 a2=0 b1=8 b2=4 p1=6 => m=3 p2=3
+
+{Parallel vectors}
+~ scalar multiple show parallel find unknown k 2D 3D
+a1 : a: x, number:
+a2 : a: y, number:
+a3 : a: z, number: ; leave out in two dimensions
+b1 : b: x, number:
+b2 : b: y, number:
+b3 : b: z, number: ; leave out in two dimensions
+k : multiple, number: ; b = k a
+r : ratio, number:, + ; length of b ÷ length of a
+! They aren't parallel
+= b1 = k*a1
+= b2 = k*a2
+= b3 = k*a3
+= r = abs(k)
+> a1=2 a2=-3 a3=5 b1=-6 b2=9 => k=-3 b3=-15 r=3
+> a1=4 b1=6 b2=-9 => k=3/2 a2=-6
+
+{A, B, C in a line: vectors}
+~ collinear points show straight line ratio AB : BC scalar multiple AC = k AB unknown 2D 3D
+a1 : A: x, number: ; position vector of A
+a2 : A: y, number:
+a3 : A: z, number:, 0 ; 0 in two dimensions
+b1 : B: x, number: ; position vector of B
+b2 : B: y, number:
+b3 : B: z, number:, 0 ; 0 in two dimensions
+c1 : C: x, number: ; position vector of C
+c2 : C: y, number:
+c3 : C: z, number:
+k : multiple, number: ; AC = k AB
+s : BC ÷ AB, number: ; AB : BC = 1 : s
+= c1 - a1 = k*(b1 - a1)
+= c2 - a2 = k*(b2 - a2)
+= c3 - a3 = k*(b3 - a3)
+= s = k - 1
+> a1=1 a2=2 a3=3 b1=3 b2=5 b3=2 c1=7 => k=3 c2=11 c3=0 s=2
+> a1=-1 a2=4 b1=3 b2=2 s=1/2 => k=3/2 c1=5 c2=1
+
+{Triangle from AB and AC}
+~ angle between two vectors cosine rule sides angles area 2D 3D isosceles right-angled vector BC
+u1 : AB: x, number:, *
+u2 : AB: y, number:, *
+u3 : AB: z, number:, 0, * ; 0 in two dimensions
+v1 : AC: x, number:, *
+v2 : AC: y, number:, *
+v3 : AC: z, number:, 0, * ; 0 in two dimensions
+c : length AB, number:, +, *
+b : length AC, number:, +, *
+a : length BC, number:, +, *
+A : angle BAC, °, +, * ; between AB and AC
+B : angle ABC, °, +, *
+C : angle ACB, °, +, *
+S : area, number:, +, *
+= c^2 = u1^2 + u2^2 + u3^2
+= b^2 = v1^2 + v2^2 + v3^2
+= a^2 = (v1 - u1)^2 + (v2 - u2)^2 + (v3 - u3)^2
+= cos(A) = (b^2 + c^2 - a^2)/(2*b*c)
+= cos(B) = (a^2 + c^2 - b^2)/(2*a*c)
+= cos(C) = (a^2 + b^2 - c^2)/(2*a*b)
+= A + B + C = π
+= S = b*c*sin(A)/2
+> u1=3 u2=4 u3=0 v1=12 v2=5 v3=0 => c=5 b=13 a=√82 A=30.51 S=33/2 C=16.28
+> u1=2 u2=1 u3=2 v1=4 v2=0 v3=-3 => c=3 b=5 a=5.4772 A=82.338 S=7.433 B=64.786
+> u1=3 u2=4 v1=-4 v2=3 => A=90 B=45 a=5√2 S=25/2
+> a=7 b=5 c=8 => A=60 S=10√3
+
+{Triangle ABC from points}
+~ vectors sides lengths angle area position vectors coordinates 3D cosine rule isosceles right-angled
+a1 : A: x, number:, *
+a2 : A: y, number:, *
+a3 : A: z, number:, 0, * ; 0 in two dimensions
+b1 : B: x, number:, *
+b2 : B: y, number:, *
+b3 : B: z, number:, 0, * ; 0 in two dimensions
+c1 : C: x, number:, *
+c2 : C: y, number:, *
+c3 : C: z, number:, 0, * ; 0 in two dimensions
+p : length AB, number:, +, *
+q : length BC, number:, +, *
+r : length CA, number:, +, *
+B : angle ABC, °, +, * ; for others, swap the names
+S : area, number:, +, *
+= cos(B) = (p^2 + q^2 - r^2)/(2*p*q)
+= S = p*q*sin(B)/2
+= p^2 = (b1 - a1)^2 + (b2 - a2)^2 + (b3 - a3)^2
+= q^2 = (c1 - b1)^2 + (c2 - b2)^2 + (c3 - b3)^2
+= r^2 = (c1 - a1)^2 + (c2 - a2)^2 + (c3 - a3)^2
+> a1=1 a2=1 a3=1 b1=3 b2=2 b3=3 c1=4 c2=4 c3=5 => p=3 q=3 r=√34 B=152.73 S=2.0616
+> a1=1 a2=2 a3=3 b1=3 b2=3 b3=1 c1=3 c2=7 c3=4 => p=3 q=5 r=5.4772 B=82.338 S=7.433
+> a1=1 a2=2 a3=3 b1=3 b2=3 b3=1 c1=7 c2=3 c3=4 => p=3 q=5 r=6.1644 B=97.662 S=7.433
+> a1=0 a2=0 b1=4 b2=0 c1=4 c2=3 => p=4 q=3 r=5 B=90 S=6
+
+{Combine vectors: pa + qb}
+~ resultant add subtract multiply scalar 3a - 2b magnitude of a + b sum of two forces 2D 3D
+p : × a, number:, 1
+q : × b, number:, 1 ; -1 for a - b
+a1 : a: x, number:
+a2 : a: y, number:
+a3 : a: z, number:, 0 ; 0 in two dimensions
+b1 : b: x, number:
+b2 : b: y, number:
+b3 : b: z, number:, 0 ; 0 in two dimensions
+r1 : result x, number: ; pa + qb
+r2 : result y, number:
+r3 : result z, number:
+R : size, number:, + ; magnitude of the result
+= r1 = p*a1 + q*b1
+= r2 = p*a2 + q*b2
+= r3 = p*a3 + q*b3
+= R^2 = r1^2 + r2^2 + r3^2
+> p=3 q=-2 a1=2 a2=1 a3=-1 b1=4 b2=0 b3=-3 => r1=-2 r2=3 r3=3 R=4.6904
+> a1=5 a2=-2 r1=8 r2=2 => b1=3 b2=4 R=2√17
+
+{Write c as pa + qb}
+~ linear combination find scalars simultaneous equations compare coefficients i j
+a1 : a: x, number:
+a2 : a: y, number:
+b1 : b: x, number:
+b2 : b: y, number:
+c1 : c: x, number:
+c2 : c: y, number:
+p : × a, number: ; c = pa + qb
+q : × b, number: ; c = pa + qb
+! a and b are parallel
+= c1 = p*a1 + q*b1
+= p = (c1*b2 - c2*b1)/(a1*b2 - a2*b1)
+= q = (a1*c2 - a2*c1)/(a1*b2 - a2*b1)
+= c2 = p*a2 + q*b2
+> a1=2 a2=1 b1=-1 b2=3 c1=9 c2=1 => p=4 q=-1
+> p=2 q=3 a1=1 a2=4 b1=2 b2=-1 => c1=8 c2=5
+> p=2 q=-1 a1=3 a2=1 c1=4 c2=5 => b1=2 b2=-3
+
+{a + kb parallel to c}
+~ find scalar k λ vector parallel to i or j or another resultant direction
+a1 : a: x, number:
+a2 : a: y, number:
+b1 : b: x, number:
+b2 : b: y, number:
+c1 : c: x, number: ; (1, 0) for parallel to i
+c2 : c: y, number: ; (0, 1) for parallel to j
+k : k, number:
+r1 : result x, number: ; a + kb
+r2 : result y, number: ; a + kb
+R : size, number:, + ; magnitude of a + kb
+! b is parallel to c
+= k = (a2*c1 - a1*c2)/(b1*c2 - b2*c1)
+= r1 = a1 + k*b1
+= r2 = a2 + k*b2
+= R^2 = r1^2 + r2^2
+> a1=1 a2=-3 b1=2 b2=1 c1=3 c2=-2 => k=1 r1=3 r2=-2 R=√13
+> a1=2 a2=5 b1=1 b2=-1 c1=1 c2=0 => k=5 r1=7 r2=0 R=7
+> a1=4 a2=1 k=-2 r1=0 r2=7 => b1=2 b2=-3 R=7
+
+{Vector of a given length}
+~ in the direction of parallel to magnitude scale unit vector force velocity speed
+x : direction x, number:
+y : direction y, number:
+z : direction z, number:, 0 ; 0 in two dimensions
+d : its length, number:, +
+L : wanted, number:, + ; the length needed
+k : multiple, number:, + ; L ÷ d
+u : vector x, number: ; L long, same direction
+v : vector y, number: ; negative of all for opposite
+w : vector z, number:
+= k = L/d
+= u = k*x
+= v = k*y
+= w = k*z
+= d^2 = x^2 + y^2 + z^2
+= L^2 = u^2 + v^2 + w^2
+> x=3 y=-4 L=20 => d=5 k=4 u=12 v=-16
+> x=1 y=2 z=-2 L=12 => d=3 k=4 u=4 v=8 w=-8
+> x=5 y=12 u=10 => k=2 L=26 v=24
+
+{Two vectors: sizes, angles}
+~ resultant sum difference of two vectors given by magnitude and direction polar add subtract
+P : 1st size, number:, +
+α : 1st angle, °, * ; anticlockwise from i
+Q : 2nd size, number:, +
+β : 2nd angle, °, * ; anticlockwise from i
+x : sum: i, number:
+y : sum: j, number:
+R : sum size, number:, +
+θ : its angle, ° ; anticlockwise from i
+D : difference, number:, + ; magnitude of 1st - 2nd
+= x = P*cos(α) + Q*cos(β)
+= y = P*sin(α) + Q*sin(β)
+= R^2 = x^2 + y^2
+= θ = atan2(y, x)
+= D^2 = P^2 + Q^2 - 2*P*Q*cos(β - α)
+= R^2 + D^2 = 2*(P^2 + Q^2)
+> P=6 α=20 Q=4 β=75 => x=6.6734 y=5.9158 R=8.9181 θ=41.556 D=4.9465
+> P=3 α=0 Q=5 β=120 => R=√19 D=7
+> P=5 Q=7 R=8 => D=2√21
+
+{Parallelogram ABCD}
+~ fourth vertex position vector D = a + c - b diagonals AC BD rhombus rectangle equal vectors 3D
+a1 : A: x, number:, *
+a2 : A: y, number:, *
+a3 : A: z, number:, 0, * ; 0 in two dimensions
+b1 : B: x, number:, *
+b2 : B: y, number:, *
+b3 : B: z, number:, 0, * ; 0 in two dimensions
+c1 : C: x, number:, *
+c2 : C: y, number:, *
+c3 : C: z, number:, 0, * ; 0 in two dimensions
+d1 : D: x, number: ; corners in order A, B, C, D
+d2 : D: y, number:
+d3 : D: z, number:
+p : length AC, number:, + ; equal to BD in a rectangle
+q : length BD, number:, + ; the other diagonal
+= d1 = a1 + c1 - b1
+= d2 = a2 + c2 - b2
+= d3 = a3 + c3 - b3
+= p^2 = (c1 - a1)^2 + (c2 - a2)^2 + (c3 - a3)^2
+= q^2 = (d1 - b1)^2 + (d2 - b2)^2 + (d3 - b3)^2
+> a1=1 a2=1 a3=1 b1=2 b2=3 b3=3 c1=4 c2=6 c3=9 => d1=3 d2=4 d3=7 p=7√2 q=3√2
+> a1=1 a2=0 a3=2 b1=4 b2=1 b3=3 c1=6 c2=5 c3=-1 => d1=3 d2=4 d3=-2 p=7.6811 q=5.9161
+> a1=2 a2=1 b1=5 b2=3 d1=4 d2=7 => c1=7 c2=9 p=√89
+
+{Lines crossing in OAB}
+~ vector geometry triangle proof ratio intersection of AN and BM point P position vector λ μ compare coefficients
+m : OM ÷ OA, number:, + ; M is on OA: 1/2 for halfway
+n : ON ÷ OB, number:, + ; N is on OB: 1/2 for halfway
+x : P: × a, number: ; OP = x a + y b
+y : P: × b, number: ; P is where AN and BM cross
+t : AP ÷ AN, number: ; how far P is along AN
+s : BP ÷ BM, number: ; how far P is along BM
+q : AQ ÷ QB, number: ; Q is where OP meets AB
+k : OP ÷ OQ, number: ; how far P is along OQ
+= x = m*(1 - n)/(1 - m*n)
+= y = n*(1 - m)/(1 - m*n)
+= t = y/n
+= s = x/m
+= q = y/x
+= q = n*(1 - m)/(m*(1 - n))
+= k = x + y
+> m=1/2 n=1/2 => x=1/3 y=1/3 t=2/3 s=2/3 q=1 k=2/3
+> m=2/3 n=1/4 => x=3/5 y=1/10 t=2/5 s=9/10 q=1/6 k=7/10
+> m=1/2 q=1/2 => n=1/3 x=2/5 y=1/5

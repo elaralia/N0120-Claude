@@ -1,0 +1,550 @@
+# Further calculus. For a volume about the y-axis with x = f(y), swap x and y.
+[FM: Further calculus]
+
+{Volume: y = k x^n, x-axis}
+~ volume of revolution rotated 2π about the x-axis solid π integral y² power curve √x x² 1/x
+n : power, number: ; not -1/2: use y = k/√x
+a : from x =, number:, 0
+b : to x =, number:
+k : k, number:, 1
+V : volume, number:, +
+= V = π*k^2*(b^(2*n + 1) - a^(2*n + 1))/(2*n + 1)
+> n=2 b=3 => V=243π/5
+> k=3 n=-1 a=1 b=4 => V=21.20575
+> k=2 n=1/2 b=5 V=50π => a=0
+> n=3 b=1 V=4π/7 => k=2
+
+{Volume: y = k x^n, y-axis}
+~ volume of revolution rotated 2π about the y-axis solid π integral x² power curve
+n : power, number: ; not -2
+c : from y =, number:, +, 0
+d : to y =, number:, +
+k : k, number:, +, 1
+q : x at end, number:, + ; the x for y = d
+V : volume, number:, +
+= V = π*(d*(d/k)^(2/n) - c*(c/k)^(2/n))/(2/n + 1)
+= d = k*q^n
+> n=2 c=1 d=4 => V=15π/2 q=2
+> k=3 n=3 d=24 => q=2 V=180.9557
+> k=1 n=2 c=0 V=8π => d=4 q=2
+
+{Volume: k/√x, k/(ax + b)}
+~ volume of revolution rotated 2π about the x-axis reciprocal curve logarithm ln linear denominator
+a : of x, number:, 1
+c : constant, number:, 0 ; curve with ax + c below
+p : from x =, number:
+q : to x =, number:
+k : k, number:, 1
+V : y=k/√(ax+c), number:, +
+W : y=k/(ax+c), number:, +
+= V = π*k^2/a*ln((a*q + c)/(a*p + c))
+= W = π*k^2/a*(1/(a*p + c) - 1/(a*q + c))
+> k=2 p=1 q=3 => V=4π*ln(3) W=8π/3
+> a=2 c=1 p=0 q=4 => V=π*ln(9)/2 W=4π/9
+> k=3 p=1 V=9π*ln(5) => q=5 W=36π/5
+
+{Volume: y = mx + c}
+~ volume of revolution rotated 2π about the x-axis straight line cone frustum truncated
+m : gradient, number:
+c : intercept, number:, 0
+a : from x =, number:, 0
+b : to x =, number:
+r : y at start, number:
+R : y at end, number:
+V : volume, number:, +
+= V = π/3*(b - a)*(r^2 + r*R + R^2)
+= r = m*a + c
+= R = m*b + c
+> m=2 c=1 b=3 => r=1 R=7 V=57π
+> m=-1/2 c=4 a=2 b=6 => r=3 R=1 V=52π/3
+> r=2 R=5 a=1 b=4 => m=1 c=1 V=39π
+
+{Volume: y = px² + qx + r}
+~ volume of revolution rotated 2π about the x-axis quadratic parabola polynomial solid
+p : of x², number:
+q : of x, number:, 0
+r : constant, number:, 0
+a : from x =, number:, 0
+b : to x =, number:
+V : volume, number:, +
+= V = π*(p^2*(b^5 - a^5)/5 + p*q*(b^4 - a^4)/2 + (q^2 + 2*p*r)*(b^3 - a^3)/3 + q*r*(b^2 - a^2) + r^2*(b - a))
+> p=-1 q=4 b=4 => V=512π/15
+> p=1 r=1 a=-1 b=2 => V=49.00885
+> p=1 r=1 V=28π/15 => b=1
+
+{Volume: y² = px² + qx + r}
+~ volume of revolution rotated about axis square root √ parabola y² = 4ax x² = f(y) hyperbola
+p : of x², number:, 0
+q : of x, number:, 0
+r : constant, number:, 0
+a : from x =, number:, 0
+b : to x =, number:
+V : volume, number:, +
+= V = π*(p*(b^3 - a^3)/3 + q*(b^2 - a^2)/2 + r*(b - a))
+> q=4 r=1 b=3 => V=21π
+> p=1 r=-4 a=2 b=5 => V=27π
+> q=8 V=64π => b=4
+
+{Volume: circle, sphere cap}
+~ volume of revolution x² + y² = r² spherical cap segment hemisphere bowl depth sphere
+r : radius, number:, +
+a : from x =, number:
+b : to x =, number:
+V : volume, number:, + ; circle between a and b
+h : cap height, number:, + ; r - a, the piece beyond a
+C : cap volume, number:, + ; x from a to r: πh²(3r-h)/3
+S : sphere, number:, + ; 4πr³/3
+= V = π*(r^2*(b - a) - (b^3 - a^3)/3)
+= h = r - a
+= C = π*h^2*(3*r - h)/3
+= S = 4/3*π*r^3
+> r=5 a=3 b=4 => V=39.79351 h=2 C=52π/3 S=500π/3
+> r=6 b=6 h=2 => a=4 V=64π/3 C=64π/3
+> r=3 C=8π/3 b=2 => h=1 a=2 V=0
+
+{Volume: ellipse}
+~ volume of revolution x²/a² + y²/b² = 1 ellipsoid rotated about x-axis y-axis
+a : x half-axis, number:, + ; x²/a² + y²/b² = 1
+b : y half-axis, number:, +
+X : round x, number:, + ; whole ellipse: 4πab²/3
+Y : round y, number:, + ; whole ellipse: 4πa²b/3
+p : from x =, number:
+q : to x =, number:
+V : part, number:, + ; of X, from x = p to x = q
+= X = 4/3*π*a*b^2
+= Y = 4/3*π*a^2*b
+= V = π*b^2*(q - p - (q^3 - p^3)/(3*a^2))
+> a=3 b=2 p=0 q=1 => X=16π Y=24π V=104π/27
+> X=100π a=3 p=0 q=3 => b=5 Y=60π V=50π
+
+{Volume: y = k e^(mx) + c}
+~ volume of revolution rotated 2π about the x-axis exponential curve
+m : of x in e, number:, 1
+c : constant, number:, 0
+a : from x =, number:, 0
+b : to x =, number:
+k : k, number:, 1
+V : volume, number:, +
+= V = π*(k^2/(2*m)*(exp(2*m*b) - exp(2*m*a)) + 2*c*k/m*(exp(m*b) - exp(m*a)) + c^2*(b - a))
+> b=1 => V=10.03591
+> k=2 m=-1 c=3 b=2 => V=95.31386
+> k=1 m=1/2 c=0 V=4π => b=ln(5)
+
+{Volume: k sin mx, cos mx}
+~ volume of revolution rotated 2π about the x-axis y = sin x cos x trig sine cosine curve sin² cos²
+m : m, number:, 1
+a : from x =, rad, 0
+b : to x =, rad
+k : k, number:, 1
+S : sin volume, number:, + ; y = k sin mx
+C : cos volume, number:, + ; y = k cos mx
+= S = π*k^2*((b - a)/2 - (sin(2*m*b) - sin(2*m*a))/(4*m))
+= C = π*k^2*((b - a)/2 + (sin(2*m*b) - sin(2*m*a))/(4*m))
+> b=π => S=4.934802 C=4.934802
+> k=3 m=2 a=π/12 b=π/6 => S=3.701102 C=3.701102
+> b=π/2 S=39.47842 => k=4 C=39.47842
+
+{Volume: k sec mx, tan mx}
+~ volume of revolution rotated 2π about the x-axis trig secant tangent curve
+m : m, number:, 1
+a : from x =, rad, 0
+b : to x =, rad
+k : k, number:, 1
+S : sec volume, number:, + ; y = k sec mx
+T : tan volume, number:, + ; y = k tan mx
+= S = π*k^2/m*(tan(m*b) - tan(m*a))
+= T = S - π*k^2*(b - a)
+> b=π/3 => S=5.441398 T=2.15153
+> k=2 m=2 b=π/8 => S=2π T=1.348383
+> S=9π b=π/4 => k=3 T=6.067724
+
+{Volume: k cosh mx, sinh mx}
+~ volume of revolution rotated 2π about the x-axis hyperbolic catenary curve
+m : m, number:, 1
+a : from x =, number:, 0
+b : to x =, number:
+k : k, number:, 1
+C : cosh volume, number:, + ; y = k cosh mx
+S : sinh volume, number:, + ; y = k sinh mx
+= C = π*k^2*((sinh(2*m*b) - sinh(2*m*a))/(4*m) + (b - a)/2)
+= S = π*k^2*((sinh(2*m*b) - sinh(2*m*a))/(4*m) - (b - a)/2)
+> b=1 => C=4.419326 S=1.277733
+> k=3 m=1/3 a=-3 b=3 => C=238.6436 S=68.99759
+> b=ln(2) C=10.24566 => k=2 S=1.535314
+
+{Mean value from integral}
+~ average value mean of f(x) over an interval integral ÷ (b - a) mean of kf(x) + c
+I : integral, number: ; of f(x) from a to b
+a : from x =, number:, 0
+b : to x =, number:
+m : mean value, number: ; I/(b - a)
+k : times, number:, 1 ; for k f(x) + c
+c : plus, number:, 0
+M : its mean, number: ; mean of k f(x) + c
+= m = I/(b - a)
+= M = k*m + c
+> I=24 a=1 b=5 => m=6
+> m=7 a=2 b=6 k=3 c=-1 => I=28 M=20
+> M=10 k=2 c=4 a=0 b=3 => m=3 I=9
+
+{Mean value of a cubic}
+~ mean value polynomial quadratic average of function over an interval integral
+p : of x³, number:, 0
+q : of x², number:, 0
+r : of x, number:, 0
+s : constant, number:, 0
+a : from x =, number:, 0, *
+b : to x =, number:, *
+I : integral, number:
+m : mean value, number:, *
+= m = p*(a + b)*(a^2 + b^2)/4 + q*(a^2 + a*b + b^2)/3 + r*(a + b)/2 + s
+= I = m*(b - a)
+> p=1 r=1 s=2 q=0 a=1 b=3 => I=28 m=14
+> p=1 q=-3 s=2 a=1 b=3 => I=-2 m=-1
+> q=3 r=2 b=4 => I=80 m=20
+> q=3 m=16 => b=4 I=64
+
+{Mean value: k x^n}
+~ mean value power root √x reciprocal average of function over an interval
+n : power, number: ; not -1
+a : from x =, number:, 0
+b : to x =, number:
+k : k, number:, 1
+I : integral, number:
+m : mean value, number:
+= m = I/(b - a)
+= I = k*(b^(n + 1) - a^(n + 1))/(n + 1)
+> n=1/2 a=1 b=9 => I=52/3 m=13/6
+> k=6 n=-2 a=1 b=3 => I=4 m=2
+> n=1/2 m=2 a=0 => b=9 I=18
+
+{Mean value: sin, cos, e^x}
+~ mean value trig exponential average of function over an interval k sin mx + c
+m : m, number:, 1 ; k sin mx, k cos mx, k e^(mx)
+a : from x =, number:, 0
+b : to x =, number:
+k : k, number:, 1
+S : k sin mx, number: ; its mean value
+C : k cos mx, number: ; its mean value
+E : k e^(mx), number: ; its mean value
+= S = k*(cos(m*a) - cos(m*b))/(m*(b - a))
+= C = k*(sin(m*b) - sin(m*a))/(m*(b - a))
+= E = k*(exp(m*b) - exp(m*a))/(m*(b - a))
+> b=2 => S=0.7080734 C=0.4546487 E=3.194528
+> k=3 m=2 a=0.5 b=1.5 => S=2.295442 C=-1.050526 E=26.05088
+> b=π S=4/π => k=2
+
+{Improper: k/x^n}
+~ improper integral converge diverge infinity undefined at 0 limit 1/x² 1/√x
+k : k, number:, 1
+n : power, number: ; of x underneath
+p : limit, number:, + ; the limit that isn't ∞ or 0
+A : p to ∞, number: ; from p to infinity; n > 1
+B : 0 to p, number: ; from 0 to p; n < 1
+= A = if(n - 1.0000001, k*p^(1 - n)/(n - 1), 1/0)
+= B = if(0.9999999 - n, k*p^(1 - n)/(1 - n), 1/0)
+> n=2 p=4 => A=1/4
+> k=3 n=1/2 p=9 => B=18
+> k=6 n=3 A=1/3 => p=3
+
+{Improper: k e^(-mx)}
+~ improper integral converge infinity exponential limit x e^-x
+m : m, number:, + ; e^(-mx)
+a : from x =, number:, 0
+I : a to ∞, number: ; of k e^(-mx)
+k : k, number:, 1
+J : with x, number: ; of k x e^(-mx), a to ∞
+= I = k/m*exp(-m*a)
+= J = k*exp(-m*a)*(a/m + 1/m^2)
+> k=5 m=2 => I=5/2 J=5/4
+> m=3 a=1 => I=0.01659569 J=0.02212759
+> k=6 I=1.5 a=0 => m=4 J=3/8
+
+{Improper: ln x, x^n ln x}
+~ improper integral converge undefined at 0 logarithm limit x ln x tends to 0
+b : 0 to b, number:, + ; from 0 up to b
+n : power, number:, 1 ; more than -1
+L : of ln x, number: ; b ln b - b
+P : of x^n ln x, number:
+= L = b*ln(b) - b
+= P = b^(n + 1)*(ln(b)/(n + 1) - 1/(n + 1)^2)
+> b=1 => L=-1 P=-1/4
+> b=2 n=2 => L=-0.6137056 P=0.9595036
+> b=1 P=-1/9 => n=2
+
+{Improper: 1/((x+a)(x+b))}
+~ improper integral converge infinity partial fractions limit logarithm ln
+a : a, number: ; k/((x + a)(x + b))
+b : b, number:
+p : from x =, number:, 0
+q : to x =, number: ; not needed for ∞
+k : top, number:, 1 ; k/((x + a)(x + b))
+I : p to q, number:
+J : p to ∞, number:
+= J = k/(b - a)*ln((p + b)/(p + a))
+= I = k/(b - a)*ln((q + a)*(p + b)/((q + b)*(p + a)))
+> a=1 b=3 q=5 => J=ln(3)/2 I=0.4054651
+> k=6 a=-1 b=2 p=2 q=4 => J=2*ln(4) I=1.386294
+> a=2 b=3 J=ln(1.5) => p=0
+
+{∫ k/(a² + b²x²)}
+~ inverse tan arctan integral standard form tan^-1 improper infinity (x + h)²
+a : a, number:, + ; k/(a² + b²(x + h)²)
+b : b, number:, +, 1
+h : h, number:, 0 ; completed square (x + h)²
+p : from x =, number:, 0
+q : to x =, number:
+k : top, number:, 1
+I : integral, number:
+J : p to ∞, number:
+= I = k/(a*b)*(atan(b*(q + h)/a) - atan(b*(p + h)/a))
+= J = k/(a*b)*(π/2 - atan(b*(p + h)/a))
+> a=3 q=3 => I=π/12 J=π/6
+> k=5 a=2 b=3 q=1 => I=0.8189948 J=5π/12
+> a=2 h=1 p=-1 q=1 => I=π/8 J=π/4
+> a=√3 I=π/(3*sqrt(3)) => q=3
+
+{∫ k/√(a² - b²x²)}
+~ inverse sin arcsin integral standard form sin^-1 (x + h)²
+a : a, number:, + ; k/√(a² - b²(x + h)²)
+b : b, number:, +, 1
+h : h, number:, 0 ; completed square (x + h)²
+p : from x =, number:, 0
+q : to x =, number:, *
+k : top, number:, 1
+I : integral, number:
+! b(x + h) is more than a
+= I = k/b*(asin(b*(q + h)/a) - asin(b*(p + h)/a))
+> a=4 q=2 => I=π/6
+> k=3 a=5 b=2 q=1 => I=0.6172753
+> a=6 h=-3 p=0 q=6 => I=π/3
+> a=2 I=π/4 => q=√2
+> a=2 q=3 => none
+
+{∫ k/√(x² + a²): arsinh}
+~ inverse sinh integral standard form sinh^-1 logarithm (x + h)² b²x²
+a : a, number:, + ; k/√(b²(x + h)² + a²)
+b : b, number:, +, 1, *
+h : h, number:, 0 ; completed square (x + h)²
+p : from x =, number:, 0
+q : to x =, number:
+k : top, number:, 1
+I : integral, number:
+= I = k/b*(asinh(b*(q + h)/a) - asinh(b*(p + h)/a))
+> a=4 q=3 => I=ln(2)
+> k=2 a=3 b=2 p=1 q=2 => I=0.4734672
+> a=2 h=2 p=-2 q=1 => I=1.194763
+> a=5 I=ln(5) => q=12
+
+{∫ k/√(x² - a²): arcosh}
+~ inverse cosh integral standard form cosh^-1 logarithm (x + h)² b²x²
+a : a, number:, + ; k/√(b²(x + h)² - a²)
+b : b, number:, +, 1
+h : h, number:, 0 ; completed square (x + h)²
+p : from x =, number:
+q : to x =, number:
+k : top, number:, 1
+I : integral, number:
+! b(x + h) must be at least a
+= I = k/b*(acosh(b*(q + h)/a) - acosh(b*(p + h)/a))
+> a=3 p=4 q=6 => I=0.5215924
+> a=3 p=3 q=5 => I=ln(3)
+> k=2 a=4 b=2 p=3 q=6 => I=0.8003235
+> a=4 p=4 I=ln(2) => q=5
+> a=5 p=3 q=6 => none
+
+{∫ k/(a² - x²): artanh}
+~ inverse tanh integral standard form tanh^-1 logarithm partial fractions ln((a + x)/(a - x))
+a : a, number:, +
+p : from x =, number:, 0
+q : to x =, number:
+k : top, number:, 1 ; k/(a² - x²)
+I : integral, number:
+! x must stay between -a and a
+= I = k/(2*a)*(ln((a + q)/(a - q)) - ln((a + p)/(a - p)))
+> a=2 q=1 => I=ln(3)/4
+> k=10 a=5 p=1 q=3 => I=0.9808293
+> a=1 I=ln(3) => q=4/5
+
+{∫ 1/(x² + ux + v)}
+~ complete the square then arctan ln integral quadratic denominator inverse tan
+u : of x, number: ; x² + ux + v = (x + h)² + c
+v : constant, number:
+p : from x =, number:, 0
+q : to x =, number:
+k : top, number:, 1
+h : h, number: ; u/2
+c : c, number:, + ; v - h² = a², above 0
+I : integral, number:
+! x² + ux + v has real roots
+= I = k/sqrt(c)*(atan((q + h)/sqrt(c)) - atan((p + h)/sqrt(c)))
+= h = u/2
+= c = v - h^2
+> u=4 v=13 q=1 => h=2 c=9 I=0.06579852
+> u=-2 v=5 p=1 q=3 => h=-1 c=4 I=π/8
+> u=1 v=-6 q=1 => none
+> h=-3 c=16 p=3 q=7 => u=-6 v=25 I=π/16
+
+{∫ 1/√(x² + ux + v)}
+~ complete the square then arsinh arcosh ln integral root of a quadratic
+u : of x, number: ; x² + ux + v = (x + h)² + c
+v : constant, number:
+p : from x =, number:, 0
+q : to x =, number:
+k : top, number:, 1
+h : h, number: ; u/2
+c : c, number: ; a² (arsinh) or -a² (arcosh)
+I : integral, number:
+= I = k*ln((q + h + sqrt(q^2 + u*q + v))/(p + h + sqrt(p^2 + u*p + v)))
+= h = u/2
+= c = v - h^2
+> u=2 v=10 p=-1 q=3 => h=1 c=9 I=ln(3)
+> u=-4 v=-5 p=6 q=8 => h=-2 c=-9 I=0.5215924
+> h=2 c=1 q=1 => u=4 v=5 I=0.374811
+
+{∫ 1/√(v + ux - x²)}
+~ complete the square then arcsin integral root of a quadratic negative x²
+u : of x, number: ; v + ux - x² = c - (x - h)²
+v : constant, number:
+p : from x =, number:, 0
+q : to x =, number:
+k : top, number:, 1
+h : h, number: ; u/2
+c : c, number:, + ; v + h² = a²
+I : integral, number:
+! Outside the roots of v+ux-x²
+= I = k*(asin((q - h)/sqrt(c)) - asin((p - h)/sqrt(c)))
+= h = u/2
+= c = v + h^2
+> u=4 v=5 p=2 q=3 => h=2 c=9 I=0.3398369
+> u=2 v=3 p=0 q=2 => h=1 c=4 I=π/3
+> u=1 v=0 p=1/2 q=3 => none
+> h=3 c=16 p=3 q=5 => u=6 v=7 I=π/6
+
+{∫ (ux + v)/(x² + a²)}
+~ split numerator logarithm and arctan integral partial fractions quadratic factor
+u : of x, number: ; (ux + v)/(x² + a²)
+v : constant, number:
+a : a, number:, +
+p : from x =, number:, 0
+q : to x =, number:
+L : ln part, number:
+T : arctan part, number:
+I : integral, number:
+= L = u/2*ln((q^2 + a^2)/(p^2 + a^2))
+= T = v/a*(atan(q/a) - atan(p/a))
+= I = L + T
+> u=2 v=3 a=3 q=3 => L=ln(2) T=π/4 I=1.478545
+> u=4 v=-1 a=1 p=1 q=2 => I=1.510831
+> u=0 T=π/3 a=2 q=2 => v=8/3 L=0
+
+{∫ √(a² - x²), √(x² ± a²)}
+~ integral by substitution x = a sin θ x = a sinh θ a cosh θ area of circle ellipse segment
+a : a, number:, +
+p : from x =, number:, 0
+q : to x =, number:
+A : √(a² - x²), number: ; integral; needs x ≤ a
+B : √(x² + a²), number: ; integral
+C : √(x² - a²), number: ; integral; needs p ≥ a
+= B = (q*sqrt(q^2 + a^2) - p*sqrt(p^2 + a^2) + a^2*(asinh(q/a) - asinh(p/a)))/2
+= A = if(a - abs(p) - 1e-9, if(a - q, (q*sqrt(a^2 - q^2) - p*sqrt(a^2 - p^2) + a^2*(asin(q/a) - asin(p/a)))/2, 1/0), 1/0)
+= C = if(p - a, (q*sqrt(q^2 - a^2) - p*sqrt(p^2 - a^2) - a^2*(acosh(q/a) - acosh(p/a)))/2, 1/0)
+> a=2 q=1 => A=1.913223 B=2.080458
+> a=3 p=4 q=5 => C=3.343887 B=5.410705
+
+{Arc length: y = kx²}
+~ length of a curve parabola integral √(1 + (dy/dx)²) surface area about y-axis bowl
+k : k, number:, +
+a : from x =, number:, +, 0
+b : to x =, number:, +
+l : arc length, number:, +
+S : bowl area, number:, + ; turned about the y-axis
+= l = (2*k*b*sqrt(1 + 4*k^2*b^2) - 2*k*a*sqrt(1 + 4*k^2*a^2) + asinh(2*k*b) - asinh(2*k*a))/(4*k)
+= S = π/(6*k^2)*((1 + 4*k^2*b^2)^1.5 - (1 + 4*k^2*a^2)^1.5)
+> k=1 b=1 => l=1.478943 S=5.330414
+> k=1/2 a=1 b=2 => l=1.810092 S=17.49221
+> k=1/4 S=208π/3 => b=4√2
+
+{Arc: y = ln x, ln(sec x)}
+~ length of a curve logarithm ln cos x integral √(1 + (dy/dx)²)
+a : from x =, number:, +
+b : to x =, number:, +
+L : y = ln x, number:, + ; arc from a to b
+M : y=ln(sec x), number:, + ; or ln(cos x); x below π/2
+= L = sqrt(1 + b^2) - sqrt(1 + a^2) + ln(b*(1 + sqrt(1 + a^2))/(a*(1 + sqrt(1 + b^2))))
+= M = asinh(tan(b)) - asinh(tan(a))
+> a=0.5 b=1.2 => L=1.129165 M=1.151461
+> a=√3 b=√8 => L=1.202733
+> a=0 M=ln(2+sqrt(3)) => b=π/3
+
+{Surface: line, frustum}
+~ surface area of revolution straight line rotated about the x-axis curved surface truncated cone
+m : gradient, number:
+c : intercept, number:, 0
+a : from x =, number:, 0
+b : to x =, number:
+r : y at start, number:, +
+R : y at end, number:, +
+l : length, number:, + ; along the line
+S : surface, number:, + ; curved surface area
+= S = π*(r + R)*l
+= r = m*a + c
+= R = m*b + c
+= l = abs(b - a)*sqrt(1 + m^2)
+> m=3/4 c=1 a=4 b=8 => r=4 R=7 l=5 S=55π
+> m=3/4 c=1 b=4 => r=1 R=4 l=5 S=25π
+> m=1 a=2 b=5 => r=2 R=5 l=3√2 S=93.30054
+> r=0 R=3 a=0 b=4 => m=3/4 c=0 S=15π
+
+{Surface: sphere zone, cap}
+~ surface area of revolution x² + y² = r² spherical cap zone band arc rotated x-axis
+r : radius, number:, +
+a : from x =, number:
+b : to x =, number:
+S : surface, number:, + ; 2πr(b - a)
+l : arc length, number:, + ; of the circle, a to b
+W : sphere, number:, + ; 4πr²
+= S = 2*π*r*(b - a)
+= l = r*(asin(b/r) - asin(a/r))
+= W = 4*π*r^2
+> r=5 a=3 b=4 => S=10π l=1.418971 W=100π
+> r=2 a=0 S=4π => b=1 l=π/3
+
+{Surface: y = k x³}
+~ surface area of revolution cubic rotated about the x-axis integral 2πy√(1 + (dy/dx)²)
+k : k, number:, +
+a : from x =, number:, +, 0
+b : to x =, number:, +
+S : surface, number:, +
+= S = π/(27*k)*((1 + 9*k^2*b^4)^1.5 - (1 + 9*k^2*a^4)^1.5)
+> k=1 b=1 => S=3.563122
+> k=1/3 a=1 b=2 => S=23.47969
+> k=1/3 S=4.861501 => b=1.5
+
+{Arc: a e^t (cos t, sin t)}
+~ parametric arc length spiral exponential x = a e^t cos t y = a e^t sin t surface
+a : a, number:, +, 1
+p : from t =, number:, 0
+q : to t =, number:
+l : arc length, number:, +
+= l = a*sqrt(2)*(exp(q) - exp(p))
+> q=2 => l=9.03549
+> a=3 p=1 q=2 => l=19.81642
+> l=4√2 => q=ln(5)
+
+{Astroid x = a cos³t}
+~ parametric x = a cos³t y = a sin³t arc length surface area of revolution
+a : a, number:, +
+t : from 0 to t, rad ; up to π/2
+l : arc, number:, + ; (3a/2) sin²t
+P : whole curve, number:, + ; 6a
+A : area inside, number:, + ; 3πa²/8
+S : surface, number:, + ; about the x-axis: 12πa²/5
+V : volume, number:, + ; about the x-axis: 32πa³/105
+= l = 3/2*a*sin(t)^2
+= P = 6*a
+= A = 3*π*a^2/8
+= S = 12*π*a^2/5
+= V = 32*π*a^3/105
+> a=2 t=π/3 => l=9/4 P=12 A=3π/2 S=30.15929 V=7.659502
+> S=60π t=π/2 => a=5 l=15/2 P=30

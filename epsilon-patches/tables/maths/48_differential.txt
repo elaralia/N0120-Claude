@@ -1,0 +1,431 @@
+# Differential equations: y' is dy/dx, y'' is d²y/dx².
+[FM: Differential equations]
+
+{Auxiliary equation}
+~ second order homogeneous complementary function general solution am² + bm + c = 0 real repeated complex roots
+a : of y'', number:, 1
+b : of y', number:
+c : of y, number:
+D : b² - 4ac, number: ; 0: equal roots; < 0: complex
+p : -b/(2a), number:
+q : √|D|/(2a), number:, + ; D < 0: roots p ± qi
+m : p + q, number: ; the roots only when D ≥ 0
+n : p - q, number: ; y = Ae^(mx) + Be^(nx)
+= D = b^2 - 4*a*c
+= p = -b/(2*a)
+= q = sqrt(abs(D))/(2*abs(a))
+= m = p + q
+= n = p - q
+> b=5 c=6 => D=1 p=-5/2 q=1/2 m=-2 n=-3
+> b=4 c=13 => D=-36 p=-2 q=3
+> a=4 b=-12 c=9 => D=0 p=3/2 q=0 m=3/2
+> m=3 n=-4 => p=-1/2 q=7/2
+
+{y'': two real roots}
+~ second order particular solution initial conditions y = Ae^(mx) + Be^(nx) distinct roots heavy damping constants A B
+m : 1st root, number:
+n : 2nd root, number:
+y0 : y at 0, number:
+v0 : y' at 0, number:
+K : + constant, number:, 0 ; constant PI: y = ... + K
+A : A, number: ; y = Ae^(mx) + Be^(nx) + K
+B : B, number:
+x : x, number:
+y : y at x, number:
+= A + B + K = y0
+= m*A + n*B = v0
+= A = (v0 - n*(y0 - K))/(m - n)
+= B = (m*(y0 - K) - v0)/(m - n)
+= y = A*exp(m*x) + B*exp(n*x) + K
+> m=-1 n=-2 y0=3 v0=0 x=1 => A=6 B=-3 y=1.801271
+> m=3 n=-2 y0=5 v0=4 K=1 x=0.5 => A=12/5 B=8/5 y=12.34466
+> m=1 n=-3 A=2 B=-1 => y0=1 v0=5
+
+{y'': equal roots}
+~ second order repeated root particular solution initial conditions y = (A + Bx)e^(mx) critical damping constants
+m : root, number:
+y0 : y at 0, number:
+v0 : y' at 0, number:
+K : + constant, number:, 0 ; constant PI: y = ... + K
+A : A, number: ; y = (A + Bx)e^(mx) + K
+B : B, number:
+x : x, number:
+y : y at x, number:
+X : y' = 0 at x, number: ; the stationary point
+= A = y0 - K
+= B = v0 - m*A
+= y = (A + B*x)*exp(m*x) + K
+= X = -(1/m + A/B)
+> m=-2 y0=3 v0=1 x=0.5 => A=3 B=7 y=2.391216 X=1/14
+> m=3 y0=1 v0=0 K=2 x=0.4 => A=-1 B=3 y=2.664023 X=0
+> m=-1 A=2 B=5 => y0=2 v0=3
+
+{y'': complex roots}
+~ second order p ± qi particular solution initial conditions y = e^(px)(A cos qx + B sin qx) light damping constants
+p : real part, number:, * ; roots p ± qi
+q : imag. part, number:, +, * ; roots p ± qi
+y0 : y at 0, number:, *
+v0 : y' at 0, number:, *
+K : + constant, number:, 0, * ; constant PI: y = ... + K
+A : A, number:, * ; e^(px)(A cos qx + B sin qx)
+B : B, number:, *
+R : amplitude, number:, + ; R e^(px) cos(qx - φ)
+x : x, rad, *
+y : y at x, number:
+= A = y0 - K
+= B = (v0 - p*A)/q
+= R = sqrt(A^2 + B^2)
+= y = exp(p*x)*(A*cos(q*x) + B*sin(q*x)) + K
+> p=-1 q=2 y0=3 v0=5 x=0.5 => A=3 B=4 R=5 y=3.024642
+> p=0 q=3 y0=1 v0=6 K=2 x=1 => A=-1 B=2 R=√5 y=3.272233
+> p=-2 q=1 A=2 B=3 => y0=2 v0=-1
+
+{PI: px² + qx + r on right}
+~ particular integral polynomial constant linear quadratic ay'' + by' + cy = f(x)
+a : of y'', number:, 1
+b : of y', number:
+c : of y, number: ; not 0
+p : right x², number:, 0 ; right side px² + qx + r
+q : right x, number:, 0
+r : right num., number:, 0
+L : PI's x², number: ; PI: Lx² + Mx + N
+M : PI's x, number:
+N : PI's const., number:
+= L = p/c
+= M = (q - 2*b*L)/c
+= N = (r - b*M - 2*a*L)/c
+> b=3 c=2 p=4 q=2 r=1 => L=2 M=-5 N=6
+> a=2 b=-1 c=4 q=8 r=6 => L=0 M=2 N=2
+> b=5 c=6 r=12 p=0 q=0 => N=2
+
+{PI: k e^(nx) on right}
+~ particular integral exponential ay'' + by' + cy = ke^(nx) resonance x e^(nx)
+a : of y'', number:, 1
+b : of y', number:
+c : of y, number:
+k : right k, number: ; right side k e^(nx)
+n : its power n, number:
+F : under k, number: ; an² + bn + c; 0: Q or S
+P : P e^(nx), number: ; the PI when F isn't 0
+Q : Q x e^(nx), number: ; the PI if n is a single root
+S : S x² e^(nx), number: ; the PI if n is a double root
+= P = k/F
+= F = a*n^2 + b*n + c
+= Q = k/(2*a*n + b)
+= S = k/(2*a)
+> b=5 c=6 k=20 n=1 => F=12 P=5/3
+> b=-1 c=-6 k=10 n=3 => F=0 Q=2
+> a=1 b=-4 c=4 k=6 n=2 => F=0 S=3
+> P=2 n=-1 b=3 c=7 => F=5 k=10
+
+{PI: p cos ωx + q sin ωx}
+~ particular integral trig sine cosine on right ay'' + by' + cy forced oscillation steady state amplitude
+a : of y'', number:, 1
+b : of y', number:
+c : of y, number:
+p : right cos, number:, 0 ; right: p cos ωx + q sin ωx
+q : right sin, number:, 0
+ω : ω, number:
+F : c - aω², number:
+P : PI's cos, number: ; PI: P cos ωx + Q sin ωx
+Q : PI's sin, number:
+R : amplitude, number:, + ; of the PI, the steady state
+= P = (F*p - b*ω*q)/(F^2 + b^2*ω^2)
+= Q = (F*q + b*ω*p)/(F^2 + b^2*ω^2)
+= F = c - a*ω^2
+= R = sqrt(P^2 + Q^2)
+= F*P + b*ω*Q = p
+= F*Q - b*ω*P = q
+> b=2 c=5 p=10 ω=1 => F=4 P=2 Q=1 R=√5
+> b=3 c=2 q=20 ω=2 => F=-2 P=-3 Q=-1 R=√10
+> a=1 b=4 c=3 P=2 Q=-1 ω=3 => F=-6 p=-24 q=-18
+
+{Resonance: x'' + ω²x}
+~ particular integral same frequency no damping amplitude grows t sin ωt k cos ωt
+ω : ω, number:, + ; x'' + ω²x = k cos ωt
+k : k, number:
+c : t sin ωt ×, number: ; PI: k/(2ω) t sin ωt
+s : t cos ωt ×, number: ; PI for k sin ωt instead
+t : time, number:, +
+G : size at t, number:, + ; amplitude of the PI by then
+= c = k/(2*ω)
+= s = -k/(2*ω)
+= G = abs(c)*t
+> ω=3 k=12 t=5 => c=2 s=-2 G=10
+> ω=2 G=6 t=4 => c=3/2 k=6
+
+{SHM: x'' = -ω²x}
+~ shm x'' = -ω²x amplitude period maximum speed v² = ω²(a² - x²) differential equation time from centre
+ω : ω, number:, +, * ; x'' = -ω²x
+a : amplitude, number:, +
+T : period, number:, +, * ; 2π/ω
+x : x, number:, * ; from the centre
+v : speed at x, number:, +, *
+f : accel. at x, number: ; -ω²x
+V : max. speed, number:, +, * ; aω, at the centre
+F : max. accel., number:, +, * ; aω², at the ends
+t : from centre, number:, * ; time from centre to x
+s : from end, number:, +, * ; time from x = a to x
+= v = ω*sqrt(a^2 - x^2)
+= T = 2*π/ω
+= f = -ω^2*x
+= V = a*ω
+= F = a*ω^2
+= x = a*sin(ω*t)
+= x = a*cos(ω*s)
+> ω=2 a=5 x=3 => T=π v=8 f=-12 V=10 F=20 t=0.3217506 s=0.4636476
+> T=4π V=3 => ω=1/2 a=6 F=3/2
+> a=4 T=6 x=2 => t=1/2 s=1 v=3.627599
+> v=6 a=5 x=4 => ω=2 T=π
+
+{SHM: from x and v at t = 0}
+~ simple harmonic initial conditions amplitude phase x = A cos ωt + B sin ωt R cos(ωt - φ)
+ω : ω, number:, +, * ; x'' = -ω²x
+x0 : x at 0, number:, *
+v0 : x' at 0, number:, *
+A : of cos ωt, number:, * ; x = A cos ωt + B sin ωt
+B : of sin ωt, number:, *
+R : amplitude, number:, +, *
+φ : phase, rad, * ; x = R cos(ωt - φ)
+t : time, number:, *
+x : x at t, number:
+= A = x0
+= B = v0/ω
+= R = sqrt(A^2 + B^2)
+= φ = atan2(B, A)
+= A = R*cos(φ)
+= B = R*sin(φ)
+= x = A*cos(ω*t) + B*sin(ω*t)
+> ω=2 x0=3 v0=8 t=1 => A=3 B=4 R=5 φ=0.9272952 x=2.388749
+> ω=4 R=2 φ=π/3 => x0=1 v0=4√3
+
+{Damping: which type?}
+~ light critical heavy damping overdamped underdamped mx'' + rx' + kx = 0 damped oscillation period spring
+m : of x'', number:, +, 1, * ; mass
+r : of x', number:, +, * ; damping
+k : of x, number:, + ; stiffness; ω² if m = 1
+D : r² - 4mk, number:, * ; 0: critical; below 0: light
+C : critical r, number:, +, * ; r for critical: 2√(mk)
+p : decay rate, number:, +, * ; e^(-pt), p = r/(2m)
+q : √|D|/(2m), number:, +, * ; light: angular frequency
+T : period, number:, +, * ; only for light damping
+E : peak ratio, number:, +, * ; light: next peak ÷ this one
+= D = r^2 - 4*m*k
+= C = 2*sqrt(m*k)
+= p = r/(2*m)
+= q = sqrt(abs(D))/(2*m)
+= T = 2*π/q
+= E = exp(-p*T)
+> r=2 k=10 => D=-36 C=2√10 p=1 q=3 T=2π/3 E=0.1231447
+> m=2 r=12 k=10 => D=64 C=4√5 p=3 q=2
+> m=1 D=0 k=9 => r=6 C=6
+
+{y' + py = a + bx + ke^(nx)}
+~ first order linear constant coefficients integrating factor particular solution e^(px) general solution limit
+p : of y, number: ; y' + py = ...
+a : right num., number:, 0
+b : right x, number:, 0
+k : right k, number:, 0 ; k e^(nx)
+n : right n, number:, 0 ; k e^(nx), n not -p
+x0 : start x, number:, 0
+y0 : start y, number:
+C : C, number: ; y = PI + C e^(-px)
+x : x, number:
+y : y at x, number:
+L : PI constant, number: ; a/p - b/p²; limit if b=k=0
+= L = a/p - b/p^2
+= y0 = L + b/p*x0 + k/(n + p)*exp(n*x0) + C*exp(-p*x0)
+= y = L + b/p*x + k/(n + p)*exp(n*x) + C*exp(-p*x)
+> p=2 a=6 y0=5 x=1 => L=3 C=2 y=3.270671
+> p=3 a=1 b=6 k=4 n=-1 y0=2 x=0.5 => y=1.954105
+> p=1 a=4 y0=1 y=3 => x=ln(3) L=4 C=-3
+
+{xy' + ny = k x^m}
+~ first order linear integrating factor x^n divide by x variable coefficient particular solution
+n : of y, number:, * ; xy' + ny = k x^m
+k : k, number:
+m : power m, number:, *
+x0 : start x, number:, +, *
+y0 : start y, number:
+P : PI's x^m, number:, * ; k/(m + n), if not 0
+C : C, number: ; y = P x^m + C x^(-n)
+x : x, number:, +, *
+y : y at x, number:
+= P = k/(m + n)
+= y0 = P*x0^m + C*x0^(-n)
+= y = P*x^m + C*x^(-n)
+> n=1 k=6 m=2 x0=2 y0=17/2 x=3 => P=2 C=1 y=55/3
+> n=2 k=5 m=3 x0=1 y0=4 x=2 => P=1 C=3 y=35/4
+> n=-1 k=6 m=2 x0=2 y0=30 x=3 => P=6 C=3 y=63
+
+{Separable: y' = k x^m y^n}
+~ separate the variables first order particular solution integrate both sides
+k : k, number: ; dy/dx = k x^m y^n
+m : power of x, number:, 0 ; not -1
+n : power of y, number: ; not 1
+x0 : start x, number:, 0
+y0 : start y, number:, +
+x : x, number:
+y : y at x, number:, +
+= y^(1 - n)/(1 - n) = y0^(1 - n)/(1 - n) + k*(x^(m + 1) - x0^(m + 1))/(m + 1)
+> k=2 m=1 n=2 y0=1/5 x=2 => y=1
+> k=3 m=2 n=1/2 x0=1 y0=4 x=2 => y=30.25
+> k=-1 n=-1 y0=5 y=3 => x=8
+
+{Logistic growth}
+~ population limiting carrying capacity separable partial fractions dP/dt = kP(1 - P/M) maximum rate
+M : limit, number:, + ; carrying capacity
+P0 : at t = 0, number:, +
+k : k, number: ; dP/dt = kP(1 - P/M)
+t : time, number:, +
+P : P at t, number:, +
+A : A, number: ; P = M/(1 + A e^(-kt))
+G : rate, number: ; dP/dt at P
+F : max. rate, number: ; kM/4, when P = M/2
+H : time to M/2, number: ; ln(A)/k
+= P = M/(1 + A*exp(-k*t))
+= A = M/P0 - 1
+= G = k*P*(1 - P/M)
+= F = k*M/4
+= H = ln(A)/k
+> M=1000 P0=100 k=0.5 t=4 => A=9 P=450.8531 G=123.7923 F=125 H=4.394449
+> M=600 P0=50 P=200 t=3 => k=0.5682494 A=11
+
+{Tank: constant volume}
+~ mixing problem dissolved salt solution flows in and out same rate concentration first order modelling
+V : volume, number:, + ; litres; in = out
+r : flow rate, number:, + ; litres a minute, in and out
+c : conc. in, number:, +, 0 ; grams a litre flowing in
+m0 : at start, number:, + ; grams dissolved at t = 0
+t : time, number:, + ; minutes
+m : mass at t, number:, + ; grams dissolved at time t
+L : in the end, number:, + ; grams as t → ∞: cV
+q : conc. at t, number:, + ; m/V
+= m = L + (m0 - L)*exp(-r*t/V)
+= L = c*V
+= q = m/V
+> V=100 r=5 c=2 m0=20 t=10 => m=90.82448 L=200 q=0.9082448
+> V=200 r=4 m0=50 m=10 c=0 => t=80.4719
+> V=50 m0=0 r=2 t=25 L=100 => c=2 m=63.21206
+
+{Tank: changing volume}
+~ mixing problem dissolved salt solution flows in and out different rates concentration first order integrating factor
+V0 : first vol., number:, + ; litres
+r : flow in, number:, + ; litres a minute
+s : flow out, number:, + ; litres a minute; not r
+c : conc. in, number:, +, 0 ; grams a litre flowing in
+m0 : at start, number:, + ; grams dissolved at t = 0
+t : time, number:, + ; minutes
+V : volume at t, number:, + ; V0 + (r - s)t
+m : mass at t, number:, + ; grams dissolved at time t
+q : conc. at t, number:, + ; m/V
+= m = c*V + (m0 - c*V0)*(V0/V)^(s/(r - s))
+= V = V0 + (r - s)*t
+= q = m/V
+> V0=100 r=5 s=3 c=2 m0=10 t=20 => V=140 m=165.3005 q=1.180718
+> V0=200 r=2 s=4 c=0 m0=60 V=100 => t=50 m=15
+> V0=50 r=4 s=2 c=1 m0=0 V=100 => t=25 m=75
+
+{Coupled: type of solution}
+~ simultaneous differential equations system dx/dt = ax + by dy/dt = cx + dy second order auxiliary predator prey
+a : x' of x, number:, * ; x' = ax + by, y' = cx + dy
+b : x' of y, number:, *
+c : y' of x, number:, *
+d : y' of y, number:, *
+S : a + d, number:, * ; x'' - Sx' + Px = 0
+P : ad - bc, number:, * ; x'' - Sx' + Px = 0
+D : S² - 4P, number: ; 0: equal roots; < 0: complex
+p : S/2, number:, *
+q : √|D|/2, number:, + ; roots p ± q; D < 0: p ± qi
+= S = a + d
+= P = a*d - b*c
+= D = S^2 - 4*P
+= p = S/2
+= q = sqrt(abs(D))/2
+> a=1 b=2 c=3 d=2 => S=3 P=-4 D=25 p=3/2 q=5/2
+> a=2 b=-5 c=1 d=-2 => S=0 P=1 D=-4 p=0 q=1
+> a=4 c=2 d=1 P=-2 => b=3 S=5 D=33
+
+{Coupled: real roots}
+~ simultaneous differential equations system dx/dt = ax + by initial conditions particular solution
+a : x' of x, number: ; x' = ax + by, y' = cx + dy
+b : x' of y, number: ; not 0
+c : y' of x, number:
+d : y' of y, number:
+x0 : x at t = 0, number:
+y0 : y at t = 0, number:
+m : root, number: ; x = Ae^(mt) + Be^(nt)
+n : root, number:
+A : A, number:
+B : B, number:
+t : time, number:
+x : x at t, number:
+y : y at t, number:
+! Complex or equal roots
+= m = (a + d + sqrt((a - d)^2 + 4*b*c))/2
+= n = (a + d - sqrt((a - d)^2 + 4*b*c))/2
+= A = (a*x0 + b*y0 - n*x0)/(m - n)
+= B = (m*x0 - a*x0 - b*y0)/(m - n)
+= x = A*exp(m*t) + B*exp(n*t)
+= y = ((m - a)*A*exp(m*t) + (n - a)*B*exp(n*t))/b
+> a=1 b=2 c=3 d=2 x0=4 y0=1 t=0.5 => m=4 n=-1 A=2 B=2 x=15.99117 y=20.95411
+> a=-3 b=1 c=2 d=-2 x0=10 y0=5 t=2 => m=-1 n=-4 x=0.6783537 y=1.351676
+> a=1 b=-2 c=2 d=1 x0=1 y0=1 => none
+
+{Coupled: complex roots}
+~ simultaneous differential equations system oscillating predator prey foxes rabbits initial conditions particular solution
+a : x' of x, number: ; x' = ax + by, y' = cx + dy
+b : x' of y, number:
+c : y' of x, number:
+d : y' of y, number:
+x0 : x at t = 0, number:
+y0 : y at t = 0, number:
+p : real part, number: ; roots p ± qi
+q : imag. part, number:, + ; roots p ± qi
+B : B in x, number: ; e^(pt)(x0 cos qt + B sin qt)
+C : C in y, number: ; e^(pt)(y0 cos qt + C sin qt)
+t : time, number:
+x : x at t, number:
+y : y at t, number:
+! The roots are real
+= p = (a + d)/2
+= q = sqrt(-(a - d)^2/4 - b*c)
+= B = (a*x0 + b*y0 - p*x0)/q
+= C = (c*x0 + d*y0 - p*y0)/q
+= x = exp(p*t)*(x0*cos(q*t) + B*sin(q*t))
+= y = exp(p*t)*(y0*cos(q*t) + C*sin(q*t))
+> a=1 b=-2 c=2 d=1 x0=3 y0=4 t=0.5 => p=1 q=2 B=-4 C=3 x=-2.876981 y=7.725285
+> a=2 b=-5 c=1 d=-2 x0=10 y0=2 t=1 => p=0 q=1 B=10 C=6 x=13.81773 y=6.129431
+> a=1 b=2 c=3 d=2 x0=1 y0=1 => none
+
+{Falling: resistance kv}
+~ terminal velocity resistance proportional to speed first order mv' = mg - kv air
+m : mass, kg, 1
+k : k, number:, + ; resistance is kv newtons
+u : start speed, m/s, 0
+V : terminal, m/s, + ; terminal speed mg/k
+t : time, s, +
+v : speed at t, m/s
+s : fallen, m, + ; distance fallen in time t
+g : gravity, m/s², 9.8
+= V = m*g/k
+= v = V + (u - V)*exp(-k*t/m)
+= s = V*t + m/k*(u - v)
+> m=2 k=0.5 t=3 => V=39.2 v=20.68323 s=34.86708
+> m=80 V=56 v=28 => k=14 t=3.960841
+
+{Falling: resistance kv²}
+~ terminal velocity resistance proportional to square of speed mv' = mg - kv² tanh drag parachute air from rest
+m : mass, kg, 1
+k : k, number:, + ; resistance is kv² newtons
+V : terminal, m/s, + ; terminal speed √(mg/k)
+t : time, s, + ; from rest
+v : speed at t, m/s, +
+s : fallen, m, + ; distance fallen from rest
+g : gravity, m/s², 9.8
+= V = sqrt(m*g/k)
+= v = V*tanh(g*t/V)
+= v = V*sqrt(1 - exp(-2*g*s/V^2))
+= s = V^2/g*ln(cosh(g*t/V))
+> m=2 k=0.05 t=1.5 => V=19.79899 v=12.48585 s=10.13982
+> V=50 v=30 m=70 => k=0.2744 t=3.536465 s=56.92438

@@ -1,0 +1,1357 @@
+# Further mechanics: momentum, energy, elastic strings, circles, centres of
+# mass, SHM, variable force, moment of inertia, dimensions.
+decimals
+[FM: Further mechanics]
+
+{Impulse in a line}
+~ momentum change impulse-momentum principle ft = mv - mu bat hits ball average force rebounds
+m : mass, kg, +
+u : before, m/s ; velocity, + one way only
+v : after, m/s ; velocity; - if it turns back
+I : impulse, N s ; change in momentum
+F : force, N ; constant or average force
+t : for, s, + ; time the force acts
+E : KE gained, J ; negative if it is lost
+= I = m*(v - u)
+= I = F*t
+= I = m*v - m*u
+= E = m*(v^2 - u^2)/2
+= E = I*(u + v)/2
+> m=0.2 u=-15 v=25 t=0.05 => I=8 F=160 E=40
+> m=0.5 u=6 I=-5 => v=-4 E=-5
+> F=12 t=3 m=4 v=11 => I=36 u=2 E=234
+
+{Impulse in i-j}
+~ vector impulse momentum velocity before after magnitude of the impulse angle turned through deflected kinetic energy
+m : mass, kg, +, *
+a : u along i, m/s, * ; velocity before
+b : u along j, m/s, *
+c : v along i, m/s, * ; velocity after
+d : v along j, m/s, *
+X : I along i, N s, * ; impulse
+Y : I along j, N s, *
+I : impulse, N s, + ; its magnitude
+α : from i, °, * ; direction of the impulse
+v : speed, m/s, +, * ; speed after
+E : KE gained, J, * ; negative if it is lost
+= X = m*(c - a)
+= Y = m*(d - b)
+= I^2 = X^2 + Y^2
+= α = atan2(Y, X)
+= v^2 = c^2 + d^2
+= E = m*(c^2 + d^2 - a^2 - b^2)/2
+> m=0.5 a=10 b=0 X=-2 Y=6 => c=6 d=12 I=6.32456 α=108.435 E=20 v=sqrt(180)
+> m=2 a=3 b=1 c=6 d=5 => X=6 Y=8 I=10 α=53.1301 v=7.81025 E=51
+
+{Angle turned through (i-j)}
+~ angle of deflection between two velocities before and after vectors direction changes scalar product path deflected
+a : u along i, m/s, * ; velocity before
+b : u along j, m/s, *
+c : v along i, m/s, * ; velocity after
+d : v along j, m/s, *
+u : before, m/s, +, * ; speed before
+v : after, m/s, +, * ; speed after
+θ : turned by, °, + ; angle from before to after
+= cos(θ) = (a*c + b*d)/(u*v)
+= u^2 = a^2 + b^2
+= v^2 = c^2 + d^2
+> a=3 b=1 c=6 d=5 => u=sqrt(10) v=sqrt(61) θ=21.3706
+> a=5 b=0 c=-4 v=5 => d=3 θ=143.13
+
+{Impulse: turned through θ}
+~ ball struck deflected angle to its original direction magnitude and direction of the impulse triangle cosine rule
+m : mass, kg, +
+u : before, m/s, + ; speed before
+v : after, m/s, + ; speed after
+θ : turned by, °, +, * ; angle between the directions
+I : impulse, N s, + ; its magnitude
+α : impulse at, °, +, * ; angle from old direction
+= I^2 = m^2*(u^2 + v^2 - 2*u*v*cos(θ))
+= I*cos(α) = m*(v*cos(θ) - u)
+= (m*v)^2 = (m*u)^2 + I^2 + 2*m*u*I*cos(α)
+> m=0.5 u=20 v=30 θ=60 => I=13.2288 α=100.893
+> m=0.2 u=15 v=15 I=3 => θ=60 α=120
+> m=0.4 u=10 I=6 α=90 => v=18.0278 θ=56.3099
+
+{Collide and stick}
+~ coalesce conservation of momentum string jerks taut becomes tight connected particles common speed kinetic energy lost explosion separate
+m1 : mass of A, kg, +
+u1 : A before, m/s ; + one way, - the other
+m2 : mass of B, kg, +
+u2 : B before, m/s, 0
+V : after, m/s ; they move together
+I : impulse, N s ; on B, or jerk in a string
+E : energy lost, J, + ; kinetic energy lost
+= m1*u1 + m2*u2 = (m1 + m2)*V
+= I = m2*(V - u2)
+= I = m1*(u1 - V)
+= E = m1*m2*(u1 - u2)^2/(2*(m1 + m2))
+> m1=3 u1=8 m2=5 u2=-2 => V=1.75 I=18.75 E=93.75
+> m1=2 u1=7 m2=5 => V=2 I=10 E=35
+> m1=4 u1=6 V=4 => m2=2 I=8 E=24
+
+{Direct collision (e)}
+~ newton's law of restitution coefficient e impact two spheres particles collide head on speeds after elastic kinetic energy lost
+m1 : mass of A, kg, +
+u1 : A before, m/s ; + one way, - the other
+m2 : mass of B, kg, +
+u2 : B before, m/s ; 0 if at rest
+e : restitution, number:, + ; between 0 and 1
+v1 : A after, m/s ; - if its direction reverses
+v2 : B after, m/s
+I : impulse, N s ; on B; the opposite on A
+E : energy lost, J ; kinetic energy lost
+= m1*u1 + m2*u2 = m1*v1 + m2*v2
+= v2 - v1 = e*(u1 - u2)
+= v1 = (m1*u1 + m2*u2 - m2*e*(u1 - u2))/(m1 + m2)
+= v2 = (m1*u1 + m2*u2 + m1*e*(u1 - u2))/(m1 + m2)
+= I = m2*(v2 - u2)
+= I = m1*(u1 - v1)
+= I = m1*m2*(1 + e)*(u1 - u2)/(m1 + m2)
+= E = (m1*u1^2 + m2*u2^2 - m1*v1^2 - m2*v2^2)/2
+= E = m1*m2*(1 - e^2)*(u1 - u2)^2/(2*(m1 + m2))
+> m1=2 u1=6 m2=3 u2=-4 e=0.5 => v1=-3 v2=2 I=18 E=45
+> m1=1 u1=5 m2=4 u2=0 v1=-1 => v2=1.5 e=0.5 I=6 E=7.5
+> m1=3 u1=4 u2=1 e=1/3 v1=2 => v2=3 m2=3
+
+{A hits B, then B hits C}
+~ three spheres in a line second collision will A and B collide again further collision condition on e successive impacts
+m1 : mass of A, kg, +
+m2 : mass of B, kg, +
+m3 : mass of C, kg, +
+u : A before, m/s, + ; B and C are at rest
+e : A and B, number:, + ; coefficient of restitution
+f : B and C, number:, + ; coefficient of restitution
+v1 : A after, m/s ; after the first collision
+v2 : B then, m/s, + ; after the first collision
+w : B after, m/s ; after it has hit C
+v3 : C after, m/s, +
+D : v1 - w, m/s ; positive: A hits B again
+= (m1 + m2)*v1 = (m1 - e*m2)*u
+= (m1 + m2)*v2 = m1*(1 + e)*u
+= (m2 + m3)*w = (m2 - f*m3)*v2
+= (m2 + m3)*v3 = m2*(1 + f)*v2
+= D = v1 - w
+= m1*u = m1*v1 + m2*v2
+= m2*v2 = m2*w + m3*v3
+= v2 - v1 = e*u
+= v3 - w = f*v2
+> m1=2 m2=1 m3=3 u=6 e=0.5 f=0.6 => v1=3 v2=6 w=-1.2 v3=2.4 D=4.2
+> m1=1 m2=2 m3=4 u=9 e=0.5 v3=3 => v1=0 v2=4.5 f=1 w=-1.5 D=1.5
+
+{A hits B, then B hits wall}
+~ rebounds second collision distance from the wall time between collisions sphere returns meets again further impact
+m1 : mass of A, kg, +
+m2 : mass of B, kg, +
+u : A before, m/s, + ; towards B, at rest, and wall
+e : A and B, number:, + ; coefficient of restitution
+f : wall, number:, + ; coefficient of restitution
+v1 : A after, m/s ; - if A goes back
+v2 : B after, m/s, + ; until B reaches the wall
+w : rebound, m/s, + ; B's speed after the wall
+D : v1 + w, m/s ; positive: they collide again
+d : wall at, m, + ; from where they collide
+t : meet after, s, + ; from the first collision
+x : from wall, m, + ; where they collide again
+! They do not collide again
+= m1*u = m1*v1 + m2*v2
+= v2 - v1 = e*u
+= (m1 + m2)*v1 = (m1 - e*m2)*u
+= (m1 + m2)*v2 = m1*(1 + e)*u
+= w = f*v2
+= D = v1 + w
+= t = d/v2 + (d - v1*d/v2)/D
+= x = w*(t - d/v2)
+= x = d - v1*t
+> m1=2 m2=3 u=5 e=0.5 f=0.5 d=2 => v1=0.5 v2=3 w=1.5 D=2 t=1.5 x=1.25
+> m1=1 m2=2 u=6 v2=3 f=0.8 => v1=0 e=0.5 w=2.4 D=2.4
+
+{Rebound from a wall}
+~ hits a wall directly head on at right angles smooth vertical coefficient of restitution impulse kinetic energy lost
+m : mass, kg, +
+u : before, m/s, +
+e : restitution, number:, + ; between 0 and 1
+v : after, m/s, + ; speed, the opposite way
+I : impulse, N s, + ; from the wall
+E : energy lost, J, + ; kinetic energy lost
+= v = e*u
+= I = m*(u + v)
+= E = m*(u^2 - v^2)/2
+= I = m*u*(1 + e)
+= E = m*u^2*(1 - e^2)/2
+> m=0.5 u=8 e=0.75 => v=6 I=7 E=7
+> m=0.2 u=10 I=3 => v=5 e=0.5 E=7.5
+
+{Oblique: smooth wall}
+~ sphere ball hits a smooth fixed wall at an angle rebounds oblique impact plane cushion snooker component parallel unchanged
+u : before, m/s, + ; speed before
+α : in, °, + ; its angle to the wall
+e : restitution, number:, + ; between 0 and 1
+v : after, m/s, + ; speed after
+β : out, °, + ; its angle to the wall
+δ : turned by, °, + ; angle of deflection
+m : mass, kg, +
+I : impulse, N s, + ; from the wall, at 90° to it
+E : energy lost, J, + ; kinetic energy lost
+= v*cos(β) = u*cos(α)
+= v*sin(β) = e*u*sin(α)
+= tan(β) = e*tan(α)
+= v^2 = u^2*(cos(α)^2 + e^2*sin(α)^2)
+= δ = α + β
+= I = m*(1 + e)*u*sin(α)
+= E = m*(u^2 - v^2)/2
+> u=10 α=30 e=0.5 m=0.4 => v=9.01388 β=16.1021 δ=46.1021 I=3 E=3.75
+> α=60 β=45 u=8 => e=1/sqrt(3) v=5.65685
+
+{Oblique: wall in i-j}
+~ sphere hits smooth wall parallel to vector i + j velocity after impact vectors oblique coefficient of restitution impulse
+a : u along i, m/s, * ; velocity before
+b : u along j, m/s, *
+p : wall i, number:, * ; wall parallel to p i + q j
+q : wall j, number:, *
+e : restitution, number:, +, * ; between 0 and 1
+c : v along i, m/s, * ; velocity after
+d : v along j, m/s, *
+v : speed, m/s, +, * ; speed after
+= c*p + d*q = a*p + b*q
+= c*q - d*p = -e*(a*q - b*p)
+= c = (p*(a*p + b*q) - e*q*(a*q - b*p))/(p^2 + q^2)
+= d = (q*(a*p + b*q) + e*p*(a*q - b*p))/(p^2 + q^2)
+= v^2 = c^2 + d^2
+> a=1 b=7 p=1 q=1 e=1/3 => c=5 d=3 v=sqrt(34)
+> a=4 b=-3 p=1 q=0 e=2/3 => c=4 d=2 v=sqrt(20)
+> a=1 b=7 p=1 q=2 e=0.5 => c=4 d=5.5 v=6.80074
+> a=7 b=1 p=1 q=1 e=1/3 => c=3 d=5 v=sqrt(34)
+> a=5 b=-4 p=1 q=0 d=1 => e=0.25 c=5 v=sqrt(26)
+
+{Oblique: two spheres}
+~ oblique impact smooth spheres line of centres angles components perpendicular unchanged speeds directions after collision
+m1 : mass of A, kg, +, *
+u1 : A before, m/s, +, * ; speed
+α : A at, °, * ; from line of centres, A to B
+m2 : mass of B, kg, +, *
+u2 : B before, m/s, +, * ; speed
+β : B at, °, * ; over 90 if towards A
+e : restitution, number:, + ; between 0 and 1
+p1 : A along, m/s, * ; along line of centres, after
+p2 : B along, m/s, * ; along line of centres, after
+v1 : A after, m/s, +, * ; speed
+φ : A goes, °, * ; angle to line of centres
+v2 : B after, m/s, +, * ; speed
+θ : B goes, °, * ; angle to line of centres
+I : impulse, N s, * ; along the line of centres
+= (m1 + m2)*p1 = m1*u1*cos(α) + m2*u2*cos(β) - e*m2*(u1*cos(α) - u2*cos(β))
+= (m1 + m2)*p2 = m1*u1*cos(α) + m2*u2*cos(β) + e*m1*(u1*cos(α) - u2*cos(β))
+= p2 - p1 = e*(u1*cos(α) - u2*cos(β))
+= m1*p1 + m2*p2 = m1*u1*cos(α) + m2*u2*cos(β)
+= p1 = v1*cos(φ)
+= p2 = v2*cos(θ)
+= v1 = sqrt(p1^2 + (u1*sin(α))^2)
+= φ = atan2(u1*sin(α), p1)
+= v2 = sqrt(p2^2 + (u2*sin(β))^2)
+= θ = atan2(u2*sin(β), p2)
+= I = m2*(p2 - u2*cos(β))
+> m1=2 u1=10 α=60 m2=3 u2=4 β=60 e=0.5 => p1=2.3 p2=3.8 v1=8.96047 φ=75.1267 v2=5.14198 θ=42.3525 I=5.4
+> m1=2 u1=10 α=60 m2=3 u2=4 β=120 e=0.5 => p1=-1.3 p2=2.2 v1=8.75728 φ=98.537 v2=4.10366 θ=57.581 I=12.6
+> m1=1 u1=8 α=60 m2=1 u2=0 β=0 e=0.5 => p1=1 p2=3 v1=7 φ=81.7868 v2=3 I=3
+
+{Oblique: spheres in i-j}
+~ oblique impact smooth spheres velocities vectors line of centres parallel to i coefficient of restitution kinetic energy
+m1 : mass of A, kg, +
+a : A along i, m/s, * ; before; i: line of centres
+b : A along j, m/s, * ; the same after the collision
+m2 : mass of B, kg, +
+c : B along i, m/s, * ; before
+d : B along j, m/s, * ; the same after the collision
+e : restitution, number:, +, * ; between 0 and 1
+p : A along i, m/s, * ; after
+q : B along i, m/s, * ; after
+v1 : A's speed, m/s, + ; after
+v2 : B's speed, m/s, + ; after
+I : impulse, N s ; on B, along i
+E : energy lost, J ; kinetic energy lost
+= m1*a + m2*c = m1*p + m2*q
+= q - p = e*(a - c)
+= (m1 + m2)*p = m1*a + m2*c - m2*e*(a - c)
+= (m1 + m2)*q = m1*a + m2*c + m1*e*(a - c)
+= v1^2 = p^2 + b^2
+= v2^2 = q^2 + d^2
+= I = m2*(q - c)
+= I = m1*(a - p)
+= E = (m1*(a^2 - p^2) + m2*(c^2 - q^2))/2
+> m1=2 a=8 b=3 m2=1 c=2 d=4 e=0.5 => p=5 q=8 v1=sqrt(34) v2=sqrt(80) I=6 E=9
+> m1=2 a=5 b=3 m2=1 c=-4 d=2 e=1/3 => p=1 q=4 v1=sqrt(10) v2=sqrt(20) I=8 E=24
+> m1=3 a=4 b=1 m2=2 c=-1 d=5 p=1 => q=3.5 e=0.5 I=9
+
+{Bouncing ball (e)}
+~ successive bounces dropped height after n bounces total distance total time until it stops geometric series floor
+h : dropped, m, + ; height it is dropped from
+e : restitution, number:, + ; with the floor
+h1 : 1st bounce, m, + ; height it reaches
+n : bounces, number:, +, #
+H : after n, m, + ; height after the nth bounce
+v : hits at, m/s, + ; speed at the first bounce
+D : distance, m, + ; total, up and down, in all
+T : total time, s, + ; until it stops bouncing
+g : gravity, m/s², 9.8, +
+= h1 = e^2*h
+= H = h*e^(2*n)
+= v^2 = 2*g*h
+= D = h*(1 + e^2)/(1 - e^2)
+= T = sqrt(2*h/g)*(1 + e)/(1 - e)
+> h=2.5 e=0.6 n=3 => h1=0.9 H=0.11664 v=7 D=5.3125 T=2.85714
+> h=2 h1=1.28 => e=0.8 D=9.11111
+> h=10 e=0.5 H=0.0390625 => n=4
+
+{Projectile that bounces}
+~ ball bounces on smooth horizontal ground range after bounce total distance successive bounces restitution further
+u : speed, m/s, + ; speed of projection
+θ : angle, °, + ; above the horizontal
+e : restitution, number:, + ; with the ground
+T1 : 1st flight, s, + ; until the first bounce
+R1 : 1st range, m, + ; to the first bounce
+H1 : 1st height, m, + ; before the first bounce
+φ : rises at, °, + ; angle just after the bounce
+R2 : 2nd range, m, + ; from 1st to 2nd bounce
+H2 : 2nd height, m, + ; after the first bounce
+T : total time, s, + ; until it stops bouncing
+R : total, m, + ; distance until it slides
+g : gravity, m/s², 9.8, +
+= T1 = 2*u*sin(θ)/g
+= R1 = u*cos(θ)*T1
+= H1 = g*T1^2/8
+= tan(φ) = e*tan(θ)
+= R2 = e*R1
+= H2 = e^2*H1
+= T = T1/(1 - e)
+= R = R1/(1 - e)
+> u=14 θ=30 e=0.5 => T1=1.42857 R1=17.3205 H1=2.5 φ=16.1021 R2=8.66025 H2=0.625 T=2.85714 R=34.641
+> R1=20 R2=12 T1=2 => e=0.6 R=50 T=5 θ=44.4213
+
+{Work-energy principle}
+~ conservation of energy kinetic potential resistance driving force work done against friction slope particle speed at the bottom
+m : mass, kg, +
+u : start, m/s, + ; speed at the start
+v : final, m/s, + ; speed at the end
+h : rises, m ; vertically; - if it drops
+s : distance, m, + ; along the path
+R : resistance, N, + ; or friction, along the path
+K : KE gained, J ; negative if it is lost
+P : PE gained, J ; negative if it is lost
+W : lost, J, + ; work done against resistance
+g : gravity, m/s², 9.8, +
+D : driving, N, 0, + ; driving force along the path
+= D*s - R*s = K + P
+= K = m*(v^2 - u^2)/2
+= P = m*g*h
+= W = R*s
+= D*s - W = K + P
+> m=5 u=2 h=-3 s=10 R=4 => K=107 P=-147 W=40 v=6.84105
+> m=60 u=3 v=8 h=-5 s=50 => R=25.8 K=1650 P=-2940
+> m=1000 u=10 v=16 h=6 s=200 R=300 => D=984
+
+{Power on a level or hill}
+~ engine working at constant rate maximum speed acceleration resistance p = fv up a hill incline sin 1/20 kw car lorry cyclist
+P : power, kW, + ; rate of working
+v : speed, m/s, + ; at that moment
+D : driving, N, + ; the driving force P/v
+R : resistance, N, + ; constant resistance
+m : mass, kg, +
+θ : slope, ° ; its angle; - if downhill
+g : gravity, m/s², 9.8, +
+k : sin θ, number:, 0 ; 0.05 for 1 in 20; - if down
+a : accel., m/s², 0 ; 0 at the maximum speed
+= P = D*v
+= D - R - m*g*k = m*a
+= k = sin(θ)
+= P = (R + m*g*k + m*a)*v
+= P = if(-abs(k) - abs(a), R*v, P)
+> P=20 v=10 R=800 m=1200 k=0.05 => D=2000 a=0.51 θ=2.86598
+> P=36 R=900 => v=40 D=900
+> P=15 v=12 m=900 k=1/30 a=0.2 => R=776 D=1250
+
+{Power: resistance varies}
+~ resistance proportional to speed kv or speed squared kv^2 a + bv maximum speed acceleration engine working rate
+P : power, kW, + ; rate of working
+v : speed, m/s, + ; at that moment
+D : driving, N, + ; the driving force P/v
+k : coeff., number:, + ; resistance is A + k v^n
+R : resistance, N, + ; at that speed
+m : mass, kg, +
+g : gravity, m/s², 9.8, +
+n : power of v, number:, 1, + ; 1 for kv; 2 for kv²
+A : constant, N, 0, + ; constant part of resistance
+j : sin θ, number:, 0 ; of the slope; - if downhill
+a : accel., m/s², 0 ; 0 at the maximum speed
+= P = D*v
+= D - R - m*g*j = m*a
+= R = A + k*v^n
+= P = (A + k*v^n + m*g*j + m*a)*v
+= P = if(-abs(j) - abs(a), R*v, P)
+> P=30 v=20 k=30 A=50 j=0.05 m=1000 => R=650 D=1500 a=0.36
+> P=24 v=20 k=30 m=1000 => D=1200 R=600 a=0.6
+> P=40 k=25 m=900 => v=40 D=1000 R=1000
+> P=40 k=25 => v=40 D=1000 R=1000
+> P=27 k=1 n=2 m=800 => v=30 R=900
+> v=15 k=20 A=100 j=0.05 a=0 m=800 => R=400 P=11.88
+
+{Same power up and down}
+~ maximum speed up a hill and down the same hill find the resistance power constant engine same rate incline level
+P : power, kW, + ; the same each time
+R : resistance, N, + ; the same each time
+m : mass, kg, +
+k : sin θ, number:, + ; of the slope
+W : m g sin θ, N, + ; weight along the slope
+v1 : up, m/s, + ; greatest speed up the hill
+v2 : down, m/s, + ; greatest speed down the hill
+v3 : level, m/s, + ; greatest speed on the level
+g : gravity, m/s², 9.8, +
+= P = (R + W)*v1
+= P = (R - W)*v2
+= P = R*v3
+= W = m*g*k
+= R*(v2 - v1) = W*(v1 + v2)
+= 2*v1*v2 = v3*(v1 + v2)
+> v1=10 v2=20 m=1000 k=0.05 => W=490 R=1470 P=19.6 v3=13.3333
+> P=30 v3=25 v1=20 m=1200 => R=1200 W=300 k=0.0255102 v2=33.3333
+
+{Pump or crane: power}
+~ rate of working raising water per second lifting jet speed of water energy gained kinetic potential
+M : each second, mass flow:kg/s, + ; mass raised every second
+h : raised, m, + ; height
+P : power, kW, + ; rate of working
+g : gravity, m/s², 9.8, +
+v : leaves at, m/s, 0, + ; speed given to it
+= P = M*(g*h + v^2/2)
+> M=50 h=12 v=8 => P=7.48
+> P=2 M=10 h=15 => v=10.2956
+
+{Hooke's law and EPE}
+~ elastic string spring tension modulus of elasticity extension natural length elastic potential energy stored compression thrust
+λ : modulus, N, + ; modulus of elasticity
+l : natural, m, + ; natural length
+x : extension, m, + ; or compression, of a spring
+L : length, m, + ; when stretched
+T : tension, N, + ; or thrust, in a spring
+E : EPE, J, + ; elastic potential energy
+= T = λ*x/l
+= E = λ*x^2/(2*l)
+= E = T*x/2
+= L = l + x
+> λ=40 l=0.5 x=0.2 => T=16 E=1.6 L=0.7
+> T=15 L=1.25 l=1 => x=0.25 λ=60 E=1.875
+> E=9 x=0.6 l=2 => λ=100 T=30
+
+{Elastic string: work done}
+~ spring stretched from one length to another extension increases elastic potential energy gained modulus
+λ : modulus, N, + ; modulus of elasticity
+l : natural, m, + ; natural length
+L2 : to length, m, +
+W : work done, J ; the elastic energy gained
+L1 : from, m, + ; length before; not under l
+= W = λ*((L2 - l)^2 - (L1 - l)^2)/(2*l)
+> λ=50 l=1 L1=1.2 L2=1.5 => W=5.25
+> l=0.5 L1=0.5 L2=0.7 W=2 => λ=50
+
+{Elastic string: falling}
+~ vertical spring released from rest greatest extension lowest point speed maximum speed bungee jumper equilibrium energy modulus hangs
+λ : modulus, N, + ; modulus of elasticity
+l : natural, m, + ; natural length
+m : mass, kg, +
+e : rest ext., m, + ; extension in equilibrium
+x : extension, m, + ; at any moment
+v : speed, m/s, + ; at that extension
+a : accel., m/s² ; downwards, at that extension
+X : greatest, m, + ; greatest extension
+D : falls, m, + ; from release to lowest point
+V : max. speed, m/s, + ; as it passes equilibrium
+g : gravity, m/s², 9.8, +
+d : let go at, m, 0, + ; depth below the top, up to l
+! It doesn't get that far
+= λ*e = m*g*l
+= m*v^2/2 = m*g*(l + x - d) - λ*x^2/(2*l)
+= λ*X^2 = 2*l*m*g*(l + X - d)
+= X = e + sqrt(e^2 + 2*e*(l - d))
+= m*a = m*g - λ*x/l
+= D = l + X - d
+= V^2 = 2*g*(l - d) + g*e
+> λ=98 l=1 m=2 d=0 x=0.5 => e=0.2 a=-14.7 v=4.14126 X=0.863325 D=1.86332 V=4.64327
+> l=2 m=0.5 X=1 => λ=58.8 D=3
+> λ=20 l=0.8 m=0.5 d=0.8 => e=0.196 X=0.392 D=0.392
+
+{Elastic: rough table}
+~ spring horizontal released from rest friction coefficient comes to rest speed slack stretched extension modulus smooth
+λ : modulus, N, + ; modulus of elasticity
+l : natural, m, + ; natural length
+m : mass, kg, +
+x : extension, m, + ; when released from rest
+E : EPE, J, + ; energy stored at the start
+s : moves, m, + ; distance it has moved
+v : speed, m/s, + ; then
+y : ext. then, m, 0 ; extension then; 0 if slack
+S : in all, m, + ; if it stops with it slack
+g : gravity, m/s², 9.8, +
+μ : coeff., number:, 0, + ; 0 if the table is smooth
+! It stops before that
+= E = λ*x^2/(2*l)
+= E = m*v^2/2 + μ*m*g*s + λ*y^2/(2*l)
+= E = μ*m*g*S
+> λ=30 l=0.6 m=0.5 x=0.4 s=0.4 μ=0.5 => E=4 S=1.63265 v=3.47563
+> l=1 m=2 x=0.5 S=1.25 μ=0.4 => E=9.8 λ=78.4
+
+{Two elastic strings}
+~ springs stretched between two fixed points a and b particle in equilibrium horizontal vertical line extensions moduli tensions
+d : AB, m, + ; distance between the ends
+λ1 : modulus 1, N, + ; the upper one, if vertical
+l1 : natural 1, m, +
+λ2 : modulus 2, N, + ; the lower one, if vertical
+l2 : natural 2, m, +
+x1 : ext. 1, m ; - for a compressed spring
+x2 : ext. 2, m
+T1 : tension 1, N
+T2 : tension 2, N
+g : gravity, m/s², 9.8, +
+m : mass, kg, 0, + ; 0 if AB is horizontal
+= d = l1 + x1 + l2 + x2
+= T1 = T2 + m*g
+= T1 = λ1*x1/l1
+= T2 = λ2*x2/l2
+= x1*(λ1/l1 + λ2/l2) = m*g + λ2*(d - l1 - l2)/l2
+> d=2.5 λ1=40 l1=1 λ2=40 l2=1 m=2 => x1=0.495 x2=0.005 T1=19.8 T2=0.2
+> d=3 λ1=20 l1=1 λ2=30 l2=1.2 => x1=0.444444 x2=0.355556 T1=8.88889 T2=8.88889
+
+{Elastic: hung at middle}
+~ string stretched between two points at the same level mass at the midpoint sags equilibrium symmetrical modulus
+a : half gap, m, + ; half the distance apart
+l : natural, m, + ; natural length, whole string
+λ : modulus, N, + ; modulus of elasticity
+d : hangs, m, + ; below the level of the ends
+L : length, m, + ; whole string, stretched
+T : tension, N, +
+θ : slope, °, + ; string's angle to horizontal
+m : mass, kg, +
+g : gravity, m/s², 9.8, +
+= L^2 = 4*(a^2 + d^2)
+= tan(θ) = d/a
+= L*cos(θ) = 2*a
+= T = λ*(L - l)/l
+= 2*T*sin(θ) = m*g
+> a=0.4 d=0.3 l=0.8 λ=20 => L=1 T=5 θ=36.8699 m=0.612245
+> a=1.2 d=0.5 l=2 m=2 => L=2.6 T=25.48 λ=84.9333
+
+{Circular motion basics}
+~ horizontal circle angular speed centripetal acceleration radius period revolutions per minute force towards the centre
+r : radius, m, +
+ω : angular sp., rad/s, + ; angular speed
+v : speed, m/s, +
+a : accel., m/s², + ; towards the centre
+T : period, s, + ; time for one revolution
+m : mass, kg, +
+F : force, N, + ; total, towards the centre
+= v = r*ω
+= a = r*ω^2
+= a = v^2/r
+= a = v*ω
+= T = 2*π/ω
+= F = m*a
+> r=0.5 ω=6 m=2 => v=3 a=18 T=π/3 F=36
+> v=4 a=8 m=0.5 => r=2 ω=2 F=4 T=π
+> ω=30rpm r=2 => v=2*π a=19.7392 T=2
+
+{Rough disc or flat bend}
+~ particle on a rotating turntable about to slip friction limiting car round level road greatest speed angular speed
+r : radius, m, + ; distance from the centre
+μ : coeff., number:, + ; least μ; or μ, if slipping
+v : speed, m/s, + ; the most without slipping
+ω : angular sp., rad/s, + ; the most without slipping
+m : mass, kg, +
+R : reaction, N, + ; normal reaction
+F : friction, N, + ; towards the centre
+g : gravity, m/s², 9.8, +
+= v^2 = μ*g*r
+= ω^2 = μ*g/r
+= v = r*ω
+= R = m*g
+= F = μ*R
+= F = m*v^2/r
+= F = m*r*ω^2
+> r=0.4 μ=0.5 m=0.2 => ω=3.5 v=1.4 R=1.96 F=0.98
+> v=14 r=50 => μ=0.4 ω=0.28
+> ω=2 r=0.6 => μ=0.244898 v=1.2
+
+{Conical pendulum}
+~ horizontal circle string angle to the vertical tension bowl hemispherical smooth inside surface below fixed point depth
+l : string, m, + ; length, or radius of a bowl
+θ : to vertical, °, + ; angle of string to vertical
+r : radius, m, + ; radius of the circle
+h : depth, m, + ; from the top to the circle
+T : tension, N, + ; or the reaction of a bowl
+m : mass, kg, +
+v : speed, m/s, +
+ω : angular sp., rad/s, + ; angular speed
+P : period, s, + ; time for one revolution
+g : gravity, m/s², 9.8, +
+! Too slow: θ would be 0
+= T*cos(θ) = m*g
+= T = m*l*ω^2
+= r = l*sin(θ)
+= h = l*cos(θ)
+= h*ω^2 = g
+= v^2 = r*g*tan(θ)
+= v = r*ω
+= l^2 = r^2 + h^2
+= tan(θ) = r/h
+= P = 2*π/ω
+= T = m*g*l/h
+> l=0.5 θ=60 m=2 => r=0.433013 h=0.25 T=39.2 ω=6.26099 v=2.71109 P=1.00354
+> l=2 ω=3.5 m=0.4 => h=0.8 T=9.8 θ=66.4218
+> r=0.3 h=0.4 => l=0.5 ω=4.94975 θ=36.8699
+
+{Conical pendulum: elastic}
+~ elastic string horizontal circle particle extension modulus hooke's law angle to vertical
+λ : modulus, N, + ; modulus of elasticity
+l : natural, m, + ; natural length
+m : mass, kg, +
+θ : to vertical, °, + ; angle of string to vertical
+T : tension, N, +
+L : length, m, + ; when stretched
+r : radius, m, + ; radius of the circle
+ω : angular sp., rad/s, + ; angular speed
+v : speed, m/s, +
+g : gravity, m/s², 9.8, +
+= T*cos(θ) = m*g
+= T = λ*(L - l)/l
+= T = m*L*ω^2
+= r = L*sin(θ)
+= v = r*ω
+> λ=49 l=1 m=2 θ=60 => T=39.2 L=1.8 r=1.55885 ω=3.29983 v=5.14393
+> m=0.5 l=0.8 L=1 T=9.8 => λ=39.2 θ=60 ω=4.42719
+
+{Two strings to a pole}
+~ particle horizontal circle vertical rod both strings taut upper lower tension least angular speed light rods
+m : mass, kg, +
+T1 : upper, N, + ; tension in the upper string
+α : upper, °, + ; its angle to the vertical
+T2 : lower, N, + ; tension; 0: just going slack
+β : lower, °, + ; its angle to the vertical
+r : radius, m, + ; radius of the circle
+ω : angular sp., rad/s, + ; angular speed
+v : speed, m/s, +
+g : gravity, m/s², 9.8, +
+! The lower string is slack
+= T1*cos(α) = m*g + T2*cos(β)
+= T1*sin(α) + T2*sin(β) = m*r*ω^2
+= T1*sin(α + β) = m*(g*sin(β) + r*ω^2*cos(β))
+= T2*sin(α + β) = m*(r*ω^2*cos(α) - g*sin(α))
+= v = r*ω
+> m=2 α=30 β=30 r=0.5 ω=8 => T1=75.3161 T2=52.6839 v=4
+> m=1 α=45 β=60 r=0.4 T2=0 => ω=4.94975 T1=13.8593
+
+{Ring on a string: circle}
+~ smooth ring bead threaded free to slide both parts same tension horizontal circle vertical pole
+m : mass, kg, + ; of the smooth ring
+T : tension, N, + ; the same in both parts
+α : upper, °, + ; its angle to the vertical
+β : lower, °, + ; to the vertical; 90 if level
+r : radius, m, + ; radius of the circle
+ω : angular sp., rad/s, + ; angular speed
+v : speed, m/s, +
+g : gravity, m/s², 9.8, +
+= T*cos(α) = m*g + T*cos(β)
+= T*sin(α) + T*sin(β) = m*r*ω^2
+= v = r*ω
+> m=0.5 α=30 β=90 r=0.4 => T=5.65803 ω=6.51423 v=2.60569
+> T=20 m=1 α=36.8699 r=0.5 => β=71.9408 ω=7.87588
+
+{String through a hole}
+~ particle on smooth table horizontal circle hanging mass at rest passes through smooth hole tension
+m : on table, kg, + ; the one going round
+M : hanging, kg, + ; at rest below the hole
+r : radius, m, + ; radius of the circle
+T : tension, N, +
+ω : angular sp., rad/s, + ; angular speed
+v : speed, m/s, +
+g : gravity, m/s², 9.8, +
+= T = M*g
+= T = m*r*ω^2
+= T = m*v^2/r
+= v = r*ω
+> m=0.5 M=2 r=0.4 => T=19.6 ω=9.89949 v=3.9598
+> v=2.8 r=0.5 m=0.25 => M=0.4 T=3.92 ω=5.6
+
+{Banked track}
+~ road bend no friction smooth no tendency to slip sideways cyclist aircraft angle of banking horizontal circle
+r : radius, m, +
+θ : banked at, °, + ; angle to the horizontal
+v : speed, m/s, + ; when no friction is needed
+m : mass, kg, +
+R : reaction, N, + ; normal reaction, or lift
+g : gravity, m/s², 9.8, +
+= tan(θ) = v^2/(r*g)
+= R*cos(θ) = m*g
+= R*sin(θ) = m*v^2/r
+> r=100 θ=20 m=1200 => v=18.8863 R=12514.7
+> v=28 r=160 => θ=26.5651
+
+{Banked track: rough}
+~ greatest least speed without slipping up or down friction limiting road bend coefficient maximum minimum
+r : radius, m, +
+θ : banked at, °, + ; angle to the horizontal
+v2 : greatest, m/s, + ; before it slips up the slope
+v1 : least, m/s, + ; 0: it never slips down
+m : mass, kg, +
+R2 : reaction, N, + ; at the greatest speed
+g : gravity, m/s², 9.8, +
+μ : coeff., number:, + ; coefficient of friction
+! It won't slip up
+= v2^2 = r*g*tan(θ + atan(μ))
+= v1 = if(tan(θ) - μ, sqrt(r*g*tan(θ - atan(μ))), 0)
+= R2*(cos(θ) - μ*sin(θ)) = m*g
+> r=80 θ=25 μ=0.3 m=1000 => v2=26.4291 v1=10.695 R2=12571.8
+> r=50 θ=15 v2=21 => μ=0.509244 v1=0
+
+{Banked: friction needed}
+~ road bend given speed sideways friction force up or down the slope normal reaction least coefficient
+m : mass, kg, +
+v : speed, m/s, +
+r : radius, m, +
+θ : banked at, °, + ; angle to the horizontal
+R : reaction, N, + ; normal reaction
+F : friction, N ; down the slope; - if up it
+μ : least μ, number:, + ; needed so it doesn't slip
+g : gravity, m/s², 9.8, +
+= F = m*v^2/r*cos(θ) - m*g*sin(θ)
+= R = m*v^2/r*sin(θ) + m*g*cos(θ)
+= μ = abs(F)/R
+> m=1200 v=25 r=100 θ=15 => F=4200.73 R=13300.4 μ=0.315834
+> m=1000 θ=0 r=50 F=8000 => v=20 R=9800 μ=0.816327
+
+{Vertical circle}
+~ particle on string light rod inside smooth hoop tension thrust at angle θ speed at the top bottom energy conservation reaction
+l : radius, m, + ; length of the string or rod
+m : mass, kg, +
+u : at bottom, m/s, + ; speed at the lowest point
+θ : turned, °, +, * ; angle from the lowest point
+v : speed, m/s, + ; at that angle
+T : tension, N ; there; negative: a thrust
+A : at bottom, N, + ; tension at the lowest point
+w : at top, m/s, + ; speed at the highest point
+B : at top, N ; tension there; - if a thrust
+g : gravity, m/s², 9.8, +
+! It doesn't get that far
+= v^2 = u^2 - 2*g*l*(1 - cos(θ))
+= T = m*v^2/l + m*g*cos(θ)
+= A = m*u^2/l + m*g
+= w^2 = u^2 - 4*g*l
+= B = m*w^2/l - m*g
+= A = B + 6*m*g
+= T = A - 3*m*g*(1 - cos(θ))
+> l=0.5 m=2 u=7 θ=60 => v=6.64078 T=186.2 A=215.6 w=5.42218 B=98
+> l=0.8 m=0.5 B=0 => w=2.8 u=6.26099 A=29.4
+> l=1 u=4 θ=180 => none
+
+{Complete vertical circles}
+~ least speed at the bottom to go right round loop string rod bead minimum full circle just reaches the top
+l : radius, m, + ; length of the string or rod
+g : gravity, m/s², 9.8, +
+u1 : string, m/s, + ; least speed at the bottom
+w1 : its top, m/s, + ; speed at the top then
+u2 : rod, m/s, + ; or bead; least at the bottom
+m : mass, kg, +
+A1 : string, N, + ; tension at the bottom then
+A2 : rod, N, + ; tension at the bottom then
+= u1^2 = 5*g*l
+= w1^2 = g*l
+= u2^2 = 4*g*l
+= A1 = 6*m*g
+= A2 = 5*m*g
+> l=0.8 m=0.5 => u1=6.26099 w1=2.8 u2=5.6 A1=29.4 A2=24.5
+> u1=7 => l=1 w1=3.1305 u2=6.26099
+
+{Vertical circle: slack}
+~ string slack leaves the circle inside of a smooth sphere cylinder loses contact greatest height then projectile
+l : radius, m, + ; length of string, or radius
+u : at bottom, m/s, + ; speed at the lowest point
+α : slack at, °, + ; angle to upward vertical
+v : speed, m/s, + ; as it goes slack
+h : height, m, + ; then, above the lowest point
+H : greatest, m, + ; above the lowest point
+g : gravity, m/s², 9.8, +
+! It doesn't go slack
+= u^2 = g*l*(2 + 3*cos(α))
+= v^2 = g*l*cos(α)
+= h = l*(1 + cos(α))
+= H = h + v^2*sin(α)^2/(2*g)
+= v^2 = u^2 - 2*g*h
+> l=0.5 u=4.14126 => α=60 v=1.56525 h=0.75 H=0.84375
+> l=1 h=1.8 => α=36.8699 u=6.56658 v=2.8
+> l=1 u=8 => none
+
+{Slides off a sphere}
+~ outside surface smooth hemisphere dome leaves contact loses contact top displaced angle to vertical speed hits ground
+a : radius, m, + ; radius of the sphere
+θ : leaves at, °, + ; angle to the upward vertical
+v : speed, m/s, + ; as it leaves
+h : height, m ; then, above the centre
+d : fallen, m, + ; vertical distance from start
+V : at base, m/s, + ; speed level with the centre
+g : gravity, m/s², 9.8, +
+u : start, m/s, 0, + ; speed at the start
+β : start at, °, 0, + ; angle to the upward vertical
+! It leaves at once
+= 3*cos(θ) = 2*cos(β) + u^2/(a*g)
+= v^2 = a*g*cos(θ)
+= v^2 = u^2 + 2*g*d
+= h = a*cos(θ)
+= d = a*cos(β) - h
+= V^2 = v^2 + 2*g*h
+> a=0.6 u=0 β=0 => θ=48.1897 v=1.9799 h=0.4 d=0.2 V=3.42929
+> a=2 u=2.8 => θ=36.8699 v=3.9598 h=1.6 d=0.4
+> h=0.5 a=1 u=0 => β=41.4096
+
+{Centre of mass: in a line}
+~ particles on a rod light rod masses distance from A balance point com
+m1 : mass 1, kg, +
+x1 : from A, m ; its distance from the end A
+m2 : mass 2, kg, +, ?
+x2 : from A, m, ?
+m3 : mass 3, kg, +, ? ; or a uniform rod
+x3 : from A, m, ? ; and its middle
+m4 : mass 4, kg, +, ?
+x4 : from A, m, ?
+M : total, kg, +
+x : centre, m ; centre of mass, from A
+G : sum of m x, number:
+= G = M*x
+= M = sum(m1, m2, m3, m4)
+= G = sum(m1*x1, m2*x2, m3*x3, m4*x4)
+> m1=2 x1=0 m2=3 x2=1 m3=5 x3=4 m4=10 x4=2.5 => M=20 G=48 x=2.4
+> m1=4 x1=0 m2=6 x2=3 x3=5 M=15 x=2.86667 => m3=5
+
+{Centre of mass: in a plane}
+~ lamina particles composite removed hole cut out areas uniform laminas wire framework com x y coordinates centroid
+m1 : mass 1, number: ; or area; or length of a wire
+x1 : its x, number:
+y1 : its y, number:
+m2 : mass 2, number:, ? ; negative if it is cut out
+x2 : its x, number:, ?
+y2 : its y, number:, ?
+m3 : mass 3, number:, ? ; negative if it is cut out
+x3 : its x, number:, ?
+y3 : its y, number:, ?
+m4 : mass 4, number:, ? ; negative if it is cut out
+x4 : its x, number:, ?
+y4 : its y, number:, ?
+X : centre x, number: ; centre of mass
+Y : centre y, number:
+= X*sum(m1, m2, m3, m4) = sum(m1*x1, m2*x2, m3*x3, m4*x4)
+= Y*sum(m1, m2, m3, m4) = sum(m1*y1, m2*y2, m3*y3, m4*y4)
+> m1=2 x1=1 y1=3 m2=3 x2=4 y2=-1 m3=5 x3=0 y3=2 m4=10 x4=2 y4=1 => X=1.7 Y=1.15
+> m1=48 x1=4 y1=3 m2=-4 x2=6 y2=5 => X=3.81818 Y=2.81818
+
+{Centre of mass: 2 parts}
+~ composite lamina folded joined removed rectangle triangle circle cut out added particle find distance of centre
+m1 : part 1, number:, + ; mass or area
+x1 : its centre, number: ; distance from a chosen line
+m2 : part 2, number: ; negative if it is cut out
+x2 : its centre, number: ; from the same line
+M : whole, number:, +
+x : centre, number: ; of the whole, from that line
+= M = m1 + m2
+= M*x = m1*x1 + m2*x2
+= m1*(x - x1) = m2*(x2 - x)
+> m1=24 x1=3 m2=12 x2=7 => M=36 x=4.33333
+> m1=100 x1=5 m2=-20 x=4.5 => x2=7 M=80
+> m1=5 x1=2 x2=6 x=3 => m2=1.66667
+
+{Centre of mass: triangle}
+~ uniform triangular lamina vertices coordinates centroid medians two thirds one third
+x1 : A's x, number:
+y1 : A's y, number:
+x2 : B's x, number:
+y2 : B's y, number:
+x3 : C's x, number:
+y3 : C's y, number:
+X : centre x, number: ; the mean of the corners
+Y : centre y, number:
+= X = (x1 + x2 + x3)/3
+= Y = (y1 + y2 + y3)/3
+> x1=0 y1=0 x2=6 y2=0 x3=3 y3=9 => X=3 Y=3
+> x1=1 y1=2 x2=4 y2=-1 X=3 Y=4 => x3=4 y3=11
+
+{Centre of mass: sector/arc}
+~ uniform circular lamina wire semicircle quarter circle standard result 2 r sin α / 3 α angle at centre
+r : radius, number:, +
+θ : angle, °, + ; whole angle at the centre
+α : half angle, rad, +
+S : sector, number:, + ; from the circle centre
+W : arc, number:, + ; wire: from the circle centre
+A : area, number:, + ; of the sector
+L : arc length, number:, +
+= S = 2*r*sin(α)/(3*α)
+= W = r*sin(α)/α
+= α = θ/2
+= S = 2*W/3
+= A = r^2*α
+= L = 2*r*α
+> r=6 θ=180 => α=π/2 S=8/π W=12/π A=18*π L=6*π
+> r=10 θ=60 => S=6.3662 W=9.5493
+> θ=90 S=4 => r=6.66432 W=6
+
+{Centre of mass: solids}
+~ uniform solid hemisphere hemispherical shell cone conical shell standard results distance from base
+r : radius, number:, + ; of the hemisphere
+a : hemisphere, number:, + ; solid: from flat face
+b : its shell, number:, + ; hollow: from flat face
+h : height, number:, + ; of the cone or pyramid
+c : cone, number:, + ; solid: from the base
+d : its shell, number:, + ; hollow, no base: from base
+= a = 3*r/8
+= b = r/2
+= c = h/4
+= d = h/3
+> r=8 h=12 => a=3 b=4 c=3 d=4
+> a=1.5 d=5 => r=4 h=15 b=2 c=3.75
+
+{Cone on a hemisphere}
+~ composite solid toy joined at plane faces centre of mass equilibrium rests densities upright common face uniform
+r : radius, number:, + ; of the face they share
+h : cone, number:, + ; height of the cone
+V : cone, number:, + ; its volume
+W : hemisphere, number:, + ; its volume
+x : centre, number: ; from the face; + in the cone
+k : density, number:, 1, + ; of hemisphere ÷ of cone
+= x*(V + k*W) = V*h/4 - k*W*3*r/8
+= V = π*r^2*h/3
+= W = 2*π*r^3/3
+= x*(h + 2*k*r) = h^2/4 - 3*k*r^2/4
+> r=3 h=9 => V=27*π W=18*π x=0.9
+> x=0 r=2 k=1 => h=2*sqrt(3)
+> r=2 h=8 k=2 => x=0.625
+
+{Cylinder with a cone}
+~ composite solid cylinder with a cone on top or hollowed out drilled centre of mass uniform removed from base
+r : cylinder, number:, + ; its radius
+H : cylinder, number:, + ; its height
+a : cone, number:, + ; radius of its base
+h : cone, number: ; height; - if cut out of top
+V : cylinder, number:, + ; its volume
+W : cone, number: ; volume; - if it is cut out
+x : centre, number: ; height above the base
+= x*(V + W) = V*H/2 + W*(H + h/4)
+= V = π*r^2*H
+= W = π*a^2*h/3
+> r=2 H=5 a=2 h=3 => V=20*π W=4*π x=3.04167
+> r=3 H=10 a=3 h=-6 => V=90*π W=-18*π x=4.125
+
+{Hanging lamina}
+~ freely suspended from a point hangs in equilibrium angle side makes with the vertical centre of mass below
+X : centre x, number:, * ; the centre of mass
+Y : centre y, number:, *
+a : hung at x, number:, 0, * ; the point it hangs from
+b : hung at y, number:, 0, *
+θ : y side, °, + ; angle of y side to vertical
+φ : x side, °, + ; angle of x side to vertical
+= tan(θ) = abs(X - a)/abs(Y - b)
+= θ + φ = π/2
+> X=3 Y=5 a=0 b=8 => θ=45 φ=45
+> X=2.5 Y=4 => θ=32.0054 φ=57.9946
+> Y=6 a=0 b=0 θ=26.5651 => X=3
+
+{Slope: topple or slide}
+~ about to topple toppling sliding first tilting plane rough block cylinder cone equilibrium greatest angle inclined
+b : half base, number:, + ; edge to below the centre
+h : height, number:, + ; of centre of mass above base
+μ : coeff., number:, + ; coefficient of friction
+θ : topples, °, + ; slope at which it topples
+φ : slides, °, + ; slope at which it slides
+D : θ - φ, ° ; negative: it topples first
+= tan(θ) = b/h
+= tan(φ) = μ
+= D = θ - φ
+> b=2 h=5 μ=0.5 => θ=21.8014 φ=26.5651 D=-4.76364
+> h=6 θ=30 φ=20 => b=3.4641 μ=0.36397
+
+{Pushed: topple or slide}
+~ horizontal force applied at a height block box rough floor toppling sliding first about to tip
+m : mass, kg, +
+b : half base, m, + ; far edge to under the centre
+y : pushed at, m, + ; height of the force
+P1 : slides, N, + ; force that makes it slide
+P2 : topples, N, + ; force that makes it topple
+D : P2 - P1, N ; negative: it topples first
+g : gravity, m/s², 9.8, +
+μ : coeff., number:, + ; coefficient of friction
+= P1 = μ*m*g
+= P2*y = m*g*b
+= D = P2 - P1
+> m=10 b=0.3 y=0.8 μ=0.5 => P1=49 P2=36.75 D=-12.25
+> m=20 b=0.5 P2=140 P1=78.4 => y=0.7 μ=0.4
+
+{SHM: speed and position}
+~ simple harmonic motion amplitude period maximum speed acceleration centre oscillation v^2 = ω^2 (a^2 - x^2)
+a : amplitude, m, +
+ω : omega, rad/s, + ; 2π ÷ period
+T : period, s, +
+x : from centre, m, + ; distance from the centre
+v : speed, m/s, + ; at that point
+f : accel., m/s², + ; size of acceleration there
+V : max. speed, m/s, + ; at the centre
+A : max. accel., m/s², + ; at the ends
+! x can't be more than a
+= v^2 = ω^2*(a^2 - x^2)
+= T = 2*π/ω
+= V = a*ω
+= A = a*ω^2
+= f = ω^2*x
+= A = V*ω
+> a=0.5 T=π x=0.3 => ω=2 v=0.8 f=1.2 V=1 A=2
+> V=6 A=24 => ω=4 a=1.5 T=π/2
+> x=3 v=8 ω=2 => a=5 V=10
+
+{SHM: two speeds}
+~ simple harmonic motion speeds at two distances from the centre find amplitude and period
+x1 : from mid, m, + ; from the centre
+v1 : speed 1, m/s, +
+x2 : from mid, m, + ; from the centre
+v2 : speed 2, m/s, +
+ω : omega, rad/s, +
+a : amplitude, m, +
+T : period, s, +
+V : max. speed, m/s, +
+! Not SHM: check the values
+= ω^2 = (v1^2 - v2^2)/(x2^2 - x1^2)
+= v1^2 = ω^2*(a^2 - x1^2)
+= v2^2 = ω^2*(a^2 - x2^2)
+= T = 2*π/ω
+= V = a*ω
+> x1=3 v1=8 x2=4 v2=6 => ω=2 a=5 T=π V=10
+> a=13 T=π x1=5 x2=12 => v1=24 v2=10 V=26
+
+{SHM: times}
+~ simple harmonic motion time to travel from the centre or from the end rest between points x = a cos ωt x = a sin ωt tide
+a : amplitude, m, +
+T : period, s, +
+ω : omega, rad/s, +
+x : from centre, m ; - on the other side
+s : centre to x, s ; time: x = a sin ωt
+c : end to x, s, + ; time: x = a cos ωt
+P : beyond x, s, + ; time beyond x, each period
+! x can't be more than a
+= ω = 2*π/T
+= s + c = T/4
+= s = asin(x/a)/ω
+= c = acos(x/a)/ω
+= P = 2*c
+> a=4 T=12 x=2 => ω=π/6 s=1 c=2 P=4
+> a=5 T=12.5 x=-3 => ω=0.502655 s=-1.2802 c=4.4052
+> a=0.2 c=0.5 x=0.1 => ω=2*π/3 T=3
+
+{SHM: on an elastic string}
+~ spring vertical oscillations equilibrium period amplitude string goes slack hanging particle pulled down released
+λ : modulus, N, + ; modulus of elasticity
+l : natural, m, + ; natural length
+m : mass, kg, +
+e : rest ext., m, + ; extension in equilibrium
+ω : omega, rad/s, +
+T : period, s, + ; if the string stays taut
+a : amplitude, m, + ; distance pulled down
+V : max. speed, m/s, +
+b : a - e, m ; positive: it goes slack
+w : as slack, m/s, + ; speed then; 0: stays taut
+g : gravity, m/s², 9.8, +
+= ω^2 = λ/(m*l)
+= λ*e = m*g*l
+= e*ω^2 = g
+= T = 2*π/ω
+= V = a*ω
+= b = a - e
+= w = if(a - e, ω*sqrt(a^2 - e^2), 0)
+> λ=49 l=0.5 m=2 a=0.25 => e=0.2 ω=7 T=2*π/7 V=1.75 b=0.05 w=1.05
+> T=π/5 m=0.5 l=1.2 => ω=10 λ=60 e=0.098
+> e=0.1 a=0.05 => ω=9.89949 w=0 V=0.494975
+
+{SHM: between two springs}
+~ particle attached to two elastic strings horizontal smooth table fixed points a and b oscillates period stiffness
+λ1 : modulus 1, N, +
+l1 : natural 1, m, +
+λ2 : modulus 2, N, +
+l2 : natural 2, m, +
+m : mass, kg, +
+ω : omega, rad/s, +
+T : period, s, +
+a : amplitude, m, + ; both strings must stay taut
+V : max. speed, m/s, +
+= m*ω^2 = λ1/l1 + λ2/l2
+= T = 2*π/ω
+= V = a*ω
+> λ1=20 l1=1 λ2=30 l2=0.5 m=0.8 a=0.1 => ω=10 T=π/5 V=1
+> λ1=12 l1=0.6 λ2=12 l2=0.6 T=π/2 => ω=4 m=2.5
+
+{SHM: simple pendulum}
+~ small oscillations period length seconds pendulum bob string swings loses gains time
+l : length, m, +
+T : period, s, +
+ω : omega, rad/s, + ; of the oscillations
+α : amplitude, °, + ; greatest angle, small
+V : max. speed, m/s, + ; of the bob
+g : gravity, m/s², 9.8, +
+= T = 2*π*sqrt(l/g)
+= ω^2 = g/l
+= T = 2*π/ω
+= V = l*α*ω
+> l=0.8 α=5 => ω=3.5 T=1.7952 V=0.244346
+> T=2 => l=0.992948 ω=π
+
+{Force F(t) = pt² + qt + r}
+~ variable force depends on time impulse integral of force momentum velocity after t seconds newton's second law
+p : of t², number:, 0 ; F = p t² + q t + r, in N
+q : of t, number:, 0
+r : constant, number:, 0
+m : mass, kg, +
+u : start, m/s ; velocity when t = 0
+t : time, s, +
+F : force, N ; at time t
+a : accel., m/s² ; at time t
+I : impulse, N s ; from 0 to t
+v : velocity, m/s ; at time t
+= F = p*t^2 + q*t + r
+= F = m*a
+= I = p*t^3/3 + q*t^2/2 + r*t
+= I = m*(v - u)
+> p=3 q=4 r=2 m=2 u=1 t=2 => F=22 a=11 I=20 v=11
+> q=6 r=4 m=5 u=0 v=4 => t=2 I=20 F=16 a=3.2
+
+{Force F(x) = px² + qx + r}
+~ variable force depends on displacement v dv/dx work done integral kinetic energy speed at x acceleration
+p : of x², number:, 0 ; F = p x² + q x + r, in N
+q : of x, number:, 0
+r : constant, number:, 0
+m : mass, kg, + ; 1 if it's the acceleration
+x : at, m
+F : force, N ; at x
+a : accel., m/s² ; at x
+W : work done, J ; by the force, from c to x
+v : speed, m/s, + ; at x
+u : start, m/s, + ; speed at the start
+c : from, m, 0 ; where it starts
+! It doesn't get that far
+= F = p*x^2 + q*x + r
+= F = m*a
+= W = p*(x^3 - c^3)/3 + q*(x^2 - c^2)/2 + r*(x - c)
+= W = m*(v^2 - u^2)/2
+> p=3 q=2 r=1 m=2 u=1 x=2 => F=17 a=8.5 W=14 v=sqrt(15)
+> q=-4 m=1 u=6 v=0 => x=3 W=-18 a=-12
+
+{Force ∝ 1/x²: gravitation}
+~ inverse square law k/x^2 projected from the surface of the earth planet greatest height escape speed variable acceleration
+R : radius, km, + ; of the planet; start point
+g : at surface, m/s², 9.8, + ; acceleration at the surface
+u : start, m/s, + ; speed upwards at the surface
+x : at, km, + ; distance from the centre
+v : speed, m/s, + ; there
+a : accel., m/s², + ; there, towards the centre
+E : escape, m/s, + ; least speed never to return
+H : greatest, km, + ; greatest, above the surface
+! It doesn't get that far
+= v^2 = u^2 - 2*g*R^2*(1/R - 1/x)
+= a = g*R^2/x^2
+= E^2 = 2*g*R
+= u^2*(R + H) = 2*g*R*H
+> R=6400 u=8000 x=8000 => a=6.272 v=6237.95 E=11200 H=6666.67
+> R=6400 H=6400 => u=7919.6 E=11200
+
+{Resistance mkv: slowing}
+~ resisted motion proportional to speed decelerates horizontal exponential dv/dt = -kv v dv/dx time distance before stopping
+k : coeff., decay constant:/s, + ; resistance is m k v
+u : start, m/s, +
+t : time, s, +
+v : speed, m/s, + ; at time t
+x : distance, m, + ; at time t
+X : in all, m, + ; it never goes further
+= v = u*exp(-k*t)
+= v = u - k*x
+= X = u/k
+= k*t = ln(u/v)
+> k=0.5 u=10 t=2 => v=10*e^-1 x=12.6424 X=20
+> u=12 v=3 x=18 => k=0.5 t=2*ln(4) X=24
+
+{Resistance mkv²: slowing}
+~ resisted motion proportional to square of speed decelerates horizontal dv/dt = -kv^2 v dv/dx time distance
+k : coeff., per length:/m, + ; resistance is m k v²
+u : start, m/s, +
+t : time, s, +
+v : speed, m/s, + ; at time t
+x : distance, m, + ; at time t
+= v = u/(1 + k*u*t)
+= v = u*exp(-k*x)
+= k*x = ln(u/v)
+= 1/v = 1/u + k*t
+= k*x = ln(1 + k*u*t)
+> k=0.05 u=20 t=3 => v=5 x=20*ln(4)
+> u=30 v=10 x=40 => k=ln(3)/40 t=2.4273
+
+{Falling, resistance mkv}
+~ resisted motion under gravity proportional to speed terminal velocity from rest dropped parachute exponential
+k : coeff., decay constant:/s, + ; resistance is m k v
+V : terminal, m/s, + ; terminal speed g/k
+t : time, s, +
+v : speed, m/s, + ; downwards, at time t
+x : falls, m, + ; distance at time t
+g : gravity, m/s², 9.8, +
+u : start, m/s, 0, + ; downwards; 0 if dropped
+! It never reaches that speed
+= V = g/k
+= v = V - (V - u)*exp(-k*t)
+= t = ln((V - u)/(V - v))/k
+= x = V*t - (v - u)/k
+> k=0.49 t=2 => V=20 v=12.4938 x=14.5025
+> V=49 v=24.5 => k=0.2 t=5*ln(2) x=47.3211
+> k=0.98 v=12 => none
+
+{Falling, resistance mkv²}
+~ resisted motion under gravity proportional to square of speed terminal velocity from rest dropped v dv/dx
+k : coeff., per length:/m, + ; resistance is m k v²
+V : terminal, m/s, + ; terminal speed
+x : falls, m, + ; distance from rest
+v : speed, m/s, + ; downwards, after that
+t : time, s, + ; to fall that far
+g : gravity, m/s², 9.8, +
+! It never reaches that speed
+= V^2 = g/k
+= v^2 = V^2*(1 - exp(-2*k*x))
+= v = V*tanh(g*t/V)
+> k=0.02 x=20 => V=sqrt(490) v=16.4265 t=2.1573
+> V=28 v=14 => k=0.0125 x=11.5073 t=1.56945
+
+{Thrown up, resistance mkv}
+~ resisted motion under gravity projected vertically upwards proportional to speed greatest height time to reach it
+u : start, m/s, +, * ; speed upwards
+k : coeff., decay constant:/s, +, * ; resistance is m k v
+H : greatest, m, + ; greatest height
+T : to the top, s, + ; time to the greatest height
+g : gravity, m/s², 9.8, +
+= T = ln(1 + k*u/g)/k
+= H = (u - g*T)/k
+> u=14 k=0.7 => T=ln(2)/0.7 H=6.13706
+> k=0.5 T=1.5 => u=21.8932 H=14.3864
+
+{Thrown up, resistance mkv²}
+~ resisted motion under gravity projected vertically upwards square of speed greatest height speed when it returns
+u : start, m/s, +, * ; speed upwards
+k : coeff., per length:/m, +, * ; resistance is m k v²
+H : greatest, m, + ; greatest height
+T : to the top, s, + ; time to the greatest height
+w : back at, m/s, +, * ; speed as it comes back
+g : gravity, m/s², 9.8, +
+= H = ln(1 + k*u^2/g)/(2*k)
+= w = u/sqrt(1 + k*u^2/g)
+= T = atan(u*sqrt(k/g))/sqrt(g*k)
+> u=28 k=0.0125 => H=40*ln(2) T=2.24399 w=19.799
+> u=20 w=16 => k=0.0137813 H=16.1918
+
+{Constant power: no drag}
+~ variable force p/v engine working at constant rate smooth horizontal speed after time distance p t = change in ke
+P : power, W, + ; the driving force is P/v
+m : mass, kg, +
+t : time, s, +
+v : speed, m/s, + ; at time t
+x : distance, m, + ; at time t
+u : start, m/s, 0, + ; speed at the start
+= P*t = m*(v^2 - u^2)/2
+= P*x = m*(v^3 - u^3)/3
+> P=400 m=50 u=2 t=6 => v=10 x=41.3333
+> v=8 m=60 x=20 u=0 => P=512 t=3.75
+
+{Moments of inertia}
+~ standard results uniform disc cylinder ring hoop sphere shell rod about axis through centre perpendicular
+m : mass, kg, +
+r : radius, m, +
+A : ring, moment of inertia:kg m², + ; about its axis: m r²
+B : disc, moment of inertia:kg m², + ; or cylinder: m r²/2
+C : disc edge, moment of inertia:kg m², + ; disc about a diameter
+D : sphere, moment of inertia:kg m², + ; solid, about a diameter
+E : shell, moment of inertia:kg m², + ; hollow sphere, a diameter
+= A = m*r^2
+= B = m*r^2/2
+= C = m*r^2/4
+= D = 2*m*r^2/5
+= E = 2*m*r^2/3
+> m=2 r=0.5 => A=0.5 B=0.25 C=0.125 D=0.2 E=1/3
+> B=0.36 m=8 => r=0.3 A=0.72 C=0.18
+
+{Inertia: rod, other axes}
+~ parallel axis theorem uniform rod moment of inertia about its end centre distance d from the centre of mass
+m : mass, kg, +
+L : length, m, + ; of a uniform rod
+G : at centre, moment of inertia:kg m², + ; about the centre of mass
+N : at end, moment of inertia:kg m², + ; about one end of the rod
+d : axis at, m, + ; its distance from the centre
+I : there, moment of inertia:kg m², + ; about that parallel axis
+= G = m*L^2/12
+= N = m*L^2/3
+= I = G + m*d^2
+> m=3 L=2 d=0.5 => G=1 N=4 I=1.75
+> N=1.6 L=0.8 I=1.2 => m=7.5 G=0.4 d=0.326599
+
+{Rotation: couple, energy}
+~ rotating body flywheel moment of inertia angular acceleration kinetic energy equation of motion l = i α work done
+I : inertia, moment of inertia:kg m², + ; moment of inertia
+G : moment, N m ; resultant moment about axis
+α : ang. accel., rad/s²
+u : start, rad/s ; angular speed at the start
+ω : then, rad/s ; angular speed at time t
+t : time, s, +
+θ : turns, rad ; angle turned in that time
+K : KE, J, + ; rotational energy then
+H : ang. mom., angular momentum:N m s ; angular momentum then
+= G = I*α
+= ω = u + α*t
+= θ = (u + ω)*t/2
+= ω^2 = u^2 + 2*α*θ
+= θ = u*t + α*t^2/2
+= K = I*ω^2/2
+= H = I*ω
+> I=0.5 G=2 u=3 t=4 => α=4 ω=19 θ=44 K=90.25 H=9.5
+> I=2 u=10 ω=0 θ=25 => α=-2 G=-4 t=5
+
+{Rod or body on a hinge}
+~ compound pendulum rotates freely about a fixed horizontal axis falls angular speed energy period small oscillations
+I : inertia, moment of inertia:kg m², + ; about the axis
+m : mass, kg, +
+h : centre at, m, + ; axis to centre of mass
+α : let go at, °, + ; from the downward vertical
+ω : at bottom, rad/s, + ; greatest angular speed
+T : period, s, + ; of small oscillations
+g : gravity, m/s², 9.8, +
+= I*ω^2/2 = m*g*h*(1 - cos(α))
+= T = 2*π*sqrt(I/(m*g*h))
+> I=4 m=3 h=1 α=90 => ω=3.83406 T=2.31759
+> m=2 h=0.5 T=1.5 => I=0.558533
+
+{Dimensional analysis}
+~ dimensions m l t find the powers exponents constants formula consistent units x y z unknown indices
+M : Q mass, number: ; Q = k A^x B^y C^z
+L : Q length, number:
+T : Q time, number: ; force: 1, 1, -2
+a : A mass, number:
+b : A length, number:
+c : A time, number:
+d : B mass, number:
+f : B length, number:
+h : B time, number:
+p : C length, number: ; C: the one with no mass
+q : C time, number:
+x : power of A, number:
+y : power of B, number:
+z : power of C, number:
+! No formula like that
+= M = a*x + d*y
+= L = b*x + f*y + p*z
+= T = c*x + h*y + q*z
+= x*(a*(f*q - h*p) - d*(b*q - c*p)) = M*(f*q - h*p) - d*(L*q - T*p)
+= y*(a*(f*q - h*p) - d*(b*q - c*p)) = a*(L*q - T*p) - M*(b*q - c*p)
+= z*(a*(f*q - h*p) - d*(b*q - c*p)) = a*(f*T - h*L) - d*(b*T - c*L) + M*(b*h - c*f)
+> M=1 L=1 T=-2 a=1 b=-1 c=-1 d=0 f=1 h=0 p=1 q=-1 => x=1 y=1 z=1
+> M=0 L=0 T=1 a=1 b=0 c=0 d=0 f=1 h=0 p=1 q=-2 => x=0 y=0.5 z=-0.5
+> x=0.5 y=-0.5 z=-1 a=1 b=1 c=-2 d=1 f=-1 h=0 p=1 q=0 => M=0 L=0 T=-1
