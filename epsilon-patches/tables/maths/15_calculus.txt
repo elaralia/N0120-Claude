@@ -698,3 +698,501 @@ M : greatest, number:, + ; the greatest volume
 = M = π*X^2*H
 > R=5 h=8 => r=3 V=72π H=5.7735 X=4.0825 M=302.3
 > H=6 => R=3√3 X=3√2 M=108π
+
+[Integration]
+
+{Curve from its gradient}
+~ constant of integration c find equation of curve through a point given dy/dx integrate
+a : × x^n, number: ; dy/dx = ax^n + bx^k + c
+n : its power, number:, 2
+b : × x^k, number:, 0
+k : its power, number:, 1
+c : constant, number:, 0
+p : point x, number: ; the curve is through (p, q)
+q : point y, number:
+C : + C, number: ; the constant of integration
+x : any x, number: ; another point on the curve
+y : any y, number: ; another point on the curve
+! Powers can't be -1
+= y = a*x^(n + 1)/(n + 1) + b*x^(k + 1)/(k + 1) + c*x + C
+= q = a*p^(n + 1)/(n + 1) + b*p^(k + 1)/(k + 1) + c*p + C
+> a=3 n=2 b=-4 k=1 c=1 p=2 q=7 x=3 => C=5 y=17
+> a=6 n=1/2 b=-8 k=-2 p=4 q=20 x=9 => C=-14 y=94.889
+> a=6 n=2 p=1 q=5 x=2 y=22 => c=3 C=0
+
+{From d²y/dx² = ax + b}
+~ integrate twice second derivative gradient and point constants of integration
+a : × x, number:
+b : constant, number:
+p : point x, number:, 0 ; the curve is through (p, q)
+q : point y, number:
+g : gradient, number: ; dy/dx at that point
+C : first C, number: ; dy/dx = ax²/2 + bx + C
+D : second D, number: ; y = ax³/6 + bx²/2 + Cx + D
+x : any x, number:
+m : dy/dx, number: ; at that x
+y : y, number: ; at that x
+= g = a*p^2/2 + b*p + C
+= q = a*p^3/6 + b*p^2/2 + C*p + D
+= m = a*x^2/2 + b*x + C
+= y = a*x^3/6 + b*x^2/2 + C*x + D
+> a=6 b=-4 p=1 q=3 g=2 x=2 => C=3 D=1 m=7 y=7
+> a=12 b=2 q=5 g=-1 x=1 => C=-1 D=5 m=7 y=7
+> a=0 b=4 p=0 q=1 x=2 y=3 => g=-3 C=-3 D=1
+
+{∫ ax^n + bx^k + c}
+~ definite integral power rule area under a curve between limits evaluate find unknown limit
+a : × x^n, number:
+n : its power, number: ; not -1
+b : × x^k, number:, 0
+k : its power, number:, 1 ; not -1
+c : constant, number:, 0
+p : from, number: ; lower limit
+q : to, number: ; upper limit
+G : at q, number: ; the integral, put in q
+F : at p, number: ; the integral, put in p
+I : integral, number: ; area, if the curve is above
+! Check powers and limits
+= I = G - F
+= G = a*q^(n + 1)/(n + 1) + b*q^(k + 1)/(k + 1) + c*q
+= F = a*p^(n + 1)/(n + 1) + b*p^(k + 1)/(k + 1) + c*p
+= I = a*(q^(n + 1) - p^(n + 1))/(n + 1) + b*(q^(k + 1) - p^(k + 1))/(k + 1) + c*(q - p)
+> a=3 n=2 b=-4 k=1 c=5 p=1 q=3 => G=24 F=4 I=20
+> a=6 n=1/2 b=-8 k=-2 p=1 q=4 => I=22
+> a=2 n=1 c=3 p=1 I=14 => q=3
+
+{∫ ax³ + bx² + cx + d}
+~ definite integral cubic quadratic polynomial area under a curve between limits x-axis
+a : × x³, number:, 0
+b : × x², number:, 0
+c : × x, number:, 0
+d : constant, number:, 0
+p : from, number: ; lower limit
+q : to, number: ; upper limit
+G : at q, number: ; the integral, put in q
+F : at p, number: ; the integral, put in p
+I : integral, number: ; - if below the x-axis
+= I = G - F
+= I = a*(q^4 - p^4)/4 + b*(q^3 - p^3)/3 + c*(q^2 - p^2)/2 + d*(q - p)
+= G = a*q^4/4 + b*q^3/3 + c*q^2/2 + d*q
+= F = a*p^4/4 + b*p^3/3 + c*p^2/2 + d*p
+> b=3 c=2 d=1 p=0 q=3 => I=39 G=39 F=0
+> a=1 b=-6 c=11 d=-6 p=1 q=2 => I=1/4 G=-2 F=-9/4
+> b=3 c=2 d=1 p=0 I=39 => q=3
+> a=4 b=0 d=0 p=1 q=2 I=21 => c=4
+
+{Area: parabola and x-axis}
+~ region bounded by quadratic curve roots enclosed area under integral
+a : × x², number:
+b : × x, number:
+c : constant, number:
+p : meets at, number: ; left root
+q : and at, number: ; right root
+A : area, number:, + ; between the curve and x-axis
+! It doesn't cross the x-axis
+= A = abs(a)*(q - p)^3/6
+= p = (-b - abs(a)/a*sqrt(b^2 - 4*a*c))/(2*a)
+= q = (-b + abs(a)/a*sqrt(b^2 - 4*a*c))/(2*a)
+= b = -a*(p + q)
+= c = a*p*q
+> a=1 b=-5 c=4 => p=1 q=4 A=9/2
+> p=-2 q=4 a=1/2 => b=-1 c=-4 A=18
+> a=-1 b=6 c=-5 => p=1 q=5 A=32/3
+> a=1 b=2 c=5 => none
+
+{Area: line and parabola}
+~ region between curve and line enclosed bounded intersection integral shaded quadratic
+a : × x², number: ; y = ax² + bx + c
+b : × x, number:
+c : constant, number:
+m : gradient, number:, 0 ; line y = mx + k
+k : intercept, number:, 0
+p : meet at x, number: ; left one
+P : with y, number:
+q : and at x, number: ; right one
+Q : with y, number:
+A : area, number:, + ; between line and curve
+! They don't cross twice
+= A = abs(a)*(q - p)^3/6
+= p = (m - b - abs(a)/a*sqrt((b - m)^2 - 4*a*(c - k)))/(2*a)
+= q = (m - b + abs(a)/a*sqrt((b - m)^2 - 4*a*(c - k)))/(2*a)
+= p + q = (m - b)/a
+= p*q = (c - k)/a
+= P = m*p + k
+= Q = m*q + k
+> a=1 b=-4 c=6 m=1 k=2 => p=1 P=3 q=4 Q=6 A=9/2
+> a=-1 b=4 c=0 m=1 k=0 => p=0 q=3 Q=3 A=9/2
+> a=1 b=0 c=0 m=0 A=36 => p=-3 q=3 k=9
+
+{Area: two parabolas}
+~ region between two curves enclosed bounded intersection integral shaded quadratics
+a : × x², number: ; y = ax² + bx + c
+b : × x, number:
+c : constant, number:
+d : × x², number: ; other: y = dx² + ex + f
+e : × x, number:
+f : constant, number:
+p : meet at x, number: ; left one
+P : with y, number:
+q : and at x, number: ; right one
+Q : with y, number:
+A : area, number:, + ; between the curves
+! They don't cross twice
+= A = abs(a - d)*(q - p)^3/6
+= p = (e - b - abs(a - d)/(a - d)*sqrt((b - e)^2 - 4*(a - d)*(c - f)))/(2*(a - d))
+= q = (e - b + abs(a - d)/(a - d)*sqrt((b - e)^2 - 4*(a - d)*(c - f)))/(2*(a - d))
+= P = a*p^2 + b*p + c
+= Q = a*q^2 + b*q + c
+> a=1 b=-2 c=3 d=-1 e=4 f=3 => p=0 P=3 q=3 Q=6 A=9
+> a=1 b=0 c=0 d=-1 e=0 f=8 => p=-2 P=4 q=2 Q=4 A=64/3
+
+{Curve, tangent and x-axis}
+~ region between kx^n tangent axis shaded area triangle
+k : × x^n, number:, 1
+n : power, number:, 2, + ; more than 1
+p : touches at, number:, + ; x of the point
+q : with y, number:, +
+m : gradient, number: ; of the tangent
+a : crosses at, number: ; where tangent meets x-axis
+U : under curve, number:, + ; from 0 to p
+T : triangle, number:, + ; under the tangent
+A : area, number:, + ; curve, tangent and x-axis
+= A = U - T
+= q = k*p^n
+= m = k*n*p^(n - 1)
+= a = p - q/m
+= U = k*p^(n + 1)/(n + 1)
+= T = q*(p - a)/2
+= A = k*p^(n + 1)*(n - 1)/(2*n*(n + 1))
+> k=1 n=2 p=3 => q=9 m=6 a=3/2 U=9 T=27/4 A=9/4
+> n=3 k=2 A=2.6667 => p=2 q=16 m=24
+
+{∫ k e^(ax + b)}
+~ definite integral exponential between limits area under
+k : × e, number:, 1
+a : × x, number:, 1
+b : + b, number:, 0
+p : from, number: ; lower limit
+q : to, number: ; upper limit
+I : integral, number:
+= I = k/a*(exp(a*q + b) - exp(a*p + b))
+> a=2 p=0 q=1 => I=(e^2-1)/2
+> k=6 a=-0.5 b=1 p=2 q=4 => I=7.5854
+> a=3 p=0 I=5 => q=ln(16)/3
+
+{∫ k/(ax + b)}
+~ definite integral reciprocal 1/x logarithm ln between limits area under
+k : top, number:, 1
+a : × x, number:, 1
+b : + b, number:, 0
+p : from, number: ; lower limit
+q : to, number: ; upper limit
+I : integral, number: ; (k/a) ln|r|
+r : r, number: ; (aq + b)/(ap + b)
+N : as ln N, number:, + ; the integral is ln N
+! It can't cross ax + b = 0
+= I = k/a*ln(r)
+= r = (a*q + b)/(a*p + b)
+= N = exp(I)
+> k=6 a=2 b=1 p=0 q=4 => r=9 I=3*ln(9) N=729
+> p=1 I=ln(5) => q=5 N=5
+> k=1 a=3 b=-2 p=1 N=2 => q=10/3 r=8
+
+{∫ k(ax + b)^n}
+~ definite integral bracket power reverse chain rule root between limits area
+k : × bracket, number:, 1
+a : × x, number:
+b : + b, number:
+n : power, number: ; not -1; 1/2 for a root
+p : from, number: ; lower limit
+q : to, number: ; upper limit
+I : integral, number:
+= I = k/(a*(n + 1))*((a*q + b)^(n + 1) - (a*p + b)^(n + 1))
+> a=2 b=1 n=1/2 p=0 q=4 => I=26/3
+> k=12 a=3 b=-1 n=-2 p=1 q=3 => I=3/2
+> a=1 b=2 n=3 p=0 I=60 => q=2
+
+{∫ sin and cos of (ax + b)}
+~ definite integral trig sine cosine between limits area radians
+k : × function, number:, 1
+a : × x, number:, 1
+b : + b, rad, 0
+p : from, rad, * ; lower limit
+q : to, rad, * ; upper limit
+S : k sin, number: ; integral of k sin(ax + b)
+C : k cos, number: ; integral of k cos(ax + b)
+= S = k/a*(cos(a*p + b) - cos(a*q + b))
+= C = k/a*(sin(a*q + b) - sin(a*p + b))
+> k=3 a=2 p=0 q=π/6 => S=3/4 C=3√3/4
+> p=0 q=π => S=2 C=0
+> k=4 a=1 b=π/3 p=0 q=π/2 => S=5.4641 C=-1.4641
+> C=1/4 a=2 p=0 => q=π/12
+
+{∫ k sec²(ax + b)}
+~ definite integral tan trig between limits radians
+k : × sec², number:, 1
+a : × x, number:, 1
+b : + b, rad, 0
+p : from, rad, * ; lower limit
+q : to, rad, * ; upper limit
+I : integral, number:
+= I = k/a*(tan(a*q + b) - tan(a*p + b))
+> k=6 a=2 p=0 q=π/6 => I=3√3
+> p=π/6 I=2√3/3 => q=π/3
+
+{∫ sin² and cos² of ax}
+~ definite integral double angle identity squared trig between limits radians
+k : × function, number:, 1
+a : × x, number:, 1
+p : from, rad ; lower limit
+q : to, rad ; upper limit
+S : k sin², number: ; integral of k sin²(ax)
+C : k cos², number: ; integral of k cos²(ax)
+= S = k*((q - p)/2 - (sin(2*a*q) - sin(2*a*p))/(4*a))
+= C = k*((q - p)/2 + (sin(2*a*q) - sin(2*a*p))/(4*a))
+= S + C = k*(q - p)
+> p=0 q=π/3 => S=0.30709 C=0.74011
+> k=4 a=2 p=0 q=π/2 => S=π C=π
+> p=0 S=π C=π => q=2π
+
+{∫ k x e^(ax)}
+~ integration by parts definite xe^x xe^-x product exponential between limits
+k : × , number:, 1
+a : in e^(ax), number:, 1
+p : from, number: ; lower limit
+q : to, number: ; upper limit
+G : at q, number: ; the integral, put in q
+F : at p, number: ; the integral, put in p
+I : integral, number:
+= I = G - F
+= G = k*exp(a*q)*(q/a - 1/a^2)
+= F = k*exp(a*p)*(p/a - 1/a^2)
+> p=0 q=1 => I=1 G=0 F=-1
+> k=4 a=-2 p=0 q=3 => I=0.98265
+> a=1 k=1 p=0 I=e^2+1 => q=2
+
+{∫ x sin ax and x cos ax}
+~ integration by parts definite product trig between limits radians
+k : × , number:, 1
+a : in sin ax, number:, 1
+p : from, rad, * ; lower limit
+q : to, rad, * ; upper limit
+S : k x sin ax, number: ; its integral
+C : k x cos ax, number: ; its integral
+= S = k*(sin(a*q)/a^2 - q*cos(a*q)/a - sin(a*p)/a^2 + p*cos(a*p)/a)
+= C = k*(cos(a*q)/a^2 + q*sin(a*q)/a - cos(a*p)/a^2 - p*sin(a*p)/a)
+> p=0 q=π/4 => S=sqrt(2)/2*(1-π/4) C=sqrt(2)/2*(1+π/4)-1
+> p=0 q=π/2 => S=1 C=π/2-1
+> k=3 a=2 p=0 q=π/3 => S=1.4349 C=0.23535
+> S=5π a=1 p=0 q=π => k=5 C=-10
+
+{∫ k x^n ln x}
+~ integration by parts definite ln x logarithm product between limits
+k : × , number:, 1
+n : power, number:, 0 ; 0 for ln x alone; not -1
+p : from, number:, + ; lower limit
+q : to, number:, + ; upper limit
+G : at q, number: ; the integral, put in q
+F : at p, number: ; the integral, put in p
+I : integral, number:
+= I = G - F
+= G = k*q^(n + 1)*(ln(q)/(n + 1) - 1/(n + 1)^2)
+= F = k*p^(n + 1)*(ln(p)/(n + 1) - 1/(n + 1)^2)
+> n=0 p=1 q=e^1 => I=1 G=0 F=-1
+> n=2 k=9 p=1 q=2 => I=9.6355
+> n=1 p=1 I=(e^2+1)/4 => q=e^1
+
+{∫ with partial fractions}
+~ definite integral partial fractions logarithms ln (px + q)/((ax + b)(cx + d)) between limits
+p : top × x, number:, 0 ; (px + q)/((ax+b)(cx+d))
+q : top + q, number:
+a : first × x, number:, 1
+b : first + b, number:
+c : other × x, number:, 1
+d : other + d, number:
+A : A, number: ; A/(ax + b)
+B : B, number: ; B/(cx + d)
+L : from, number: ; lower limit
+U : to, number: ; upper limit
+I : integral, number:
+N : as ln N, number:, + ; the integral is ln N
+= I = A/a*ln(abs((a*U + b)/(a*L + b))) + B/c*ln(abs((c*U + d)/(c*L + d)))
+= A = (a*q - b*p)/(a*d - b*c)
+= B = (d*p - c*q)/(a*d - b*c)
+= N = exp(I)
+> p=5 q=1 a=1 b=-1 c=1 d=2 L=2 U=4 => A=2 B=3 N=243/8 I=3.4136
+> q=6 a=2 b=1 c=-1 d=4 L=0 U=3 => A=4/3 B=2/3 I=2.2215
+> q=1 b=1 d=2 L=0 I=ln(3/2) => U=2 A=1 B=-1
+
+{Trapezium rule}
+~ ordinates table of values numerical integration estimate area strips over under estimate approximate
+a : from, number: ; lower limit
+b : to, number: ; upper limit
+n : strips, number:, +, # ; one less than the ordinates
+h : width, number:, + ; of each strip, (b - a)/n
+y0 : first y, number:
+yn : last y, number:
+y1 : middle y, number:, ? ; leave out the ones not used
+y2 : middle y, number:, ?
+y3 : middle y, number:, ?
+y4 : middle y, number:, ?
+y5 : middle y, number:, ?
+y6 : middle y, number:, ?
+y7 : middle y, number:, ?
+T : estimate, number: ; too big if it curves upwards
+= T = h/2*(y0 + yn + 2*sum(y1, y2, y3, y4, y5, y6, y7))
+= h = (b - a)/n
+= n = count(y1, y2, y3, y4, y5, y6, y7) + 1
+> a=0 b=2 y0=1 y1=1.0607 y2=1.4142 y3=2.0917 yn=3 => n=4 h=0.5 T=3.2833
+> h=0.2 y0=0 y1=0.4 y2=1.2 yn=2.1 => n=3 T=0.53
+> h=0.5 T=6 y0=1 y1=2.5 y2=3.5 y3=4 yn=3 => n=4
+
+{Integral from another one}
+~ given integral of f(x) find integral of k f(x) + mx + c use your estimate trapezium rule hence
+F : ∫ f(x), number: ; the integral you know
+a : from, number: ; lower limit
+b : to, number: ; upper limit
+k : × f(x), number:, 1
+m : + mx, number:, 0
+c : + c, number:, 0
+J : new one, number: ; ∫ (k f(x) + mx + c)
+= J = k*F + m*(b^2 - a^2)/2 + c*(b - a)
+> F=8.3 a=1 b=4 k=2 c=5 => J=31.6
+> F=6 a=0 b=2 k=-1 m=3 => J=0
+> J=20 a=1 b=5 k=3 c=2 => F=4
+
+{Mean value of a function}
+~ average value integral divided by interval width
+a : from, number: ; lower limit
+b : to, number: ; upper limit
+I : integral, number: ; of f(x) from a to b
+M : mean value, number:
+= M = I/(b - a)
+> a=1 b=5 I=20 => M=5
+> M=2/π a=0 b=π => I=2
+
+{DE: dy/dx = ky}
+~ separable differential equation exponential growth decay proportional rate of change solve population
+y0 : at first, number: ; y at the start, x = 0
+k : k, number: ; - for decay
+x : x or t, number:
+y : y then, number:
+m : dy/dx, number: ; the rate then
+m0 : at first, number: ; the rate at the start
+D : × or ÷ 2 in, number:, + ; time to double or halve
+= y = y0*exp(k*x)
+= m = k*y
+= m0 = k*y0
+= D = ln(2)/abs(k)
+> y0=200 k=0.05 x=10 => y=329.74 m=16.487 m0=10 D=20*ln(2)
+> y0=80 x=5 y=20 => k=-ln(4)/5 D=5/2 m=-4*ln(4) m0=-16*ln(4)
+
+{DE: dy/dt = k(y - a)}
+~ separable differential equation newton's law of cooling temperature tank inflow outflow leaving limit long term
+a : tends to, number: ; room temperature if cooling
+k : k, number: ; - when it settles to a
+y0 : at first, number: ; y at t = 0
+t : time, number:
+y : y then, number:
+m : rate then, number: ; dy/dt
+m0 : first rate, number: ; dy/dt at t = 0
+T : other time, number:
+Y : y at T, number:
+= y = a + (y0 - a)*exp(k*t)
+= Y = a + (y0 - a)*exp(k*T)
+= m = k*(y - a)
+= m0 = k*(y0 - a)
+> a=20 k=-0.1 y0=90 t=12 T=30 => y=41.084 m=-2.1084 m0=-7 Y=23.485
+> a=18 y0=80 t=10 y=60 Y=40 => k=-0.038946 T=26.603
+
+{DE: dV/dt = p - qV}
+~ separable differential equation tank inflow leak rate in minus out proportional litres drug infusion
+p : in, number: ; the constant rate in
+q : × V, number:, + ; the rate out is qV
+V0 : at first, number:, 0 ; V at t = 0
+t : time, number:
+V : V then, number:
+m : dV/dt, number: ; the rate then
+L : in the end, number: ; what V tends to
+= m = p - q*V
+= L = p/q
+= V = p/q + (V0 - p/q)*exp(-q*t)
+> p=20 q=0.4 V0=5 t=3 => V=36.446 L=50 m=5.4215
+> L=100 p=5 V=60 => q=1/20 t=20*ln(5/2) m=2
+
+{DE: dy/dt = k y^n}
+~ separable differential equation square root √y tank leaking depth 1/y 1/y² y² radius inverse proportional
+k : k, number: ; - if it gets smaller
+n : power, number: ; 1/2 for √y, -1 for 1/y
+y0 : at first, number:, + ; y at t = 0
+t : time, number:
+y : y then, number:, +
+m : dy/dt, number: ; the rate then
+m0 : first rate, number: ; dy/dt at t = 0
+E : is 0 at, number: ; time when y = 0, if n < 1
+! y would be past 0
+= y^(1 - n) = y0^(1 - n) + (1 - n)*k*t
+= m = k*y^n
+= m0 = k*y0^n
+= E = -y0^(1 - n)/((1 - n)*k)
+> k=4 n=-1 y0=3 t=2 => y=5 m=4/5 m0=4/3 E=-9/8
+> k=3 n=-2 y0=1 t=7 => y=4 m=3/16 m0=3 E=-1/9
+> k=-0.2 n=1/2 y0=16 t=10 => y=9 m=-0.6 m0=-0.8 E=40
+> n=-2 y0=1 t=7 y=4 => k=3 m=3/16 m0=3
+> n=2 k=0.1 y0=2 t=4 => y=10 m=10
+
+{DE: dy/dx = kx^n y}
+~ separable differential equation particular solution boundary condition xy ln y
+k : k, number:
+n : power of x, number:, 1 ; 1 for kxy, 0 for ky; not -1
+p : point x, number:, 0 ; y = q when x = p
+q : point y, number:
+A : A, number: ; y = A e^(kx^(n+1)/(n+1))
+x : any x, number:
+y : y, number:
+m : dy/dx, number: ; the gradient there
+= y = A*exp(k*x^(n + 1)/(n + 1))
+= q = A*exp(k*p^(n + 1)/(n + 1))
+= m = k*x^n*y
+> k=2 n=1 p=1 q=3 x=2 => A=3*e^(-1) y=60.257 m=241.03
+> k=-0.5 n=2 q=4 x=3 => A=4 y=0.044436
+> n=1 p=0 q=5 x=2 y=20 => k=ln(4)/2 A=5
+
+{DE: dy/dx = kx^n y^r}
+~ separable differential equation particular solution boundary condition x/y x²/y² y√x
+k : k, number:, 1
+n : power of x, number:, 1 ; not -1
+r : power of y, number: ; -1 for /y, 2 for y²; not 1
+p : point x, number:, 0 ; y = q when x = p
+q : point y, number:, +
+C : C, number: ; of the equation below
+x : any x, number:
+y : y, number:, +
+m : dy/dx, number: ; the gradient there
+! No such value of y
+= y^(1 - r)/(1 - r) = k*x^(n + 1)/(n + 1) + C
+= q^(1 - r)/(1 - r) = k*p^(n + 1)/(n + 1) + C
+= m = k*x^n*y^r
+> k=4 n=1 r=1/2 p=1 q=4 x=2 => C=2 y=25 m=40
+> k=6 n=2 r=2 p=0 q=1/20 x=2 => C=-20 y=1/4 m=3/2
+> k=1 n=1 r=-1 p=3 q=4 x=6 => C=7/2 y=√43 m=6/√43
+> n=0 r=1/2 p=0 q=1 x=4 y=9 => k=1 C=2 m=3
+
+{DE: dP/dt = kP(M - P)}
+~ separable differential equation logistic population limit partial fractions spread of disease rumour
+M : limit, number:, + ; what P tends to
+k : k, number:, +
+P0 : at first, number:, + ; P at t = 0
+t : time, number:, +
+P : P then, number:, +
+m : dP/dt, number: ; the rate then
+A : A, number: ; P = M/(1 + A e^(-kMt))
+T : fastest at, number: ; when P = M/2
+R : fastest, number:, + ; the greatest rate, at M/2
+= P = M/(1 + A*exp(-k*M*t))
+= A = (M - P0)/P0
+= m = k*P*(M - P)
+= T = ln(A)/(k*M)
+= R = k*M^2/4
+> M=500 k=0.002 P0=50 t=4 => A=9 P=429.24 m=60.744 T=ln(9) R=125
+> M=100 P0=20 t=2 P=50 => k=ln(4)/200 T=2 A=4

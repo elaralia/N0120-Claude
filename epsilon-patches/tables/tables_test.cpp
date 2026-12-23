@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include <initializer_list>
 
@@ -39,6 +40,17 @@ static const Table* TableAt(int index) {
     }
   }
   return nullptr;
+}
+
+/* The slowest solve of each table, for the notes: the calculator solves after
+ * every value typed, and is some 20 times slower than a computer. */
+static double slowest;
+static void Solve() {
+  timespec a, b;
+  clock_gettime(CLOCK_THREAD_CPUTIME_ID, &a);
+  s.solve();
+  clock_gettime(CLOCK_THREAD_CPUTIME_ID, &b);
+  slowest = fmax(slowest, (b.tv_sec - a.tv_sec) * 1e3 + (b.tv_nsec - a.tv_nsec) / 1e6);
 }
 
 static bool Near(double a, double b, double tolerance) {
@@ -80,7 +92,7 @@ int main(int argc, char** argv) {
       continue;
     }
     for (int i = 0; i < e.given; i++) s.give(e.givens[i].quantity, e.givens[i].value);
-    s.solve();
+    Solve();
     bool ok[2] = {true, s.numberOfSolutions() == 2};
     for (int k = 0; k < 2; k++) {
       for (int i = 0; i < e.expected && ok[k]; i++) {
@@ -131,6 +143,7 @@ int main(int argc, char** argv) {
       }
     }
     srand(1);
+    slowest = 0;
     bool reachable[k_maxQuantities] = {};
     int wrong = 0;
     const int trials = n <= 9 ? 1 << n : 700;
@@ -148,7 +161,7 @@ int main(int argc, char** argv) {
           s.forget(i);
         }
       }
-      s.solve();
+      Solve();
       checked++;
       bool match[2] = {true, s.numberOfSolutions() == 2};
       int bad = -1;
@@ -185,6 +198,7 @@ int main(int argc, char** argv) {
       for (int i = 0; i < n; i++) reachable[i] = reachable[i] || s.state(i) == Solver::State::Found;
     }
     failures += wrong;
+    if (slowest > 5) printf("slow %s {%s}: up to %.0f ms\n", e.where, t->name, slowest);
     for (int i = 0; i < n; i++) {
       if (!reachable[i] && have[i] && !(t->quantities[i].flags & k_optional)) {
         printf("note %s {%s}: %s can never be worked out\n", e.where, t->name, t->quantities[i].symbol);

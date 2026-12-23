@@ -1,0 +1,690 @@
+[Sequences and series]
+
+{Arithmetic series}
+~ AP arithmetic progression sequence nth term sum of first n terms common difference last term
+a : first term, number:
+d : difference, number: ; common difference
+n : terms, number:, +, # ; which term, or how many
+u : nth term, number: ; also the last term, l
+S : sum, number: ; of the first n terms
+= S = n/2*(2*a + (n - 1)*d)
+= u = a + (n - 1)*d
+= S = n/2*(a + u)
+> a=7 d=3 n=25 => u=79 S=1075
+> a=7 d=3 S=585 => n=18 u=58
+> a=5 u=61 S=495 => n=15 d=4
+> n=10 u=-13 S=5 => a=14 d=-3
+
+{Arithmetic: 2 terms given}
+~ AP arithmetic sequence 4th term and 10th term find first term and common difference
+p : term number, number:, +, # ; such as 4 for the 4th term
+P : its value, number:
+q : term number, number:, +, # ; such as 10 for the 10th
+Q : its value, number:
+a : first term, number:
+d : difference, number: ; common difference
+n : any number, number:, +, # ; which term, or how many
+u : nth term, number:
+S : sum, number: ; of the first n terms
+= Q - P = (q - p)*d
+= P = a + (p - 1)*d
+= Q = a + (q - 1)*d
+= u = a + (n - 1)*d
+= S = n/2*(2*a + (n - 1)*d)
+> p=4 P=15 q=10 Q=39 n=20 => d=4 a=3 u=79 S=820
+> p=5 P=16 q=12 Q=2 => d=-2 a=24
+> p=3 P=7 d=5/2 Q=37 => q=15 a=2
+
+{Arithmetic: term and sum}
+~ AP arithmetic series given a term and a sum find a and d simultaneous equations
+p : term number, number:, +, #
+P : its value, number:
+n : terms, number:, +, # ; how many are added up
+S : sum, number: ; of the first n terms
+a : first term, number:
+d : difference, number:
+= P = a + (p - 1)*d
+= S = n/2*(2*a + (n - 1)*d)
+> p=6 P=23 n=10 S=210 => a=3 d=4
+> p=9 P=-6 n=15 S=-45 => a=18 d=-3
+> a=2 d=5 P=47 S=483 => p=10 n=14
+
+{Arithmetic: two sums given}
+~ AP arithmetic series sum of first 10 terms and first 20 terms find a and d
+m : terms, number:, +, #
+M : their sum, number: ; of the first m terms
+n : terms, number:, +, #
+N : their sum, number: ; of the first n terms
+a : first term, number:
+d : difference, number:
+= M = m/2*(2*a + (m - 1)*d)
+= N = n/2*(2*a + (n - 1)*d)
+= 2*(M/m - N/n) = (m - n)*d
+> m=10 M=185 n=20 N=670 => a=5 d=3
+> m=6 M=97.5 n=16 N=140 => a=20 d=-3/2
+> a=4 d=2 M=54 m=6 n=10 => N=130
+
+{Arithmetic: terms with k}
+~ three consecutive terms in arithmetic sequence find k p x expressions common difference
+a1 : 1st number, number:, 0 ; 1st term: a1 + b1 k
+b1 : 1st: × k, number:, 0 ; 1st term: a1 + b1 k
+a2 : 2nd number, number:, 0 ; 2nd term: a2 + b2 k
+b2 : 2nd: × k, number:, 0 ; 2nd term: a2 + b2 k
+a3 : 3rd number, number:, 0 ; 3rd term: a3 + b3 k
+b3 : 3rd: × k, number:, 0 ; 3rd term: a3 + b3 k
+k : value, number:
+u : 1st term, number:
+v : 2nd term, number:
+w : 3rd term, number:
+d : difference, number:
+! No value of k works
+= k*(2*b2 - b1 - b3) = a1 + a3 - 2*a2
+= u = a1 + b1*k
+= v = a2 + b2*k
+= w = a3 + b3*k
+= d = v - u
+= d = w - v
+# 2k - 1, 4k + 1, 5k + 6
+> a1=-1 b1=2 a2=1 b2=4 a3=6 b3=5 => k=3 u=5 v=13 w=21 d=8
+# 5, k, 3k - 11
+> a1=5 b2=1 a3=-11 b3=3 => k=6 u=5 v=6 w=7 d=1
+
+{Arithmetic: sum passes X}
+~ AP least value of n sum exceeds greater than how many terms days weeks savings model reach total
+a : first term, number:
+d : difference, number:
+X : total, number:
+N : exact n, number:, + ; where the sum is just X
+n : terms, number:, +, # ; first with a sum over X
+S : their sum, number: ; of the first n terms
+! The sum never gets there
+= X = N/2*(2*a + (N - 1)*d)
+= n = floor(N) + 1.0000005
+= S = n/2*(2*a + (n - 1)*d)
+> a=12 d=5 X=1000 => n=19 S=1083 N=18.19004729
+> a=10 d=2 X=580 => N=20 n=21
+> a=50 N=16 X=1400 => d=5
+
+{Arithmetic: terms m to n}
+~ AP sum between two terms from the 10th to the 25th term inclusive sigma
+a : first term, number:
+d : difference, number:
+m : from term, number:, +, #
+n : to term, number:, +, #
+P : term m, number:
+Q : term n, number:
+k : how many, number:, +, # ; n - m + 1
+S : sum, number: ; of terms m to n inclusive
+= S = k/2*(P + Q)
+= k = n - m + 1
+= P = a + (m - 1)*d
+= Q = a + (n - 1)*d
+> a=3 d=4 m=10 n=25 => P=39 Q=99 k=16 S=1104
+> a=100 d=-3 m=5 n=12 => P=88 Q=67 k=8 S=620
+> P=20 Q=50 S=385 m=6 => k=11 n=16 d=3 a=5
+
+{Sum of multiples}
+~ AP sum of all the multiples of 7 between 100 and 500 divisible by integers how many
+k : multiple of, number:, +, #, *
+L : from, number:, + ; included if it is a multiple
+U : to, number:, + ; included if it is a multiple
+a : first one, number:, #, *
+l : last one, number:, #, *
+n : how many, number:, #, +, *
+S : sum, number:, *
+= S = n/2*(a + l)
+= a/k = floor((L - 1)/k) + 1.0000005
+= l/k + 1 = floor(U/k) + 1.0000005
+= n = (l - a)/k + 1
+> k=7 L=100 U=500 => a=105 l=497 n=57 S=17157
+> k=3 L=1 U=200 => a=3 l=198 n=66 S=6633
+> k=4 a=8 l=40 => n=9 S=216
+
+{Arithmetic: sum pn² + qn}
+~ AP given formula for the sum Sn find nth term first term and common difference
+p : of n², number: ; sum of n terms = pn² + qn
+q : of n, number: ; sum of n terms = pn² + qn
+a : first term, number:
+d : difference, number:
+n : terms, number:, +, #
+S : sum, number: ; of the first n terms
+u : nth term, number:
+= S = p*n^2 + q*n
+= d = 2*p
+= a = p + q
+= u = a + (n - 1)*d
+= u = p*(2*n - 1) + q
+> p=3 q=-2 n=10 => a=1 d=6 S=280 u=55
+> a=7 d=4 S=348 => p=2 q=5 n=12 u=51
+
+{Arithmetic: greatest sum}
+~ AP maximum sum last positive term first negative term decreasing sequence value of n
+a : first term, number: ; above 0
+d : difference, number: ; below 0
+N : 1 - a/d, number:, + ; the term here would be 0
+n : terms, number:, +, # ; the last term not below 0
+u : last term, number: ; the nth
+S : top sum, number: ; the first n added up
+= N = 1 - a/d
+= n = floor(N - 1) + 1.0000005
+= u = a + (n - 1)*d
+= S = n/2*(2*a + (n - 1)*d)
+> a=85 d=-6 => N=15.16666667 n=15 u=1 S=645
+> a=60 d=-4 => n=16 u=0 S=480
+> d=-3 N=21 => a=60 S=630
+
+{Rises, then stays the same}
+~ AP salary scheme model increases each year until maximum constant total earned two part
+a : first year, number: ; or month, week, day...
+d : rise, number: ; added each year
+k : yrs rising, number:, +, # ; the maximum starts in year k
+C : maximum, number: ; paid in year k and after
+n : years, number:, +, # ; altogether, at least k
+S : total, number: ; over all n years
+= C = a + (k - 1)*d
+= S = k/2*(a + C) + (n - k)*C
+> a=24000 d=1500 C=36000 n=20 => k=9 S=666000
+> a=50 d=10 k=6 S=1350 => C=100 n=15
+
+{Geometric series}
+~ GP geometric progression sequence nth term sum of first n terms common ratio
+a : first term, number:
+r : ratio, number: ; common ratio
+n : terms, number:, +, # ; which term, or how many
+u : nth term, number:
+S : sum, number: ; of the first n terms
+= S = a*(1 - r^n)/(1 - r)
+= u = a*r^(n - 2)*r
+= S = (a - u*r)/(1 - r)
+> a=5 r=2 n=8 => u=640 S=1275
+> a=80 r=3/4 n=10 => u=6.006774902 S=301.9796753
+> a=3 n=4 u=-24 => r=-2 S=-15
+> a=3 n=5 u=48 => r=2 S=93
+> a=3 n=5 u=48 => r=-2 S=33
+> a=6 r=3 S=2184 => n=6 u=1458
+> a=4 n=3 S=28 => r=2
+> a=4 n=3 S=28 => r=-3
+
+{Geometric: 2 terms given}
+~ GP geometric sequence 3rd term and 6th term find first term and common ratio
+p : term number, number:, +, # ; such as 3 for the 3rd term
+P : its value, number:
+q : term number, number:, +, # ; such as 6 for the 6th term
+Q : its value, number:
+r : ratio, number: ; common ratio
+a : first term, number:
+n : any number, number:, +, # ; which term, or how many
+u : nth term, number:
+S : sum, number: ; of the first n terms
+= Q = P*r^q/r^p
+= P = a*r^p/r
+= Q = a*r^q/r
+= u = a*r^n/r
+= S = a*(1 - r^n)/(1 - r)
+> p=3 P=20 q=6 Q=160 n=10 => r=2 a=5 u=2560 S=5115
+> p=2 P=12 q=4 Q=3 => r=1/2 a=24
+> p=2 P=12 q=4 Q=3 => r=-1/2 a=-24
+> p=2 P=-18 q=5 Q=5.333333333 => r=-2/3 a=27
+
+{Geometric: S to infinity}
+~ GP sum to infinity converges convergent ratio second term quadratic in r two values
+a : first term, number:
+r : ratio, number: ; between -1 and 1
+b : 2nd term, number: ; ar
+c : 3rd term, number: ; ar²
+S : to infinity, number: ; sum of all the terms
+w : 1 - |r|, number:, + ; must be above 0
+! No sum: r isn't -1 to 1
+= S = a/(1 - r)
+= w = 1 - abs(r)
+= b = a*r
+= b = S*r*(1 - r)
+= c = a*r^2
+= c = b*r
+> a=24 r=3/4 => S=96 b=18 c=27/2
+# 2nd term 6, S = 25: 25r² - 25r + 6 = 0
+> b=6 S=25 => r=2/5 a=15
+> b=6 S=25 => r=3/5 a=10
+> S=30 a=40 => r=-1/3 b=-40/3 c=40/9
+> a=5 r=3/2 => none
+
+{Geometric: S(n) and S(∞)}
+~ GP sum to infinity difference between n terms within error percentage of least n
+a : first term, number:
+r : ratio, number:, + ; between 0 and 1
+n : terms, number:, +
+T : sum of n, number: ; of the first n terms
+S : to infinity, number: ; sum of all the terms
+E : left over, number: ; S - T, all the later terms
+P : T out of S, % ; 100(1 - r^n) %
+= T = a*(1 - r^n)/(1 - r)
+= S = a/(1 - r)
+= E = S - T
+= E = S*r^n
+= P = T/S
+= P = 1 - r^n
+> a=12 r=2/3 n=5 => T=31.25925926 S=36 E=4.740740741 P=86.83127572
+> r=0.8 P=99 => n=20.63770232
+> S=64 T=60 n=4 => r=1/2 a=32 E=4
+
+{Geometric: terms with k}
+~ GP three consecutive terms in geometric sequence find k p x expressions quadratic common ratio
+a1 : 1st number, number:, 0 ; 1st term: a1 + b1 k
+b1 : 1st: × k, number:, 0 ; 1st term: a1 + b1 k
+a2 : 2nd number, number:, 0 ; 2nd term: a2 + b2 k
+b2 : 2nd: × k, number:, 0 ; 2nd term: a2 + b2 k
+a3 : 3rd number, number:, 0 ; 3rd term: a3 + b3 k
+b3 : 3rd: × k, number:, 0 ; 3rd term: a3 + b3 k
+k : value, number:
+u : 1st term, number:
+v : 2nd term, number:
+w : 3rd term, number:
+r : ratio, number:
+= (a2 + b2*k)^2 = (a1 + b1*k)*(a3 + b3*k)
+= u = a1 + b1*k
+= v = a2 + b2*k
+= w = a3 + b3*k
+= r = v/u
+= r = w/v
+# k + 4, k, 2k - 15: k² - 7k - 60 = 0
+> a1=4 b1=1 b2=1 a3=-15 b3=2 => k=12 u=16 v=12 w=9 r=3/4
+> a1=4 b1=1 b2=1 a3=-15 b3=2 => k=-5 u=-1 v=-5 w=-25 r=5
+# 2k, 5k - 6, 9k - 2: 7k² - 56k + 36 = 0
+> b1=2 a2=-6 b2=5 a3=-2 b3=9 => k=0.7049821158
+> b1=2 a2=-6 b2=5 a3=-2 b3=9 => k=7.295017884
+
+{Geometric: term passes X}
+~ GP first term to exceed greater than less than least value of n logarithms
+a : first term, number:, +
+r : ratio, number:, + ; common ratio
+X : value, number:, +
+N : exact n, number: ; where the nth term is just X
+n : term, number:, +, # ; the first one past X
+u : its value, number:
+= X = a*r^(N - 1)
+= n = floor(N) + 1.0000005
+= u = a*r^(n - 1)
+> a=5 r=1.2 X=1000 => n=31 u=1186.881569 N=30.06029029
+> a=50 r=0.8 X=1 => n=19 u=0.9007199255
+> a=3 X=96 N=6 => r=2
+
+{Geometric: sum passes X}
+~ GP sum exceeds greater than least value of n logarithms total how many years
+a : first term, number:, +
+r : ratio, number:, + ; common ratio
+X : total, number:, +
+N : exact n, number:, + ; where the sum is just X
+n : terms, number:, +, # ; first with a sum over X
+S : their sum, number: ; of the first n terms
+! The sum never gets there
+= X = a*(1 - r^N)/(1 - r)
+= n = floor(N) + 1.0000005
+= S = a*(1 - r^n)/(1 - r)
+> a=20 r=1.05 X=1000 => n=26 S=1022.269075 N=25.67654751
+> a=10 r=0.9 X=95 => n=29 S=95.2898713
+> a=10 r=0.9 X=110 => none
+
+{A.P. terms form a G.P.}
+~ arithmetic sequence 1st 3rd and 7th terms are consecutive terms of geometric series ratio
+i : 1st: place, number:, 1, +, # ; term number in the A.P.
+j : 2nd: place, number:, +, # ; term number in the A.P.
+k : 3rd: place, number:, +, # ; term number in the A.P.
+a : first term, number: ; first term of the A.P.
+d : difference, number: ; of the A.P., not 0
+r : ratio, number: ; of the G.P.
+u : 1st value, number:
+v : 2nd value, number:
+w : 3rd value, number:
+= d*((j - 1)^2 - (i - 1)*(k - 1)) = a*(i + k - 2*j)
+= u = a + (i - 1)*d
+= v = a + (j - 1)*d
+= w = a + (k - 1)*d
+= r = v/u
+= r = w/v
+> i=1 j=3 k=7 a=6 => d=3 r=2 u=6 v=12 w=24
+> i=2 j=3 k=6 a=1 => d=-2 r=3 u=-1 v=-3 w=-9
+> i=1 j=2 k=6 d=6 => a=2 r=4
+
+{Percentage change: terms}
+~ GP geometric model increases by 3% each year population salary production decreases depreciation total over n years compound
+a : first year, number:, + ; or month, week, day...
+p : change, % ; each year; - if it falls
+r : multiplier, number:, + ; 1 + p
+n : year number, number:, +, #
+u : in year n, number:, +
+S : total, number:, + ; of the first n years
+= r = 1 + p
+= u = a*r^(n - 1)
+= S = a*(1 - r^n)/(1 - r)
+> a=2500 p=4 n=12 => r=1.04 u=3848.635141 S=37564.51366
+> a=800 p=-15 n=6 => r=0.85 u=354.96425 S=3321.86925
+> a=20000 n=5 u=25249.5392 => p=6
+
+{Savings: regular deposits}
+~ geometric series invests £100 at the start of each year month compound interest total value pension
+P : deposit, number:, +
+p : interest, % ; per period: year or month
+R : multiplier, number:, + ; 1 + p
+n : deposits, number:, +, # ; one each period
+V : value, number:, + ; just after the last deposit
+W : a year on, number:, + ; a period later, + interest
+D : paid in, number:, +
+I : interest, number: ; earned by then: W - D
+= V = P*(R^n - 1)/(R - 1)
+= R = 1 + p
+= W = V*R
+= D = n*P
+= I = W - D
+> P=500 p=4 n=18 => V=12822.70644 W=13335.6147 D=9000 I=4335.6147
+> p=0.3 n=60 V=6563.160098 => P=100 D=6000
+> P=500 p=4 V=12822.70644 => n=18
+
+{Loan repayments}
+~ mortgage debt owed geometric series repay each month year interest amount left balance how long to pay off
+L : loan, number:, +
+p : interest, % ; per period: year or month
+R : multiplier, number:, + ; 1 + p
+B : still owed, number:, 0 ; just after payment n
+P : payment, number:, +, * ; after interest is added
+n : payments, number:, +, * ; not whole: last is smaller
+T : paid so far, number:, + ; n × P
+= B = L*R^n - P*(R^n - 1)/(R - 1)
+= R = 1 + p
+= T = n*P
+= P = (L*R^n - B)*(R - 1)/(R^n - 1)
+> L=10000 p=5 n=8 B=0 => P=1547.218136 T=12377.74509 R=1.05
+> L=5000 p=1 P=200 n=12 => B=3097.624548
+> L=5000 p=1 P=200 => n=28.91180974
+
+{Bouncing ball}
+~ geometric series total distance travelled bounces to a fraction of its height sum to infinity
+H : 1st height, number:, +
+r : fraction, number:, + ; of height kept each bounce
+n : bounces, number:, +, #
+h : height, number:, + ; reached after bounce n
+D : distance, number:, + ; until the nth time it hits
+S : total, number:, + ; until it stops bouncing
+= S = H + 2*H*r/(1 - r)
+= h = H*r^n
+= D = H + 2*H*r*(1 - r^(n - 1))/(1 - r)
+> H=5 r=3/5 n=4 => S=20 h=0.648 D=16.76
+> H=2 S=14 => r=3/4
+
+{u(n+1) = p u(n) + q}
+~ recurrence relation inductive definition limit find p and q first three terms sum sequence k
+a : u1, number: ; first term
+p : × last term, number: ; u(n+1) = p u(n) + q
+q : then add, number:, 0 ; u(n+1) = p u(n) + q
+b : u2, number:
+c : u3, number:
+d : u4, number:
+A : sum of 3, number: ; u1 + u2 + u3
+B : sum of 4, number: ; u1 + u2 + u3 + u4
+L : limit, number: ; only if p is between -1, 1
+= b = p*a + q
+= c = p*b + q
+= d = p*c + q
+= A = a + b + c
+= B = A + d
+= L = q/(1 - p)
+= c = p*(p*a + q) + q
+= A = a + (p*a + q) + p*(p*a + q) + q
+> a=8 p=1/2 q=3 => b=7 c=13/2 d=25/4 A=43/2 B=27.75 L=6
+> a=4 b=10 c=28 => p=3 q=-2 d=82
+# u1 = 2, u(n+1) = p u(n) - 3, u3 = 9: 2p² - 3p - 12 = 0
+> a=2 q=-3 c=9 => p=3.311737691
+> a=2 q=-3 c=9 => p=-1.811737691
+> a=1 q=4 A=15 => p=1 b=5
+> a=1 q=4 A=15 => p=-6 b=-2
+
+{u(n+1) = a u² + b u + c}
+~ recurrence relation inductive definition square quadratic k first terms sequence
+a : × u², number:, * ; u is the last term
+b : × u, number:, 0
+c : constant, number:, 0
+t : u1, number:, * ; first term
+u : u2, number:, *
+v : u3, number:, *
+w : u4, number:, *
+S : sum of 4, number: ; u1 + u2 + u3 + u4
+= u = a*t^2 + b*t + c
+= v = a*u^2 + b*u + c
+= w = a*v^2 + b*v + c
+= S = t + u + v + w
+> a=1 b=0 c=-3 t=2 => u=1 v=-2 w=1 S=2
+> a=1/2 b=-1 c=3 t=4 => u=7 v=20.5 w=192.625
+> t=2 b=0 u=5 v=26 => a=1 c=1
+
+{u(n+1) = (au + b)/(cu + d)}
+~ recurrence relation fraction periodic order inductive definition sequence repeats 1/u
+a : top: × u, number:, 0, * ; u is the last term
+b : top: number, number:, *
+c : bottom: × u, number:, 1, *
+d : bottom: no., number:, 0, *
+p : u1, number: ; first term
+q : u2, number:, *
+r : u3, number:, *
+s : u4, number:, * ; same as u1: order 3
+t : u5, number:, * ; same as u1: order 4 (or 2)
+= q = (a*p + b)/(c*p + d)
+= r = (a*q + b)/(c*q + d)
+= s = (a*r + b)/(c*r + d)
+= t = (a*s + b)/(c*s + d)
+> a=2 b=1 c=1 d=3 p=1 => q=3/4 r=2/3 s=7/11 t=5/8
+> a=1 b=-3 c=1 d=-2 p=4 => q=1/2 r=5/3 s=4 t=1/2
+> a=0 b=6 p=2 => q=3 r=2 s=3 t=2
+> a=1 d=1 p=3 q=-1/2 => b=-5 r=-11
+
+{Periodic sequence: sum}
+~ period order repeats every k terms sum to 100 terms sigma cos sin (-1)^n recurrence
+k : order, number:, +, #, * ; repeats every 2, 3 or 4
+a : 1st term, number:
+b : 2nd term, number:
+c : 3rd term, number:, 0 ; 0 if the order is 2
+d : 4th term, number:, 0 ; 0 if the order is 2 or 3
+B : one cycle, number: ; sum of the k terms
+n : terms, number:, +, #, * ; how many are added up
+S : sum, number:, * ; of the first n terms
+u : nth term, number:
+= S = floor(n/k)*B + if(mod(n, k) - 1, a, 0) + if(mod(n, k) - 2, b, 0) + if(mod(n, k) - 3, c, 0)
+= B = a + b + c + d
+= u = if(-mod(n - 1, k), a, if(1 - mod(n - 1, k), b, if(2 - mod(n - 1, k), c, d)))
+> k=3 a=4 b=1/2 c=5/3 d=0 n=100 => B=37/6 S=207.5 u=4
+> k=2 a=2 b=3 n=75 => B=5 S=187 u=2
+> k=4 a=1 b=5 c=-2 d=-4 n=2027 => B=0 S=4 u=-2
+
+{Sigma: a + br + ck^r}
+~ Σ evaluate sum of a linear and geometric series from r = 1 to n arithmetic 2^r 3r
+a : constant, number:, 0 ; add up a + b r + c k^r
+b : × r, number:, 0 ; add up a + b r + c k^r
+c : × k^r, number:, 0 ; add up a + b r + c k^r
+k : base, number:, 2 ; add up a + b r + c k^r
+m : from r =, number:, 1, #
+n : to r =, number:, +, #
+T : terms, number:, +, # ; n - m + 1
+P : A.P. part, number: ; sum of a + b r
+Q : G.P. part, number: ; sum of c k^r
+S : sum, number:
+= S = P + Q
+= T = n - m + 1
+= P = a*T + b*T*(m + n)/2
+= Q = c*k^m*(1 - k^T)/(1 - k)
+= S = a*(n - m + 1) + b*(n - m + 1)*(m + n)/2 + c*k^m*(1 - k^(n - m + 1))/(1 - k)
+> a=3 b=5 c=1 k=2 m=1 n=16 => T=16 P=728 Q=131070 S=131798
+> a=-1 b=4 m=5 n=20 => S=784 Q=0
+> c=20 k=1/2 m=4 n=10 => S=2.48046875 P=0
+> a=7 b=-2 S=-72 c=0 => n=12
+
+{Binomial: one term}
+~ binomial expansion coefficient of x^r in (a + bx)^n nCr combinations pascal find unknown k p
+a : number, number:, 1 ; (a + bx)^n
+b : of x, number: ; (a + bx)^n
+n : power, number:, +, # ; (a + bx)^n
+r : power of x, number:, +, # ; the term with x^r
+C : nCr, number:, +
+T : coefficient, number: ; of x^r in the expansion
+= C = nCr(n, r)
+= T = C*a^(n - r)*b^(r - 1)*b
+> a=2 b=-3 n=7 r=3 => C=35 T=-15120
+> a=1 b=5 n=10 r=4 => C=210 T=131250
+> n=6 r=3 a=2 T=-1280 => b=-2 C=20
+> n=6 r=2 a=2 T=2160 => b=3
+> n=6 r=2 a=2 T=2160 => b=-3
+> r=2 C=66 => n=12
+
+{Binomial: first 4 terms}
+~ binomial expansion of (a + bx)^n ascending powers of x positive integer n find a b n k
+a : number, number:, 1 ; (a + bx)^n
+b : of x, number: ; (a + bx)^n
+n : power, number:, +, #
+c : constant, number:
+d : of x, number:
+e : of x², number:
+f : of x³, number:
+= c = a^n
+= d = n*a^n/a*b
+= e = n*(n - 1)/2*a^n/a^2*b^2
+= f = n*(n - 1)*(n - 2)/6*a^n/a^3*b^3
+> a=1 b=3 n=6 => c=1 d=18 e=135 f=540
+> a=2 b=-3 n=6 => c=64 d=-576 e=2160 f=-4320
+> a=1 d=12 e=60 => n=6 b=2 f=160
+> a=1 n=8 e=7 => b=1/2 d=4 f=7
+> a=1 n=8 e=7 => b=-1/2 d=-4 f=-7
+> a=3 n=5 f=-90/8 => b=-1/2
+
+{Binomial series, any n}
+~ binomial expansion (a + bx)^n negative fractional rational power square root cube root reciprocal valid range ascending powers
+a : number, number:, 1, + ; (a + bx)^n
+b : of x, number: ; (a + bx)^n
+n : power, number: ; 1/2 for √, -1 for 1/( )
+c : constant, number:
+d : of x, number:
+e : of x², number:
+f : of x³, number:
+V : valid, number:, + ; for -V < x < V
+= c = a^n
+= d = n*a^(n - 1)*b
+= e = n*(n - 1)/2*a^(n - 2)*b^2
+= f = n*(n - 1)*(n - 2)/6*a^(n - 3)*b^3
+= V = a/abs(b)
+> a=4 b=3 n=1/2 => c=2 d=0.75 e=-0.140625 f=0.052734375 V=4/3
+> a=2 b=-5 n=-3 => c=1/8 d=0.9375 e=4.6875 f=19.53125 V=2/5
+> a=1 d=-6 e=27 => n=-2 b=3 f=-108 V=1/3
+> a=8 n=1/3 d=-3/4 => b=-9 c=2
+
+{Binomial: compare 2 terms}
+~ binomial expansion coefficient of x^3 is twice equal to the coefficient of x^2 ratio find a b n k
+a : number, number:, 1 ; (a + bx)^n
+b : of x, number: ; (a + bx)^n
+n : power, number:, +, #
+p : one power, number:, +, # ; the term with x^p
+q : other power, number:, +, # ; the term with x^q
+P : of x^p, number: ; coefficient
+Q : of x^q, number: ; coefficient
+K : P ÷ Q, number: ; first = K × the other
+= K = P/Q
+= K = nCr(n, p)*b^p*a^q/(nCr(n, q)*b^q*a^p)
+= P = nCr(n, p)*a^(n - p)*b^p
+= Q = nCr(n, q)*a^(n - q)*b^q
+> a=3 b=4 n=8 p=3 q=2 => P=870912 Q=326592 K=2.666666667
+> a=1 b=2 p=3 q=2 K=8 => n=14
+> a=2 n=9 p=4 q=3 K=-6 => b=-8
+
+{(p + qx + rx²)(a + bx)^n}
+~ binomial expansion product of brackets multiply coefficient of x^2 find unknown constants ascending
+p : 1st: number, number: ; first bracket p + qx + rx²
+q : 1st: of x, number: ; first bracket p + qx + rx²
+r : 1st: of x², number:, 0 ; first bracket p + qx + rx²
+a : 2nd: number, number:, 1 ; second bracket (a + bx)^n
+b : 2nd: of x, number: ; second bracket (a + bx)^n
+n : power, number: ; second bracket (a + bx)^n
+u : (a+bx)^n: 1, number: ; constant of (a + bx)^n
+v : its x, number: ; x coefficient of (a + bx)^n
+w : its x², number: ; x² coefficient of (a + bx)^n
+c : constant, number: ; of the whole product
+d : of x, number: ; of the whole product
+e : of x², number: ; of the whole product
+= c = p*u
+= d = p*v + q*u
+= e = p*w + q*v + r*u
+= u = a^n
+= v = n*a^n/a*b
+= w = n*(n - 1)/2*a^n/a^2*b^2
+> p=3 q=-1 r=0 a=2 b=5 n=4 => u=16 v=160 w=600 c=48 d=464 e=1640
+> p=1 q=2 a=1 b=-3 n=-2 => c=1 d=8 e=39
+> a=1 b=2 n=5 c=3 d=26 => p=3 q=-4 e=80
+
+{(a + bx)^m × (c + dx)^n}
+~ binomial expansion product quotient square root of (1 + x)/(1 - x) two brackets valid range ascending
+a : 1st: number, number:, 1, +, * ; (a + bx)^m
+b : 1st: of x, number:, * ; (a + bx)^m
+m : 1st: power, number:, * ; (a + bx)^m
+c : 2nd: number, number:, 1, +, * ; (c + dx)^n
+d : 2nd: of x, number:, * ; (c + dx)^n
+n : 2nd: power, number:, * ; (c + dx)^n; dividing: minus
+p : constant, number:, * ; of the product
+q : of x, number:, * ; of the product
+r : of x², number:, * ; of the product
+V : valid, number:, + ; for -V < x < V
+= p = a^m*c^n
+= q = p*(m*b/a + n*d/c)
+= r = p*(m*(m - 1)/2*(b/a)^2 + m*n*b*d/(a*c) + n*(n - 1)/2*(d/c)^2)
+= V = min(a/abs(b), c/abs(d))
+> a=2 b=1 m=-1 c=3 d=-2 n=-2 => p=1/18 q=0.0462962963 r=0.05092592593 V=3/2
+> a=1 b=4 m=1/2 c=1 d=-1 n=-1/2 => p=1 q=2.5 r=-0.625 V=1/4
+
+{Expand partial fractions}
+~ binomial expansion of A/(a + bx) + B/(c + dx) + C/(c + dx)^2 series ascending powers valid
+A : 1st: top, number: ; A/(a + bx)
+a : 1st: number, number:, 1 ; A/(a + bx)
+b : 1st: of x, number:, * ; A/(a + bx)
+B : 2nd: top, number: ; B/(c + dx)
+c : 2nd: number, number:, 1 ; B/(c + dx)
+d : 2nd: of x, number:, * ; B/(c + dx)
+C : ()²: top, number:, 0 ; C/(c + dx)²
+p : constant, number: ; of the expansion
+q : of x, number:, * ; of the expansion
+r : of x², number:, * ; of the expansion
+V : valid, number:, + ; for -V < x < V
+= p = A/a + B/c + C/c^2
+= q = -A*b/a^2 - B*d/c^2 - 2*C*d/c^3
+= r = A*b^2/a^3 + B*d^2/c^3 + 3*C*d^2/c^4
+= V = min(abs(a/b), abs(c/d))
+> A=3 a=1 b=-2 B=4 c=2 d=1 C=5 => p=6.25 q=3.75 r=13.4375 V=1/2
+> A=2 b=1 B=-1 c=3 d=-1 => p=1.666666667 q=-2.111111111 r=1.962962963 V=1
+
+{Binomial: approximation}
+~ binomial expansion use to estimate substitute x small percentage error √ approximate value
+a : number, number:, 1, + ; (a + bx)^n
+b : of x, number: ; (a + bx)^n
+n : power, number: ; (a + bx)^n
+x : value of x, number: ; put into the expansion
+P : up to x², number: ; first 3 terms added up
+Q : up to x³, number: ; first 4 terms added up
+E : exact, number: ; (a + bx)^n
+p : P's error, % ; against the exact value
+q : Q's error, % ; against the exact value
+= E = (a + b*x)^n
+= P = a^n + n*a^(n - 1)*b*x + n*(n - 1)/2*a^(n - 2)*b^2*x^2
+= Q = P + n*(n - 1)*(n - 2)/6*a^(n - 3)*b^3*x^3
+= p = abs(P - E)/abs(E)
+= q = abs(Q - E)/abs(E)
+> a=1 b=-8 n=1/2 x=0.05 => E=0.7745966692 P=0.78 Q=0.776 p=0.6975670014 q=0.1811692219
+> a=2 b=1/4 n=7 x=0.1 => E=139.6288602 P=139.62
+
+{Binomial: (ax^p + bx^q)^n}
+~ general term independent of x constant term coefficient of x^k expansion negative powers 1/x
+a : 1st coeff., number:, 1 ; (a x^p + b x^q)^n
+p : 1st power, number:, 1 ; (a x^p + b x^q)^n
+b : 2nd coeff., number: ; (a x^p + b x^q)^n
+q : 2nd power, number: ; -2 for 1/x²
+n : power, number:, +, #
+k : wanted: x^k, number:, 0 ; 0: independent of x
+r : term, number:, +, # ; C(n,r) (ax^p)^(n-r) (bx^q)^r
+T : coefficient, number: ; of x^k
+! No term with that power
+= r = (p*n - k)/(p - q)
+= T = nCr(n, r)*a^(n - r)*b^r
+> a=2 p=1 b=-3 q=-2 n=9 k=0 => r=3 T=-145152
+> a=1 p=2 b=1/2 q=-1 n=10 k=8 => r=4 T=13.125
+> a=3 p=1 b=1 q=-1 n=7 k=0 => none

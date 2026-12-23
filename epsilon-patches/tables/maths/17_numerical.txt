@@ -1,0 +1,278 @@
+decimals
+[Numerical methods]
+
+{Newton-Raphson: one step}
+~ iteration formula f(x) f'(x) tangent next approximation root from values
+x0 : estimate, number: ; the approximation you have
+f : f(x), number: ; f at that estimate
+f' : f'(x), number: ; its gradient there, not 0
+x1 : next, number: ; the better approximation
+h : change, number: ; from one to the next
+= x1 = x0 - f/f'
+= h = x1 - x0
+> x0=1.5 f=0.375 f'=3.75 => x1=1.4 h=-0.1
+> x0=2 x1=2.25 f=-3 => f'=12 h=0.25
+
+{Newton-Raphson: cubic}
+~ iteration polynomial root approximation x³ quadratic successive
+a : × x³, number:, 1
+b : × x², number:
+c : × x, number:
+d : constant, number:
+x0 : start, number:, * ; the first approximation
+f : f(x), number: ; at the start
+f' : f'(x), number: ; at the start
+x1 : second, number:, *
+x2 : third, number:, *
+x3 : fourth, number:
+= x1 = x0 - f/f'
+= f = a*x0^3 + b*x0^2 + c*x0 + d
+= f' = 3*a*x0^2 + 2*b*x0 + c
+= x2 = x1 - (a*x1^3 + b*x1^2 + c*x1 + d)/(3*a*x1^2 + 2*b*x1 + c)
+= x3 = x2 - (a*x2^3 + b*x2^2 + c*x2 + d)/(3*a*x2^2 + 2*b*x2 + c)
+> a=1 b=0 c=-2 d=-5 x0=2 => f=-1 f'=10 x1=2.1 x2=2.0946 x3=2.0946
+> a=2 b=-5 c=0 d=1 x0=2.5 => f=1 f'=12.5 x1=2.42 x2=2.4142
+> a=1 b=0 c=-3 x0=2 x1=17/9 => f=1 f'=9 d=-1
+
+{Newton-Raphson: ax^n+bx^k}
+~ iteration root powers fractional negative square root reciprocal approximation
+a : × x^n, number:, 1
+n : its power, number:
+b : × x^k, number:
+k : its power, number:, 1 ; -1 for b/x, 1/2 for b√x
+c : constant, number:
+x0 : start, number:, * ; the first approximation
+f : f(x), number: ; at the start
+f' : f'(x), number: ; at the start
+x1 : second, number:, *
+x2 : third, number:
+= x1 = x0 - f/f'
+= f = a*x0^n + b*x0^k + c
+= f' = a*n*x0^(n - 1) + b*k*x0^(k - 1)
+= x2 = x1 - (a*x1^n + b*x1^k + c)/(a*n*x1^(n - 1) + b*k*x1^(k - 1))
+> a=3 n=1.5 b=-4 k=-1 c=-10 x0=2.5 => f=0.25854 f'=7.7551 x1=2.4667 x2=2.4666
+> a=1 n=5 b=-3 k=1 c=-7 x0=1.6 => x1=1.6441 x2=1.6417
+> n=4 b=-2 k=1 a=1 f=1 x0=1.5 => c=-1.0625
+
+{Iteration: k(ax + b)^r + c}
+~ x_n+1 = root formula square cube root reciprocal fixed point rearrangement converge staircase cobweb
+k : × bracket, number:, 1
+a : × x, number:, 1
+b : + b, number:, 0
+r : power, number:, 0.5 ; 1/2 √, 1/3 for ³√, -1 for 1/
+c : + c, number:, 0
+x0 : start, number:, *
+x1 : first, number:, *
+x2 : second, number:, *
+x3 : third, number:, *
+x4 : fourth, number:, *
+x5 : fifth, number:, *
+g : g'(x), number: ; at x5: converges if under ±1
+= x1 = k*(a*x0 + b)^r + c
+= x2 = k*(a*x1 + b)^r + c
+= x3 = k*(a*x2 + b)^r + c
+= x4 = k*(a*x3 + b)^r + c
+= x5 = k*(a*x4 + b)^r + c
+= g = k*r*a*(a*x5 + b)^(r - 1)
+> a=3 b=5 r=1/3 x0=2 => x1=2.224 x2=2.2684 x3=2.277 x5=2.2789 g=0.19254
+> k=-3 a=1 b=4 r=-1 c=2 x0=1 => x1=1.4 x2=1.4444 x4=1.4494
+> a=2 c=0 x0=3 x1=4 r=0.5 => b=10 x2=4.2426
+
+{Iteration: p + q e^(ax)}
+~ x_n+1 = exponential fixed point rearrangement converge staircase cobweb formula
+p : constant, number:, 0
+q : × e, number:, 1
+a : in e^(ax), number:, -1
+x0 : start, number:, *
+x1 : first, number:, *
+x2 : second, number:, *
+x3 : third, number:, *
+x4 : fourth, number:, *
+x5 : fifth, number:, *
+g : g'(x), number: ; at x5: converges if under ±1
+= x1 = p + q*exp(a*x0)
+= x2 = p + q*exp(a*x1)
+= x3 = p + q*exp(a*x2)
+= x4 = p + q*exp(a*x3)
+= x5 = p + q*exp(a*x4)
+= g = q*a*exp(a*x5)
+> p=3 q=-1 a=-0.5 x0=2 => x1=2.6321 x2=2.7318 x3=2.7449 x4=2.7465 x5=2.7467 g=0.12663
+> x0=0.5 => x1=0.60653 x3=0.5797
+> q=2 a=-1 x0=0 x1=2.5 => p=0.5 x2=0.66417
+
+{Iteration: p + q ln(ax+b)}
+~ x_n+1 = logarithm fixed point rearrangement converge staircase cobweb formula
+p : constant, number:, 0
+q : × ln, number:, 1
+a : × x, number:, 1
+b : + b, number:, 0
+x0 : start, number:, *
+x1 : first, number:, *
+x2 : second, number:, *
+x3 : third, number:, *
+x4 : fourth, number:, *
+x5 : fifth, number:, *
+g : g'(x), number: ; at x5: converges if under ±1
+! ln of something negative
+= x1 = p + q*ln(a*x0 + b)
+= x2 = p + q*ln(a*x1 + b)
+= x3 = p + q*ln(a*x2 + b)
+= x4 = p + q*ln(a*x3 + b)
+= x5 = p + q*ln(a*x4 + b)
+= g = q*a/(a*x5 + b)
+> p=2 x0=3 => x1=3.0986 x2=3.131 x5=3.1457 g=0.31789
+> p=4 q=-0.5 a=2 b=1 x0=3 => x1=3.027 x3=3.0237
+> q=1 a=1 b=0 x0=1 x1=1.5 => p=1.5 x2=1.9055
+
+{Interval bisection}
+~ change of sign halve interval width accuracy how many iterations root decimal places
+a : from, number: ; sign changes between a and b
+b : to, number:
+m : midpoint, number: ; the next value to try
+n : bisections, number:, +, # ; how many times it is halved
+w : width, number:, + ; of the interval after n
+E : max. error, number:, + ; if you give the midpoint
+t : wanted, number:, + ; width must be no more than
+N : needed, number:, +, # ; bisections to get that width
+= m = (a + b)/2
+= w = (b - a)/2^n
+= E = w/2
+= N = ceil(ln((b - a)/t)/ln(2))
+> a=1 b=2 n=5 t=0.01 => m=1.5 w=0.03125 E=0.015625 N=7
+> a=2 b=2.5 t=0.001 => m=2.25 N=9
+> a=0 b=1 w=0.0625 => n=4 E=0.03125
+
+{Root by interpolation}
+~ linear interpolation false position secant method similar triangles interval change of sign approximation
+a : left end, number:
+F : f(a), number: ; opposite sign to f(b)
+b : right end, number:
+G : f(b), number:
+c : root ≈, number: ; where the chord meets y = 0
+m : chord, number: ; its gradient
+= c = (a*G - b*F)/(G - F)
+= m = (G - F)/(b - a)
+= (c - a)/(b - c) = -F/G
+> a=2 F=-1 b=3 G=16 => c=2.0588 m=17
+> a=1 b=2 c=1.4 F=-2 => G=3 m=5
+> a=1.5 F=0.8 b=1.7 G=0.3 => c=1.82
+
+{Converging: error ratio}
+~ iteration rate of convergence first order ratio of differences extrapolate limit g'(x) relaxation
+x0 : 1st value, number: ; three iterates in a row
+x1 : 2nd value, number:
+x2 : 3rd value, number:
+d1 : difference, number: ; x1 - x0
+d2 : difference, number: ; x2 - x1
+r : ratio, number: ; d2 ÷ d1; close to g'(root)
+X : limit ≈, number: ; where they are heading
+= r = d2/d1
+= d1 = x1 - x0
+= d2 = x2 - x1
+= X = x2 + d2*r/(1 - r)
+> x0=1 x1=1.4 x2=1.6 => d1=0.4 d2=0.2 r=0.5 X=1.8
+> x0=2 x1=2.5 r=-0.2 => d2=-0.1 x2=2.4 X=2.4167
+
+{Order of convergence}
+~ iteration errors first second order quadratic newton-raphson linear rate
+E0 : 1st error, number:, + ; sizes of 3 errors in a row
+E1 : 2nd error, number:, +
+E2 : 3rd error, number:, +
+p : order, number: ; 1: first order, 2: second
+k : constant, number:, + ; next error = k × error^p
+E3 : 4th error, number:, + ; the one to expect next
+= E1 = k*E0^p
+= E2 = k*E1^p
+= p = ln(E2/E1)/ln(E1/E0)
+= E3 = k*E2^p
+> E0=0.1 E1=0.02 E2=0.0008 => p=2 k=2 E3=1.28e-6
+> E0=0.5 E1=0.1 p=1 => k=0.2 E2=0.02 E3=0.004
+> p=2 k=0.5 E0=0.04 => E1=0.0008 E2=3.2e-7
+
+{Percentage error}
+~ absolute relative error approximation estimate compared with exact value over under accuracy
+X : estimate, number: ; the approximate value
+x : exact, number: ; the exact value
+E : error, number: ; estimate - exact
+A : absolute, number:, + ; size of the error
+R : relative, number:, + ; absolute error ÷ exact
+P : error, %, + ; percentage error
+= P = R
+= E = X - x
+= A = abs(E)
+= R = A/abs(x)
+> X=3.25 x=3.2 => E=0.05 A=0.05 R=0.015625 P=1.5625
+> x=1.7183 X=1.7539 => E=0.035618 P=2.0729
+> x=20 E=-0.5 => X=19.5 P=2.5
+
+{Root correct to n d.p.}
+~ change of sign show bounds interval decimal places verify upper lower
+X : root, number: ; as rounded
+n : dec. places, number:, +, #
+L : lower, number: ; try f here
+U : upper, number: ; and here: f changes sign
+E : max. error, number:, +
+= L = X - E
+= U = X + E
+= E = 0.5/10^n
+= E = (U - L)/2
+> X=1.532 n=3 => L=1.5315 U=1.5325 E=0.0005
+> L=2.25 U=2.35 => X=2.3 n=1 E=0.05
+
+{Rectangles: lower, upper}
+~ bounds for area under curve strips sum of rectangles upper lower limits trapezium integral increasing decreasing
+h : width, number:, + ; of each strip
+y0 : first y, number:
+yn : last y, number:
+y1 : middle y, number:, ? ; leave out the ones not used
+y2 : middle y, number:, ?
+y3 : middle y, number:, ?
+y4 : middle y, number:, ?
+y5 : middle y, number:, ?
+y6 : middle y, number:, ?
+L : left sum, number: ; too small if y increases
+R : right sum, number: ; too big if y increases
+T : trapezium, number: ; halfway between the two
+D : gap, number: ; right - left sum
+= L = h*(y0 + sum(y1, y2, y3, y4, y5, y6))
+= R = h*(yn + sum(y1, y2, y3, y4, y5, y6))
+= T = (L + R)/2
+= D = R - L
+= D = h*(yn - y0)
+> h=0.5 y0=1 y1=1.25 y2=2 y3=3.25 yn=5 => L=3.75 R=5.75 T=4.75 D=2
+> h=0.25 y0=4 y1=3 y2=2.5 yn=2.2 => L=2.375 R=1.925 T=2.15 D=-0.45
+
+{Halving the strip width}
+~ trapezium midpoint rule simpson's error extrapolation order improve estimate richardson
+T : trapezium, number: ; with strips of width h
+M : midpoint, number: ; midpoint rule, same strips
+T2 : half width, number: ; trapezium rule, width h/2
+S : simpson, number: ; from T and M
+d : change, number: ; T2 - T
+E : error ≈, number: ; of T2; the error quarters
+X : best value, number: ; T2 with the error taken off
+= T2 = (T + M)/2
+= S = (2*M + T)/3
+= S = (4*T2 - T)/3
+= d = T2 - T
+= E = -d/3
+= X = T2 - E
+> T=1.5 M=1.32 => T2=1.41 S=1.38 d=-0.09 E=0.03 X=1.38
+> T=2.84 T2=2.75 => M=2.66 S=2.72 E=0.03 X=2.72
+
+{Gradient from values}
+~ numerical differentiation forward central difference approximation f(x + h) derivative estimate second
+h : step, number:, +
+A : f(x - h), number:
+B : f(x), number:
+C : f(x + h), number:
+F : forward, number: ; estimate of f'(x)
+K : backward, number: ; estimate of f'(x)
+M : central, number: ; the best estimate of f'(x)
+S : f''(x) ≈, number: ; second derivative
+= F = (C - B)/h
+= K = (B - A)/h
+= M = (C - A)/(2*h)
+= S = (A - 2*B + C)/h^2
+> h=0.1 A=3.61 B=4 C=4.41 => F=4.1 K=3.9 M=4 S=2
+> h=0.5 A=2 M=3 B=3.2 => C=5 F=3.6 K=2.4

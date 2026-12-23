@@ -1,0 +1,343 @@
+# Polar coordinates: r = f(θ), θ in radians from the initial line.
+[FM: Polar coordinates]
+
+{Polar and cartesian}
+~ convert coordinates (r, θ) (x, y) x = r cos θ y = r sin θ pole initial line
+x : x, number:
+y : y, number:
+r : r, number:, + ; distance from the pole
+θ : θ, rad ; -π to π; add 2π for 0 to 2π
+= r = sqrt(x^2 + y^2)
+= θ = atan2(y, x)
+= x = r*cos(θ)
+= y = r*sin(θ)
+> x=3 y=3√3 => r=6 θ=π/3
+> r=4 θ=5π/6 => x=-2√3 y=2
+> x=-1 y=-1 => r=√2 θ=-3π/4
+
+{Distance: 2 polar points}
+~ distance between points triangle with the pole area cosine rule
+r : 1st r, number:, +, *
+α : 1st θ, rad, *
+s : 2nd r, number:, +, *
+β : 2nd θ, rad, *
+d : distance, number:, +
+A : area, number:, + ; triangle with the pole
+= d = sqrt(r^2 + s^2 - 2*r*s*cos(β - α))
+= A = r*s*abs(sin(β - α))/2
+> r=3 α=π/6 s=4 β=2π/3 => d=5 A=6
+> r=2 α=0 s=3 β=π/3 => d=√7 A=3√3/2
+> r=5 α=π/12 s=8 d=7 => β=5π/12 A=10√3
+
+{Circle r = a cosθ + b sinθ}
+~ polar circle through the pole cartesian equation centre radius r = 2a cos θ r = a sin θ
+a : of cos θ, number:, 0
+b : of sin θ, number:, 0
+h : centre x, number:
+k : centre y, number:
+R : radius, number:, +
+d : diameter, number:, +
+A : area, number:, +
+φ : centre's θ, rad
+= h = a/2
+= k = b/2
+= R = sqrt(h^2 + k^2)
+= d = 2*R
+= A = π*R^2
+= φ = atan2(k, h)
+= h = R*cos(φ)
+= k = R*sin(φ)
+> a=6 b=8 => h=3 k=4 R=5 d=10 A=25π φ=0.9272952
+> a=4 => h=2 k=0 R=2 A=4π
+> R=3 φ=π/3 => a=3 b=3√3 d=6
+
+{Line r = p sec(θ - α)}
+~ polar equation of a straight line cartesian perpendicular distance from the pole cosec
+p : from pole, number:, + ; perpendicular distance
+α : its angle, rad ; from the pole to the line
+a : of x, number: ; line ax + by = p
+b : of y, number: ; line ax + by = p
+θ : at θ, rad, *
+r : r there, number:, +
+x : x there, number:
+y : y there, number:
+= r = p/cos(θ - α)
+= a = cos(α)
+= b = sin(α)
+= α = atan2(b, a)
+= x = r*cos(θ)
+= y = r*sin(θ)
+= p = a*x + b*y
+> p=2 α=π/6 θ=π/3 => a=√3/2 b=1/2 r=4/√3 x=2/√3 y=2
+> p=3 α=π/3 r=6 => θ=2π/3 x=-3 y=3√3
+> p=3 α=0 θ=π/4 => r=3√2 x=3 y=3
+
+{Area: r = a + b cos θ}
+~ polar area cardioid limacon 1/2 integral r² r = a(1 + cos θ) half total enclosed sector
+a : a, number:
+b : of cos θ, number: ; the same as a for a cardioid
+α : from θ =, rad, 0
+β : to θ =, rad
+A : area, number:, + ; from α to β
+T : whole curve, number:, + ; 0 to 2π, when a ≥ b
+= A = 1/2*((a^2 + b^2/2)*(β - α) + 2*a*b*(sin(β) - sin(α)) + b^2/4*(sin(2*β) - sin(2*α)))
+= T = π*(a^2 + b^2/2)
+> a=3 b=2 β=π/2 => A=14.63938 T=11π
+> a=2 b=2 α=π/3 β=π => A=2.386071 T=6π
+> a=5 α=0 β=π A=57π/4 => b=√7 T=57π/2
+
+{Area: r = a + b sin θ}
+~ polar area cardioid limacon 1/2 integral r² r = a(1 + sin θ) half total enclosed sector
+a : a, number:
+b : of sin θ, number: ; the same as a for a cardioid
+α : from θ =, rad, 0
+β : to θ =, rad
+A : area, number:, + ; from α to β
+T : whole curve, number:, + ; 0 to 2π, when a ≥ b
+= A = 1/2*((a^2 + b^2/2)*(β - α) - 2*a*b*(cos(β) - cos(α)) - b^2/4*(sin(2*β) - sin(2*α)))
+= T = π*(a^2 + b^2/2)
+> a=3 b=2 β=π/2 => A=14.63938 T=11π
+> a=4 b=-1 α=π/6 β=5π/6 => A=10.56706 T=33π/2
+> a=2 T=17π/4 β=π => b=1/√2 A=9.504312
+
+{Area: r = a cos nθ}
+~ polar area rose petals loop 1/2 integral r² r = a cos 2θ cos 3θ
+a : a, number:, +
+n : n, number:, +
+α : from θ =, rad, 0
+β : to θ =, rad
+A : area, number:, + ; from α to β
+h : loop ends, rad, + ; one loop: -π/(2n) to π/(2n)
+L : one loop, number:, + ; πa²/(4n)
+T : n loops, number:, + ; πa²/4
+= A = a^2/4*(β - α + (sin(2*n*β) - sin(2*n*α))/(2*n))
+= L = π*a^2/(4*n)
+= h = π/(2*n)
+= T = π*a^2/4
+> a=4 n=2 β=π/6 => A=2.960421 h=π/4 L=2π T=4π
+> a=3 n=3 α=π/18 β=π/9 => A=0.3926991 L=3π/4
+> n=3 L=3π => a=6 T=9π
+
+{Area: r = a sin nθ}
+~ polar area rose petals loop 1/2 integral r² r = a sin 2θ sin 3θ
+a : a, number:, +
+n : n, number:, +
+α : from θ =, rad, 0
+β : to θ =, rad
+A : area, number:, + ; from α to β
+h : loop ends, rad, + ; one loop: 0 to π/n
+L : one loop, number:, + ; πa²/(4n)
+T : n loops, number:, + ; πa²/4
+= A = a^2/4*(β - α - (sin(2*n*β) - sin(2*n*α))/(2*n))
+= L = π*a^2/(4*n)
+= h = π/n
+= T = π*a^2/4
+> a=4 n=2 β=π/6 => A=1.22837 h=π/2 L=2π T=4π
+> a=2 n=1 α=π/4 β=π/3 => A=0.3287867 L=π
+> n=4 L=9π/4 => a=6 T=9π
+
+{Area: r² = a² cos 2θ}
+~ polar area lemniscate loop 1/2 integral r²
+a : a, number:, +
+α : from θ =, rad, 0
+β : to θ =, rad
+A : r²=a²cos 2θ, number:
+B : r²=a²sin 2θ, number:
+L : one loop, number:, + ; cos: -π/4, π/4; sin: 0, π/2
+= A = a^2/4*(sin(2*β) - sin(2*α))
+= B = a^2/4*(cos(2*α) - cos(2*β))
+= L = a^2/2
+> a=3 β=π/12 => A=9/8 B=0.3014428 L=9/2
+> L=8 β=π/6 => a=4 A=2√3 B=2
+
+{Area: r = a e^(kθ)}
+~ polar area logarithmic equiangular exponential spiral arc length 1/2 integral r²
+a : a, number:, +
+k : k, number:
+α : from θ =, rad, 0
+β : to θ =, rad
+A : area, number:, +
+r : r at start, number:, +
+s : r at end, number:, +
+l : arc length, number:, +
+= A = (s^2 - r^2)/(4*k)
+= r = a*exp(k*α)
+= s = a*exp(k*β)
+= l = abs(s - r)*sqrt(1 + k^2)/abs(k)
+> a=2 k=0.5 β=π => A=44.28139 r=2 s=9.620955 l=17.04097
+> a=1 k=-1 α=π/2 β=π => A=0.01033662 l=0.2328724
+> a=3 s=6 β=π => k=0.2206356 A=30.59343
+
+{Area: r = a + bθ}
+~ polar area archimedes spiral r = kθ 1/2 integral r²
+a : a, number:, 0
+b : of θ, number:
+α : from θ =, rad, 0
+β : to θ =, rad
+r : r at start, number:, +
+s : r at end, number:, +
+A : area, number:, + ; (s³ - r³)/(6b)
+= A = (s^3 - r^3)/(6*b)
+= r = a + b*α
+= s = a + b*β
+= A = a^2*(β - α)/2 + a*b*(β^2 - α^2)/2 + b^2*(β^3 - α^3)/6
+> b=2 β=π => A=20.67085 r=0 s=2π
+> a=1 b=3 α=π/2 β=2π => A=424.1344
+> a=0 α=0 β=π A=46.50942 => b=3
+
+{Area: r = a sec θ, a tan θ}
+~ polar area line secant tangent curve 1/2 integral r²
+a : a, number:, +
+α : from θ =, rad, 0
+β : to θ =, rad
+A : a sec θ, number:, + ; area for r = a sec θ
+B : a tan θ, number:, + ; area for r = a tan θ
+= A = a^2/2*(tan(β) - tan(α))
+= B = a^2/2*(tan(β) - tan(α) - (β - α))
+> a=4 β=π/3 => A=8√3 B=5.478826
+> A=9/2 β=π/4 => a=3 B=0.9657083
+
+{Where polar curves meet}
+~ points of intersection r = a + b cos θ circle cardioid polar coordinates solve
+a : 1st curve a, number: ; r = a + b cos θ
+b : its cos θ, number:, 0
+c : 2nd curve c, number: ; r = c + d cos θ
+d : its cos θ, number:, 0
+θ : θ, rad, + ; 0 to π; also at -θ
+r : r there, number:
+x : x there, number:
+y : y there, number:, + ; and -y
+! They don't meet
+= cos(θ) = (c - a)/(b - d)
+= r = a + b*cos(θ)
+= r = c + d*cos(θ)
+= x = r*cos(θ)
+= y = r*sin(θ)
+> a=2 b=2 c=3 => θ=π/3 r=3 x=3/2 y=3√3/2
+> a=0 b=6 c=2 d=2 => θ=π/3 r=3
+> a=5 b=1 c=2 => none
+> a=4 b=3 r=2.5 c=2.5 => θ=2π/3 x=-5/4 y=2.165064
+
+{Area: curve and circle}
+~ polar area between two curves inside outside common region r = a + b cos θ and r = c cardioid circle shaded
+a : a, number:, + ; curve r = a + b cos θ, a ≥ b
+b : of cos θ, number:, +
+c : circle r =, number:, +
+θ : meet at, rad, + ; at θ and -θ
+P : curve only, number:, + ; in the curve, not the circle
+Q : both, number:, + ; inside the curve and circle
+R : circle only, number:, + ; in the circle, not the curve
+! They don't meet
+= cos(θ) = (c - a)/b
+= P = (a^2 + b^2/2 - c^2)*θ + 2*a*b*sin(θ) + b^2/4*sin(2*θ)
+= Q = π*(a^2 + b^2/2) - P
+= R = π*c^2 - Q
+> a=2 b=2 c=3 => θ=π/3 P=4.652636 Q=14.19692 R=14.07741
+> a=3 b=2 c=2 => θ=2π/3 P=24.18705 R=2.195897
+> a=1 b=1 θ=π/2 => c=1 P=2.785398
+
+{Cardioid r = a(1 + cos θ)}
+~ area perimeter arc length tangents parallel perpendicular to the initial line r = a(1 - cos θ) a(1 + sin θ)
+a : a, number:, +
+A : area, number:, + ; 3πa²/2
+P : perimeter, number:, + ; 8a
+θ : at θ, rad
+r : r there, number:, +
+l : arc 0 to θ, number: ; 4a sin(θ/2), θ up to π
+t : area 0 to θ, number:
+H : top y, number:, + ; at θ = π/3, r = 3a/2
+G : left x, number: ; -a/4 at θ = 2π/3, r = a/2
+V : revolved, number:, + ; surface area, 32πa²/5
+= A = 3*π*a^2/2
+= P = 8*a
+= r = a*(1 + cos(θ))
+= l = 4*a*sin(θ/2)
+= t = a^2/2*(3*θ/2 + 2*sin(θ) + sin(2*θ)/4)
+= H = 3*sqrt(3)*a/4
+= G = -a/4
+= V = 32*π*a^2/5
+> a=2 θ=π/3 => A=6π P=16 r=3 l=4 t=7.038707 H=3√3/2 G=-1/2 V=80.42477
+> P=24 θ=π/2 => a=3 A=27π/2 r=3 l=6√2
+
+{Polar curve: gradient}
+~ polar dy/dx slope dr/dθ parallel perpendicular to the initial line
+θ : θ, rad
+r : r, number:, +
+d : dr/dθ, number: ; at that θ
+Y : dy/dθ, number: ; 0: parallel to initial line
+X : dx/dθ, number: ; 0: perpendicular to it
+m : dy/dx, number:
+x : x, number:
+y : y, number:
+= Y = d*sin(θ) + r*cos(θ)
+= X = d*cos(θ) - r*sin(θ)
+= m = Y/X
+= x = r*cos(θ)
+= y = r*sin(θ)
+> θ=π/6 r=2 d=1 => Y=2.232051 X=-0.1339746 m=-16.66025 x=√3 y=1
+> θ=π/4 r=3 Y=0 => d=-3 X=-3√2 m=0
+> θ=π/3 r=3 d=-√3 => X=-2√3
+
+{Tangents parallel to θ = 0}
+~ polar tangent parallel to the initial line highest point dy/dθ = 0 r = a + b cos θ cardioid limacon maximum y
+a : a, number:, + ; curve r = a + b cos θ
+b : of cos θ, number:, + ; 2b cos²θ + a cos θ - b = 0
+c : cos θ, number:
+θ : θ, rad, + ; and at -θ
+r : r there, number:, +
+x : x there, number:
+y : y there, number:, + ; tangent y = this
+= c = (sqrt(a^2 + 8*b^2) - a)/(4*b)
+= θ = acos(c)
+= r = a + b*c
+= x = r*cos(θ)
+= y = r*sin(θ)
+> a=2 b=2 => c=1/2 θ=π/3 r=3 x=3/2 y=3√3/2
+> a=5 b=3 => c=0.4040715 y=5.682483
+> θ=π/3 y=6√3 => r=12 a=8 b=8
+
+{Tangents perp. to θ = 0}
+~ polar tangent perpendicular to the initial line vertical dx/dθ = 0 r = a + b cos θ cardioid limacon left
+a : a, number:, + ; curve r = a + b cos θ
+b : of cos θ, number:, + ; more than a/2
+c : cos θ, number: ; -a/(2b); also θ = 0 and π
+θ : θ, rad, + ; and at -θ
+r : r there, number:, + ; a/2
+x : x there, number: ; tangent x = this: -a²/(4b)
+y : y there, number:, + ; and -y
+! Only at θ = 0 and π
+= c = -a/(2*b)
+= θ = acos(c)
+= r = a/2
+= r = a + b*c
+= x = -a^2/(4*b)
+= x = r*cos(θ)
+= y = r*sin(θ)
+> a=2 b=2 => c=-1/2 θ=2π/3 r=1 x=-1/2 y=√3/2
+> a=3 b=2 => c=-3/4 x=-1.125 r=3/2
+> x=-2 r=4 => a=8 b=8
+> a=3 b=1 => none
+
+{Tangents: r = a sin 2θ}
+~ polar tangent parallel to the initial line highest point loop petal r = a cos 2θ lemniscate r² = a² cos 2θ
+a : a, number:, +
+α : sin 2θ θ, rad ; r = a sin 2θ: tan θ = √2
+r : sin 2θ r, number:, +
+y : sin 2θ y, number:, + ; tangent y = this
+β : cos 2θ θ, rad ; r = a cos 2θ: sin²θ = 1/6
+s : cos 2θ r, number:, +
+z : cos 2θ y, number:, +
+γ : r² form θ, rad ; r² = a² cos 2θ: θ = π/6
+t : r² r, number:, +
+w : r² y, number:, +
+= α = atan(sqrt(2))
+= r = 2*sqrt(2)/3*a
+= y = r*sin(α)
+= β = asin(1/sqrt(6))
+= s = 2/3*a
+= z = s*sin(β)
+= γ = π/6
+= t = a/sqrt(2)
+= w = t*sin(γ)
+> a=3 => α=0.9553 r=2.82846 y=2.309401 β=0.4205 s=2.000154 z=0.8164966 γ=0.5236 t=2.121316 w=1.06066
+> w=√2 => a=4 t=2√2
