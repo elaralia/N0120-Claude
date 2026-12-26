@@ -74,27 +74,27 @@ Epsilon.
 
 ## Updating
 
-Plug the calculator in and run this in the repository's folder:
+1. Get the newest version:
+   ```bash
+   git pull origin claude/nice-tesla-4q9eqt
+   ```
+2. Restart the calculator to the LibreCalc menu, choose **DFU**, and flash
+   slot B. This clears graphs, lists and scripts, as every restart does.
+   ```bash
+   dfu-util -a 0 -D flash/epsilon/epsilon-userland-B.dfu
+   ```
+3. Press **Back** and choose **Boot slot B**. Installed apps are still there.
+4. Only when the apps changed too: with Epsilon open, install all of them.
+   ```bash
+   make -C numworks-app SINGLE_WIRE=1 run
+   ```
 
-```bash
-./update
-```
-
-It gets the newest version, installs Epsilon and the apps if they changed,
-and puts graphs, lists and scripts back afterwards. `./update --check` only
-says what is needed.
-
-With this bootloader nothing has to be pressed. Epsilon, or the script
-through Epsilon's USB, leaves a request in memory that the reset doesn't
-clear (`bootloader/src/request.rs` in the patch), and the bootloader goes
-straight to DFU. When the computer is done (`dfu-util -s :leave`), it starts
-the slot that was written. **Settings → Power options → Update mode** does the
-first part by hand. A bootloader from before 22 December 2026 shows its menu
-instead; the script then says what to press.
-
-`./update --bootloader` replaces the bootloader. The first time, hold **6**
-during the restart; after that it needs no keys either. In recovery DFU,
-**Back** now restarts the calculator, unless something was erased already.
+To replace the bootloader, hold **6** during a restart and flash
+`flash/librecalc-1.0/librecalc-bootloader-1wire.dfu` the same way, with a
+well-charged battery. This one also takes requests from Epsilon
+(`bootloader/src/request.rs` in the patch), so that **Settings → Power options
+→ Update mode** can go straight to DFU, and **Back** leaves recovery DFU while
+nothing is erased.
 
 ## Going back
 

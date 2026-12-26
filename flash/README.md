@@ -1,7 +1,6 @@
 # Prebuilt images
 
-Once LibreCalc 1.0 and Epsilon are on the calculator, [`./update`](../update)
-installs newer versions of Epsilon and the apps by itself; see
+To install a newer Epsilon and apps, see
 [docs/librecalc-1.0.md](../docs/librecalc-1.0.md#updating).
 
 | File | Goes to | How |

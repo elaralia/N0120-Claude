@@ -347,8 +347,11 @@ code, so this directory has the patch and a build script, no binaries.
     calculator again at the bootloader. **Restart** goes straight there. Both
     clear Epsilon's memory (graphs, lists, scripts), as any reset does;
     installed apps stay. Pop-ups are also larger, to fit the bigger text.
-    **Update mode** restarts into the bootloader's DFU; `tools/update.py`
-    asks for the same over USB (`Ion::Reset::coreWithRequest`).
+    **Update mode** restarts into the bootloader's DFU
+    (`Ion::Reset::coreWithRequest`). On 26 December 2026 that same restart,
+    asked for over USB, left the calculator on a black screen with a red LED
+    until it was reset at the back (bootloader without start-up requests).
+    The cause isn't known, and **Restart** ends in the same reset: avoid both.
 16. **No flicker in Maths and Physics.** They draw into memory, a strip at
     a time, and only finished strips go to the display
     (`apps/shared/strips.h`).
@@ -386,8 +389,7 @@ dfu-util -a 0 -D out/userland-A.dfu
 dfu-util -a 0 -D out/userland-B.dfu
 ```
 
-Or run [`./update`](../update) in the repository's folder, which does all of
-this for slot B. Apps are kept, unless they were installed by a build from
+If slot A holds LibreCalc, only flash slot B. Apps are kept, unless they were installed by a build from
 before 22 December 2026 (other addresses): then reinstall them once with
 `make run` in `numworks-app/`. Some settings may go back to their defaults.
 
