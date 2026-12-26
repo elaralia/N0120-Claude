@@ -351,7 +351,9 @@ code, so this directory has the patch and a build script, no binaries.
     (`Ion::Reset::coreWithRequest`). On 26 December 2026 that same restart,
     asked for over USB, left the calculator on a black screen with a red LED
     until it was reset at the back (bootloader without start-up requests).
-    The cause isn't known, and **Restart** ends in the same reset: avoid both.
+    **Restart** ends in the same reset: avoid both until the bootloader is
+    one from 26 December 2026 or later, which should prevent it
+    ([CHANGES.md](../bootloader-patches/CHANGES.md), "Start address").
 16. **No flicker in Maths and Physics.** They draw into memory, a strip at
     a time, and only finished strips go to the display
     (`apps/shared/strips.h`).

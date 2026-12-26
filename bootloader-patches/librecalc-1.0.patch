@@ -1,5 +1,5 @@
 diff --git a/bootloader/src/boot.rs b/bootloader/src/boot.rs
-index 5accd96..531bc28 100644
+index 5accd96..b14fa04 100644
 --- a/bootloader/src/boot.rs
 +++ b/bootloader/src/boot.rs
 @@ -10,7 +10,7 @@ use n0120_hardware::{
@@ -101,6 +101,52 @@ index 5accd96..531bc28 100644
  #[cfg(target_arch = "arm")]
  pub unsafe fn jump(stack: u32, reset: u32, vectors: Option<u32>) -> ! {
      unsafe {
+@@ -148,18 +228,24 @@ pub unsafe fn jump(stack: u32, reset: u32, vectors: Option<u32>) -> ! {
+ }
+ 
+ #[cfg(target_arch = "arm")]
+-pub fn claim_boot_address() -> Result<(), ()> {
++/// N0120-Claude: where the chip starts when its BOOT0 pin is high at a reset. LibreCalc has the
++/// ROM loader there. But the pin is not only high when somebody wants that: after a crash or
++/// restart in Epsilon the chip could end up in the ROM, with a black screen and a red LED, until
++/// the reset button at the back was pressed. So the bootloader is at both addresses, and the ROM
++/// is only the way back while the bootloader is being replaced (`rom_fallback`, recovery.rs).
++pub fn claim_boot_address(rom_fallback: bool) -> Result<(), ()> {
+     use stm32h7::stm32h725::FLASH;
+ 
+     const LIBRECALC: u16 = 0x0800;
+     const ROM_DFU: u16 = 0x1FF0;
+-    const BOOT_PRG_VALUE: u32 = (ROM_DFU as u32) << 16 | LIBRECALC as u32;
++    let second = if rom_fallback { ROM_DFU } else { LIBRECALC };
++    let boot_prg_value = u32::from(second) << 16 | u32::from(LIBRECALC);
+     const BOOT_PRG: *mut u32 = 0x5200_2044 as *mut u32;
+ 
+     let flash = unsafe { &*FLASH::ptr() };
+ 
+     let boot = flash.boot_cur().read();
+-    if boot.boot_cm_add0().bits() == LIBRECALC && boot.boot_cm_add1().bits() == ROM_DFU {
++    if boot.boot_cm_add0().bits() == LIBRECALC && boot.boot_cm_add1().bits() == second {
+         return Ok(());
+     }
+ 
+@@ -188,7 +274,7 @@ pub fn claim_boot_address() -> Result<(), ()> {
+             return Err(());
+         }
+ 
+-        unsafe { write_volatile(BOOT_PRG, BOOT_PRG_VALUE) };
++        unsafe { write_volatile(BOOT_PRG, boot_prg_value) };
+         cortex_m::asm::dsb();
+         flash.optcr().modify(|_, w| w.optstart().set_bit());
+ 
+@@ -209,7 +295,7 @@ pub fn claim_boot_address() -> Result<(), ()> {
+         if done
+             && flash.optsr_cur().read().optchangeerr().bit_is_clear()
+             && boot.boot_cm_add0().bits() == LIBRECALC
+-            && boot.boot_cm_add1().bits() == ROM_DFU
++            && boot.boot_cm_add1().bits() == second
+         {
+             Ok(())
+         } else {
 diff --git a/bootloader/src/dfu.rs b/bootloader/src/dfu.rs
 index 30bbd4e..d7c9a7b 100644
 --- a/bootloader/src/dfu.rs
@@ -179,7 +225,7 @@ index 30bbd4e..d7c9a7b 100644
              reset();
          }
 diff --git a/bootloader/src/main.rs b/bootloader/src/main.rs
-index e129f6b..62819c6 100644
+index e129f6b..3866248 100644
 --- a/bootloader/src/main.rs
 +++ b/bootloader/src/main.rs
 @@ -6,6 +6,8 @@
@@ -225,7 +271,14 @@ index e129f6b..62819c6 100644
      initialize_system(STOCK_CPU_MHZ);
      let mut backlight = Backlight::new(0);
      let mut display = Display::new();
-@@ -91,6 +97,15 @@ fn main() -> ! {
+@@ -85,12 +91,21 @@ fn main() -> ! {
+     backlight.set_level(Backlight::MAX_LEVEL);
+     led.set_color(Rgb565::BLACK);
+ 
+-    let _ = boot::claim_boot_address();
++    let _ = boot::claim_boot_address(false);
+ 
+     if let Some(slot) = (0..boot::SLOT_STARTS.len()).find(|&slot| boot::epsilon_exam_mode(slot)) {
          let _ = boot::boot_slot(boot::SLOT_STARTS[slot]);
      }
  
@@ -243,10 +296,10 @@ index e129f6b..62819c6 100644
      let slots = [boot::get_slot(0), boot::get_slot(1)];
 diff --git a/bootloader/src/recovery.rs b/bootloader/src/recovery.rs
 new file mode 100644
-index 0000000..4e950d4
+index 0000000..1bf2a21
 --- /dev/null
 +++ b/bootloader/src/recovery.rs
-@@ -0,0 +1,109 @@
+@@ -0,0 +1,114 @@
 +// SPDX-License-Identifier: GPL-3.0-only
 +//! N0120-Claude: recovery DFU (hold 6 at reset), as LibreCalc 1.0.0-rc had it.
 +//!
@@ -314,6 +367,11 @@ index 0000000..4e950d4
 +
 +    fn erase(&mut self, address: u32) -> Result<(), DFUMemError> {
 +        internal_range(address, 1)?;
++        // If the power fails now, 6 at a reset still reaches the ROM loader. The new bootloader
++        // takes the address back when it starts.
++        if !WRITING.load(Ordering::Relaxed) {
++            crate::boot::claim_boot_address(true).map_err(|_| DFUMemError::Erase)?;
++        }
 +        WRITING.store(true, Ordering::Relaxed);
 +        erase_internal_flash(address).map_err(|_| DFUMemError::Erase)
 +    }
@@ -419,6 +477,33 @@ index 0000000..3aa36ab
 +    }
 +    cortex_m::asm::dsb();
 +}
+diff --git a/hardware/src/crash.rs b/hardware/src/crash.rs
+index 642f911..152975b 100644
+--- a/hardware/src/crash.rs
++++ b/hardware/src/crash.rs
+@@ -21,6 +21,8 @@ const BODY: Rectangle = Rectangle::new(Point::new(0, 19), Size::new(320, 221));
+ // Where the kernel and bootloader stacks live.
+ const STACK_RAM: [core::ops::Range<u32>; 2] = [DTCM, AXI_SRAM];
+ const TRACE_ADDRESSES: usize = 12;
++// At the stock clock; less after a crash before it is set, more in a faster firmware.
++const CYCLES_PER_SECOND: u32 = crate::STOCK_CPU_MHZ * 1_000_000;
+ 
+ pub fn panic(info: &PanicInfo<'_>) -> ! {
+     cortex_m::interrupt::disable();
+@@ -145,8 +147,10 @@ fn halt(writer: &mut impl Write, trace: &[u32]) -> ! {
+             "  "
+         });
+     }
+-    let _ = write!(writer, "System halted.");
+-    loop {
+-        cortex_m::asm::wfi();
++    // N0120-Claude: never stay here, so that nobody has to open the calculator to reset it.
++    let _ = write!(writer, "Restarting in 20 seconds.");
++    for _ in 0..20 {
++        cortex_m::asm::delay(CYCLES_PER_SECOND);
+     }
++    cortex_m::peripheral::SCB::sys_reset()
+ }
 diff --git a/hardware/src/flash.rs b/hardware/src/flash.rs
 index 805f3c5..47c8b4b 100644
 --- a/hardware/src/flash.rs

@@ -89,9 +89,13 @@ Epsilon.
    make -C numworks-app SINGLE_WIRE=1 run
    ```
 
-To replace the bootloader, hold **6** during a restart and flash
-`flash/librecalc-1.0/librecalc-bootloader-1wire.dfu` the same way, with a
-well-charged battery. This one also takes requests from Epsilon
+To replace the bootloader, use a well-charged battery. In the menu choose
+**DFU**, then hold **6** and press **Back**, and keep holding for a few
+seconds. A **blue** LED means recovery DFU; then flash
+`flash/librecalc-1.0/librecalc-bootloader-1wire.dfu` the same way. A **red**
+LED with a black screen is the chip's own ROM loader: press the reset button
+at the back. Bootloaders from before 26 December 2026 may do that, so keep the
+back open the first time. This one also takes requests from Epsilon
 (`bootloader/src/request.rs` in the patch), so that **Settings → Power options
 → Update mode** can go straight to DFU, and **Back** leaves recovery DFU while
 nothing is erased.
